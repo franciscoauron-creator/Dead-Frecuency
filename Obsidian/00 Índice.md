@@ -1,6 +1,6 @@
 ---
 titulo: Dead Frequency · Índice del proyecto
-actualizado: 2026-12-03
+actualizado: 2026-12-05
 tags: [indice]
 ---
 # Dead Frequency · Índice
@@ -54,6 +54,7 @@ Notas vivas: [[Estado del proyecto]] · [[Pruebas]] · [[Probar minijuegos]] · 
 Frecuencias: 1030 emisora / el Locutor · 1590 R. · 1610 aplausos del 83 y trampas · 610 el Coro · 880 cinta del directo · 1570/1580/1610 «¿R.?».
 
 ## Enlaces externos
+- **Repositorio en GitHub (copia de seguridad):** [franciscoauron-creator/Dead-Frecuency](https://github.com/franciscoauron-creator/Dead-Frecuency). Rama `main`. Contiene el proyecto de Unity y este vault; los binarios van en Git LFS. Qué entra y qué queda fuera: ver `README.md` y `.gitignore` en la raíz.
 - [Propuesta de las noches 6-10](https://claude.ai/artifact/67Jngvq5NokNn321Sh83g4)
 - [Guion completo v2](https://claude.ai/artifact/Wsx9CgjwWXc6HfpiW3jYn4)
 - [Guion de grabación de R](https://claude.ai/artifact/UMqeqdbjH6s77p5QL5Rjbv)
