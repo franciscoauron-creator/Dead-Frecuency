@@ -1,0 +1,35 @@
+---
+actualizado: 2026-12-02
+tags: [estado]
+---
+# Estado del proyecto
+
+Vuelve al [[00 Índice]] · Ver también [[Pruebas]] y [[Pendientes]].
+
+## Pruebas automáticas (02-12-2026)
+Todas en PASS con el build del 02-12: mandos 13 · n1 (reposo 1, controles 28, ataque 4, victoria 4) · n2 5 · n3_archivo 10 · n4 5 · n5_onair 20. Ninguna da FAIL ni lanza excepciones.
+
+Mientras se pasan las pruebas, **no mover la rueda del ratón sobre la ventana del juego**, porque la radio lee el ratón real y descuadra el dial. Detalles en [[Pruebas]].
+
+## Cambios recientes
+- **04-12 · Estudio A para la noche 8**: filas de butacas cada 1,15 m (antes 0,9) y pasillo central de 1,6 m; la cabina tiene puerta (pared oeste, lado sur); 7 goteras (`N8_Gotera_0..6`) con mancha, gota, moqueta mojada y charco; humedades (chorretones, moho, pintura abombada). En Unity: `N8Drips` hace caer una gota cada 1,8–5,5 s en cada gotera con un «plic» sintetizado en 3D; los ojos de Kila avanzan 1,15 m por fila y van a 1,1 m del pasillo (`CabinaNight`). Exportación `herramientas\export_mapa_v3_n8\unity_prep`; copia previa en `herramientas\backup_mapa\unity_Station_20261204_0045`. DFWalkCheck 25/25, minimapa re-horneado. Pruebas: n8_cabina 11/11 (nueva: goteras) y mandos 36/36. Capturas en `Capturas\mapa\n8\antes|despues`.
+- **03-12 · Mapa v3 en Unity**: sala de grabación detrás del ventanal del control (entrada por el pasillo oeste; la CAM 1B la ve por el cristal), pasillo de la CAM 4A recto, salas pegadas sin mini-pasillos (queda la L archivo→estudio por el escenario), aseos de mujeres y de hombres con pictogramas. Exportación `herramientas\export_mapa_v3\unity_prep`; copia previa de Unity en `herramientas\backup_mapa\unity_Station_20261203_2326`. DFWalkCheck: los 25 Spawn alcanzables. Minimapa re-horneado (`DFMinimapBake`). Quitada la puerta `pe_dd` de `WalkDoors` (ya no existe). Capturas en `Capturas\mapa\v3\antes|despues` y `Capturas\minimapa\v3_antes_despues.png`.
+- **03-12 · Probar minijuegos**: lanzador `D:\Juego de cloud\Probar minijuegos.lnk` (`herramientas\probar_minijuegos.ps1`) con un botón por minijuego (noches 1-10, el 25 % de la 10 y la pelea). Abre el build directamente en él, con sonido, y protege la partida guardada y la libreta. Sin cambios en Unity. Guía: [[Probar minijuegos]].
+- **03-12 · Sonido de teclado**: en la noche el clic de tecla solo suena al **abrir las cámaras** (`AmbienceController.PlayKeyClick`). Quitados los clics de puertas, luces, fusibles, linterna, radio, libreta y de las noches 3D (`AmbienceController.IsKeyClick` filtra `sfx/click_*`). El menú y la historia conservan los suyos.
+- **03-12 · Pruebas en silencio**: `run_tests.ps1` y `scare.ps1` pasan `-dfmute`; `DFTestMute` (y cualquier `-dfshot`/`-dfmode`) pone `AudioListener.volume = 0` y `pause = true` desde el primer frame y en cada frame. El juego normal no cambia. 16/16 en PASS así.
+- **03-12 · Minimapa de cámaras**: cada etiqueta CAM va en la zona que esa cámara **vigila** (centro del suelo que ve `CCTV_<sala>` hacia sus `Anchor_<sala>_*`, llevado al punto más despejado de paredes; las esquinas, en el umbral por fuera de la oficina) y sin solaparse; las marcas no se salen de la planta. Lo calcula `DFMinimapBake` (sirve también para el mapa v3). Capturas en `dead-frequency-unity\Capturas\minimapa\antes_despues.png`.
+- **03-12 · Ejecutable**: icono propio (`DFBranding`, iconos en `Assets/Art/Icono`) y sin splash de Unity; no se tocó productName (la partida guardada depende de él). Acceso directo `D:\Juego de cloud\Dead Frequency.lnk`.
+- **03-12 · Licencias**: inventario de recursos de terceros en `D:\Juego de cloud\licencias_assets.md` (para publicar gratis).
+- **Paquete visual** (02-12): la noche es más oscura (`DFBrightness.NightEV` −1 EV y luz indirecta ×0,45 en la oficina y el paseo; cámaras −0,3 EV; el brillo del menú sigue siendo relativo). Hay contorno en lo que se puede clicar (`DFOutline`: botones, interruptores, tele, radio, notas y calendario). Los fusibles se dibujan en blanco y negro (`FuseArt`): parpadean al 50 % y, al 70 %, en rojo oscuro, con las luces de la oficina parpadeando (`FuseFlicker`). El flexo ya mira a la mesa (`DeskLampFix`). La bombilla del archivo parpadea a veces (`FlickerLight`). Las pruebas: mandos 28 · n3_archivo 12, y todo lo demás igual en PASS.
+- **AutoShot.WaitStarted** (02-12): espera 30 s de tiempo de juego, con un tope de 180 s reales. Antes eran 30 s reales y fallaba cuando el arranque se quedaba parado compilando los shaders de HDRP. Además, la prueba de la noche 5 espera a que la noche esté en marcha y mantiene el dial en su sitio mientras sintoniza.
+- **Noche 3** (01-12): solo con ratón, con flechas y pestañas para las vistas, botón WALKIE, botones ◀ ▶ y la rueda para el dial, y clic en la lista del escritorio. La prueba `-dfarchivo` vuelve a funcionar (AutoShot no veía el último argumento).
+- **Blender**: Blender 5.3 portable en `herramientas\blender5\blender-5.3.0-windows-x64\blender.exe`, con el addon MCP de Blender Lab 1.0.3 (puerto 9876, arranca solo al abrir Blender 5 con interfaz). La prueba del gato está en `pruebas_blender\`. Blender 4.5.5 sigue instalado como respaldo.
+- **Migración a Blender 5** (02-12): todo el proyecto llama a Blender por `herramientas\blender.ps1` (sin argumentos devuelve la ruta; con argumentos lo ejecuta; respeta `$env:DF_BLENDER`; dentro de PowerShell el separador va entrecomillado: `'--'`). Copias de los scripts anteriores en `herramientas\backup_blender45\`.
+  - API adaptada: compositor (`scene.node_tree` → `scene.compositing_node_group` con Group Output; el Glare usa entradas Type/Quality/Size) en `build_art.py`; vídeo FFmpeg con `image_settings.media_type = 'VIDEO'` en `build_art.py` y `coro_v2.py`; secuenciador con `strips` en `build_art.py`. El resto (EEVEE, horneado, FBX/glTF, `use_nodes`) ya era compatible; `use_nodes` solo avisa de que desaparecerá en Blender 6.
+  - `build_art.py` admite `DF_OUT_DIR=<carpeta>` para exportar `export_unity` y los `*_check` a otra carpeta sin pisar `unity_prep`.
+  - Comprobado con Blender 5.3: `export_unity` sale igual que la exportación del 12-11 (2691 objetos, 352 materiales FBX, `materiales.json` idéntico; con el Locutor fusionado coincide byte a byte con el de Unity). Las losetas horneadas cambian muy poco (ruido de 4 muestras, 0,24 % de media).
+- **Mapa v2** (02-12, solo en Blender, falta pasarlo a Unity): sin puertas falsas, atrezo de época, sala de grabación y sala del transmisor nueva para la [[Noche 9]]. Exportación lista en `herramientas\export_mapa_v2_r3\unity_prep` (corrige los bloqueos de DFWalkCheck: carteles cruzados en las uniones y falta de suelo bajo la puerta de la sala de grabación). Ver [[Pendientes]]. Capturas en `dead-frequency-unity\Capturas\mapa\antes` y `\despues`.
+- **Obsidian**: el vault es `D:\Juego de cloud`; las notas están en `Obsidian/`.
+
+## Herramientas instaladas en el PC
+Unity 6000.6.8f1 (licencia Personal), Unity Hub y Unity CLI · Blender 4.5.5 LTS y 5.3.0 portable · Obsidian.

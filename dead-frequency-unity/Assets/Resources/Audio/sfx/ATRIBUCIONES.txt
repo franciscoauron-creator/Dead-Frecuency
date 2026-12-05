@@ -1,0 +1,10 @@
+Sonidos añadidos el 13-11-2026 (todos CC0, dominio público; la atribución es opcional):
+- metal_hit_0..2.wav, metal_crash.wav: "27 metal audio samples sfx" de blacklodgegames - https://opengameart.org/content/27-metal-audio-samples-sfx
+- metal_ring.wav: "Metal impact sounds" de Brian MacIntosh - https://opengameart.org/content/metal-impact-sounds
+- punch_0..4.ogg: "Punch" de qubodup - https://opengameart.org/content/punch
+- body_thud.wav: generado por script (golpe sordo sintetizado), sin licencia de terceros.
+
+
+pasos/tile_*.ogg, pasos/wood_*.ogg — «Footsteps on different surfaces» (OpenGameArt, publicado por congusbongus), CC-BY 3.0.
+  Derivados de «footstep-concrete.wav» y «footstep-wood.wav» de swuing (freesound.org/people/swuing/sounds/38873 y 38876)
+  y de «Squeaky footstep.wav» de ceberation (freesound.org/people/ceberation/sounds/235524). https://creativecommons.org/licenses/by/3.0/

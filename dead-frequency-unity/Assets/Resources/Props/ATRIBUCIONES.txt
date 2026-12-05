@@ -1,0 +1,5 @@
+Modelos de terceros (Creative Commons Attribution 3.0, https://creativecommons.org/licenses/by/3.0/):
+- walkie.fbx — "Walkie talkie" de Poly by Google, vía Poly Pizza: https://poly.pizza/m/aYdn7ZZaYqa
+- cassette_blanca.fbx — "Cassete Tape" de Poly by Google, vía Poly Pizza: https://poly.pizza/m/5GeV4CitAdY
+- cassette_negra.fbx — "Cassette" de Poly by Google, vía Poly Pizza: https://poly.pizza/m/4uUIxYk-p4e
+Convertidos de .glb a .fbx con Blender (escala real). Hay que citarlos en los créditos del juego.

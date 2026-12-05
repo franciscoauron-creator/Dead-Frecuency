@@ -1,0 +1,49 @@
+{
+  "intro": [
+    {"img": "intro_1", "texto": "Llevaba ocho meses en el paro. Aquella noche contesté al anuncio del Apartado 1030.", "voz": "comic_intro_1"},
+    {"img": "intro_2", "texto": "Eché la carta al buzón sin pensarlo mucho. No puse mi número de teléfono.", "voz": "comic_intro_2"},
+    {"img": "intro_3", "texto": "Días después sonó el teléfono de casa. Nunca le había dado mi número a nadie.", "voz": "comic_intro_3"},
+    {"img": "intro_4", "texto": "Al otro lado, una voz vieja y cansada. No me dijo quién era.", "voz": "comic_intro_4"},
+    {"img": "intro_5", "texto": "Esa misma noche estaba delante de la Estación Kilohercio. El piloto del mástil seguía encendido.", "voz": "comic_intro_5"}
+  ],
+  "noche1": [
+    {"img": "noche1_1", "texto": "A las seis y dos, la radio se encendió sola. Era la voz de R., en el 1590.", "voz": "comic_noche1_1"},
+    {"img": "noche1_2", "texto": "En el cajón había cinco mil pesetas y una nota. Por la primera noche.", "voz": "comic_noche1_2"},
+    {"img": "noche1_3", "texto": "Fui al cuartel y no me creyeron. Volví por el dinero.", "voz": "comic_noche1_3"}
+  ],
+  "noche2": [
+    {"img": "noche2_1", "texto": "En el archivo, en la estantería C, había un tubo de planos.", "voz": "comic_noche2_1"},
+    {"img": "noche2_2", "texto": "El Locutor, en letra técnica y limpia. Kila y el Coro, a mano: costillas, un fémur, tres cuellos.", "voz": "comic_noche2_2"}
+  ],
+  "noche3": [
+    {"img": "noche3_1", "texto": "En la caja había recortes de 1981 a 1983. Nadie volvió a casa.", "voz": "comic_noche3_1"},
+    {"img": "noche3_2", "texto": "En el 1610 sonó una voz como la de R. Dijo que allí se le oía mejor.", "voz": "comic_noche3_2"},
+    {"img": "noche3_3", "texto": "Luego habló el Locutor. Me esperaba en el directo de pasado mañana.", "voz": "comic_noche3_3"}
+  ],
+  "noche4": [
+    {"img": "noche4_1", "texto": "Sobre la mesa me esperaba una cinta sin etiqueta. Solo una firma: R.", "voz": "comic_noche4_1"},
+    {"img": "noche4_2", "texto": "Era R., hablándome del directo. Al día siguiente, el Locutor saldría a buscar público.", "voz": "comic_noche4_2"}
+  ],
+  "noche5": [
+    {"img": "noche5_1", "texto": "A las seis y cuatro, la puerta principal no se abrió.", "voz": "comic_noche5_1"},
+    {"img": "noche5_2", "texto": "La megafonía me dio la bienvenida. Ya no era el vigilante. Era el invitado.", "voz": "comic_noche5_2"},
+    {"img": "noche5_3", "texto": "Me dejaron una caja con agua, conservas, pilas y una manta. Iba para largo.", "voz": "comic_noche5_3"}
+  ],
+  "noche6": [
+    {"img": "noche6_1", "texto": "En el control había un terminal encendido. Uno de los archivos llevaba mi nombre.", "voz": "comic_noche6_1"},
+    {"img": "noche6_2", "texto": "En la plantilla estaba yo, con fecha de alta. La de baja seguía en blanco.", "voz": "comic_noche6_2"}
+  ],
+  "noche7": [
+    {"img": "noche7_1", "texto": "Al amanecer, R. volvió al 1590. La voz de la noche anterior no era la suya.", "voz": "comic_noche7_1"},
+    {"img": "noche7_2", "texto": "Me pidió que apuntara los números en orden. Y que no bajara a buscarle.", "voz": "comic_noche7_2"}
+  ],
+  "noche8": [
+    {"img": "noche8_1", "texto": "En el archivo apareció una bobina. Alguien había escrito: no emitir.", "voz": "comic_noche8_1"},
+    {"img": "noche8_2", "texto": "En la cara B, una voz le daba las gracias a R. El programa ya tenía otro dueño.", "voz": "comic_noche8_2"}
+  ],
+  "noche9": [
+    {"img": "noche9_1", "texto": "La última transmisión de R. fue corta. Esa noche vendrían los tres a la vez.", "voz": "comic_noche9_1"},
+    {"img": "noche9_2", "texto": "Y la señal saldría por todos los altavoces. Como en el 83.", "voz": "comic_noche9_2"},
+    {"img": "noche9_3", "texto": "Cuando se cortó, oí algo bajo la rejilla del suelo. Sonaba como un fuelle.", "voz": "comic_noche9_3"}
+  ]
+}

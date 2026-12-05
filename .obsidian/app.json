@@ -1,0 +1,25 @@
+{
+  "userIgnoreFilters": [
+    "dead-frequency-unity/Library/",
+    "dead-frequency-unity/Build/",
+    "dead-frequency-unity/Logs/",
+    "dead-frequency-unity/Temp/",
+    "dead-frequency-unity/Capturas/",
+    "dead-frequency-unity/Pruebas_integracion/",
+    "dead-frequency-web/node_modules/",
+    "dead-frequency-web/dist/",
+    "dead-frequency-web/release/",
+    "herramientas/stt_venv/",
+    "herramientas/blender5/",
+    "herramientas/blender5_descarga/",
+    "descargas/",
+    "meshy_modelos/",
+    "/\\.log$/",
+    "/\\.rar$/"
+  ],
+  "attachmentFolderPath": "Obsidian/adjuntos",
+  "newFileFolderPath": "Obsidian",
+  "newFileLocation": "folder",
+  "showUnsupportedFiles": true,
+  "alwaysUpdateLinks": true
+}

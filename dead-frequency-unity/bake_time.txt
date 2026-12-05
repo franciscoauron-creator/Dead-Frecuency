@@ -1,0 +1,1 @@
+OK 40s lightmaps=3

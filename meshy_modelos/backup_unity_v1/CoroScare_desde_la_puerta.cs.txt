@@ -1,0 +1,480 @@
+// Susto del Coro (Coro v2 con esqueleto), «desde la puerta», igual con la persiana abierta o cerrada:
+// apagón seco, un parpadeo lo enseña quieto en el hueco de la puerta, negro, y al volver la luz ya lo tienes encima
+// con los tres cuellos estirados hacia tu cara gritando (DoorLunge).
+// La cámara la mueve el propio susto (OfficeController.ScriptedView); el modelo va suelto en el mundo, no en la cámara.
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.HighDefinition;
+
+namespace DeadFrequency
+{
+    public partial class Jumpscare
+    {
+        /// <summary>Oscurecimiento (0-1) y destello rojo de los golpes, dibujados en OnGUI.</summary>
+        float dark, red;
+        Renderer[] brokenShutter;
+
+        Transform camT;
+        Vector3 camPos, camKick;      // camKick: sacudida de los golpes (grados, decae sola)
+        Quaternion camRot;
+        Transform coroHolder;
+        CoroPoser poser;
+        Light coroKey;
+
+        IEnumerator CoroScare(Camera cam, OfficeController office, AnimatronicPresenter presenter, bool doorClosed)
+        {
+            office.ScriptedView = true;
+            camT = cam.transform;
+            camPos = camT.position;
+            camRot = camT.rotation;
+            camKick = Vector3.zero;
+            Transform anchor = StationFind.Find("Anchor_door_left_coro");
+            Vector3 door = anchor.position;
+            float floorY = door.y;
+            Vector3 toDoor = StationFind.Flat(door - camPos).normalized;
+
+            rig = new GameObject("CoroScare").transform;
+            Cinematic = true;
+            SetupFx();
+            scareHeads = null;
+            stepPhase = 0f; lastStepTime = -9f;
+            coroHolder = new GameObject("coro").transform;
+            coroHolder.SetParent(rig, false);
+            coroHolder.SetPositionAndRotation(door, Quaternion.LookRotation(-toDoor));
+            GameObject model = Instantiate(presenter.ModelFor(CharId.Coro), coroHolder, false);
+            foreach (Collider col in model.GetComponentsInChildren<Collider>(true)) col.enabled = false;
+            foreach (Renderer rr in model.GetComponentsInChildren<Renderer>(true)) rr.allowOcclusionWhenDynamic = false;
+            CoroSpringBones.Setup(model);
+            poser = model.AddComponent<CoroPoser>();
+            poser.target = camT;
+            poser.scripted = true;
+            poser.noTwitch = true;
+            poser.stareForce = 1f;
+            poser.sReach = 0.25f;
+            Transform shutterT = StationFind.Find("Shutter_left");
+            doorway = shutterT != null ? new Vector3(shutterT.position.x, floorY, shutterT.position.z) : door;
+            // El ancla queda en el pasillo: el Coro espera en línea recta tras el hueco, para cruzarlo de frente.
+            Vector3 inDir = StationFind.Flat(camPos - doorway).normalized;
+            door = doorway - inDir * 0.5f;   // arranca justo detrás de la puerta, no desde el fondo del pasillo
+            coroHolder.SetPositionAndRotation(door, Quaternion.LookRotation(inDir));
+            toDoor = -inDir;
+            var lg = new GameObject("CoroScareLuz");
+            lg.transform.SetParent(rig, false);
+            coroKey = DFLight.Add(lg, LightType.Spot, 2.2f);
+            coroKey.spotAngle = 70f;
+            coroKey.range = 7f;
+            coroKey.color = new Color(1f, 0.82f, 0.68f);
+            coroKey.shadows = LightShadows.None;
+
+            yield return DoorLunge(floorY, inDir);
+        }
+
+        Vector3 doorway;
+
+        /// <summary>Desde la puerta (igual con la persiana abierta o cerrada): las luces mueren de golpe; en la
+        /// oscuridad la vista se va sola a la puerta; un parpadeo lo enseña quieto en el hueco; otra vez negro; el
+        /// siguiente parpadeo ya lo tiene encima, se abalanza (rígido, sin deformarse) y grita. ~3,5 s.</summary>
+        IEnumerator DoorLunge(float floorY, Vector3 inDir)
+        {
+            // 1) Apagón seco. Con la vista a oscuras, la cámara se gira hacia la puerta y la persiana desaparece.
+            dark = 1f; blackout = 1f;
+            float key0 = coroKey != null ? coroKey.intensity : 0f;
+            if (coroKey != null) coroKey.intensity = key0 * 10f;   // con la exposición tan baja solo se ve lo que él alumbra
+            if (coroKey != null) coroKey.enabled = false;
+            PlaySfx("sfx/powerdown", 0.9f);
+            Transform shutter = StationFind.Find("Shutter_left");
+            if (shutter != null)
+            {
+                brokenShutter = shutter.GetComponentsInChildren<Renderer>(true);
+                foreach (Renderer r in brokenShutter) r.enabled = false;
+            }
+            Vector3 inHole = doorway + inDir * 0.05f;
+            inHole.y = floorY;
+            coroHolder.SetPositionAndRotation(inHole, Quaternion.LookRotation(inDir));
+            camRot = Quaternion.LookRotation(HeadPoint() - camPos);
+            yield return HoldCam(Random.Range(0.6f, 1.0f));
+            PlaySfx("sfx/coro_canto", 0.35f);        // muy bajo, cerca, en la negrura
+            yield return HoldCam(0.55f);
+
+            // 2) Parpadeo: está ahí, quieto en el hueco, mirándote.
+            PlaySfx("sfx/light_on", 0.7f);
+            for (int i = 0; i < 3; i++)
+            {
+                dark = 0f; if (coroKey != null) coroKey.enabled = true;
+                yield return HoldCam(i == 1 ? 0.28f : 0.06f);
+                dark = 1f; if (coroKey != null) coroKey.enabled = false;
+                yield return HoldCam(0.05f);
+            }
+
+            // 3) Negro. Se pone encima de ti (entero, rígido: el Coro no se deforma).
+            Vector3 close = camPos + StationFind.Flat(doorway - camPos).normalized * 0.8f;   // entre tú y la puerta
+            close.y = floorY;
+            coroHolder.SetPositionAndRotation(close, Quaternion.LookRotation(StationFind.Flat(camPos - close)));
+            camRot = Quaternion.LookRotation(HeadPoint() - camPos);
+            yield return HoldCam(Random.Range(0.35f, 0.7f));
+
+            // 4) Luz: lo tienes delante. Grito de los tres, latigazo hacia tu cara, temblor y rojo.
+            dark = 0f;
+            blackout = 0.55f;
+            if (coroKey != null) { coroKey.enabled = true; coroKey.intensity = key0 * 6f; }
+            PlaySfx("sfx/stinger_coro", screamVolume);
+            Hit(new Vector3(-6f, Random.Range(-4f, 4f), Random.Range(-8f, 8f)), 0.9f, null);
+            Vector3 cam0 = camPos, coro0 = coroHolder.position;
+            Vector3 lurch = StationFind.Flat(cam0 - coro0).normalized * 0.15f;
+            yield return Tween(0.3f, a =>
+            {
+                coroHolder.position = coro0 + lurch * (1f - (1f - a) * (1f - a));   // se abalanza entero hacia ti
+                camPos = cam0 - StationFind.Flat(coroHolder.position - cam0).normalized * 0.12f * a;   // te echas atrás
+                camRot = Quaternion.Slerp(camRot, Quaternion.LookRotation(HeadPoint() - camPos), 0.4f);
+            });
+            for (float t = 0f; t < 0.85f; t += Time.deltaTime)
+            {
+                camKick += Random.insideUnitSphere * 1.6f;
+                if (coroKey != null) coroKey.enabled = Random.value > 0.18f;   // la luz tiembla con el grito
+                Follow(8f);
+                yield return null;
+            }
+            // 5) Negro.
+            for (float t = 0f; t < 0.25f; t += Time.deltaTime) { dark = t / 0.25f; ApplyCam(); yield return null; }
+            dark = 1f;
+            yield return HoldCam(0.4f);
+        }
+
+        /// <summary>Tumbado boca arriba, mirando a sus cabezas: el Coro queda hacia tus pies (abajo en la imagen).
+        /// El "arriba" se fija hacia tu coronilla: con Vector3.up la vista giraría sola al mirar casi en vertical.</summary>
+        Quaternion LookFromFloor()
+        {
+            Vector3 toCoro = StationFind.Flat(coroHolder.position - camPos).normalized;
+            if (floorFocus != Vector3.zero)   // golpes en el suelo: encuadre fijo y recto sobre la cabeza del centro
+                return Quaternion.LookRotation(floorFocus + toCoro * 0.18f - camPos, -toCoro);   // tus pies (y su cuerpo) abajo
+            return Quaternion.LookRotation(HeadPoint() - camPos, Vector3.up * 0.3f - toCoro) * Quaternion.Euler(0f, 0f, -8f);
+        }
+
+        Vector3 floorFocus;
+
+        Transform floorTarget;
+        Vector3 floorOff;
+
+        // ---- Silla del jugador: el golpe del libro la vuelca (y Clear() la devuelve a su sitio)
+        readonly List<(Transform t, Vector3 p, Quaternion r)> chair = new List<(Transform, Vector3, Quaternion)>();
+        Vector3 chairBack;   // hacia dónde mira el respaldo: el lado libre, lejos de la mesa
+
+        void FindChair()
+        {
+            RestoreChair();
+            chairBack = Vector3.zero;
+            if (StationFind.Root == null) return;
+            Vector3 sum = Vector3.zero, back = Vector3.zero;
+            foreach (Renderer r in StationFind.Root.GetComponentsInChildren<Renderer>())
+                if (r.name.StartsWith("chair_") && StationFind.Flat(r.bounds.center - camPos).magnitude < 0.8f)
+                {
+                    chair.Add((r.transform, r.transform.position, r.transform.rotation));
+                    sum += r.bounds.center;
+                    if (r.name == "chair_back") back = r.bounds.center;
+                }
+            if (chair.Count > 0 && back != Vector3.zero) chairBack = StationFind.Flat(back - sum / chair.Count).normalized;
+        }
+
+        void RestoreChair()
+        {
+            foreach (var c in chair) if (c.t != null) c.t.SetPositionAndRotation(c.p, c.r);
+            chair.Clear();
+        }
+
+        /// <summary>La silla cae sobre su respaldo (si no cabe, queda apoyada en la pared) y resbala hacia la puerta.</summary>
+        IEnumerator TipChair(float floorY, Vector3 slide)
+        {
+            if (chair.Count == 0 || chairBack == Vector3.zero) yield break;
+            Bounds b = chair[0].t.GetComponent<Renderer>().bounds;
+            foreach (var c in chair) b.Encapsulate(c.t.GetComponent<Renderer>().bounds);
+            float half = Mathf.Abs(chairBack.x) * b.extents.x + Mathf.Abs(chairBack.z) * b.extents.z;
+            Vector3 pivot = new Vector3(b.center.x, floorY, b.center.z) + chairBack * half;
+            float h = b.max.y - floorY, room = h + 1f;
+            foreach (RaycastHit hit in Physics.RaycastAll(pivot + Vector3.up * 0.3f, chairBack, h + 1f, ~0, QueryTriggerInteraction.Ignore))
+                if (!hit.collider.name.StartsWith("chair_")) room = Mathf.Min(room, hit.distance);
+            float ang = Mathf.Asin(Mathf.Clamp01((room - 0.05f) / h)) * Mathf.Rad2Deg;
+            Vector3 axis = Vector3.Cross(Vector3.up, chairBack);
+            yield return HoldSolo(0.1f);
+            yield return TweenSolo(0.5f, a =>
+            {
+                Quaternion q = Quaternion.AngleAxis(ang * a * a, axis);
+                Vector3 off = StationFind.Flat(slide).normalized * 0.25f * Smooth(a);
+                foreach (var c in chair) c.t.SetPositionAndRotation(pivot + q * (c.p - pivot) + off, q * c.r);
+            });
+            PlaySfx("sfx/metal_hit_1", 0.4f);   // el pie metálico de la silla contra el suelo
+        }
+
+        static IEnumerator HoldSolo(float dur) { for (float t = 0f; t < dur; t += Time.deltaTime) yield return null; }
+
+        // ---- Brazos del jugador
+        PlayerArms arms;
+        readonly Vector3[] armLocal = new Vector3[2];
+        readonly System.Func<Vector3>[] armFn = new System.Func<Vector3>[2];
+        readonly float[] armW = new float[2];
+        static readonly Vector3 GuardL = new Vector3(-0.15f, -0.15f, 0.36f), GuardR = new Vector3(0.14f, -0.13f, 0.38f);
+        static readonly Vector3 BlockL = new Vector3(-0.07f, -0.02f, 0.3f), BlockR = new Vector3(0.08f, 0.0f, 0.31f);
+        // Tumbado boca arriba: los puños delante de la cara.
+        static readonly Vector3 FloorGuardL = new Vector3(-0.11f, -0.06f, 0.3f), FloorGuardR = new Vector3(0.12f, -0.04f, 0.31f);
+
+        void SetGrip(float g) { if (arms != null) arms.grip[0] = arms.grip[1] = g; }
+
+        void UpdateArms()
+        {
+            if (arms == null) return;
+            for (int i = 0; i < 2; i++)
+            {
+                arms.target[i] = armFn[i] != null ? armFn[i]() : camT.TransformPoint(armLocal[i]);
+                arms.weight[i] = armW[i];
+            }
+        }
+
+        Vector3 CoroChest(float side)
+        {
+            Vector3 toCam = StationFind.Flat(camPos - coroHolder.position).normalized;
+            Vector3 lat = Vector3.Cross(Vector3.up, toCam);
+            return coroHolder.position + Vector3.up * 1.3f + toCam * 0.27f + lat * side;
+        }
+
+        /// <summary>Cuánto puedes retroceder sin meterte en una pared (o un mueble) detrás.</summary>
+        float SafeBack(Vector3 from, Vector3 dir, float want)
+        {
+            if (Physics.SphereCast(from, 0.2f, dir, out RaycastHit hit, want + 0.4f, ~0, QueryTriggerInteraction.Ignore))
+                return Mathf.Clamp(hit.distance - 0.3f, 0f, want);
+            return want;
+        }
+
+        static Material FindLit()
+        {
+            if (StationFind.Root != null)
+                foreach (var sr in StationFind.Root.GetComponentsInChildren<Renderer>(true))
+                    if (sr.sharedMaterial != null && sr.sharedMaterial.shader.name == "HDRP/Lit") return sr.sharedMaterial;
+            return null;
+        }
+
+
+        // ------------------------------------------------------------------ Piezas comunes
+        Transform[] scareHeads;
+
+        Vector3 NeckPoint() => camPos + Vector3.down * 0.17f + StationFind.Flat(coroHolder.position - camPos).normalized * 0.06f;
+
+        Vector3 HeadPoint()
+        {
+            if (scareHeads == null)
+            {
+                scareHeads = new Transform[3];
+                for (int h = 0; h < 3; h++) scareHeads[h] = StationFind.FindDeep(coroHolder, "head" + h);
+            }
+            Vector3 sum = Vector3.zero; int n = 0;
+            foreach (Transform t in scareHeads) if (t != null) { sum += t.position; n++; }
+            return n > 0 ? sum / n + Vector3.up * 0.08f : coroHolder.position + Vector3.up * 1.75f;
+        }
+
+        static float Smooth(float a) { a = Mathf.Clamp01(a); return a * a * (3f - 2f * a); }
+
+        void ApplyCam()
+        {
+            camKick = Vector3.Lerp(camKick, Vector3.zero, 1f - Mathf.Exp(-Time.deltaTime * 7f));
+            red = Mathf.Max(0f, red - Time.deltaTime * 2.5f);
+            // Cámara en mano: un vaivén lento que nunca para (respiración), más fuerte con el miedo.
+            float tt = Time.time;
+            Vector3 hand = new Vector3(Mathf.PerlinNoise(tt * 0.6f, 1.3f) - 0.5f, Mathf.PerlinNoise(2.7f, tt * 0.55f) - 0.5f, (Mathf.PerlinNoise(tt * 0.4f, 5.1f) - 0.5f) * 0.6f) * (1.4f + 1.6f * dark);
+            camT.SetPositionAndRotation(camPos, camRot * Quaternion.Euler(camKick + hand));
+            UpdateFx();
+            UpdateArms();
+            if (floorTarget != null) floorTarget.position = camPos + floorOff;
+            if (coroKey != null && coroHolder != null)
+            {
+                Vector3 lp = coroHolder.position + Vector3.up * 2.7f + (camPos - coroHolder.position).normalized * 0.9f;
+                coroKey.transform.SetPositionAndRotation(lp, Quaternion.LookRotation(coroHolder.position + Vector3.up * 1.4f - lp));
+            }
+        }
+
+        // ---- Postproceso del susto (volumen propio, se destruye con el rig): desenfoque de movimiento,
+        // aberración cromática que salta con cada golpe y viñeta que se cierra al oscurecer.
+        /// <summary>Mientras dura el susto del Coro el HUD no se dibuja.</summary>
+        public static bool Cinematic;
+
+        ChromaticAberration fxCA;
+        Vignette fxVig;
+        float blackout;   // 0-1: la oficina sin luz (exposición muy baja); solo se ve lo que ilumina coroKey
+
+        void SetupFx()
+        {
+            var vol = rig.gameObject.AddComponent<Volume>();
+            vol.isGlobal = true;
+            vol.priority = 200f;
+            var prof = ScriptableObject.CreateInstance<VolumeProfile>();
+            vol.sharedProfile = prof;
+            var mb = prof.Add<MotionBlur>(true);
+            mb.intensity.Override(0.6f);
+            fxCA = prof.Add<ChromaticAberration>(true);
+            fxCA.intensity.Override(0.05f);
+            fxVig = prof.Add<Vignette>(true);
+            fxVig.intensity.Override(0.3f);
+            fxVig.smoothness.Override(0.55f);
+            fxVig.color.Override(Color.black);
+        }
+
+        void UpdateFx()
+        {
+            if (fxCA != null) fxCA.intensity.value = Mathf.Clamp01(0.05f + red * 0.8f + camKick.magnitude * 0.015f);
+            if (fxVig != null) fxVig.intensity.value = Mathf.Clamp01(0.3f + 0.3f * dark + 0.2f * red);
+            DFBrightness.ExtraEV = -3.6f * blackout;
+        }
+
+        void Follow(float speed)
+        {
+            camRot = Quaternion.Slerp(camRot, Quaternion.LookRotation(HeadPoint() - camPos), 1f - Mathf.Exp(-Time.deltaTime * speed));
+            ApplyCam();
+        }
+
+        void Hit(Vector3 kick, float redAmount, string sfx)
+        {
+            camKick += kick;
+            red = Mathf.Max(red, redAmount);
+            if (sfx != null) PlaySfx(sfx, 1.0f);
+        }
+
+        /// <summary>Se avisa de cada sonido del susto (lo usa AutoShot para montar el audio de los vídeos).</summary>
+        public static System.Action<string, float> SfxPlayed;
+
+        void PlaySfx(string path, float vol)
+        {
+            SfxPlayed?.Invoke(path, vol);
+            AudioClip c = Night.Clip(path);
+            if (c != null && scream != null) scream.PlayOneShot(c, vol);
+        }
+
+        float stepPhase, lastStepTime = -9f;
+
+        IEnumerator Walk(Vector3 from, Vector3 to, float speed)
+        {
+            float dur = Mathf.Max(0.2f, Vector3.Distance(from, to) / speed);
+            float phase0 = stepPhase;
+            int lastStep = Mathf.FloorToInt(phase0 / Mathf.PI);
+            // Tras una pausa el paso empieza de cero: el primero suena enseguida y no se dobla con el siguiente.
+            if (Time.time - lastStepTime > 0.45f) { phase0 = 0f; lastStep = -1; }
+            float phase = phase0;
+            for (float t = 0f; t < dur; t += Time.deltaTime)
+            {
+                float a = t / dur;
+                phase = phase0 + t * Mathf.PI * 1.6f;
+                coroHolder.position = Vector3.Lerp(from, to, a) + Vector3.up * Mathf.Abs(Mathf.Sin(phase)) * 0.035f;
+                poser.sSide = Mathf.Sin(phase) * 5f;
+                poser.sLean = 3f + Mathf.Abs(Mathf.Sin(phase)) * 2f;
+                int step = Mathf.FloorToInt(phase / Mathf.PI);
+                if (step != lastStep) { lastStep = step; lastStepTime = Time.time; PlaySfx("sfx/step_A_" + (((step % 3) + 3) % 3), 0.8f); }
+                Follow(3f);
+                yield return null;
+            }
+            stepPhase = phase;
+            coroHolder.position = to;
+            poser.sSide = 0f;
+        }
+
+        /// <summary>Interpolación en paralelo que no toca la cámara.</summary>
+        IEnumerator TweenSolo(float dur, System.Action<float> f)
+        {
+            for (float t = 0f; t < dur; t += Time.deltaTime) { f(t / dur); yield return null; }
+            f(1f);
+        }
+
+        IEnumerator Tween(float dur, System.Action<float> f)
+        {
+            for (float t = 0f; t < dur; t += Time.deltaTime)
+            {
+                f(t / dur);
+                if (camT != null) ApplyCam();
+                yield return null;
+            }
+            f(1f);
+        }
+
+        IEnumerator Hold(float dur)
+        {
+            for (float t = 0f; t < dur; t += Time.deltaTime) { Follow(5f); yield return null; }
+        }
+
+        IEnumerator HoldCam(float dur)
+        {
+            for (float t = 0f; t < dur; t += Time.deltaTime) { ApplyCam(); yield return null; }
+        }
+
+        /// <summary>El libro se suelta de la mano (su hueso pasa al mundo) y cae al suelo.</summary>
+        IEnumerator DropBook(Transform book, float floorY)
+        {
+            book.SetParent(rig, true);
+            Vector3 v = new Vector3(Random.Range(-0.3f, 0.3f), 0.4f, Random.Range(-0.3f, 0.3f));
+            Vector3 w = new Vector3(Random.Range(200f, 360f), Random.Range(-90f, 90f), Random.Range(-120f, 120f));
+            bool landed = false;
+            while (!landed)
+            {
+                v += Physics.gravity * Time.deltaTime;
+                book.position += v * Time.deltaTime;
+                book.rotation = Quaternion.Euler(w * Time.deltaTime) * book.rotation;
+                if (book.position.y <= floorY + 0.06f)
+                {
+                    book.position = new Vector3(book.position.x, floorY + 0.06f, book.position.z);
+                    landed = true;
+                    PlaySfx("sfx/knock_0", 1f);
+                }
+                yield return null;
+            }
+        }
+
+        /// <summary>Pedazos de la persiana volando hacia la oficina (física simple con rebote en el suelo).</summary>
+        IEnumerator Debris(Bounds b, Material m, float floorY, Vector3 inward)
+        {
+            var parts = new List<(Transform t, Vector3 v, Vector3 w)>();
+            for (int i = 0; i < 18; i++)
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Destroy(go.GetComponent<Collider>());
+                go.transform.SetParent(rig, false);
+                go.transform.position = new Vector3(Random.Range(b.min.x, b.max.x), Random.Range(b.min.y + 0.2f, b.max.y), Random.Range(b.min.z, b.max.z));
+                go.transform.rotation = Random.rotation;
+                go.transform.localScale = new Vector3(Random.Range(0.12f, 0.45f), Random.Range(0.06f, 0.2f), Random.Range(0.015f, 0.035f));
+                var r = go.GetComponent<Renderer>();
+                if (m != null) r.sharedMaterial = m;
+                r.allowOcclusionWhenDynamic = false;
+                Vector3 v = inward * Random.Range(2.5f, 6f) + Vector3.up * Random.Range(0.5f, 2.5f) + Random.insideUnitSphere * 1.2f;
+                parts.Add((go.transform, v, Random.insideUnitSphere * 720f));
+            }
+            for (float t = 0f; t < 6f; t += Time.deltaTime)
+            {
+                for (int i = 0; i < parts.Count; i++)
+                {
+                    var (tr, v, w) = parts[i];
+                    v += Physics.gravity * Time.deltaTime;
+                    tr.position += v * Time.deltaTime;
+                    tr.rotation = Quaternion.Euler(w * Time.deltaTime) * tr.rotation;
+                    if (tr.position.y < floorY + 0.03f)
+                    {
+                        tr.position = new Vector3(tr.position.x, floorY + 0.03f, tr.position.z);
+                        v = new Vector3(v.x * 0.5f, -v.y * 0.25f, v.z * 0.5f);
+                        w *= 0.5f;
+                    }
+                    parts[i] = (tr, v, w);
+                }
+                yield return null;
+            }
+        }
+
+        void DrawCoroOverlay()
+        {
+            if (red > 0f)
+            {
+                GUI.color = new Color(0.55f, 0f, 0f, red * 0.55f);
+                GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+            }
+            if (dark > 0f)
+            {
+                GUI.color = new Color(0f, 0f, 0f, dark);
+                GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+            }
+            GUI.color = Color.white;
+        }
+    }
+}

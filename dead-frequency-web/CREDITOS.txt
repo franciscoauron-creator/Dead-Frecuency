@@ -1,0 +1,21 @@
+DEAD FREQUENCY · v0.4 (beta: noches 1 a 5)
+==========================================
+
+Juego de terror de supervivencia en la Estación Kilohercio, una emisora de radio abandonada.
+
+Diseño, programación, arte 3D y sonido: creados para este proyecto.
+- Oficina, estación completa y animatrónicos modelados y renderizados en Blender (Cycles).
+- Voces de los personajes generadas con ElevenLabs; el código de audiencia, con las voces de Windows.
+- Canción oculta «Colores Plasmados» y música del menú «Menu Arpeggio»: del autor del juego.
+
+Recursos de terceros (dominio público, CC0):
+- Modelos y texturas: Poly Haven (polyhaven.com).
+- Efectos de sonido: Kenney (www.kenney.nl): "Impact Sounds", "RPG Audio", "Interface Sounds".
+
+Controles
+- Ratón a los bordes: girar la vista
+- ESPACIO: cámaras · R: radio
+- Q / E: puertas izquierda / derecha · A / D: luces del pasillo
+- ESC o P: pausa (M: volver al menú)
+
+Usa auriculares: los pasos y los golpes te dicen de qué puerta vienen.

@@ -1,0 +1,76 @@
+# ============================================================
+# Dead Frequency: repositorio completo (juego + documentación)
+# ============================================================
+
+# ---- Unity: carpetas que Unity regenera solas ----
+dead-frequency-unity/[Ll]ibrary/
+dead-frequency-unity/[Tt]emp/
+dead-frequency-unity/[Oo]bj/
+dead-frequency-unity/[Ll]ogs/
+dead-frequency-unity/[Uu]ser[Ss]ettings/
+dead-frequency-unity/[Bb]uild/
+dead-frequency-unity/[Bb]uilds/
+dead-frequency-unity/[Mm]emoryCaptures/
+dead-frequency-unity/[Rr]ecordings/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+.vs/
+.vscode/
+.idea/
+sysinfo.txt
+crashlytics-build.properties
+*.apk
+*.aab
+*.unitypackage
+
+# ---- Unity: salidas de pruebas y capturas (se pueden volver a generar) ----
+dead-frequency-unity/Capturas/
+dead-frequency-unity/Pruebas_integracion/
+
+# ---- Copias de seguridad sueltas ----
+*.bak
+*.bak*
+*.antes_*
+
+# ---- Herramientas grandes que se reinstalan ----
+herramientas/blender5/
+herramientas/stt_venv/
+herramientas/backup_mapa/
+herramientas/backup_blender45/
+herramientas/export_mapa_*/
+__pycache__/
+*.pyc
+node_modules/
+
+# ---- Otras carpetas fuera del repositorio ----
+_papelera_*/
+dead-frequency-web/blender/
+Recursos/Audacity/
+.claude/
+dead-frequency-web/.claude/
+*.lnk
+
+# ---- Obsidian: estado de la ventana, cambia en cada uso ----
+.obsidian/workspace*.json
+.trash/
+
+# ---- Sistema ----
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ---- Secretos (por si algún día aparecen) ----
+.env
+.env.*
+*.pem
+*.key

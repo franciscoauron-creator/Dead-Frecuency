@@ -1,0 +1,14 @@
+VOCES DE R. PARA GRABAR (30-11-2026)
+Cinta tutorial de la noche 1: los controles ya solo son con ratón y botones físicos.
+Mientras no estén grabadas, estas frases salen solo como texto en el juego.
+
+Guárdalas con estos nombres y pásalas por el filtro de radio de siempre:
+  herramientas\stt_venv\Scripts\python.exe herramientas\voz_radio.py -0.75 0.5 <tu_grabacion.wav> dead-frequency-unity\Assets\Resources\Audio\voice\<nombre>.wav
+
+tutorial_n1_1  «Lo básico: junto a cada puerta tienes dos botones. El verde sube la persiana y el rojo la baja. Cerradas tiran mucho del generador, y el generador es muy viejo.»
+
+tutorial_n1_2  «Debajo de los botones, el interruptor enciende la luz de ese pasillo. Y para ver las cámaras, toca la pantalla de la mesa.»
+
+tutorial_n1_6  «Para evitar que llegue a tu oficina, enciende la radio de la mesa y busca su voz en el dial. Cuando la tengas, pulsa REPELER. Se marchará y saltará a otra frecuencia, así que tendrás que volver a buscarla.»
+
+(Las grabaciones antiguas de esas tres frases están en backup_voces\retiradas_2026-11-30.)

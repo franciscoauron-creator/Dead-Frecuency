@@ -1,0 +1,862 @@
+[
+ {
+  "id": "tutorial_n1_0",
+  "caller": "tutorial_n1",
+  "text": "Hola, hola... ¿se oye? Bien. Si estás escuchando esto, es tu primera noche en la Estación Kilohercio. Grabé esta cinta para el siguiente guarda."
+ },
+ {
+  "id": "tutorial_n1_1",
+  "caller": "tutorial_n1",
+  "text": "Lo básico: en el teclado que tienes delante, la tecla Q cierra la puerta izquierda y la E, la derecha. Cerradas tiran mucho del generador, y el generador es muy viejo."
+ },
+ {
+  "id": "tutorial_n1_2",
+  "caller": "tutorial_n1",
+  "text": "La A y la D encienden la luz de cada pasillo. Con la barra espaciadora enciendes la pantalla de las cámaras."
+ },
+ {
+  "id": "tutorial_n1_3",
+  "caller": "tutorial_n1",
+  "text": "Esta noche solo se mueve uno: el Locutor. Era el copresentador de la emisora. Ahora es una radio vieja con traje y micrófono."
+ },
+ {
+  "id": "tutorial_n1_4",
+  "caller": "tutorial_n1",
+  "text": "Viene siempre por la izquierda. Cerrar la puerta lo frena, pero no se irá: se quedará ahí, llamando. Solo hay una forma de echarlo: la radio."
+ },
+ {
+  "id": "tutorial_n1_5",
+  "caller": "tutorial_n1",
+  "text": "Habrás notado que está algo roto. Al parecer, en la última transmisión hubo un percance... y acabó así."
+ },
+ {
+  "id": "tutorial_n1_6",
+  "caller": "tutorial_n1",
+  "text": "Para evitar que llegue a tu oficina, enciende la radio con la R y busca su voz en el dial. Cuando la tengas, pulsa REPELER. Se marchará y saltará a otra frecuencia, así que tendrás que volver a buscarla."
+ },
+ {
+  "id": "tutorial_n1_7",
+  "caller": "tutorial_n1",
+  "text": "El generador tiene tres fusibles: uno para las puertas, otro para las luces y otro para la radio. Cuanto más uses, antes se funden."
+ },
+ {
+  "id": "tutorial_n1_8",
+  "caller": "tutorial_n1",
+  "text": "Si uno se funde, ve a la cámara 6, la del generador, y reinícialo. Si se funden los tres a la vez, te quedas a oscuras."
+ },
+ {
+  "id": "tutorial_n1_9",
+  "caller": "tutorial_n1",
+  "text": "Aguanta hasta las seis. A las seis vuelven a su sitio, al terminar su modo libre. Mañana te dejo otra cinta. Firmado: R."
+ },
+ {
+  "id": "briefing_n2_0",
+  "caller": "briefing_n2",
+  "text": "Hola de nuevo. Si oyes esto, sobreviviste al primer turno. Bien hecho."
+ },
+ {
+  "id": "briefing_n2_1",
+  "caller": "briefing_n2",
+  "text": "Hoy se despierta Kilo, la mascota. El oso de los auriculares que recibía a los niños en el vestíbulo."
+ },
+ {
+  "id": "briefing_n2_2",
+  "caller": "briefing_n2",
+  "text": "Kilo puede venir por cualquiera de las dos puertas. Es tímido: mientras lo miras por las cámaras, no puede moverse. Pero en cuanto apartas la vista, corre."
+ },
+ {
+  "id": "briefing_n2_3",
+  "caller": "briefing_n2",
+  "text": "Cuando llega a una puerta, se queda esperando un buen rato antes de entrar. Ciérrala a tiempo y nunca le enciendas la luz: no le gustan las luces fuertes. Si lo iluminas, se te echa encima, incluso con la puerta cerrada."
+ },
+ {
+  "id": "briefing_n2_4",
+  "caller": "briefing_n2",
+  "text": "Sigue usando la radio. Cada uno habla en su propia frecuencia, y lo que dice te cuenta en qué sala está."
+ },
+ {
+  "id": "briefing_n2_5",
+  "caller": "briefing_n2",
+  "text": "Con uno sintonizado, CALMAR lo tranquiliza un rato. REPELER aparta de la puerta a quien ya esté cerca. Y recuerda: al Locutor solo se le echa así; con los otros, gastarás más energía."
+ },
+ {
+  "id": "briefing_n2_6",
+  "caller": "briefing_n2",
+  "text": "Y si la radio recibe una llamada... ten cuidado con lo que contestas."
+ },
+ {
+  "id": "briefing_n2_7",
+  "caller": "briefing_n2",
+  "text": "Por cierto: un colega que vigila una pizzería en Utah dice que allí los muñecos también se pasean de noche. No somos los únicos, eh. Firmado: R."
+ },
+ {
+  "id": "briefing_n3_0",
+  "caller": "briefing_n3",
+  "text": "Tercer turno. Hoy despierta el Coro: tres cantantes del mismo número musical... que acabaron en un mismo cuerpo."
+ },
+ {
+  "id": "briefing_n3_1",
+  "caller": "briefing_n3",
+  "text": "Para serte sincero, no sé por qué lo crearon. Es el más reciente de todos, y lo trajeron después del incidente con el Locutor."
+ },
+ {
+  "id": "briefing_n3_2",
+  "caller": "briefing_n3",
+  "text": "El Coro no recorre los pasillos como los otros. Vive en la cabina del archivo de cintas, la cámara 2, detrás de una cortina."
+ },
+ {
+  "id": "briefing_n3_3",
+  "caller": "briefing_n3",
+  "text": "Si dejas de mirarla, se va asomando poco a poco. Cuando la cabina se queda vacía, viene corriendo por el pasillo oeste. Usa CALMAR para que salga de la cortina más despacio, pero no te excedas."
+ },
+ {
+  "id": "briefing_n3_4",
+  "caller": "briefing_n3",
+  "text": "Cuando llegue a tu puerta, enciéndele la luz, aunque tengas la persiana bajada: es lo único que la espanta, y se irá cantando. No la dejes detrás de la persiana mucho rato: acabará rompiéndola."
+ },
+ {
+  "id": "briefing_n3_5",
+  "caller": "briefing_n3",
+  "text": "Y cuidado: cuando la echas, no vuelve a su cabina. Baja al sótano a destrozar el generador. Búscala en la radio y pulsa CALMAR antes de que lo rompa: la sintonía la devuelve a su sitio."
+ },
+ {
+  "id": "briefing_n3_6",
+  "caller": "briefing_n3",
+  "text": "Mírala a menudo y no tendrás problemas. Firmado: R."
+ },
+ {
+  "id": "briefing_n4_0",
+  "caller": "briefing_n4",
+  "text": "Cuarta noche. Ya los conoces a los tres: el Locutor por la izquierda, Kilo por cualquiera de las dos puertas y el Coro en su cabina."
+ },
+ {
+  "id": "briefing_n4_1",
+  "caller": "briefing_n4",
+  "text": "A partir de hoy se mueven más rápido, y los fusibles se queman antes. No dejes una luz encendida si no la necesitas, y pásate por la cámara 6 de vez en cuando."
+ },
+ {
+  "id": "briefing_n4_2",
+  "caller": "briefing_n4",
+  "text": "Usa la radio para saber dónde están sin gastar cámaras: escucha lo que susurran."
+ },
+ {
+  "id": "briefing_n4_3",
+  "caller": "briefing_n4",
+  "text": "Y otra cosa: esta noche alguien más va a intentar hablar contigo. ¡No lo escuches! Ten cuidado, y suerte. Firmado: R."
+ },
+ {
+  "id": "briefing_n5_0",
+  "caller": "briefing_n5",
+  "text": "Quinta noche. Es viernes, y los viernes el Locutor hace su programa en directo."
+ },
+ {
+  "id": "briefing_n5_1",
+  "caller": "briefing_n5",
+  "text": "Cuando se encienda el cartel ON AIR, se cortarán todas las cámaras menos la del estudio, la 1A."
+ },
+ {
+  "id": "briefing_n5_2",
+  "caller": "briefing_n5",
+  "text": "En la 1A verás en qué frecuencia emite. Sintonízala en la radio y no la sueltes hasta que termine el segmento."
+ },
+ {
+  "id": "briefing_n5_3",
+  "caller": "briefing_n5",
+  "text": "Si la audiencia lo abandona tres veces, vendrá a buscarte. Y Kilo y el Coro siguen despiertos: no te olvides de ellos. Firmado: R."
+ },
+ {
+  "id": "briefing_n6_0",
+  "caller": "briefing_n6",
+  "text": "Sexta noche. Sobreviviste al directo. Ahora los tres son más agresivos."
+ },
+ {
+  "id": "briefing_n6_1",
+  "caller": "briefing_n6",
+  "text": "El Coro sale antes de su cabina, y Kilo avanza en cuanto apartas la vista."
+ },
+ {
+  "id": "briefing_n6_2",
+  "caller": "briefing_n6",
+  "text": "Reparte la atención: la cámara 2 para el Coro, las cámaras de las esquinas para Kilo y la radio para el Locutor."
+ },
+ {
+  "id": "briefing_n6_3",
+  "caller": "briefing_n6",
+  "text": "Y no abuses de CALMAR: cada vez que lo usas funciona peor. Guárdalo para cuando lo necesites. Firmado: R."
+ },
+ {
+  "id": "briefing_n7_0",
+  "caller": "briefing_n7",
+  "text": "Séptima noche. Escucha bien: la emisora ya sabe imitar voces."
+ },
+ {
+  "id": "briefing_n7_1",
+  "caller": "briefing_n7",
+  "text": "Si una voz por la radio te pide que abras una puerta, no es la mía. Yo nunca te lo pediría."
+ },
+ {
+  "id": "briefing_n7_2",
+  "caller": "briefing_n7",
+  "text": "Los fusibles se funden más deprisa. Cierra solo cuando veas a alguien, y vigila la cámara 6. Firmado: R."
+ },
+ {
+  "id": "briefing_n8_0",
+  "caller": "briefing_n8",
+  "text": "Octava noche. Están muy despiertos: todo pasa más rápido, los pasos, los golpes, los susurros."
+ },
+ {
+  "id": "briefing_n8_1",
+  "caller": "briefing_n8",
+  "text": "Esta noche entrará una señal antigua: una cinta de la última emisión, en 1981. Si puedes, escúchala entera."
+ },
+ {
+  "id": "briefing_n8_2",
+  "caller": "briefing_n8",
+  "text": "Pero no te descuides: mientras escuchas, ellos siguen moviéndose. Firmado: R."
+ },
+ {
+  "id": "briefing_n9_0",
+  "caller": "briefing_n9",
+  "text": "Novena noche. Casi lo tienes. Hoy no hay nada nuevo: solo ellos tres, más rápidos que nunca."
+ },
+ {
+  "id": "briefing_n9_1",
+  "caller": "briefing_n9",
+  "text": "Usa todo lo que sabes: la luz para el Coro y la sintonía si baja al generador; nunca la luz para Kilo; la radio para el Locutor; y los fusibles, siempre a punto."
+ },
+ {
+  "id": "briefing_n9_2",
+  "caller": "briefing_n9",
+  "text": "Mañana es viernes trece. Esta noche te llamaré para explicarte cómo acabar con esto. Firmado: R."
+ },
+ {
+  "id": "briefing_n10_0",
+  "caller": "briefing_n10",
+  "text": "Última noche. Si oyes esto, el transmisor ya se ha encendido solo."
+ },
+ {
+  "id": "briefing_n10_1",
+  "caller": "briefing_n10",
+  "text": "La Frecuencia Muerta va a intentar emitir a través de ti. Su corrupción sube sin parar."
+ },
+ {
+  "id": "briefing_n10_2",
+  "caller": "briefing_n10",
+  "text": "Búscala en el dial, porque se mueve, y pulsa PURGAR para invertir su fase. Una y otra vez."
+ },
+ {
+  "id": "briefing_n10_3",
+  "caller": "briefing_n10",
+  "text": "Cuanto más alta esté la corrupción, más fallará la oficina: los botones de las puertas se cambian y las cámaras se cortan."
+ },
+ {
+  "id": "briefing_n10_4",
+  "caller": "briefing_n10",
+  "text": "Aguanta hasta las seis. Te espero al otro lado. Firmado: R."
+ },
+ {
+  "id": "locutor_n2_0",
+  "caller": "locutor_n2",
+  "text": "Buenas noches, queridos oyentes de la Estación Kilohercio."
+ },
+ {
+  "id": "locutor_n2_1",
+  "caller": "locutor_n2",
+  "text": "Perdónanos por no transmitir estos días. Hemos tenido algunos problemas técnicos."
+ },
+ {
+  "id": "locutor_n2_2",
+  "caller": "locutor_n2",
+  "text": "Decidme, queridos oyentes... ¿hay alguien ahí?"
+ },
+ {
+  "id": "locutor_n2_c0_0",
+  "caller": "locutor_n2",
+  "text": "¡Maravilloso! Maravilloso. Te contaré un secreto, ya que eres tan amable:"
+ },
+ {
+  "id": "locutor_n2_c0_1",
+  "caller": "locutor_n2",
+  "text": "Hay alguien en esta estación que no es lo que aparenta."
+ },
+ {
+  "id": "locutor_n2_c1_0",
+  "caller": "locutor_n2",
+  "text": "...Silencio. Siempre he odiado el frío silencio."
+ },
+ {
+  "id": "coro_n3_0",
+  "caller": "coro_n3",
+  "text": "Mmmmm... mmmmmm..."
+ },
+ {
+  "id": "coro_n3_1",
+  "caller": "coro_n3",
+  "text": "Tres voces, una garganta. Nos falta una cuarta voz."
+ },
+ {
+  "id": "coro_n3_2",
+  "caller": "coro_n3",
+  "text": "Canta con nosotras. La sintonía. ¿Te la sabes?"
+ },
+ {
+  "id": "coro_n3_c0_0",
+  "caller": "coro_n3",
+  "text": "...Sí. Sí. Esa... esa es la voz que nos falta."
+ },
+ {
+  "id": "coro_n3_c0_1",
+  "caller": "coro_n3",
+  "text": "Todo está frío... todo se oscurece... seguimos aquí... todos."
+ },
+ {
+  "id": "locutor_n4_0",
+  "caller": "locutor_n4",
+  "text": "Buenas noticias, querido oyente. ¡Tengo buenas noticias!"
+ },
+ {
+  "id": "locutor_n4_1",
+  "caller": "locutor_n4",
+  "text": "Para revivir esta emisora, mañana haremos un directo nocturno."
+ },
+ {
+  "id": "locutor_n4_2",
+  "caller": "locutor_n4",
+  "text": "Dime, oyente... ¿nos acompañarás?"
+ },
+ {
+  "id": "locutor_n4_c0_0",
+  "caller": "locutor_n4",
+  "text": "¡QUÉ BUENAS NOTICIAS!"
+ },
+ {
+  "id": "locutor_n4_c1_0",
+  "caller": "locutor_n4",
+  "text": "¿Por qué, oyente? ¿Por qué nos repeles? ¡¿POR QUÉ?!"
+ },
+ {
+  "id": "anonimo_n4_0",
+  "caller": "anonimo_n4",
+  "text": "Si me oyes... no te fíes de ninguna voz de esta emisora. Ni siquiera de la mía."
+ },
+ {
+  "id": "anonimo_n4_1",
+  "caller": "anonimo_n4",
+  "text": "Soy el que te dejó la primera nota. Hice tu turno durante seis años."
+ },
+ {
+  "id": "anonimo_n4_2",
+  "caller": "anonimo_n4",
+  "text": "He desviado algo de corriente del transmisor a tu generador. Aguanta."
+ },
+ {
+  "id": "anonimo_n4_c0_0",
+  "caller": "anonimo_n4",
+  "text": "Me suelen llamar R. Técnico de sonido la noche de la última emisión."
+ },
+ {
+  "id": "anonimo_n4_c0_1",
+  "caller": "anonimo_n4",
+  "text": "Yo estaba en la sala de control cuando todo se fue al garete y el público dejó de aplaudir. Y cuando él repitió sus aplausos, con esa mirada... Recuerda bien mi voz: él podría imitarla."
+ },
+ {
+  "id": "anonimo_n4_c1_0",
+  "caller": "anonimo_n4",
+  "text": "No me des las gracias. Solo aguanta lo suficiente. Mañana volveré a comunicarme contigo, en la frecuencia más baja. Suerte."
+ },
+ {
+  "id": "boss1_intro_0",
+  "caller": "boss1_intro",
+  "text": "¡BIENVENIDOS A LA HORA KILOHERCIO, en directo! Después de aquella última transmisión, esto será solo un reencuentro... ¡pero espero vuestra participación!"
+ },
+ {
+  "id": "boss1_intro_1",
+  "caller": "boss1_intro",
+  "text": "Esta noche tenemos un invitado especial. Nuestro... querido... OYENTE."
+ },
+ {
+  "id": "boss1_intro_2",
+  "caller": "boss1_intro",
+  "text": "Cuando mi cartel se encienda, sintoniza mi emisión. La frecuencia está en el Estudio A."
+ },
+ {
+  "id": "boss1_intro_3",
+  "caller": "boss1_intro",
+  "text": "Te espero allí. Si me ignoras... pasará lo mismo que la última vez, querido oyente."
+ },
+ {
+  "id": "r_n6_0",
+  "caller": "r_n6",
+  "text": "Sobreviviste al directo. Nadie lo había hecho."
+ },
+ {
+  "id": "r_n6_1",
+  "caller": "r_n6",
+  "text": "Escucha: el Coro odia que no la miren. Si oyes pasos corriendo por el oeste, enciende la luz de esa puerta. Cuando se vaya cantando, sintonízala antes de que llegue al generador."
+ },
+ {
+  "id": "r_n6_2",
+  "caller": "r_n6",
+  "text": "Y otra cosa: si una voz te pide que abras una puerta, no es la mía. Yo nunca te lo pediría."
+ },
+ {
+  "id": "r_n6_c0_0",
+  "caller": "r_n6",
+  "text": "El transmisor captó algo durante la emisión. Una portadora en 1610 kHz que no venía de ninguna parte."
+ },
+ {
+  "id": "r_n6_c0_1",
+  "caller": "r_n6",
+  "text": "Los animatrónicos la repitieron. Y el público... se quedó dentro de la señal."
+ },
+ {
+  "id": "fantasma_n7_0",
+  "caller": "fantasma_n7",
+  "text": "Soy yo, Raúl. Escúchame bien, que no hay tiempo."
+ },
+ {
+  "id": "fantasma_n7_1",
+  "caller": "fantasma_n7",
+  "text": "La persiana izquierda tiene un cortocircuito. Está cargada. Si sigue bajada, la oficina entera va a arder contigo dentro."
+ },
+ {
+  "id": "fantasma_n7_2",
+  "caller": "fantasma_n7",
+  "text": "Ábrela. Ahora. Confía en mí... como siempre has confiado."
+ },
+ {
+  "id": "fantasma_n7_c0_0",
+  "caller": "fantasma_n7",
+  "text": "Gracias, oyente. Ya voy."
+ },
+ {
+  "id": "fantasma_n7_c1_0",
+  "caller": "fantasma_n7",
+  "text": "...Chico listo. La próxima vez imitaré mejor su voz."
+ },
+ {
+  "id": "fantasma_n7_c1_1",
+  "caller": "fantasma_n7",
+  "text": "(La interferencia devuelve algo de corriente al generador.)"
+ },
+ {
+  "id": "cinta_n8_0",
+  "caller": "cinta_n8",
+  "text": "[Aplausos. Una sintonía.] «¡Buenas noches, Kilohercio! Hoy, en directo, un experimento:»"
+ },
+ {
+  "id": "cinta_n8_1",
+  "caller": "cinta_n8",
+  "text": "«Vamos a sintonizar en antena una frecuencia que nadie ha escuchado nunca: 1610.»"
+ },
+ {
+  "id": "cinta_n8_2",
+  "caller": "cinta_n8",
+  "text": "[Silencio. Un zumbido grave.] «...¿Lo oyen? Está... está respondiendo.»"
+ },
+ {
+  "id": "cinta_n8_3",
+  "caller": "cinta_n8",
+  "text": "[Los aplausos se repiten. Cada vez más lentos. Cada vez más iguales.]"
+ },
+ {
+  "id": "cinta_n8_c0_0",
+  "caller": "cinta_n8",
+  "text": "«Público, no se vayan... no se vayan...» [La voz es del Locutor. Pero en 1981 el Locutor era un hombre.]"
+ },
+ {
+  "id": "r_n9_0",
+  "caller": "r_n9",
+  "text": "Mañana es viernes. La señal vuelve cada viernes 13 de noviembre... y mañana lo es."
+ },
+ {
+  "id": "r_n9_1",
+  "caller": "r_n9",
+  "text": "Cuando el transmisor se encienda solo, la Frecuencia Muerta va a intentar emitir a través de ti."
+ },
+ {
+  "id": "r_n9_2",
+  "caller": "r_n9",
+  "text": "Búscala en el dial y pulsa PURGAR. Invierte su fase. Una y otra vez, hasta las seis."
+ },
+ {
+  "id": "r_n9_c0_0",
+  "caller": "r_n9",
+  "text": "Entonces mañana el nuevo locutor serás tú. Como lo fui yo."
+ },
+ {
+  "id": "r_n9_c1_0",
+  "caller": "r_n9",
+  "text": "Buena suerte. Estaré en la sala de control. Lo que queda de mí."
+ },
+ {
+  "id": "w_locutor_estudio",
+  "caller": "whisper_locutor",
+  "text": "«...probando, probando... el estudio está tan vacío sin público...»"
+ },
+ {
+  "id": "w_locutor_control",
+  "caller": "whisper_locutor",
+  "text": "«...alguien ha tocado mis faders. Lo noto. Siempre lo noto...»"
+ },
+ {
+  "id": "w_locutor_pasillo_oeste",
+  "caller": "whisper_locutor",
+  "text": "«...pasos en el pasillo. Mis pasos. Voy a buscarte un micrófono...»"
+ },
+ {
+  "id": "w_locutor_esquina_oeste",
+  "caller": "whisper_locutor",
+  "text": "«...casi en antena. Tres, dos...»"
+ },
+ {
+  "id": "w_locutor_puerta_izq",
+  "caller": "whisper_locutor",
+  "text": "«...¿me oyes respirar al otro lado? Ábreme. Es la hora de tu entrevista.»"
+ },
+ {
+  "id": "w_locutor_default",
+  "caller": "whisper_locutor",
+  "text": "«...buenas noches, oyentes...»"
+ },
+ {
+  "id": "w_mascota_estudio",
+  "caller": "whisper_mascota",
+  "text": "«¡SINTONIZA LA DIVERSIÓN! ¡SINTONIZA LA DIVERSIÓN!»"
+ },
+ {
+  "id": "w_mascota_vestibulo",
+  "caller": "whisper_mascota",
+  "text": "«...¿jugamos al escondite? Tú no mires. Si miras no vale...»"
+ },
+ {
+  "id": "w_mascota_pasillo_este",
+  "caller": "whisper_mascota",
+  "text": "«...un, dos, tres, ¡kilohercio!... no estás mirando, ¿verdad?»"
+ },
+ {
+  "id": "w_mascota_esquina_este",
+  "caller": "whisper_mascota",
+  "text": "«...te veo la luz por debajo de la puerta...»"
+ },
+ {
+  "id": "w_mascota_puerta_der",
+  "caller": "whisper_mascota",
+  "text": "«...toc, toc. Soy yo. Ni se te ocurra encender la luz... no me gusta que me vean.»"
+ },
+ {
+  "id": "w_mascota_control",
+  "caller": "whisper_mascota",
+  "text": "«...¿quién ha tocado los botones? Je, je... yo no he sido...»"
+ },
+ {
+  "id": "w_mascota_pasillo_oeste",
+  "caller": "whisper_mascota",
+  "text": "«...un, dos, tres... ¡hoy vengo por el otro lado!...»"
+ },
+ {
+  "id": "w_mascota_esquina_oeste",
+  "caller": "whisper_mascota",
+  "text": "«...ya casi estoy... no enciendas la luz, ¿vale?...»"
+ },
+ {
+  "id": "w_mascota_puerta_izq",
+  "caller": "whisper_mascota",
+  "text": "«...toc, toc. Estoy aquí. Si me enciendes la luz, me enfado.»"
+ },
+ {
+  "id": "w_mascota_default",
+  "caller": "whisper_mascota",
+  "text": "«...je, je, je...»"
+ },
+ {
+  "id": "w_coro_archivo",
+  "caller": "whisper_coro",
+  "text": "«...mmmmmm... tres voces, una garganta... nadie nos mira...»"
+ },
+ {
+  "id": "w_coro_pasillo_oeste",
+  "caller": "whisper_coro",
+  "text": "«¡¡AAAAAAAAH!!»"
+ },
+ {
+  "id": "w_coro_puerta_izq",
+  "caller": "whisper_coro",
+  "text": "«...laaa, laaa... déjanos pasar... cantaremos solo para ti...»"
+ },
+ {
+  "id": "w_coro_generador",
+  "caller": "whisper_coro",
+  "text": "«...la máquina canta más alto que nosotras... la vamos a callar... y luego, a oscuras, cantaremos...»"
+ },
+ {
+  "id": "w_coro_default",
+  "caller": "whisper_coro",
+  "text": "«...mmmmmm...»"
+ },
+ {
+  "id": "i_after1_0_0",
+  "caller": "interlude:CONTESTADOR AUTOMÁTICO · 1 mensaje nuevo",
+  "text": "«Hola, eh... soy el del turno anterior. Te dejé una nota en la pared.»"
+ },
+ {
+  "id": "i_after1_0_1",
+  "caller": "interlude:CONTESTADOR AUTOMÁTICO · 1 mensaje nuevo",
+  "text": "«Lo de las puertas ya lo has visto: queman el fusible enseguida. Ciérralas solo cuando veas algo en la luz.»"
+ },
+ {
+  "id": "i_after1_0_2",
+  "caller": "interlude:CONTESTADOR AUTOMÁTICO · 1 mensaje nuevo",
+  "text": "«Esta noche puede que la radio... haga ruidos. Hay más de una voz en el dial. Gira la rueda y escucha, sin más.»"
+ },
+ {
+  "id": "i_after1_0_3",
+  "caller": "interlude:CONTESTADOR AUTOMÁTICO · 1 mensaje nuevo",
+  "text": "«Y si oyes a alguien susurrar desde un pasillo concreto... créetelo. Siempre dicen dónde están. Les encanta hablar.»"
+ },
+ {
+  "id": "i_after1_0_4",
+  "caller": "interlude:CONTESTADOR AUTOMÁTICO · 1 mensaje nuevo",
+  "text": "«...Bueno. Suerte.»"
+ },
+ {
+  "id": "i_after3_1_0",
+  "caller": "interlude:SEÑAL SIN IDENTIFICAR",
+  "text": "[aplausos]"
+ },
+ {
+  "id": "i_after3_1_1",
+  "caller": "interlude:SEÑAL SIN IDENTIFICAR",
+  "text": "[aplausos]"
+ },
+ {
+  "id": "i_after3_1_2",
+  "caller": "interlude:SEÑAL SIN IDENTIFICAR",
+  "text": "[aplausos idénticos, una y otra vez]"
+ },
+ {
+  "id": "i_after3_1_3",
+  "caller": "interlude:SEÑAL SIN IDENTIFICAR",
+  "text": "«...cuatro voces... nos falta una cuarta voz...»"
+ },
+ {
+  "id": "i_after4_0_0",
+  "caller": "interlude:RAÚL IBARRA · cinta encontrada en la taquilla",
+  "text": "«Si estás oyendo esto, mañana es viernes: la noche del directo. Todos los años lo repiten.»"
+ },
+ {
+  "id": "i_after4_0_1",
+  "caller": "interlude:RAÚL IBARRA · cinta encontrada en la taquilla",
+  "text": "«El Locutor pondrá la emisora en antena. Mirará si alguien le escucha. Si nadie le escucha... sale a buscar público.»"
+ },
+ {
+  "id": "i_after4_0_2",
+  "caller": "interlude:RAÚL IBARRA · cinta encontrada en la taquilla",
+  "text": "«Cuando se encienda el cartel ON AIR, mira la cámara del Estudio A. Allí pone en qué frecuencia emite. Sintonízala y no la sueltes.»"
+ },
+ {
+  "id": "i_after4_0_3",
+  "caller": "interlude:RAÚL IBARRA · cinta encontrada en la taquilla",
+  "text": "«Las otras cámaras no te servirán de nada mientras emita. Escucha los pasos.»"
+ },
+ {
+  "id": "i_after7_0_0",
+  "caller": "interlude:RAÚL IBARRA",
+  "text": "«Anoche alguien habló con mi voz. Lo oí desde aquí.»"
+ },
+ {
+  "id": "i_after7_0_1",
+  "caller": "interlude:RAÚL IBARRA",
+  "text": "«Lleva seis años aprendiendo a hablar como nosotros. Primero los aplausos, luego las palabras... y luego las personas.»"
+ },
+ {
+  "id": "i_after7_0_2",
+  "caller": "interlude:RAÚL IBARRA",
+  "text": "«Yo ya no salgo de la sala de control. No puedo. Creo que una parte de mí se quedó dentro de la señal en el 81.»"
+ },
+ {
+  "id": "i_after7_0_3",
+  "caller": "interlude:RAÚL IBARRA",
+  "text": "«Quedan tres noches. Mañana busca la cinta original. Está en el archivo. Escúchala entera.»"
+ },
+ {
+  "id": "i_after9_0_0",
+  "caller": "interlude:RAÚL IBARRA · última transmisión",
+  "text": "«Esta noche es viernes 13. La Frecuencia Muerta va a intentar emitirse a través de ti, igual que hizo con ellos.»"
+ },
+ {
+  "id": "i_after9_0_1",
+  "caller": "interlude:RAÚL IBARRA · última transmisión",
+  "text": "«Búscala en el dial. Se mueve, nunca se queda quieta. Cuando la tengas, PURGA: invierte su fase.»"
+ },
+ {
+  "id": "i_after9_0_2",
+  "caller": "interlude:RAÚL IBARRA · última transmisión",
+  "text": "«Va a corromper la emisora entera. Los paneles. Las cámaras. Tu cabeza. No dejes que llegue al cien.»"
+ },
+ {
+  "id": "i_after9_0_3",
+  "caller": "interlude:RAÚL IBARRA · última transmisión",
+  "text": "«Si llegas a las seis... apágala para siempre. Por los once. Por mí.»"
+ },
+ {
+  "id": "i_ending_good_0_0",
+  "caller": "interlude:TRANSMISOR AM 50 kW",
+  "text": "[La portadora tiembla.]"
+ },
+ {
+  "id": "i_ending_good_0_1",
+  "caller": "interlude:TRANSMISOR AM 50 kW",
+  "text": "[Los aplausos se detienen, uno a uno, como si once personas por fin pudieran irse a casa.]"
+ },
+ {
+  "id": "i_ending_good_0_2",
+  "caller": "interlude:TRANSMISOR AM 50 kW",
+  "text": "[Silencio.]"
+ },
+ {
+  "id": "i_ending_bad_0_0",
+  "caller": "interlude:TRANSMISOR AM 50 kW",
+  "text": "[A las seis, la portadora no se apaga.]"
+ },
+ {
+  "id": "i_ending_bad_0_1",
+  "caller": "interlude:TRANSMISOR AM 50 kW",
+  "text": "[Se vuelve más nítida. Más cercana. Está dentro de tu cabeza.]"
+ },
+ {
+  "id": "i_ending_bad_0_2",
+  "caller": "interlude:TRANSMISOR AM 50 kW",
+  "text": "«Bienvenido al programa.»"
+ },
+ {
+  "id": "code_intro",
+  "caller": "loquendo",
+  "text": "Código de audiencia."
+ },
+ {
+  "id": "code_repeat",
+  "caller": "loquendo",
+  "text": "Repito."
+ },
+ {
+  "id": "code_0",
+  "caller": "loquendo",
+  "text": "Cero."
+ },
+ {
+  "id": "code_1",
+  "caller": "loquendo",
+  "text": "Uno."
+ },
+ {
+  "id": "code_2",
+  "caller": "loquendo",
+  "text": "Dos."
+ },
+ {
+  "id": "code_3",
+  "caller": "loquendo",
+  "text": "Tres."
+ },
+ {
+  "id": "code_4",
+  "caller": "loquendo",
+  "text": "Cuatro."
+ },
+ {
+  "id": "code_5",
+  "caller": "loquendo",
+  "text": "Cinco."
+ },
+ {
+  "id": "code_6",
+  "caller": "loquendo",
+  "text": "Seis."
+ },
+ {
+  "id": "code_7",
+  "caller": "loquendo",
+  "text": "Siete."
+ },
+ {
+  "id": "code_8",
+  "caller": "loquendo",
+  "text": "Ocho."
+ },
+ {
+  "id": "code_9",
+  "caller": "loquendo",
+  "text": "Nueve."
+ },
+ {
+  "id": "menu_loc_0",
+  "caller": "menu_locutor",
+  "text": "Sigan en sintonía. Después de la pausa... volvemos con usted."
+ },
+ {
+  "id": "menu_loc_1",
+  "caller": "menu_locutor",
+  "text": "Este programa se emite en directo desde 1981. Y nunca, nunca ha terminado."
+ },
+ {
+  "id": "menu_loc_2",
+  "caller": "menu_locutor",
+  "text": "¿Cómodo en su asiento, oyente? La primera fila siempre queda libre... para usted."
+ },
+ {
+  "id": "menu_loc_3",
+  "caller": "menu_locutor",
+  "text": "La Estación Kilohercio: el sitio más feliz del mundo... después de cierta pizzería de Utah."
+ },
+ {
+  "id": "menu_kilo_0",
+  "caller": "menu_mascota",
+  "text": "¡Hola, hola! ¿Vienes a la fiesta? ¡Hay tarta... y sitio para ti!"
+ },
+ {
+  "id": "menu_kilo_1",
+  "caller": "menu_mascota",
+  "text": "Je, je... cuando apagues la pantalla, ¿podré ir a verte?"
+ },
+ {
+  "id": "menu_kilo_2",
+  "caller": "menu_mascota",
+  "text": "¡Un, dos, tres, sintoniza otra vez! ¡Que no se acabe nunca!"
+ },
+ {
+  "id": "menu_kilo_3",
+  "caller": "menu_mascota",
+  "text": "Shhh... el Locutor no sabe que te he guardado un globo."
+ },
+ {
+  "id": "menu_kilo_4",
+  "caller": "menu_mascota",
+  "text": "¿Por qué no pulsas Nueva partida? Te estoy esperando..."
+ },
+ {
+  "id": "menu_kilo_5",
+  "caller": "menu_mascota",
+  "text": "¿Conoces a Freddy? Es un oso como yo... pero con sombrero de copa. Je, je."
+ },
+ {
+  "id": "menu_coro_0",
+  "caller": "menu_coro",
+  "text": "Mmmm... el telón sube... y nadie aplaude."
+ },
+ {
+  "id": "menu_coro_1",
+  "caller": "menu_coro",
+  "text": "Una voz... dos voces... tres voces... ¿Y la tuya?"
+ },
+ {
+  "id": "menu_coro_2",
+  "caller": "menu_coro",
+  "text": "Quédate a escuchar. La última canción dura para siempre."
+ },
+ {
+  "id": "menu_coro_3",
+  "caller": "menu_coro",
+  "text": "Laaa... nos gusta que nos mires. Sigue mirando."
+ }
+]
