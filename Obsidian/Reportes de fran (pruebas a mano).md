@@ -18,6 +18,10 @@ Versión del juego que se está probando: **1.2** (build del 04-12-2026).
 
 | Fecha | Dónde | Qué pasa | Cómo repetirlo | Estado |
 |---|---|---|---|---|
+| 08-12 11:21 | [[Noche 7]] (transmisor) | El Locutor ataca demasiado rápido; las llamadas de R. y del falso R. deben sonar directamente tras 3 pitidos; la señal del Locutor cuesta de encontrar | Jugar la noche 7 | arreglado el 08-12 (ver [[Noche 7]]) |
+| 08-12 11:15 | [[Noche 6]] (sala de control) | No se puede echar a Kila porque no se la ve. **Cambio pedido:** que se asome por un rincón en la vista del PANEL | Jugar la noche 6 | arreglado el 08-12: Kila (su modelo) se asoma por el extremo del panel (ver [[Noche 6]]) |
+| 08-12 11:11 | Pantalla de muerte (los 4 personajes) | Los modelos siguen mal: el Locutor sale gris, sin color y con poca luz | Morir en cualquier noche (captura de fran) | arreglado el 08-12: retratos a color (ver [[Estado del proyecto]]) |
+| 05-12 17:22 | Pantalla de muerte (todos los personajes) | El texto y el modelo se ven mal (captura del Locutor en la oficina: los puntos no cuadran con su línea, la primera línea pisa el subrayado de «CÓMO DEFENDERTE», el modelo quemado en rojo, con el brazo roto y encima de los botones); lo mismo con el resto | Morir en cualquier noche | arreglado el 05-12 (ver [[Estado del proyecto]]) |
 | 04-12 16:19 | [[Noche 3]] (archivo) | Todo demasiado oscuro; la linterna casi no ilumina. **Cambio pedido:** quitar la linterna propia que trae la noche y dejar solo la que controla el jugador; añadir una única luz en la habitación que parpadee periódicamente, como si se fuera a fundir | Jugar la noche 3 | pendiente |
 | 04-12 16:23 | [[Noche 6]] (sala de control: vistas TERMINAL / CABINA / PANEL) | 1) Las vistas CABINA y TERMINAL le parecen inútiles. 2) La linterna no ilumina bien. 3) Todo muy oscuro, igual que en la noche 3. 4) En la noche solo aparece el Coro. **Cambio pedido:** en TODAS las noches salvo las 3 primeras, enfrentarse a los 3 animatrónicos | Jugar la noche 6 (capturas de fran a las 2 AM) | pendiente |
 | 04-12 16:30 | [[Noche 7]] (CAM 6 · sala del generador) | La cámara está mal orientada o bugeada: en la captura solo se ve una pared o esquina de cerca (probablemente por el mapa v3) | Jugar la noche 7 y abrir la CAM 6 (captura de fran) | pendiente |
@@ -63,3 +67,25 @@ Se implementa todo lo de la tabla. Hecho:
   - Brazo largo: péndulo al andar, tantea muros y suelo al escuchar, se lanza hacia los ruidos y da zarpazos al cazar, se apoya como un bastón al agacharse o girar.
   - Entorno de pruebas: escena `SotanoPrueba` (pasillos de 2 m, cruce, recodos, marco de puerta estrecho, salas, latas, cubo, cristales y una radio que suena sola). Botón temporal **PRUEBA: OYENTE** en el menú, debajo de PRUEBA: SÓTANO. Prueba automática `oyente` (`Sotano\OyentePruebaTest.cs`).
 - **No lo he jugado a mano.** Fran tenía 3 ventanas del juego abiertas desde las 17:55; no las he cerrado.- Repaso final (05-12, 01:00): la prueba del Oyente fallaba a ratos. Arreglado: el brazo largo se baja bajo dinteles y vigas, se dobla también por el codo en huecos estrechos (puertas), y los cables ya no se cuelan en mesas por arriba (chocan con cualquier superficie). La prueba de la caída manda al Oyente a la sala más lejana. Oyente 11/11 dos veces seguidas (0 cm dentro de muros); mandos, noches 1, 2, 5 y sótano en verde; noche 4, intro y menú en verde en la batería anterior.- Tirones (05-12, 01:40): el medidor da ahora, por cada tirón, el tiempo de CPU, del hilo de render y de GPU. Los de 30-60 ms son de **GPU** (20-34 ms en esos fotogramas; lo normal son 3-5) y caen en momentos concretos: la primera vez que se abre la radio, al empezar la cinta, al bajar el monitor. Probé seguir dibujando la oficina con el monitor subido y no apagar nunca el piloto de la radio: no mejoró, y lo deshice (copias en `herramientas\backup_mapa\*_antes_tirones_0512.cs.bak`). En `DFFpsLog` queda un diagnóstico apagado (`TrackLightsAndCams`) que apunta qué luces y cámaras se encienden en cada tirón. Batería completa: 24 de 24 pruebas en verde; medias de 119-190 fps; entre 2 y 15 fotogramas por prueba bajo 40 fps (los peores, de 50-64 ms; en la intro, uno de 164 ms al arrancar el vídeo).
+## Tirones con el Profiler (05-12, de 17:40 a 19:14) · PARADO por fran («PARA TODAS LAS PRUEBAS»)
+No lo he jugado a mano. Todas mis pruebas y compilaciones están paradas; no queda ningún proceso mío abierto.
+- **Herramientas nuevas** (no cambian el juego normal):
+  - `Editor\DFDevBuild.cs`: versión de desarrollo en `Build\WindowsDev`.
+  - `Game\DFGpuProbe.cs`: sonda que lee los marcadores del Profiler y el tiempo de GPU de cada paso de HDRP. Solo funciona en la versión de desarrollo y con `-dfgpuprobe`. Ojo: con tantos marcadores el juego cae a ~40 fps, así que solo sirve para orientarse.
+  - `herramientas\probe_tirones.ps1` y `herramientas\comparar_tirones.ps1`: compilan en `Build\WindowsProbe`, sin pisar `Build\Windows`, y dejan los resultados en `Pruebas_dev`.
+  - `herramientas\grabar_pso.ps1`.
+- **Descartado** (se midió, no quita los tirones):
+  - DLSS (`-dfnodlss`);
+  - las sombras guardadas (`-dfnoshadowcache`);
+  - calentar los PSO de DirectX 12 (`Render\DFPsoWarm.cs` + `GraphicsStateCollection`). Grabé 840 estados y no cambió nada; los archivos están en `_papelera_2026-12-02\pso_0512`. Sin ellos, DFPsoWarm no hace nada.
+  - Antes, también: dibujar siempre la oficina y no apagar el piloto de la radio.
+- **Lo que se sabe**:
+  - **Intro:** el tirón de 150-185 ms es el **arranque del 2.º vídeo** (`periodico_2.mp4` empieza a los 4,7 s; la GPU se para unos 175 ms).
+    - Escrito, pero **APAGADO y sin probar**: los vídeos se ponen en marcha antes, sin verse (`IntroDirector.Clip.Prime`, `PrimeVideos = false`).
+  - **Noches:** los tirones de 25-40 ms caen siempre en los mismos sitios: la primera vez que se abre la radio, cuando empieza la cinta (8,2 s) y al bajar el monitor.
+    - En esos fotogramas la GPU tarda 20-36 ms y el hilo de render, 4-7.
+    - La sonda vio creación de recursos en esos momentos (`Gfx.CreateTexture`, `Gfx.UploadTexture`, `CreateCommittedResource`).
+- **Siguiente sospechoso** (sin medir aún): la fuente dinámica de la interfaz (`LegacyRuntime.ttf`, IMGUI) rehace su textura cuando aparecen letras o tamaños nuevos, como en la cinta, la radio o los textos del monitor.
+  - `DFFpsLog` ya apunta «fuente rehecha» en cada tirón y cuántas veces pasa por escena.
+  - Si se confirma, el arreglo sería pedir todas las letras y tamaños al cargar (`Font.RequestCharactersInTexture`).
+- **Para seguir cuando fran lo diga:** compilar en `Build\WindowsProbe` y pasar `comparar_tirones.ps1 -Variantes base -Solo mandos,n1_controles,n5_onair,intro`.

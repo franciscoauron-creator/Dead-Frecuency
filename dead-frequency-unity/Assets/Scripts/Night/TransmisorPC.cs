@@ -1,8 +1,8 @@
 // Noche 7 · «La otra voz», en la sala del transmisor (04-12-2026, rediseño de fran; Obsidian «Noches/Noche 7.md»).
 // Lo usa AntenaNight en modo noche 7 (mismas amenazas que la noche 9: Kila en los armarios, el Coro en la puerta, el
 // Locutor con su frecuencia). Aquí va lo nuevo:
-// · R. llama por el WALKIE. Cada llamada (cada instrucción) llega en otra frecuencia por las interferencias: hay que
-//   buscarla con la barra SEÑAL y mantenerla mientras habla.
+// · R. llama por el WALKIE: tres pitidos y su voz suena directamente (08-12, fran: antes había que buscar su frecuencia
+//   y mantenerla; ya no). El walkie queda solo para el Locutor.
 // · Antes de seguir una instrucción se le hace una pregunta, elegida de una lista. El R. de verdad contesta seguro y
 //   bien; el falso R. duda o se equivoca (y jura que no existe ningún sótano). Se le sigue o se le cuelga.
 // · El ORDENADOR: carpetas, archivos con contraseña (R. dice dónde está la pista; la pista va cifrada y hay que
@@ -131,7 +131,7 @@ namespace DeadFrequency
         readonly bool[] fakeFor = new bool[3];
         readonly bool[] printed = new bool[3];
         readonly bool[] printedReal = new bool[3];
-        float nextCall = 12f, callT, tunedFor, lostFor, ringBeep;
+        float nextCall = 12f, ringBeep;
         int asked;
         readonly List<int> choices = new List<int>();
         string lastQ, lastA, instruction;
@@ -143,7 +143,6 @@ namespace DeadFrequency
         public int PrintedCount { get { int n = 0; foreach (bool b in printed) if (b) n++; return n; } }
         public string Instruction => instruction;
 
-        public float CallSignal => State == Call.Ringing || State == Call.Talking ? Mathf.Clamp01(1f - Mathf.Abs(walkie() - CallFreq) / 250f) : 0f;
         public bool CallActive => State == Call.Ringing || State == Call.Talking;
 
         float now;
@@ -156,34 +155,47 @@ namespace DeadFrequency
             switch (State)
             {
                 case Call.Waiting:
-                    if (now >= nextCall) Ring(fakeFor[Task]);
+                    if (now >= nextCall && HasWalkie) Ring(fakeFor[Task]);   // sin walkie (lo tiene Kila) no puede llamar
                     break;
                 case Call.Ringing:
-                    callT += dt;
+                    // 08-12 (fran): tres pitidos y la voz suena directamente, sin sintonizar nada.
                     ringBeep -= dt;
-                    if (ringBeep <= 0f) { ringBeep = 3f; sfx("sfx/incoming", 0.45f); }
-                    tunedFor = Mathf.Abs(walkie() - CallFreq) <= 10f ? tunedFor + dt : 0f;
-                    if (tunedFor >= 1f) Connect();
-                    else if (callT > 45f) { State = Call.Waiting; nextCall = now + 12f; say("(La llamada se pierde entre la estática.)", 3f); }
+                    if (ringBeep <= 0f)
+                    {
+                        if (Beeps >= 3) { Connect(); break; }
+                        Beeps++; ringBeep = BeepGap; sfx("sfx/incoming", 0.45f);
+                    }
                     break;
                 case Call.Talking:
-                    // hay que mantener su frecuencia mientras habla (±30): si no, se corta y vuelve a llamar en otra
-                    lostFor = Mathf.Abs(walkie() - CallFreq) > 30f ? lostFor + dt : 0f;
-                    if (lostFor > 2.5f) { State = Call.Waiting; nextCall = now + 8f; say("(Se pierde la señal. Volverá a llamar... en otra frecuencia.)", 3f); }
+                    if (!HasWalkie) { State = Call.Waiting; nextCall = now + 8f; say("(Kila se ha llevado el walkie. La llamada se corta.)", 3f); }
                     break;
             }
         }
 
         void Ring(bool fake)
         {
-            State = Call.Ringing; CallFake = fake; callT = 0f; tunedFor = 0f; ringBeep = 0f;
-            CallFreq = 700f + UnityEngine.Random.Range(0, 81) * 10f;
-            say("(El walkie pita: llamada entrante. Una voz entre interferencias: «¿Mikel? Soy... R.»)", 4f);
+            State = Call.Ringing; CallFake = fake; ringBeep = 0f; Beeps = 0;
+            CallFreq = 700f + UnityEngine.Random.Range(0, 81) * 10f;   // ya no hay que sintonizarla (08-12); se guarda para las pruebas
+        }
+
+        /// <summary>Pitidos que lleva la llamada entrante (a los 3, conecta).</summary>
+        public int Beeps { get; private set; }
+        bool HasWalkie => walkie() > 0f;
+        float beepGap = -1f;
+        /// <summary>Separación entre pitidos: lo que dura el pitido más un respiro (mínimo 1 s).</summary>
+        float BeepGap
+        {
+            get
+            {
+                if (beepGap < 0f) { var c = Night.Clip("sfx/incoming"); beepGap = Mathf.Max(1f, (c != null ? c.length : 0.6f) + 0.3f); }
+                return beepGap;
+            }
         }
 
         void Connect()
         {
-            State = Call.Talking; lostFor = 0f; asked = 0; lastQ = lastA = null;
+            State = Call.Talking; asked = 0; lastQ = lastA = null;
+            say("(Tras el tercer pitido, una voz entre interferencias: «¿Mikel? Soy... R.»)", 4f);
             choices.Clear();
             var pool = new List<int> { 0, 1, 2, 3, 4, 5 };
             for (int i = 0; i < 3; i++) { int k = UnityEngine.Random.Range(0, pool.Count); choices.Add(pool[k]); pool.RemoveAt(k); }
@@ -208,7 +220,7 @@ namespace DeadFrequency
             instructionFake = CallFake;
             if (CallFake) FakesFollowed++;
             State = Call.Waiting; nextCall = float.MaxValue;   // la siguiente llega cuando se imprima este expediente
-            say("R.: «Cambio de frecuencia. Te vuelvo a llamar en la siguiente.»", 3f);
+            say("R.: «Hazlo. Te vuelvo a llamar cuando lo tengas.»", 3f);
         }
 
         public void HangUp()
@@ -393,13 +405,12 @@ namespace DeadFrequency
         {
             Color ink = GuiKit.Ink, dim = GuiKit.Hex("#8f8a76"), red = GuiKit.Hex("#d24030");
             if (State == Call.Ringing && GuiKit.Blink(now, 2f))
-                GuiKit.Text("☎ LLAMADA ENTRANTE · busca su frecuencia en el walkie", GuiKit.Right - 30f, GuiKit.Bottom - 146f, 15, GuiKit.Hex("#e8c860"), 2, true);
+                GuiKit.Text("☎ LLAMADA ENTRANTE " + new string('·', Beeps), GuiKit.Right - 30f, GuiKit.Bottom - 146f, 15, GuiKit.Hex("#e8c860"), 2, true);
             if (State == Call.Talking)
             {
                 Rect p = PanelRect;
                 GuiKit.DialogBox(p);
-                GuiKit.Text("R.? EN LÍNEA · " + CallFreq.ToString("0") + " kHz", p.x + 14f, p.y + 28f, 15, ink, 0, true, false);
-                if (lostFor > 0f) GuiKit.Text("¡SE PIERDE LA SEÑAL!", p.x + 14f, p.y + 50f, 13, red, 0, true, false);
+                GuiKit.Text("R.? EN LÍNEA", p.x + 14f, p.y + 28f, 15, ink, 0, true, false);
                 if (asked == 0) GuiKit.Wrapped("Antes de seguir sus instrucciones, pregúntale algo que solo sepa el verdadero R.:", p.x + 14f, p.y + 76f, p.width - 28f, 14, dim);
                 else
                 {

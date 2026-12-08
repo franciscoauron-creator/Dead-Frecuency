@@ -1,5 +1,5 @@
 ---
-actualizado: 2026-12-02
+actualizado: 2026-12-08
 tags: [pruebas]
 ---
 # Pruebas
@@ -26,12 +26,13 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | n1_ataque | `-dfmode ataque` | ataque del Locutor y GAME OVER |
 | n1_victoria | `-dfmode victoria` | llegar a las 6 AM |
 | n2_noche | `-dfnight 2 -dfmode noche` | la noche 2 entera con el bot |
-| n3_archivo | `-dfarchivo` | las 4 vistas del archivo y los mandos de ratón |
+| n3_archivo | `-dfarchivo` | las 4 vistas del archivo, los mandos de ratón y la sintonía del Locutor (margen ±35 kHz, señal y pitido; 08-12) |
 | n4_noche | `-dfnight 4 -dfmode noche` | la noche 4 con el bot |
 | n5_onair | `-dfmode onair` | el directo de la noche 5 |
-| n6_control | `-dfcontrol` | noche 6 en 3D: vistas, tracking del terminal, el Coro y CALMAR |
+| n6_control | `-dfcontrol` | noche 6 en 3D: vistas, tracking del terminal, el Coro y CALMAR, el Locutor (walkie) y Kila asomada en el PANEL (que se vea, que la linterna la eche solo desde esa vista) |
 | n8_cabina | `-dfcabina` | noche 8 en 3D: reproducir, tensión, empalme, Kila en las butacas, el Coro (MEDIA 873) |
 | n9_antena | `-dfantena` | noche 9 en 3D: calibración de fases, el Coro (ALTA 1404), el Locutor a las 4 AM, Kila en la escalera |
+| n7_transmisor | `-dfn7` | noche 7 (transmisor): llamadas de R. y del falso R. tras 3 pitidos sin sintonizar, preguntas, ordenador, contraseñas, rompecabezas, impresión; el Coro (BAJA 612); el Locutor con más margen que en la 9 (frecuencia de 50 en 50, ±30 kHz, 14 s con la puerta abierta) (08-12) |
 | n7_impostor | `-dfmode impostor` | noche 7: osciloscopio (R. quieto, impostor tiembla), llamadas de la otra voz en 7, 8 y 9, «Tú no eres R.» |
 | n10_jefe | `-dfnight 10 -dfmode jefe10 -dfsincalibrar` | DEAD FREQUENCY: 25 % inicial, purgas, tramos 30/50/75 %, finales y GAME OVER |
 | n10_noche | `-dfnight 10 -dfmode noche` | la noche 10 entera con el bot purgando |
@@ -41,6 +42,9 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | sotano | `-dfsotano <carpeta>` | sótano con El Oyente: rig, patrulla, oído, investigar, escondites, memoria, conducto, esquinas; mide los fps al empezar (04-12) |
 | carga | `-dfcarga <carpeta>` | pantalla de carga VHS entrando al sótano, 3 capturas (04-12) |
 | menu | `-dfmenu <carpeta>` | menú 1.2: ruleta, giro, silueta, sin frases, versión (04-12) |
+| muerte | `-dfmuerte <carpeta>` | pantalla de muerte: 10 casos (Locutor, Kila, Coro, Oyente, sin energía, señal y los textos más largos), una captura por caso con los botones REINTENTAR/MENÚ encima; comprueba que texto, retrato y botones no se pisan, que nada se sale y que el retrato no está reescalado (05-12) |
+
+Para probar otro build sin tocar el de `Build\Windows` (p. ej. mientras fran juega): compilar con `-dfbuildout Build/WindowsX` (Unity en batch con `-executeMethod DeadFrequencyBuild.BuildWindows -dfbuildout Build/WindowsX`) y pasar `run_tests.ps1 -Exe <exe> -Root <carpeta de resultados>` (05-12).
 
 Las pruebas con carpeta propia (`<carpeta>`) no llevan `-dfshot`, porque arrancaría la noche en modo «reposo».
 

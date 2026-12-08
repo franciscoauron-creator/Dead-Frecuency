@@ -13,6 +13,9 @@
 // · 04-12: la puerta va en el hueco real de la sala; el Locutor se anuncia (pasos, golpes, voz) y el walkie tiene barra SEÑAL.
 // · 04-12: la NOCHE 7 («La otra voz») también va aquí (Mode7): mismas amenazas, sin calibración, y una tercera vista, el
 //   ORDENADOR, con las llamadas de R. por el walkie y los documentos (TransmisorPC). Al calmarlo, el Coro canta BAJA 612.
+// · 08-12 (fran, noche 7): el Locutor da más margen (llega más tarde, avisa 10 s antes, 40 s con la puerta cerrada y
+//   14 s abierta) y su frecuencia es más fácil de encontrar (redonda de 50 en 50, la barra SEÑAL la nota desde más lejos
+//   y basta con quedarse a ±30 kHz). La noche 9 no cambia.
 // Solo ratón. Va sobre la escena del paseo (Flow.IsWalkNight incluye la 7 y la 9).
 using System.Collections.Generic;
 using UnityEngine;
@@ -122,8 +125,15 @@ namespace DeadFrequency
         AudioSource hallSrc, staticSrc;
         float locStepsFrom = -1f, nextHallSfx;
         public int LocutorCues { get; private set; }
-        public float Signal => Mathf.Max(LocutorAtDoor && HasWalkie ? Mathf.Clamp01(1f - Mathf.Abs(Walkie - LocutorFreq) / 250f) : 0f, PC != null && HasWalkie ? PC.CallSignal : 0f);
-        bool AnySignal => LocutorAtDoor || (PC != null && PC.CallActive);
+        public float Signal => LocutorAtDoor && HasWalkie ? Mathf.Clamp01(1f - Mathf.Abs(Walkie - LocutorFreq) / SignalRange) : 0f;
+        bool AnySignal => LocutorAtDoor;
+        // Noche 7 (08-12): más margen y más fácil de sintonizar que en la 9.
+        float SignalRange => Mode7 ? 450f : 250f;    // desde cuánto lejos la barra SEÑAL nota su onda
+        float TuneTol => Mode7 ? 30f : 10f;          // cuánto puedes desviarte y que cuente
+        float LocWarn => Mode7 ? 10f : 6f;           // pasos en el pasillo antes de llegar
+        float LocClosedT => Mode7 ? 40f : LocClosed;
+        float LocOpenT => Mode7 ? 14f : LocOpen;
+        bool Tuned => HasWalkie && Mathf.Abs(Walkie - LocutorFreq) <= TuneTol;
         int calmUses;
         float lastCalm = -999f;
         bool sangAlta;
@@ -339,7 +349,7 @@ namespace DeadFrequency
                         phase = Phase.Static; phaseT = 0f; SetView(View.Transmisor);
                         coroNext = Time.time + Random.Range(45f, 60f) * TimerK;
                         kilaNext = Time.time + Random.Range(25f, 35f) * TimerK;
-                        locNext = Time.time + Random.Range(20f, 30f) * TimerK; staticSrc.Play();
+                        locNext = Time.time + (Mode7 ? Random.Range(45f, 60f) : Random.Range(20f, 30f) * TimerK); staticSrc.Play();
                     }
                     break;
                 case Phase.Static: UpdateStatic(); UpdateShots(); break;
@@ -443,11 +453,11 @@ namespace DeadFrequency
             if (CoroAtDoor && Time.time - coroSince > CoroWindow) Die("EL CORO TE HA ENCONTRADO");
 
             // El Locutor: se le echa con su frecuencia en el walkie.
-            // Aviso: 6 s antes, pasos por el pasillo que se acercan.
-            if (!LocutorAtDoor && Time.time >= locNext - 6f && Time.time < locNext && Time.time >= nextHallSfx)
+            // Aviso: 6 s antes (10 en la noche 7), pasos por el pasillo que se acercan.
+            if (!LocutorAtDoor && Time.time >= locNext - LocWarn && Time.time < locNext && Time.time >= nextHallSfx)
             {
                 if (locStepsFrom < 0f) { locStepsFrom = Time.time; LocutorCues++; Say("(Pasos en el pasillo. Lentos. Zapatos de suela dura.)", 3f); }
-                float k = Mathf.InverseLerp(locNext - 6f, locNext, Time.time);
+                float k = Mathf.InverseLerp(locNext - LocWarn, locNext, Time.time);
                 StationFind.PlayOneShot(hallSrc, Night.Clip("sfx/step_A_" + Random.Range(0, 3)), Mathf.Lerp(0.35f, 1f, k));
                 nextHallSfx = Time.time + 0.62f;
             }
@@ -464,10 +474,9 @@ namespace DeadFrequency
             staticSrc.pitch = LocutorAtDoor ? Mathf.Lerp(0.7f, 1.25f, sig) : 1f;
             if (LocutorAtDoor)
             {
-                bool tuned = HasWalkie && Mathf.Abs(Walkie - LocutorFreq) <= 10f;
-                locHeld = tuned ? locHeld + dt : 0f;
+                locHeld = Tuned ? locHeld + dt : 0f;
                 if (locHeld >= 1.5f) LocutorLeaves();
-                else if (Time.time - locSince > (DoorClosed ? LocClosed : LocOpen)) Die("EL LOCUTOR TE HA SACADO AL AIRE");
+                else if (Time.time - locSince > (DoorClosed ? LocClosedT : LocOpenT)) Die("EL LOCUTOR TE HA SACADO AL AIRE");
             }
 
             if (clock >= 6f * HourSecs && phase == Phase.Static) Win();
@@ -555,7 +564,7 @@ namespace DeadFrequency
         void LocutorArrives()
         {
             LocutorAtDoor = true; locSince = Time.time; locHeld = 0f; locStepsFrom = -1f;
-            LocutorFreq = 600f + Random.Range(0, 95) * 10f;
+            LocutorFreq = Mode7 ? 650f + Random.Range(0, 18) * 50f : 600f + Random.Range(0, 95) * 10f;   // noche 7: 650..1500, de 50 en 50
             StationFind.PlayOneShot(hallSrc, Night.Clip("voice/w_locutor_default"), 0.9f);
             nextHallSfx = Time.time + 3f; LocutorCues++;
             Vector3 p = doorPos - doorNormal * 0.55f;   // en el hueco, al otro lado del marco
@@ -569,7 +578,7 @@ namespace DeadFrequency
         {
             LocutorAtDoor = false;
             if (locutor != null) locutor.SetActive(false);
-            locNext = Time.time + Random.Range(25f, 40f) * (Hour >= 4f ? 0.7f : 1f) * TimerK;
+            locNext = Time.time + (Mode7 ? Random.Range(45f, 60f) * (Hour >= 4f ? 0.8f : 1f) : Random.Range(25f, 40f) * (Hour >= 4f ? 0.7f : 1f) * TimerK);
             Sfx("sfx/feedback", 0.5f);
             Say("(El walkie le devuelve su propia voz. «Qué mala acústica...» Se va.)", 3f);
         }
@@ -735,8 +744,9 @@ namespace DeadFrequency
                 var bar = new Rect(WalkieRect.x + 12f, WalkieRect.y + 36f, WalkieRect.width - 24f, 22f);
                 GuiKit.Fill(bar, new Color(0f, 0f, 0f, 0.6f));
                 float s = Signal;
-                GuiKit.Fill(new Rect(bar.x + 2f, bar.y + 2f, (bar.width - 4f) * s, bar.height - 4f), s > 0.94f ? green : Color.Lerp(red, GuiKit.Hex("#e8c860"), s));
-                GuiKit.Text(AnySignal ? (s > 0.94f ? "¡SU VOZ!" : LocutorAtDoor ? "SEÑAL" : "LLAMADA") : "SIN SEÑAL", bar.center.x, bar.center.y + 5f, 12, AnySignal ? Color.black : dim, 1, true, false);
+                bool onIt = LocutorAtDoor && Tuned;
+                GuiKit.Fill(new Rect(bar.x + 2f, bar.y + 2f, (bar.width - 4f) * s, bar.height - 4f), onIt ? green : Color.Lerp(red, GuiKit.Hex("#e8c860"), s));
+                GuiKit.Text(AnySignal ? (onIt ? "¡SU VOZ!" : "SEÑAL") : "SIN SEÑAL", bar.center.x, bar.center.y + 5f, 12, AnySignal ? Color.black : dim, 1, true, false);
                 if (LocutorAtDoor && locHeld > 0f) GuiKit.Fill(new Rect(bar.x, bar.yMax, bar.width * Mathf.Clamp01(locHeld / 1.5f), 3f), green);
                 GuiKit.MinimalButton(DialDown, "◀", 16, DialDown.Contains(GuiKit.Mouse) && Input.GetMouseButton(0));
                 GuiKit.MinimalButton(DialUp, "▶", 16, DialUp.Contains(GuiKit.Mouse) && Input.GetMouseButton(0));
@@ -798,6 +808,11 @@ namespace DeadFrequency
 
         /// <summary>Pruebas de la noche 7 (-dfn7 -dfshot): llamadas de R. (falso y verdadero), preguntas, ordenador, contraseñas,
         /// rompecabezas, impresión, documento falso, señal perdida, el Coro canta BAJA y victoria.</summary>
+        System.Collections.IEnumerator WaitCall()
+        {
+            for (float t0 = Time.time; PC.State == TransmisorPC.Call.Ringing && Time.time - t0 < 8f; ) yield return null;
+        }
+
         System.Collections.IEnumerator Checks7()
         {
             coroNext = kilaNext = locNext = Time.time + 999f;
@@ -805,15 +820,16 @@ namespace DeadFrequency
             Check("la puerta está en el hueco real de la sala", DoorwayFound);
             SetView(View.Ordenador);
             yield return new WaitForSeconds(1.2f);
-            // 1) Llamada FALSA: se busca con la barra, se le pregunta y se le cuelga.
+            // 1) Llamada FALSA: tres pitidos y suena sola (sin tocar el walkie); se le pregunta y se le cuelga.
+            Walkie = 1500f;
             PC.DebugRing(true); yield return null;
-            Check("llega una llamada de «R.» al walkie", PC.State == TransmisorPC.Call.Ringing);
-            Walkie = PC.CallFreq >= 1100f ? PC.CallFreq - 220f : PC.CallFreq + 220f; yield return null;
-            float s0 = Signal;
-            Walkie = PC.CallFreq + 60f; yield return null;
-            Check("la barra SEÑAL guía hasta la llamada (" + s0.ToString("0.00") + " → " + Signal.ToString("0.00") + ")", Signal > s0 + 0.3f);
-            Walkie = PC.CallFreq; yield return new WaitForSeconds(1.3f);
-            Check("con su frecuencia 1 s, la llamada conecta", PC.State == TransmisorPC.Call.Talking);
+            Check("llega una llamada de «R.» al walkie (pita)", PC.State == TransmisorPC.Call.Ringing && PC.Beeps == 1);
+            float tRing = Time.time;
+            while (PC.State == TransmisorPC.Call.Ringing && PC.Beeps < 3 && Time.time - tRing < 8f) yield return null;
+            Check("con 2 pitidos aún no habla", PC.State == TransmisorPC.Call.Ringing);
+            yield return WaitCall();
+            float tCall = Time.time - tRing;
+            Check("tras el 3.er pitido suena directamente, sin sintonizar (" + tCall.ToString("0.0") + " s)", PC.State == TransmisorPC.Call.Talking && PC.Beeps == 3 && tCall < 6f);
             Check("se elige la pregunta de una lista de 3", PC.DebugQuestions == 3);
             PC.Ask(0); yield return null;
             Check("el falso R. contesta (dudando): «" + PC.DebugLastAnswer + "»", !string.IsNullOrEmpty(PC.DebugLastAnswer));
@@ -823,7 +839,8 @@ namespace DeadFrequency
             PC.HangUp();
             Check("colgarle al falso R. cuenta como pillarle", PC.FakesCaught == 1 && PC.State == TransmisorPC.Call.Waiting);
             // 2) Llamada VERDADERA: se le sigue.
-            PC.DebugRing(false); Walkie = PC.CallFreq; yield return new WaitForSeconds(1.3f);
+            PC.DebugRing(false); yield return WaitCall();
+            Check("el R. verdadero también suena tras 3 pitidos", PC.State == TransmisorPC.Call.Talking);
             PC.Ask(1); PC.Follow();
             Check("el R. verdadero da la instrucción del expediente 1", PC.Instruction != null && !PC.DebugInstructionFake);
             // 3) Ordenador: pista cifrada, contraseña, rompecabezas e impresión.
@@ -844,7 +861,7 @@ namespace DeadFrequency
             PC.DebugClosePaper();
             Check("pasa al expediente 2", PC.Task == 1);
             // 4) Llamada falsa seguida: documento falso («no hay sótano»).
-            PC.DebugRing(true); Walkie = PC.CallFreq; yield return new WaitForSeconds(1.3f);
+            PC.DebugRing(true); yield return WaitCall();
             PC.Ask(0); PC.Follow();
             Check("seguir al falso R. da su instrucción falsa", PC.DebugInstructionFake && PC.Instruction.Contains("no existe"));
             PC.DebugOpen("MANTENIMIENTO/INFORME_OBRAS_1979.DOC");
@@ -857,11 +874,11 @@ namespace DeadFrequency
             PC.DebugPrint(); yield return new WaitForSeconds(2.8f);
             Check("se imprime el informe falso (cambia diálogos y el final)", PC.Printed(1) && !PC.PrintedReal(1));
             PC.DebugClosePaper();
-            // 5) Si se aparta el walkie de su frecuencia mientras habla, la llamada se pierde.
-            PC.DebugRing(false); Walkie = PC.CallFreq; yield return new WaitForSeconds(1.3f);
-            Walkie = PC.CallFreq >= 1100f ? PC.CallFreq - 150f : PC.CallFreq + 150f;
-            yield return new WaitForSeconds(3f);
-            Check("sin mantener su frecuencia, la llamada se pierde", PC.State == TransmisorPC.Call.Waiting);
+            // 5) Mover el walkie mientras habla ya no corta la llamada (solo sirve para el Locutor).
+            PC.DebugRing(false); yield return WaitCall();
+            for (float until = Time.time + 3f; Time.time < until; ) { Walkie = 600f + Mathf.PingPong(Time.time * 400f, 1000f); yield return null; }
+            Check("mover el walkie no corta la llamada de R.", PC.State == TransmisorPC.Call.Talking);
+            PC.HangUp();
             PC.DebugOpen("PERSONAL/R");
             yield return new WaitForSeconds(0.4f);
             Shot("n7_carpetas");
@@ -874,8 +891,19 @@ namespace DeadFrequency
             int cues0 = LocutorCues;
             locNext = Time.time + 2f; yield return new WaitForSeconds(2.4f);
             Check("el Locutor llega anunciándose (pasos)", LocutorAtDoor && LocutorCues > cues0);
+            Check("su frecuencia es redonda (de 50 en 50): " + LocutorFreq.ToString("0"), Mathf.Approximately(LocutorFreq % 50f, 0f));
+            Walkie = LocutorFreq >= 1100f ? LocutorFreq - 400f : LocutorFreq + 400f; yield return null;
+            Check("la barra SEÑAL ya la nota a 400 kHz (" + Signal.ToString("0.00") + ")", Signal > 0.05f);
+            Walkie = LocutorFreq + 25f; yield return new WaitForSeconds(1.8f);
+            Check("a 25 kHz de su onda ya cuenta: se va", !LocutorAtDoor);
+            // Más margen: con la puerta abierta aguanta más de 10 s (antes 8).
+            locNext = Time.time; yield return null; yield return null;
+            Walkie = LocutorFreq >= 1100f ? LocutorFreq - 300f : LocutorFreq + 300f;
+            float tLoc = Time.time;
+            while (LocutorAtDoor && phase == Phase.Static && Time.time - tLoc < 12f) yield return null;
+            Check("con la puerta abierta da más margen (vivo a los " + (Time.time - tLoc).ToString("0") + " s; muere a los " + LocOpenT.ToString("0") + ")", phase == Phase.Static && LocutorAtDoor);
             Walkie = LocutorFreq; yield return new WaitForSeconds(1.8f);
-            Check("con su frecuencia en el walkie, se va", !LocutorAtDoor);
+            Check("con la puerta cerrada aguanta " + LocClosedT.ToString("0") + " s y avisa " + LocWarn.ToString("0") + " s antes", LocClosedT >= 40f && LocWarn >= 10f && !LocutorAtDoor);
             clock = 6f * HourSecs; yield return null; yield return null;
             Check("6 AM: victoria", phase == Phase.Won);
             var sb = new System.Text.StringBuilder();
