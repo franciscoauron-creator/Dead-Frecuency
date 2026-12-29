@@ -8,3 +8,7 @@ Sonidos añadidos el 13-11-2026 (todos CC0, dominio público; la atribución es 
 pasos/tile_*.ogg, pasos/wood_*.ogg — «Footsteps on different surfaces» (OpenGameArt, publicado por congusbongus), CC-BY 3.0.
   Derivados de «footstep-concrete.wav» y «footstep-wood.wav» de swuing (freesound.org/people/swuing/sounds/38873 y 38876)
   y de «Squeaky footstep.wav» de ceberation (freesound.org/people/ceberation/sounds/235524). https://creativecommons.org/licenses/by/3.0/
+
+29-12-2026: los pasos tile_* y wood_* están modificados (limpiados, ecualizados y con cola) con herramientas/sonido/hacer_sonidos.py.
+Audio/voice/code_*.wav — voz sintetizada con Piper (es_ES sharvard, medium), entrenada con el corpus Sharvard de Aubanel, García Lecumberri
+  y Cooke (datashare.ed.ac.uk/handle/10283/574), CC BY 3.0. https://creativecommons.org/licenses/by/3.0/

@@ -595,7 +595,7 @@ namespace DeadFrequency.Sotano
                         if (!quiet) nodVel += (L.weak ? 1.6f : 1.1f) * (0.6f + speed01);   // la radio cabecea al cargar el peso
                         if (!quiet) tailYawVel += (L == legL ? 1f : -1f) * 40f * (0.5f + speed01);   // la cola recibe el golpe
                         OnFootstep?.Invoke(L.planted, vol);
-                        PlayStep(L.planted, vol);
+                        PlayStep(L.planted, vol, L == arm);
                         // cazando a la carrera, la pierna corta a veces falla del todo: se cae al suelo
                         if (!quiet && L.weak && fallT <= 0f && huntB > 0.6f && Velocity.magnitude > 1.2f && UnityEngine.Random.value < fallChance) Fall();
                         else if (!quiet && L.weak && Velocity.magnitude > 0.5f && UnityEngine.Random.value < stumbleChance) Stumble();
@@ -1013,11 +1013,11 @@ namespace DeadFrequency.Sotano
             }
         }
 
-        void PlayStep(Vector3 p, float vol)
+        void PlayStep(Vector3 p, float vol, bool knuckles = false)
         {
-            if (stepSrc == null || SotanoSfx.Step == null) return;
+            if (stepSrc == null) return;
             stepSrc.pitch = UnityEngine.Random.Range(0.85f, 1.1f) * (vol < 0.3f ? 1.25f : 1f);
-            stepSrc.PlayOneShot(SotanoSfx.Step, vol);
+            stepSrc.PlayOneShot(knuckles ? SotanoSfx.Knuckles : SotanoSfx.Step, vol);
         }
 
         /// <summary>Dónde está ahora la punta de una extremidad: arrastre, arco del paso (sube rápido, baja despacio) y

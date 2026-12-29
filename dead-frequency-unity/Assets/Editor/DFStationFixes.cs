@@ -24,10 +24,7 @@ public static class DFStationFixes
             if (T(n) != null) T(n).gameObject.SetActive(false);
         // El hueco del vestíbulo (2,0 x 2,8 m) se estrecha al de la puerta del aseo (1,3 x 2,2 m): relleno de pared
         // con papel, zócalo y moldura, y el marco del aseo pasa a la cara del vestíbulo.
-        foreach (var t in all.Where(t => t.name.StartsWith("dc16_") || t.name.StartsWith("dl16_"))) t.gameObject.SetActive(false);
-        foreach (var t in all.Where(t => t.name.StartsWith("dc17_0"))) t.position += Vector3.back * 0.04f;
-        foreach (var t in all.Where(t => t.name.StartsWith("dl17_"))) t.position += Vector3.back * 0.05f;
-        AseoInfill(M);
+        // (29-12: el relleno, los marcos, el espejo y el resto de los arreglos de aseos, control y vestíbulo, en DFSalas)
         // El espejo: cristal transparente (no se veía) y un "trozo roto" que parecía un rombo flotando.
         var mirror = T("as_mirror");
         if (mirror != null && M("of_cromo") != null) mirror.GetComponent<Renderer>().sharedMaterial = M("of_cromo");
@@ -45,6 +42,7 @@ public static class DFStationFixes
         CinemaDoor(all, M);
         if (walk) { StudioTape(all, "v2_cinta_estudio", "CintaEstudio", false); StudioTape(all, "v2_cinta_entrada", "CintaEntrada", true); }
         DFGeneratorRoom.Build(station, walk);   // sala del generador nueva (concepto A), antes de ensuciar y hornear
+        DFSalas.Arreglar(station);
         if (walk) Abandon(station);
     }
 
@@ -185,36 +183,6 @@ public static class DFStationFixes
         UnityEditor.Rendering.HighDefinition.HDShaderUtils.ResetMaterialKeywords(m);
         EditorUtility.SetDirty(m);
         return m;
-    }
-
-    /// <summary>Relleno entre el hueco grande del vestíbulo y la puerta del aseo (pared z 16,40–16,50, cara al vestíbulo
-    /// en +z). UV en metros de mundo como las paredes de Blender (uvize), para que el papel siga el de la pared.</summary>
-    static void AseoInfill(System.Func<string, Material> M)
-    {
-        const float z0 = 16.40f, z1 = 16.50f, hx0 = -17.96f, hx1 = -16.04f, dx0 = -17.655f, dx1 = -16.355f, top = 2.81f, door = 2.2f;
-        var root = new GameObject("RellenoPuertaAseo").transform;
-        var rects = new[] { (hx0, dx0, 0f, top), (dx1, hx1, 0f, top), (dx0, dx1, door, top) };
-        var wall = new List<CombineInstance>(); var wood = new List<CombineInstance>();
-        foreach (var (x0, x1, y0, y1) in rects)
-        {
-            wall.Add(BoxCI(new Vector3(x0, y0, z0), new Vector3(x1, y1, z1)));
-            // Zócalo de madera (hasta 1,3 m) y moldura a 1,32 m, como el resto de la pared.
-            if (y0 < 1.3f) wood.Add(BoxCI(new Vector3(x0, y0, z1), new Vector3(x1, 1.3f, z1 + 0.03f)));
-            if (y0 < 1.28f) wood.Add(BoxCI(new Vector3(x0, 1.28f, z1), new Vector3(x1, 1.36f, z1 + 0.035f)));
-        }
-        foreach (var (list, mat) in new[] { (wall, M("pe_papel_rayas")), (wood, M("pe_madera")) })
-        {
-            if (mat == null || list.Count == 0) continue;
-            var mesh = new Mesh { name = "RellenoAseo_" + mat.name };
-            mesh.CombineMeshes(list.ToArray(), true, true);
-            var go = new GameObject("RellenoAseo_" + mat.name);
-            go.transform.SetParent(root, false);
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var r = go.AddComponent<MeshRenderer>();
-            r.sharedMaterial = mat;
-            r.lightProbeUsage = LightProbeUsage.BlendProbes;
-            go.AddComponent<MeshCollider>().sharedMesh = mesh;
-        }
     }
 
     /// <summary>Caja entre dos esquinas con UV de caja en metros de mundo.</summary>

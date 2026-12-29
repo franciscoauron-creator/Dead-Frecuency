@@ -142,7 +142,7 @@ public static class DFGeneratorRoom
         Debug.Log("[DF] Sala del generador nueva: " + root.childCount + " piezas");
     }
 
-    static void Slab(Transform root, string name, Material m, Vector3 a, Vector3 b)
+    internal static void Slab(Transform root, string name, Material m, Vector3 a, Vector3 b)
     {
         var mesh = new Mesh { name = name };
         mesh.CombineMeshes(new[] { DFStationFixes.BoxCI(a, b) }, true, true);
@@ -156,7 +156,7 @@ public static class DFGeneratorRoom
         go.AddComponent<MeshCollider>().sharedMesh = mesh;
     }
 
-    static Bounds Bounds(Transform t)
+    internal static Bounds Bounds(Transform t)
     {
         var rs = t.GetComponentsInChildren<Renderer>();
         var b = rs[0].bounds;
@@ -166,7 +166,7 @@ public static class DFGeneratorRoom
 
     /// <summary>Coloca un modelo de Poly Haven: apoyado en el suelo a la altura dada (floor), pegado al techo (ceiling) o
     /// centrado en el punto; con una caja de colisión de su tamaño.</summary>
-    static Transform Put(Transform root, string id, Vector3 at, float yaw, bool floor = true, bool collider = true, bool ceiling = false)
+    internal static Transform Put(Transform root, string id, Vector3 at, float yaw, bool floor = true, bool collider = true, bool ceiling = false)
     {
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{DFPolyHaven.Root}/{id}/{id}_2k.fbx");
         if (prefab == null) { Debug.LogWarning("[DF] Falta el modelo " + id); return null; }
@@ -193,7 +193,7 @@ public static class DFGeneratorRoom
         return t;
     }
 
-    static void Pipe(Transform root, Material m, Vector3 a, Vector3 b, float radius)
+    internal static void Pipe(Transform root, Material m, Vector3 a, Vector3 b, float radius)
     {
         var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         go.name = "Gen_tubo";

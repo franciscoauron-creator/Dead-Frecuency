@@ -1,4 +1,4 @@
-﻿# Licencias de los recursos de terceros · Dead Frequency (Unity)
+# Licencias de los recursos de terceros · Dead Frequency (Unity)
 
 Revisión del 03-12-2026, hecha sobre `dead-frequency-unity\Assets` (solo lo que entra en la build: `Resources`, `Models`, `Characters`, `Station`, `Art`). La carpeta `Assets\AudioSinUso` no entra en el juego.
 
@@ -11,13 +11,15 @@ Revisión del 03-12-2026, hecha sobre `dead-frequency-unity\Assets` (solo lo que
 | Modelos y texturas de props | Poly Haven (`Assets\Models\PolyHaven\*` y texturas `*_diff/_nor_gl/_rough_1k/2k`) | CC0 | No (opcional) | Ninguno |
 | Texturas de materiales | Poly Haven / ambientCG (las únicas descargas autorizadas) | CC0 | No (opcional) | Ninguno |
 | Walkie y cintas | Poly by Google vía Poly Pizza (`Resources\Props\ATRIBUCIONES.txt`) | **CC BY 3.0** | **Sí** | Bajo: basta con citarlos |
-| Pasos (`sfx\pasos\tile_*`, `wood_*`) | «Footsteps on different surfaces» (OpenGameArt, congusbongus) a partir de sonidos de freesound (swuing, ceberation) | **CC BY 3.0** | **Sí** | Bajo: basta con citarlos |
+| Pasos (`sfx\pasos\tile_*`, `wood_*`; retocados el 29-12-2026) | «Footsteps on different surfaces» (OpenGameArt, congusbongus) a partir de sonidos de freesound (swuing, ceberation) | **CC BY 3.0** | **Sí** | Bajo: basta con citarlos |
 | Golpes metálicos, puñetazos (`sfx\metal_*`, `punch_*`) | OpenGameArt: blacklodgegames, Brian MacIntosh, qubodup | CC0 | No (opcional) | Ninguno |
 | Resto de efectos (clics, interruptores, impactos…) | Kenney: «Impact Sounds», «RPG Audio», «Interface Sounds» (según `dead-frequency-web\CREDITOS.txt`) | CC0 | No (opcional) | Ninguno |
 | `sfx\body_thud.wav` y ruidos sintetizados | Generados por script | Propios | No | Ninguno |
 | Música del menú «Menu Arpeggio» y canción oculta «Colores Plasmados» | Del autor del juego | Propias | No | Ninguno |
+| Sonidos rehechos el 29-12-2026 (`loop\static`, `ambience`, `buzz`, `sfx\glitch_*` y `Audio\sotano\*`) | Síntesis propia: `herramientas\sonido\hacer_sonidos.py` | Propios | No | Ninguno |
+| Textura de desgaste (`Textures\Desgaste`) | Generada por script | Propia | No | Ninguno |
 | Voces de los personajes | ElevenLabs, **plan de pago** (confirmado por fran el 03-12-2026); la voz de R. procesada después con `herramientas\voz_radio.py` | Uso comercial permitido; atribución no obligatoria | No | Ninguno (conservar recibos) |
-| Voces del código de audiencia | Voces de Windows (OneCore: Pablo, Helena, Laura) con `dead-frequency-web\audio\tts.ps1` | Licencia de Windows; Microsoft no da permiso claro para repartir el audio | **Revisar** | **Medio** |
+| Voces del código de audiencia (`voice\code_*`, rehechas el 29-12-2026) | Piper, voz es_ES sharvard ([ficha](https://huggingface.co/rhasspy/piper-voices/tree/main/es/es_ES/sharvard/medium)) con `herramientas\voces` | CC BY 3.0 | Sí: citada en los créditos y en `ATRIBUCIONES.txt` | Bajo |
 | Animatrónicos (`Characters\coro*.fbx`, `locutor.fbx`, `mascota.fbx`) | Generados con Meshy (IA), **plan de pago** (confirmado por fran el 03-12-2026), y riggeados por nosotros | Uso comercial permitido; atribución no obligatoria | No | Ninguno (conservar recibos) |
 | Retrato pixel art de Mikel, viñetas, logo e icono, El Oyente | Hechos para el proyecto (los que salieron de una IA de imagen: revisar sus condiciones) | Propios | No | Bajo |
 | Mapa de la estación, oficina, brazos y piernas de Mikel | Modelados en Blender por nosotros | Propios | No | Ninguno |
@@ -28,7 +30,7 @@ Revisión del 03-12-2026, hecha sobre `dead-frequency-unity\Assets` (solo lo que
    - «Walkie talkie», «Cassete Tape» y «Cassette» de Poly by Google (poly.pizza), CC BY 3.0.
    - «Footsteps on different surfaces» (OpenGameArt, congusbongus), con sonidos de swuing y ceberation (freesound.org), CC BY 3.0.
    - Agradecimiento opcional a Poly Haven, ambientCG, Kenney y OpenGameArt (CC0).
-2. **Voces de Windows** (04-12-2026: se intentó una voz sintetizada propia, pero no se entiende bastante; lista de frases para regrabar con ElevenLabs en `D:\Juego de cloud\voces_codigo_audiencia_regrabar.md`) (código de audiencia): lo más seguro es volver a generarlas con ElevenLabs o grabarlas.
+2. **Voces de Windows** (código de audiencia): resuelto el 29-12-2026, sustituidas por Piper. fran no quiere usar ElevenLabs para voces nuevas.
 3. **Imágenes hechas con IA** (si alguna): comprobar las condiciones de la herramienta usada.
 4. No poner nombres de marcas reales en el juego ni en la tienda.
 

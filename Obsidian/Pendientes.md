@@ -1,5 +1,5 @@
 ---
-actualizado: 2026-12-03
+actualizado: 2026-12-29
 tags: [pendientes]
 ---
 # Pendientes
@@ -7,6 +7,12 @@ tags: [pendientes]
 Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 
 ## En curso
+- [ ] **Tanda del 29-12 (ajuste de todo el juego)**: con pruebas automáticas, **sin jugar a mano**
+  - [x] probador automático, marcha de El Oyente, linterna, desgaste y sonidos (detalles en [[Estado del proyecto]])
+  - [x] aseos, sala de control y vestíbulo arreglados (fran dijo que sí el 29-12)
+  - [x] números del código de la noche 5 con Piper; **no usar ElevenLabs**
+  - [ ] resto de voces: con los diálogos nuevos (hilo «Rehacer la historia y los diálogos»)
+  - [ ] escuchar los sonidos nuevos y jugar a mano
 - [ ] **Tanda del 04-12 (versión 1.2)**: todo con pruebas automáticas, **sin jugar a mano**
   - [x] intro (periódico + historieta + puerta): prueba `intro` PASS 3/3, hoja en `Pruebas_integracion\intro\intro_contactos.png`
   - [x] créditos (menú y final): prueba `creditos` PASS

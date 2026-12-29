@@ -1,5 +1,5 @@
 ---
-actualizado: 2026-12-08
+actualizado: 2026-12-29
 tags: [pruebas]
 ---
 # Pruebas
@@ -47,6 +47,22 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 Para probar otro build sin tocar el de `Build\Windows` (p. ej. mientras fran juega): compilar con `-dfbuildout Build/WindowsX` (Unity en batch con `-executeMethod DeadFrequencyBuild.BuildWindows -dfbuildout Build/WindowsX`) y pasar `run_tests.ps1 -Exe <exe> -Root <carpeta de resultados>` (05-12).
 
 Las pruebas con carpeta propia (`<carpeta>`) no llevan `-dfshot`, porque arrancaría la noche en modo «reposo».
+
+## Probador automático (29-12)
+Juega solo, con un ratón virtual, y anota lo que encuentra. No toca la partida guardada.
+```powershell
+& 'D:\Juego de cloud\herramientas\probador.ps1' -Plan mapa,sotano,noche3 -Paralelo 2
+```
+- Planes: `mapa` (recorre toda la emisora y fotografía cada sala), `sotano`, `sotano_vivo` (con El Oyente suelto), `noche3`, `noche6`, `noche7`, `noche8`, `noche9` y `marcha` (mide cómo anda El Oyente).
+- Busca: sitios donde te atascas, caídas, cámara dentro de objetos, cosas que se atraviesan, agujeros, materiales rotos, tirones y salas a oscuras.
+- Resultados en `dead-frequency-unity\Pruebas_probador\<plan>`: `estado.txt`, `hallazgos.txt`, `brillo.txt` y fotos (`sala_*` como se ve jugando, `luz_*` con luz de obra).
+- Código: `Assets\Scripts\Game\Probador*.cs` y `DFInput.cs`.
+
+## Compilación rápida (29-12)
+`herramientas\compilar_rapido.ps1` compila solo los scripts en segundos y los mete en una copia del juego (`Build\WindowsRapido`). No vale si cambian escenas, materiales, shaders o sonidos.
+
+## Varias pruebas a la vez (29-12)
+`run_tests.ps1 -Paralelo 3` (por defecto) lanza tres juegos a la vez, repite a solas lo que falle y restaura la partida, la libreta y los ajustes al acabar. Con más de cuatro juegos abiertos la gráfica se queda sin memoria. En las pruebas el juego ya no se pone en PAUSA al perder el foco: era lo que dejaba colgadas `n6_control` y `sotano`.
 
 ## Probar a mano
 Para jugar un minijuego concreto sin pasar por la noche entera: `Probar minijuegos.lnk` (ver [[Probar minijuegos]]).

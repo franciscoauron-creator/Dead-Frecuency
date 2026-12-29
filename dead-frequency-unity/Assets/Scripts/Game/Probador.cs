@@ -317,7 +317,8 @@ namespace DeadFrequency
                 Vector3 to = StationFind.Flat(PosOf(path[aim]) - me);
                 float err = Vector3.SignedAngle(StationFind.Flat(walker.transform.forward), to, Vector3.up);
                 Look(Mathf.Clamp(err * 7f, -300f, 300f), 0f);
-                bool low = grid.TryGetValue(path[i], out var s0) && s0.low || grid[path[aim]].low;
+                bool low = false;   // agacharse un poco antes de la boca y levantarse un poco después
+                for (int j = Mathf.Max(0, i - 4); j <= Mathf.Min(path.Count - 1, Mathf.Max(aim, i + 4)); j++) if (grid.TryGetValue(path[j], out var s0) && s0.low) { low = true; break; }
                 Input.VKey(KeyCode.C, low);
                 Input.VKey(KeyCode.LeftShift, run && !low && Mathf.Abs(err) < 40f);
                 Steer(Mathf.Abs(err) < 50f ? 1f : 0.15f, 0f);

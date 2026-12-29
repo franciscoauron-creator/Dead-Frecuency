@@ -74,3 +74,6 @@ Desktop.ini
 .env.*
 *.pem
 *.key
+
+# Piper (voz local): se reinstala con lo que dice herramientas/voces/LEEME.md
+herramientas/piper/
