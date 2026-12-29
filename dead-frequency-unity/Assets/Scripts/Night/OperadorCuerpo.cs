@@ -96,9 +96,9 @@ namespace DeadFrequency
             }
             if (piloto == null) Debug.LogError("[Operador] falta el material del piloto");
             var l = new GameObject("piloto_luz"); l.transform.SetParent(F("piloto"), false);
-            luz = DFLight.Add(l, LightType.Point, 0.25f); luz.color = new Color(1f, 0.06f, 0.03f); luz.range = 1.6f; luz.shadows = LightShadows.None; luzBase = luz.intensity;
+            luz = DFLight.Add(l, LightType.Point, 1.6f); luz.color = new Color(1f, 0.06f, 0.03f); luz.range = 2.2f; luz.shadows = LightShadows.None; luzBase = luz.intensity;
             var f = new GameObject("operador_luz"); f.transform.SetParent(transform, false);
-            halo = DFLight.Add(f, LightType.Point, Halo); halo.color = new Color(1f, 0.86f, 0.68f); halo.range = 3.4f; halo.shadows = LightShadows.None; halo.enabled = false;
+            halo = DFLight.Add(f, LightType.Point, Halo * 1.35f); halo.color = new Color(1f, 0.86f, 0.68f); halo.range = 3.4f; halo.shadows = LightShadows.None; halo.enabled = false;
         }
 
         static float Rumbo(Vector3 d, float def) { d.y = 0f; return d.sqrMagnitude < 1e-4f ? def : Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
@@ -290,7 +290,7 @@ namespace DeadFrequency
             float b = 0.35f;
             if (mira && parpadea) { parpadeoT += dt; parpadeoF += Mathf.Lerp(1.5f, 7f, parpadeoT / Operador.MiraTime) * dt; b = Mathf.Repeat(parpadeoF, 1f) < 0.5f ? 1f : 0.02f; }
             brillo = b;
-            if (piloto != null) piloto.SetColor("_EmissiveColor", new Color(1f, 0.03f, 0.015f) * DFLight.EmissionNits(6f * b));
+            if (piloto != null) piloto.SetColor("_EmissiveColor", new Color(1f, 0.03f, 0.015f) * DFLight.EmissionNits(40f * b));
             luz.intensity = luzBase * b;
         }
         float alzaK, cede;
