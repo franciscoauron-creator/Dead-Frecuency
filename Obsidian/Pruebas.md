@@ -40,7 +40,7 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | historieta | `-dfhistorieta <carpeta>` | todas las viñetas de la historieta, una captura por viñeta (04-12) |
 | interludios | `-dfinterludios <carpeta>` | escenas entre noches de la historia nueva (29-12) |
 | pausa | `-dfpausa <carpeta>` | camino del archivo (noche 3): pausar y volver 4 veces, y el juego a 3 imágenes por segundo; la cámara no se va al infinito ni la pantalla se queda en negro (29-12) |
-| intro | `-dfintro <carpeta>` | periódico, historieta y vídeo de la puerta (04-12) |
+| intro | `-dfintro <carpeta>` | película completa: 11 planos, 2 paradas con clic, 7 voces y 13 sonidos (29-12). Con `-dfintrofalla`, el camino sin vídeo |
 | sotano | `-dfsotano <carpeta>` | sótano con El Oyente: rig, patrulla, oído, investigar, escondites, memoria, conducto, esquinas; mide los fps al empezar (04-12) |
 | carga | `-dfcarga <carpeta>` | pantalla de carga VHS entrando al sótano, 3 capturas (04-12) |
 | menu | `-dfmenu <carpeta>` | menú 1.2: ruleta, giro, silueta, sin frases, versión (04-12) |
