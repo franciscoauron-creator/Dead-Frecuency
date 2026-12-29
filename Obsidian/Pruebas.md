@@ -74,6 +74,9 @@ Juega solo, con un ratón virtual, y anota lo que encuentra. No toca la partida 
 - `n5_directo`: la noche 5 en 3D (Kila por las butacas y el Coro en sus puertas).
 - `run_tests.ps1 -Extra '-dfmarcha','{d}\marcha'` apunta cada recorrido de los enemigos, dice si empieza a la vista y saca fotos.
 
+## Parpadeo de texturas (29-12, 21:00)
+En el Archivo (cámara 2), el canto del tabique junto al telón parpadeaba: pared y zócalo verde en el mismo plano. El zócalo se adelanta 4 mm (`DFSalas.TabiqueTelon`). Dos métodos de editor: `DFParpadeo.Archivo` lista las caras que se pisan en la sala (`Capturas\parpadeo_*.txt`) y `DFParpadeo.Vista` fotografía la sala con micromovimientos y marca lo que cambia (`Pruebas_probador\parpadeo`). No queda otra pareja visible en esa sala. Medido en el editor; sin jugar a mano. Pendiente de batería e instalación: compilación en `Build\WindowsTelon`.
+
 ## Llegada andando y BAJAR MONITOR (29-12, noche)
 Dos planes nuevos del probador: `monitor` (abre y cierra las cámaras con clics de verdad; antes del arreglo, 0 de 6, y ahora 6 de 6) y `llegada` (del vestíbulo a la oficina andando; 4 de 4). La prueba `mandos` no veía el fallo del botón porque llamaba a su función sin pasar por el clic. Batería completa en `Build\WindowsRapido`: todo en verde menos `intro`, porque esa compilación no lleva la película. Sin jugar a mano. El plan `intro` juega la partida nueva entera (película con sus clics, vestíbulo, oficina y noche 1): 6 de 6, también con la pantalla de carga de verdad (`-dfconcarga`). Instalado en `Build\Windows` el 29-12 por la noche (solo la DLL).
 Para compilar sin los cambios a medias de otro hilo: `compilar_rapido.ps1 -Fuente <copia de Assets\Scripts>`.
