@@ -1,3 +1,4 @@
+from mathutils import Quaternion
 # Planos de fuera (lo ejecuta intro_fachada.py). Siguen al segundo 65 de la cocina.
 import math as mt
 OUT, QUE, PCT = a[2], a[3], int(a[4]) if len(a) > 4 else 100; PAP = r'D:\Juego de cloud\dead-frequency-unity\Arte\nuevo\intro'; PROPS = r'D:\Juego de cloud\dead-frequency-unity\Assets\Resources\Props'
@@ -64,7 +65,7 @@ llave = llave_vieja(material('x_niquel', (.62, .52, .34), .42, .75, grime=.15, a
 K = V(lx + .028, vy + .075, 1.05); LL = .072      # boca del bombín y largo de la llave; la mano y la llave se mueven como una sola pieza
 R0L = Matrix(((-1, 0, 0), (0, 0, -1), (0, -1, 0)))    # la llave apunta a la puerta, la palma abajo y el pulgar a la izquierda
 for t, d, lado, g in ((0, .17, .05, -8), (1.35, .012, .0, 0), (1.7, .010, 0, 0), (2.35, -.030, 0, 0), (2.6, -.030, 0, 0), (3.7, -.030, 0, 56), (5, -.030, 0, 56)):
-    f = fr('I', t); clave(llave, 'location', f, K + V(d + LL, lado, -.35 * lado)); llave.rotation_mode = 'QUATERNION'; clave(llave, 'rotation_quaternion', f, (Matrix.Rotation(radians(-g), 3, 'X') @ R0L).to_quaternion())
+    f = fr('I', t); clave(llave, 'location', f, K + V(d + LL, lado, -.35 * lado)); llave.rotation_mode = 'QUATERNION'; q_ = (Matrix.Rotation(radians(-g), 3, 'X') @ R0L).to_quaternion(); q0_ = llave.get('_q'); q_ = -q_ if q0_ is not None and q_.dot(Quaternion(q0_)) < 0 else q_; llave['_q'] = list(q_); clave(llave, 'rotation_quaternion', f, q_)      # mismo signo que la clave anterior: si no, la mano da una vuelta entera en un fotograma
 visible(hijos(llave), 'I')
 # cámaras
 def paso(t, amp=.009): return V(0, .006 * mt.sin(t * 5.4), amp * abs(mt.sin(t * 5.4)))
