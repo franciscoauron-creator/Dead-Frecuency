@@ -21,6 +21,8 @@ class MadreMeshy(Madre):
         try: bpy.context.view_layer.objects.active = o; bpy.ops.mesh.customdata_custom_splitnormals_clear()
         except RuntimeError: pass
         me.shade_smooth(); [bpy.data.objects.remove(x, do_unlink=True) for x in nuevos if x is not o]; o.name = 'madre_meshy'
+        for x in me.materials[0].node_tree.nodes:       # 4096 llenaba la memoria de vídeo
+            if x.type == 'TEX_IMAGE' and x.image and x.image.size[0] > 2048: x.image.scale(2048, 2048)
         s.P = P; s.J = {'hip': P['Hips'], 's2': P['Spine02'], 'sp': P['Spine01'], 'ch': P['Spine'], 'nk': P['neck'], 'hd': P['Head']}
         s.r = empty('MADRE', (0, 0, 0)); ad = bpy.data.armatures.new('madre_arm'); s.arm = link(bpy.data.objects.new('madre_arm', ad)); bpy.context.view_layer.objects.active = s.arm; bpy.ops.object.mode_set(mode='EDIT')
         for k in noms: e = ad.edit_bones.new(k); e.head = P[k]; e.tail = P[k] + V(0, 0, .06)

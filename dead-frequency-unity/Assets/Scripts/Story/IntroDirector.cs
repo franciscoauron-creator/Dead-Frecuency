@@ -35,10 +35,10 @@ namespace DeadFrequency
         {
             new Cue(2.75f, "Sfx/intro_plato", 0.8f),
             new Cue(8.0f, "Sfx/paper_pickup", 0.7f), new Cue(15.6f, "Sfx/paper_turn", 0.9f),
-            new Cue(20.4f, "Sfx/intro_boli", 0.45f),
+            new Cue(24.2f, "Sfx/intro_boli", 0.45f),
             new Cue(30.4f, "Sfx/intro_timbre", 0.75f), new Cue(32.1f, "Sfx/intro_timbre", 0.6f), new Cue(34.55f, "Sfx/intro_descolgar", 0.8f),
             new Cue(49.8f, "Sfx/intro_buzon", 0.7f), new Cue(54.2f, "Sfx/intro_llavero", 0.7f),
-            new Cue(61.4f, "Sfx/door_creak", 0.55f), new Cue(63.85f, "Sfx/intro_portazo", 0.8f),
+            new Cue(62.0f, "Sfx/door_creak", 0.55f), new Cue(63.85f, "Sfx/intro_portazo", 0.8f),
             new Cue(75.2f, "Sfx/intro_llave", 0.9f), new Cue(78.5f, "Sfx/door_creak", 1f),
         };
 
