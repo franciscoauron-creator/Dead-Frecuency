@@ -66,8 +66,32 @@ public static class DFSalas
         foreach (var n in new[] { Raiz, "RellenoPuertaAseo" }) { var viejo = GameObject.Find(n); if (viejo != null) Object.DestroyImmediate(viejo); }
         root = new GameObject(Raiz).transform; rnd = new System.Random(1983);
         var all = station.GetComponentsInChildren<Transform>(true);
-        Aseos(all); Control(); Vestibulo();
+        Aseos(all); Control(); Vestibulo(); TabiqueTelon(station);
         Debug.Log($"[DF] Salas arregladas: {root.childCount} piezas");
+    }
+
+    /// <summary>29-12 (fran: «parpadea entre texturas»): en el canto del tabique junto al telón del Archivo, la pared y su zócalo
+    /// acababan en el mismo plano. DFFlicker adelantaba el zócalo por un extremo y lo devolvía por el otro. El zócalo asoma 4 mm.</summary>
+    public static bool TabiqueTelon(GameObject station)
+    {
+        var rs = station.GetComponentsInChildren<Renderer>(true);
+        Renderer pared = rs.FirstOrDefault(r => r.name == "ar_store_partition"), zocalo = rs.FirstOrDefault(r => r.name == "ar_store_partition_lo");
+        if (pared == null || zocalo == null) { Debug.LogError("[DF] Salas: no encuentro el tabique del telón"); return false; }
+        float d = pared.bounds.max.z + 0.004f - zocalo.bounds.max.z;
+        zocalo.transform.position += Vector3.forward * d;
+        Debug.Log($"[DF] Tabique del telón: zócalo {d * 1000f:F1} mm");
+        return true;
+    }
+
+    /// <summary>Solo el arreglo del tabique, en las escenas ya montadas.</summary>
+    public static void InstalarTabique()
+    {
+        foreach (var p in new[] { "Assets/Scenes/Paseo.unity", "Assets/Scenes/Noche.unity" })
+        {
+            var sc = EditorSceneManager.OpenScene(p);
+            if (!TabiqueTelon(StationTransform("Spawn_vestibulo").root.gameObject)) continue;
+            EditorSceneManager.MarkSceneDirty(sc); EditorSceneManager.SaveScene(sc);
+        }
     }
 
     /// <summary>Fotos de las tres salas con luz de obra, sin compilar el juego (batch): Pruebas_probador/salas/*.jpg.</summary>
