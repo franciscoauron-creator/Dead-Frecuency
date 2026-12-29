@@ -128,11 +128,12 @@ for dx, w in ((.046, .009), (.053, .012), (.060, .008)): box('ll_d', (.004, w, .
 et = hoja('ll_et', .058, .034, material('i_ett', (.72, .58, .36), .8, grime=.3, ao=False), 6, 4, .0006); et.parent = llave; et.location = (-.05, .004, .003); text('ll_tx', 'KILOHERCIO', (-.05, .004, .0052), .0078, oscuro, rot=(0, 0, 0), extrude=.0001, parent=llave); torus('ll_ar', .009, .0007, (-.018, 0, .0032), acero, parent=llave, seg=20)
 camara('F', [(0, (BX + .22, -.86, 1.42)), (3.2, (BX + .05, -.43, 1.31)), (7, (BX + .04, -.40, 1.30))], [(0, (BX, -.1, 1.22)), (3.2, (BX + .01, -.1, 1.12)), (7, (BX + .01, -.1, 1.115))], 45, [(0, (BX, -.2, 1.19)), (3, (BX + .01, -.11, 1.09))], f=3.4)
 light('f_luz', 'SPOT', (BX + .25, -1.3, 1.95), 210, (1, .78, .5), rot=(radians(58), 0, radians(11)), size=.05, spot=80); light('f_fria', 'AREA', (BX - 1.0, -1.5, 1.7), 30, (.4, .58, 1), rot=(radians(75), 0, radians(-50)), size=.8)
-mf = hacer_mano('mano_buzon', {'coge': P_ANILLA, 'abre': P_SUELTA}, mat=MK); K0 = V(cx + .01, -.105, cz - .1055); R_F = RFS((.10, .80, -.62), (-1, 0, 0)); clave(llave, 'location', fr('F', 0), K0); clave(llave, 'rotation_euler', fr('F', 0), (0, 0, radians(-14)))
-F_MANO = [(3.3, (.12, -.30, .06)), (4.7, (.012, -.03, .045)), (5.1, (0, 0, .0045)), (5.45, (0, 0, .0045)), (6.0, (.01, -.05, .035)), (7, (.14, -.26, -.03))]
+mf = hacer_mano('mano_buzon', {'coge': P_ANILLA, 'abre': P_SUELTA}, mat=MK); K0 = V(cx + .01, -.105, cz - .1055); R_F = Matrix.Rotation(radians(50), 3, 'Z') @ Matrix.Rotation(radians(-30), 3, 'Y') @ RFS((.10, .80, -.62), (-1, 0, 0)); ZG = .0155;   # más baja, los dedos se hunden en el fondo
+clave(llave, 'location', fr('F', 0), K0); clave(llave, 'rotation_euler', fr('F', 0), (0, 0, radians(-14)))
+F_MANO = [(3.3, (.12, -.30, .06)), (4.7, (.012, -.03, .045)), (5.1, (0, 0, ZG)), (5.45, (0, 0, ZG)), (6.0, (.01, -.05, .035)), (7, (.14, -.26, -.03))]
 for n in range(fr('F', 3), fr('F', 7) + 1):
     t = (n - fr('F', 0)) / FPS; d_ = curva(F_MANO, t); g_ = 26 * sm((t - 5.5) / 1.2); R_ = Matrix.Rotation(radians(-g_), 3, 'X') @ R_F; x = 1 - sm((t - 4.75) / .35); c_ = V(*mf['centros']['coge']).lerp(V(*mf['centros']['abre']), x); pon_mano(mf, n, K0 + d_, R_, c_); cierra(mf, n, abre=x)
-    if t >= 5.4: clave(llave, 'location', n, K0 + d_ - V(0, 0, .0045)); clave(llave, 'rotation_euler', n, (radians(-g_), 0, radians(-14)))
+    if t >= 5.4: clave(llave, 'location', n, K0 + d_ - V(0, 0, ZG)); clave(llave, 'rotation_euler', n, (radians(-g_), 0, radians(-14)))
 
 # ---- G · la madre en la puerta; la puerta se cierra
 for d in (-1, 1): box('g_muro', (.1, 4.2, 2.6), (PX + d * .72, Y1 + .14 + 2.1, 1.3), pared)
