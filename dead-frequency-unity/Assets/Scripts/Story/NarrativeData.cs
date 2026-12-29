@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace DeadFrequency
 {
-    public enum PageKind { Title, Newspaper, Transmission, Investigation, Text, Comic }
+    public enum PageKind { Title, Newspaper, Transmission, Investigation, Text }
 
     public class InvestigationItem
     {
@@ -46,8 +46,6 @@ namespace DeadFrequency
             new Page { kind = PageKind.Transmission, from = from, freq = freq, lines = lines, call = true };
         public static Page Investigation(string title, string intro, int minRead, params InvestigationItem[] items) =>
             new Page { kind = PageKind.Investigation, title = title, intro = intro, minRead = minRead, items = items };
-        /// <summary>Viñetas de Mikel (sección de Resources/Story/Comic/historieta.json) entre las demás páginas.</summary>
-        public static Page Comic(string section) => new Page { kind = PageKind.Comic, title = section };
         public static Page TextP(string title, string text) => new Page { kind = PageKind.Text, title = title, text = text };
     }
 
@@ -57,14 +55,6 @@ namespace DeadFrequency
         static void Register() { Flow.NarrativeLookup = Has; }
 
         public static bool Has(string id) => id != null && Interludes.TryGetValue(id, out var p) && p != null && p.Length > 0;
-
-        /// <summary>¿Algún interludio coloca esa sección de viñetas entre sus páginas?</summary>
-        public static bool PlacesComic(string section)
-        {
-            foreach (var pages in Interludes.Values)
-                foreach (var p in pages) if (p.kind == PageKind.Comic && p.title == section) return true;
-            return false;
-        }
 
         public static Page[] Get(string id) => id != null && Interludes.TryGetValue(id, out var p) ? p : null;
 
@@ -77,7 +67,7 @@ namespace DeadFrequency
 
         static InvestigationItem Item(string label, string title, string text, string flag = null) => new InvestigationItem(label, title, text, flag);
 
-        // Historia nueva (29-12-2026): textos en Dialogos.md. Voces: Resources/Story/Voice/i_<id>_<página>_<línea> (las viñetas no cuentan como página); si cambia
+        // Historia nueva (29-12-2026): textos en Dialogos.md. Voces: Resources/Story/Voice/i_<id>_<página>_<línea>; si cambia
         // el orden de las páginas o el número de líneas hay que renombrarlas (lista en herramientas/voces/historia.tsv).
         // En las llamadas (Page.Call) una línea que empieza por «Mikel: » la dice él.
         // La intro conserva 3 páginas (una por paso de IntroDirector: periódico, oferta, puerta).
@@ -116,7 +106,7 @@ namespace DeadFrequency
                     "Un sobre con un billete de 5.000 pesetas. En el sobre, tu nombre.\n\n" +
                     "Debajo, el libro de visitas de 1981, abierto por el 18 de septiembre:\n\n" +
                     "«Irene. Entrada, 19:40. Salida, ________»"),
-                Page.Comic("noche1"),   // el libro de visitas
+                // aquí va el vídeo de noche1 (sustituye a las viñetas retiradas el 29-12-2026)
                 Page.TextP(
                     "Cuartel de la Guardia Civil · 8:10",
                     "Sargento Robles: «¿Otra vez tú, hijo?»\n" +
@@ -148,7 +138,7 @@ namespace DeadFrequency
                         "Tres cuellos enteros, con la garganta. Un fuelle. Una túnica larga, para que no se vean las costuras.\n\n" +
                         "Al margen: «Que sigan diciendo lo que firmaron.»",
                         "parte_coro")),
-                Page.Comic("noche2"),
+                // aquí va el vídeo de noche2 (sustituye a las viñetas retiradas el 29-12-2026)
             },
 
             ["after3"] = new[]
@@ -193,7 +183,7 @@ namespace DeadFrequency
                     "«Pero vas a venir, así que te ahorro la búsqueda. Sé lo que falta en tu caja. La cinta entera de aquel viernes.»",
                     "«Estaba en el Estudio A, en el cajón del atril. Yo nunca he tenido valor para escucharla.»",
                     "«Entra, cógela y vete. No te quedes a ver el programa.»"),
-                Page.Comic("noche4"),
+                // aquí va el vídeo de noche4 (sustituye a las viñetas retiradas el 29-12-2026)
             },
 
             ["after5"] = new[]
@@ -211,7 +201,7 @@ namespace DeadFrequency
                     "[Da tono. Marcas el número de casa. Solo se oye un zumbido.]",
                     "Mikel: «¿Mamá? Mamá, estoy bien. Se ha atascado la puerta. No vengáis, ¿vale? No me busquéis aquí.»",
                     "[El zumbido sigue. Al colgar se oye un clic, como el de una grabadora al pararse.]"),
-                Page.Comic("noche5"),
+                // aquí va el vídeo de noche5 (sustituye a las viñetas retiradas el 29-12-2026)
                 Page.TitleP(new[] { "CAPÍTULO 2" }, "Las tres voces"),
             },
 
@@ -251,7 +241,7 @@ namespace DeadFrequency
                     "[Silencio.]",
                     "Madre: «Eso ya me lo dijisteis una vez.»",
                     "[Cuelga.]"),
-                Page.Comic("noche6"),
+                // aquí va el vídeo de noche6 (sustituye a las viñetas retiradas el 29-12-2026)
             },
 
             ["after7"] = new[]
@@ -260,7 +250,7 @@ namespace DeadFrequency
                     "«Esta noche alguien ha hablado con mi voz. Lo peor es que caía mejor que yo.»",
                     "«Alonso te ha dado el suyo. No lo pierdas. Le ha costado diez años.»",
                     "«Si alguien te ofrece llevarte hasta mí, di que no. Te lo digo en serio. No soy como me imaginas.»"),
-                Page.Comic("noche7"),
+                // aquí va el vídeo de noche7 (sustituye a las viñetas retiradas el 29-12-2026)
             },
 
             ["after8"] = new[]
@@ -275,7 +265,7 @@ namespace DeadFrequency
                     "«Ese día por la tarde abrí a Kila. Quería arreglarle la cajita de música. Irene la llevaba siempre colgada del cuello.»",
                     "«Hasta aquel día quise creer que se había marchado. Le había comprado un anillo.»",
                     "[No contestas. Él tampoco cuelga.]"),
-                Page.Comic("noche8"),
+                // aquí va el vídeo de noche8 (sustituye a las viñetas retiradas el 29-12-2026)
             },
 
             ["after9"] = new[]
@@ -285,7 +275,7 @@ namespace DeadFrequency
                     "«Vendrán los tres. No les guardes rencor. Dos noches de cada tres, yo tampoco sé lo que hago.»",
                     "«Si sales, ve a ver a tu madre. Dile que ella sí entró. Que cantó muy bien aquella tarde.»",
                     "«Son las seis y cuatro. Aquí R. Cierro.»"),
-                Page.Comic("noche9"),
+                // aquí va el vídeo de noche9 (sustituye a las viñetas retiradas el 29-12-2026)
                 Page.TitleP(new[] { "NOCHE 10" }, "La emisión debe continuar."),
             },
 
@@ -339,7 +329,7 @@ namespace DeadFrequency
                     "Cocina de casa",
                     "Tres platos en la mesa. Cenas con tu madre.\n\n" +
                     "Suena el teléfono. Lo coge ella."),
-                Page.Comic("noche10"),   // suena el teléfono y lo coge ella
+                // aquí va el vídeo de noche10 (sustituye a las viñetas retiradas el 29-12-2026)
                 Page.Transmission("TELÉFONO DE CASA", null,
                     "«Mamá. Estoy bien. No me busquéis.»",
                     "[Tu madre te mira. Estás sentado delante de ella.]",

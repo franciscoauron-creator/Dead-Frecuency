@@ -55,7 +55,7 @@ namespace DeadFrequency
         };
     }
 
-    /// <summary>Prueba: -dfcreditos <carpeta> abre el menú con los créditos, hace capturas y sale. También -dfhistorieta <carpeta> <sección>.</summary>
+    /// <summary>Prueba: -dfcreditos <carpeta> abre el menú con los créditos, hace capturas y sale.</summary>
     public class CreditsTest : MonoBehaviour
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

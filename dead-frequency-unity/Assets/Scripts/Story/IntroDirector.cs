@@ -3,7 +3,7 @@
 //  0 mesa · 8 periódico · 19,5 anuncio y carta · 30 teléfono · 41 llamada · 49 buzón · 56 la madre · 65 fachada · 73 llave · 78 entrada.
 // Se para en el periódico y en el anuncio para poder leerlos: se sigue con un clic. Mantener el botón derecho (o TAB) la salta.
 // Los textos son los de Dialogos.md; las voces, Resources/Story/Comic/Voz/comic_intro_1..7.
-// Si el vídeo no carga: páginas de texto de NarrativeData "intro" (periódico y oferta), viñetas "intro" y a la noche.
+// Si el vídeo no carga: páginas de texto de NarrativeData "intro" (periódico y oferta), el título y al vestíbulo.
 // La película sale de Arte/nuevo/scripts/intro_cocina.py e intro_fachada.py; si cambian los planos, cambia aquí la tabla.
 using System;
 using System.IO;
@@ -57,7 +57,7 @@ namespace DeadFrequency
         static readonly float[] Stops = { 13.2f, 23.0f };   // el periódico y el anuncio esperan un clic
 
         // ------------------------------------------------------------------ Estado
-        enum Phase { Loading, Play, Hold, Pages, Comic, Outro }
+        enum Phase { Loading, Play, Hold, Pages, Outro }
         Phase _phase = Phase.Loading;
         VideoPlayer _vp;
         RenderTexture _rt;
@@ -71,7 +71,6 @@ namespace DeadFrequency
         StoryAudio _audio;
         InterludePlayer _pages;
         bool _pagesDone;
-        ComicPlayer _comic;
 
         void Awake()
         {
@@ -158,10 +157,6 @@ namespace DeadFrequency
                     _pages?.Update(dt);
                     if (_pagesDone) EndPages();
                     break;
-                case Phase.Comic:
-                    _comic.Update(dt);
-                    if (_comic.Done) { _comic = null; StartPages(2, 1); }
-                    break;
                 case Phase.Outro:
                     _outroT += dt;
                     if (_outroT >= FadeOut + 0.25f) { _finished = true; Finish(); }
@@ -232,7 +227,7 @@ namespace DeadFrequency
         {
             _pages?.Exit();
             _pages = null;
-            if (!_pagesLast && ComicPlayer.Has("intro")) { _comic = new ComicPlayer("intro", _audio, null); SetPhase(Phase.Comic); }
+            if (!_pagesLast) StartPages(2, 1);
             else StartOutro();
         }
 
@@ -259,8 +254,7 @@ namespace DeadFrequency
             GUI.depth = 0;
             StoryGui.Alpha = 1f;
             StoryGui.Clear(Color.black);
-            if (_comic != null) _comic.Draw();
-            else if (_pages != null) _pages.Draw();
+            if (_pages != null) _pages.Draw();
             else if (_rt != null && _v > 0f)
             {
                 float s = Mathf.Min(StoryGui.W / _rt.width, StoryGui.H / _rt.height), w = _rt.width * s, h = _rt.height * s;
@@ -359,11 +353,11 @@ namespace DeadFrequency
                 if (_t > 1.9f) TestShot("lectura_" + _stop);
                 if (_t > 2.4f && !_testClick) { _testClick = true; _testStops++; }
             }
-            if ((_phase == Phase.Pages || _phase == Phase.Comic) && _time > _testNext)
+            if (_phase == Phase.Pages && _time > _testNext)
             {
                 _testNext = _time + 1f;
-                TestShot(_phase == Phase.Pages ? "sin_video_" + (_pagesLast ? "3" : "1") : "historieta_" + (_comic.Index + 1));
-                if (_phase == Phase.Pages) { if (_t > 3f) _pagesDone = true; } else _comic.Click();
+                TestShot("sin_video_" + (_pagesLast ? "3" : "1"));
+                if (_t > 3f) _pagesDone = true;
             }
         }
 
@@ -371,7 +365,7 @@ namespace DeadFrequency
         {
             string s;
             if (_testFail)
-                s = (_shots.Contains("sin_video_1") && _shots.Contains("historieta_1") && _shots.Contains("sin_video_3") ? "PASS" : "FAIL") + "  sin vídeo: páginas de texto, viñetas y a la noche\n";
+                s = (_shots.Contains("sin_video_1") && _shots.Contains("sin_video_3") ? "PASS" : "FAIL") + "  sin vídeo: páginas de texto y al vestíbulo\n";
             else
                 s = (_shotN == ShotTimes.Length ? "PASS" : "FAIL") + $"  película: {_shotN}/{ShotTimes.Length} planos, de principio a fin ({_v:F1} s)\n"
                   + (_testStops == Stops.Length ? "PASS" : "FAIL") + "  se para en el periódico y en el anuncio y sigue con el clic\n"

@@ -9,7 +9,7 @@ $runs = [ordered]@{
   'n2_noche' = @('-dfnight','2','-dfmode','noche'); 'n3_archivo' = @('-dfarchivo'); 'n4_noche' = @('-dfnight','4','-dfmode','noche')
   'n5_onair' = @('-dfmode','onair'); 'n6_control' = @('-dfcontrol'); 'n7_transmisor' = @('-dfn7'); 'n8_cabina' = @('-dfcabina')
   'n9_antena' = @('-dfantena'); 'n10_jefe' = @('-dfnight','10','-dfmode','jefe10','-dfsincalibrar')
-  'intro' = @('-dfintro','{d}'); 'historieta' = @('-dfhistorieta','{d}'); 'creditos' = @('-dfcreditos','{d}')
+  'intro' = @('-dfintro','{d}'); 'creditos' = @('-dfcreditos','{d}')
   'sotano' = @('-dfsotano','{d}'); 'oyente' = @('-dfoyente','{d}'); 'carga' = @('-dfcarga','{d}'); 'menu' = @('-dfmenu','{d}')
 }
 foreach ($n in $runs.Keys) {

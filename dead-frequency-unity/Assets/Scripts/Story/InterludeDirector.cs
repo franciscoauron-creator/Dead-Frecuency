@@ -26,27 +26,11 @@ namespace DeadFrequency
             Begin(_standalone ? NarrativeData.TestOrder[0] : Flow.PendingInterlude);
         }
 
-        ComicPlayer _comic;   // historieta de fin de noche (04-12-2026): va antes de las páginas de "afterN"
-
-        /// <summary>"after3" → "noche3"; null si el interludio no es de fin de noche.</summary>
-        static string ComicFor(string id)
-        {
-            if (string.IsNullOrEmpty(id) || !id.StartsWith("after")) return null;
-            return int.TryParse(id.Substring(5), out int n) ? "noche" + n : null;
-        }
-
         void Begin(string id)
         {
             _id = id;
             _player?.Exit();
             _player = null;
-            string sec = ComicFor(id);
-            if (sec != null && TestDir() == null && ComicPlayer.Has(sec)) { _comic = new ComicPlayer(sec, _audio, null); return; }
-            BeginPages(id);
-        }
-
-        void BeginPages(string id)
-        {
             var pages = NarrativeData.Get(id);
             if (pages == null || pages.Length == 0) { OnDone(); return; }
             _player = new InterludePlayer(pages, OnDone, "i_" + id, _audio, true);
@@ -115,22 +99,15 @@ namespace DeadFrequency
         {
             string dir = _standalone ? TestDir() : null;
             if (dir != null && !_recording) { _recording = true; StartCoroutine(RecordTest(dir)); }
-            if (_comic != null)
-            {
-                _comic.Update(Mathf.Min(0.1f, Time.unscaledDeltaTime));
-                if (_comic.Done) { _comic = null; BeginPages(_id); }
-                return;
-            }
             if (_finished || _player == null) return;
             _player.Update(_recording ? Time.deltaTime : Mathf.Min(0.1f, Time.unscaledDeltaTime));   // grabando: 1/30 s exacto por fotograma
         }
 
-        void OnDestroy() { _player?.Exit(); _comic?.Stop(); }
+        void OnDestroy() { _player?.Exit(); }
 
         void OnGUI()
         {
             if (Event.current.type != EventType.Repaint) return;
-            if (_comic != null) { GuiKit.BeginVirtual(); _comic.Draw(); return; }
             if (_player == null) return;
             GuiKit.BeginVirtual();
             _player.Draw();

@@ -33,7 +33,6 @@ namespace DeadFrequency
         float _voiceNextAt;
         int _voiceLine = -1;   // frase cuya voz suena (llamadas: el texto no se adelanta a la voz)
         bool _voiced;
-        ComicPlayer _comic;   // página de viñetas
 
         /// <param name="voicePrefix">Prefijo de los archivos de voz (i_&lt;id&gt;), en Resources/Story/Voice/.</param>
         /// <param name="allowTab">false cuando lo usa la intro (allí TAB se mantiene 3 s).</param>
@@ -65,15 +64,13 @@ namespace DeadFrequency
         }
         public void Advance() => Next();
 
-        /// <summary>Viñetas de la página actual (null si no es de viñetas). Para InterludeTest.</summary>
-        public ComicPlayer TestComic => Current != null && Current.kind == PageKind.Comic ? _comic : null;
         public Page TestPage => Current;
         /// <summary>Frases de la página que no tienen su voz grabada. Para InterludeTest.</summary>
         public string TestMissingVoices()
         {
             var p = Current; string s = "";
             if (p != null && p.kind == PageKind.Transmission)
-                for (int i = 0; i < p.lines.Length; i++) if (!p.lines[i].StartsWith("[")) { var n = _voicePrefix + "_" + VoicePage + "_" + i; if (StoryAudio.Clip("Voice/" + n) == null) s += n + " "; }
+                for (int i = 0; i < p.lines.Length; i++) if (!p.lines[i].StartsWith("[")) { var n = _voicePrefix + "_" + _index + "_" + i; if (StoryAudio.Clip("Voice/" + n) == null) s += n + " "; }
             return s;
         }
         /// <summary>Muestra todo el texto (y el documento doc, si es una página de objetos). Para InterludeTest.</summary>
@@ -85,11 +82,7 @@ namespace DeadFrequency
         {
             _radio?.Stop();
             _radio = null;
-            _comic?.Stop();
         }
-
-        /// <summary>Número de página para las voces: las de viñetas no cuentan.</summary>
-        int VoicePage { get { int n = 0; for (int i = 0; i < _index; i++) if (_pages[i].kind != PageKind.Comic) n++; return n; } }
 
         void StartPage()
         {
@@ -102,14 +95,12 @@ namespace DeadFrequency
             _voiceQueue.Clear();
             var p = Current;
             if (p == null) return;
-            _comic?.Stop();
-            _comic = p.kind == PageKind.Comic ? new ComicPlayer(p.title, _audio, null) : null;
             if (p.kind == PageKind.Transmission)
             {
                 if (_voicePrefix.Length > 0)
                     for (int i = 0; i < p.lines.Length; i++)
                     {
-                        var clip = StoryAudio.Clip("Voice/" + _voicePrefix + "_" + VoicePage + "_" + i);
+                        var clip = StoryAudio.Clip("Voice/" + _voicePrefix + "_" + _index + "_" + i);
                         if (clip != null) _voiceQueue.Add(clip);
                     }
                 _voiceNextAt = 0.6f;
@@ -156,13 +147,6 @@ namespace DeadFrequency
             {
                 _index = _pages.Length - 1;
                 Next();
-                return;
-            }
-
-            if (p.kind == PageKind.Comic)
-            {
-                if (!_comic.Done) _comic.Update(dt);
-                if (_comic.Done) Next();
                 return;
             }
 
@@ -261,12 +245,6 @@ namespace DeadFrequency
             StoryGui.Alpha = 1f;
             StoryGui.Clear(StoryGui.Hex("#050505"));
             var p = Current;
-            if (p != null && p.kind == PageKind.Comic)
-            {
-                _comic?.Draw();
-                if (_allowTab) StoryGui.Text("[TAB] saltar", 40, H - 28, 14, StoryGui.Hex("#4d4a40"));
-                return;
-            }
             float fade = Mathf.Min(1f, _t / 0.6f);
 
             if (p != null)
