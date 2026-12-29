@@ -64,6 +64,11 @@ Juega solo, con un ratón virtual, y anota lo que encuentra. No toca la partida 
 ## Varias pruebas a la vez (29-12)
 `run_tests.ps1 -Paralelo 3` (por defecto) lanza tres juegos a la vez, repite a solas lo que falle y restaura la partida, la libreta y los ajustes al acabar. Con más de cuatro juegos abiertos la gráfica se queda sin memoria. En las pruebas el juego ya no se pone en PAUSA al perder el foco: era lo que dejaba colgadas `n6_control` y `sotano`.
 
+## Última batería (29-12)
+25 de 25 en verde con la versión del 29-12 (`Pruebas_integracion\final_2912`). `sotano` falló una vez en «cables con física» con tres juegos a la vez y pasó 17 de 17 a solas. Probador: noches 3, 6, 7, 8 y 9 sin errores; emisora sin atascos en la última vuelta.
+
+El probador sigue marcando dos avisos que no son fallos: «agujeros» de 1 a 7 rayos de 220 alrededor de la sala del generador (sin ver nada raro en las fotos; pendiente de mirar) y un atasco en la boca del conducto del sótano si se entra de pie pegado a la tubería derecha.
+
 ## Probar a mano
 Para jugar un minijuego concreto sin pasar por la noche entera: `Probar minijuegos.lnk` (ver [[Probar minijuegos]]).
 

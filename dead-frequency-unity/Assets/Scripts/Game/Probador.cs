@@ -329,7 +329,9 @@ namespace DeadFrequency
                 else if (Time.time - markT > 1.4f)
                 {
                     stuckCount++;
-                    Find("ATASCO", "choca con " + Blockers(me), me, 0.8f);
+                    Vector3 dir = to.normalized; var cc = walker.GetComponent<CharacterController>();
+                    string delante = Physics.CapsuleCast(me + Vector3.up * (cc.radius + 0.02f), me + Vector3.up * (cc.height - cc.radius), cc.radius * 0.95f, dir, out var tope, 0.4f, ~0, QueryTriggerInteraction.Ignore) ? tope.collider.name + " a " + tope.distance.ToString("F2") : "nada";
+                    Find("ATASCO", $"choca con {Blockers(me)} · delante: {delante} · va a {PosOf(path[aim]):F2} (paso {i}/{path.Count}, objetivo {aim}) · giro pendiente {err:F0}° · altura {cc.height:F2} · velocidad {cc.velocity.magnitude:F2}", me, 0.8f);
                     if (++tries < 3)
                     {   // un paso atrás y a un lado, como haría cualquiera
                         float t = Time.time + 0.5f;
