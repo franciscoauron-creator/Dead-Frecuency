@@ -106,6 +106,7 @@ namespace DeadFrequency
             _clock.Prepare(_config);
             _boss = NightBoss.Create(this, _config);
             if (PerceptionGlitches.ForNight(nightNumber)) gameObject.AddComponent<PerceptionGlitches>();
+            if (Operador.ForNight(nightNumber)) gameObject.AddComponent<Operador>();   // el cámara de 1983 (29-12-2026)
             StartCoroutine(BeginAfter(DefaultIntro));
         }
 
