@@ -304,6 +304,33 @@ namespace DeadFrequency
         /// <paramref name="near"/> (el nodo de entrada del paseo).</summary>
         bool FindDoorway(Vector3 near)
         {
+            // 29-12: en el mapa v3 los rayos tomaban por puerta el hueco entre la mesa y un armario, y los enemigos salían de un
+            // rincón cerrado. La puerta de verdad lleva jambas «dlNN_0» y «dlNN_1»: se usa la pareja más cercana a la sala.
+            var jambas = new Dictionary<string, Transform[]>();
+            foreach (Transform t in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            {
+                string n = t.name;
+                if (n.Length < 5 || !n.StartsWith("dl") || !char.IsDigit(n[2]) || !(n.EndsWith("_0") || n.EndsWith("_1"))) continue;
+                string k = n.Substring(0, n.Length - 2);
+                if (!jambas.TryGetValue(k, out var par)) jambas[k] = par = new Transform[2];
+                par[n[n.Length - 1] - '0'] = t;
+            }
+            float cerca = 3.5f;
+            foreach (var par in jambas.Values)
+            {
+                if (par[0] == null || par[1] == null) continue;
+                Renderer ra = par[0].GetComponent<Renderer>(), rb = par[1].GetComponent<Renderer>();
+                if (ra == null || rb == null) continue;
+                Vector3 a = StationFind.Flat(ra.bounds.center), b = StationFind.Flat(rb.bounds.center), m = (a + b) * 0.5f;
+                float lejos = Vector3.Distance(m, StationFind.Flat(near)), ancho = Vector3.Distance(a, b);
+                if (lejos >= cerca || ancho < 0.7f || ancho > 1.7f) continue;
+                cerca = lejos;
+                doorWidth = Mathf.Clamp(ancho - 0.03f, 0.8f, 1.6f);
+                doorNormal = Vector3.Cross(Vector3.up, (b - a).normalized);
+                if (Vector3.Dot(doorNormal, StationFind.Flat(near) - m) < 0f) doorNormal = -doorNormal;
+                doorPos = new Vector3(m.x, near.y, m.z) - doorNormal * 0.05f;
+            }
+            if (cerca < 3.5f) { Debug.Log("[antena] puerta de la sala en " + doorPos.ToString("F2") + " ancho " + doorWidth.ToString("F2")); return true; }
             float floorY = Physics.Raycast(eye, Vector3.down, out RaycastHit fh, 4f, ~0, QueryTriggerInteraction.Ignore) ? fh.point.y : eye.y - 1.5f;
             Vector3 c = new Vector3((eye.x + fases.x) * 0.5f, 0f, (eye.z + fases.z) * 0.5f);
             const int N = 720;
@@ -546,6 +573,7 @@ namespace DeadFrequency
             Say("(Lo tienes. Estaba tirado entre los cables.)", 3f);
         }
 
+        bool kilaEyesOn; int kilaCab; Vector3 kilaEyesNow;
         void PlaceKilaEyes()
         {
             if (kilaEyes == null)
@@ -561,13 +589,20 @@ namespace DeadFrequency
                     kilaEyes[i] = e;
                 }
             }
+            // 29-12: entra corriendo desde la puerta hasta el armario y se va corriendo por donde ha venido
             bool on = KilaPhase >= 0;
-            foreach (var e in kilaEyes) e.SetActive(on);
-            if (!on) return;
-            Vector3 c = cabinets[Mathf.Clamp(KilaPhase + (KilaPhase >= 1 ? 1 : 0), 0, cabinets.Length - 1)];
+            if (on) kilaCab = KilaPhase;
+            if (on && !kilaEyesOn) { kilaEyesNow = doorPos - doorNormal * 0.8f + Vector3.up * 0.7f; kilaEyesOn = true; }
+            if (!on && kilaEyesOn && (kilaEyesNow - (doorPos - doorNormal * 0.8f + Vector3.up * 0.7f)).sqrMagnitude < 0.02f) kilaEyesOn = false;
+            foreach (var e in kilaEyes) e.SetActive(kilaEyesOn);
+            if (!kilaEyesOn) return;
+            Vector3 c = cabinets[Mathf.Clamp(kilaCab + (kilaCab >= 1 ? 1 : 0), 0, cabinets.Length - 1)];
             Vector3 toEye = StationFind.Flat(eye - c).normalized, side = Vector3.Cross(Vector3.up, toEye);
             Vector3 p = new Vector3(c.x, 0.7f, c.z) + toEye * 0.5f + side * 0.45f;
-            for (int i = 0; i < 2; i++) kilaEyes[i].transform.position = p + side * (i == 0 ? -0.05f : 0.05f);
+            Vector3 goal = on ? p : doorPos - doorNormal * 0.8f + Vector3.up * 0.7f;
+            kilaEyesNow = Vector3.MoveTowards(kilaEyesNow, goal, Time.deltaTime * (on ? 3.2f : 4.2f));
+            Vector3 hop = Vector3.up * ((kilaEyesNow - goal).sqrMagnitude > 0.01f ? 0.07f * Mathf.Abs(Mathf.Sin(Time.time * 11f)) : 0f);
+            for (int i = 0; i < 2; i++) kilaEyes[i].transform.position = kilaEyesNow + hop + side * (i == 0 ? -0.05f : 0.05f);
         }
 
         void CoroArrives()
@@ -582,7 +617,7 @@ namespace DeadFrequency
             else Say("(Tres voces en la puerta. Vienen a por el generador... y a por ti.)", 4f);
             if (ArchivoNight.CoroPrefab != null && coro == null)
                 coro = ArchivoNight.Spawn(ArchivoNight.CoroPrefab, doorPos - doorNormal * 0.3f, Quaternion.LookRotation(doorNormal));
-            if (coro != null) coro.SetActive(true);
+            Marcha.Llegar(coro, eye);
             chantSrc.volume = 0.5f * GameSettings.Music; chantSrc.Play();
         }
 
@@ -595,14 +630,14 @@ namespace DeadFrequency
             Vector3 p = doorPos - doorNormal * 0.55f;   // en el hueco, al otro lado del marco
             if (ArchivoNight.LocutorPrefab != null && locutor == null)
                 locutor = ArchivoNight.Spawn(ArchivoNight.LocutorPrefab, p, Quaternion.LookRotation(StationFind.Flat(eye - p)));
-            if (locutor != null) locutor.SetActive(!DoorClosed);
+            if (DoorClosed) { if (locutor != null) locutor.SetActive(false); } else Marcha.Llegar(locutor, eye);
             Say("Locutor: «¡Última semana, querido público! No se me levante nadie.»", 4f);
         }
 
         void LocutorLeaves()
         {
             LocutorAtDoor = false;
-            if (locutor != null) locutor.SetActive(false);
+            if (DoorClosed) { if (locutor != null) locutor.SetActive(false); } else Marcha.Irse(locutor, eye);
             locNext = Time.time + (Mode7 ? Random.Range(45f, 60f) * (Hour >= 4f ? 0.8f : 1f) : Random.Range(25f, 40f) * (Hour >= 4f ? 0.7f : 1f) * TimerK);
             Sfx("sfx/feedback", 0.5f);
             Say("(El walkie le devuelve su propia voz. «Qué mala acústica...» Se va.)", 3f);
@@ -614,7 +649,7 @@ namespace DeadFrequency
             float eff = CalmEfficacy();
             calmUses++; lastCalm = Time.time;
             CoroAtDoor = false;
-            if (coro != null) coro.SetActive(false);
+            Marcha.Irse(coro, eye);
             chantSrc.Stop();
             AmbienceController.PlayOneShot("jingle", 0.7f);
             coroNext = Time.time + Random.Range(30f, 45f) * (0.45f + eff) * (Hour >= 4f ? 0.7f : 1f) * TimerK;
@@ -629,7 +664,8 @@ namespace DeadFrequency
             if (DoorBroken) { Say("(La puerta cuelga de una bisagra. No cierra.)", 2f); return; }
             DoorClosed = !DoorClosed;
             PlaceDoor();
-            if (locutor != null) locutor.SetActive(LocutorAtDoor && !DoorClosed);
+            // al abrir ya está ahí: da el último paso hacia el hueco
+            if (locutor != null) { if (LocutorAtDoor && !DoorClosed) Marcha.LlegarDesde(locutor, locutor.transform.position - doorNormal * 0.7f); else locutor.SetActive(false); }
             Sfx(DoorClosed ? "sfx/door_close" : "sfx/door_open", 0.7f);
         }
 

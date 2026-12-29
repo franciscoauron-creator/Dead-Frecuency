@@ -178,6 +178,7 @@ namespace DeadFrequency
                 case "jefe10": yield return DeadFrequencyTest(); break;
                 case "impostor": yield return ImpostorTest(); break;
                 case "r7": yield return R7Test(); break;
+                case "puertas": yield return DoorsTest(); break;
                 case "perf": yield return PerfTest(); break;
                 case "graficos": yield return GraphicsTest(); break;
                 case "fallos": yield return GlitchTest(); break;
@@ -1239,6 +1240,71 @@ namespace DeadFrequency
         // ------------------------------------------------------------------ Modo impostor (noche 7 · la otra voz)
         // -dfmode impostor: el osciloscopio distingue la portadora de R. (1590, quieta) de la del impostor (tiembla),
         // las llamadas de la otra voz existen en las noches 7, 8 y 9, y «Tú no eres R.» devuelve energía.
+        /// <summary>-dfmode puertas (29-12-2026): los enemigos llegan andando a la puerta y se van andando; con la luz apagada el
+        /// hueco es negro; las notas del corcho no se pisan.</summary>
+        IEnumerator DoorsTest()
+        {
+            yield return WaitStarted();
+            Time.timeScale = 1f;
+            if (TutorialTape.Instance != null && TutorialTape.Instance.Playing) TutorialTape.Instance.Stop();
+            foreach (CharId c in new[] { CharId.Locutor, CharId.Mascota, CharId.Coro }) ai.SetSuspended(c, true);
+            if (office.CamerasUp) yield return Press(KeyCode.Space);
+            var notes = FindAnyObjectByType<OfficeNotes>();
+            var pisan = notes != null ? notes.DebugOverlaps() : new List<string> { "sin OfficeNotes" };
+            Check("las notas del corcho no se pisan" + (pisan.Count > 0 ? " (" + string.Join(", ", pisan) + ")" : ""), pisan.Count == 0);
+            foreach (Side s in new[] { Side.Left, Side.Right })
+            {
+                office.SetDoor(s, false); office.SetLight(s, false);
+                office.DebugSetYaw(s == Side.Left ? -68f : 68f);
+                yield return new WaitForSeconds(1.2f);
+                Check("puerta " + s + " con la luz apagada: hueco negro", office.DebugDark(s));
+                yield return Shot("p_" + s + "_apagada");
+                office.SetLight(s, true); yield return null; yield return null;
+                Check("puerta " + s + " con la luz encendida: se ve la antesala", !office.DebugDark(s));
+                yield return Shot("p_" + s + "_encendida");
+                office.SetLight(s, false);
+            }
+            foreach (CharId c in new[] { CharId.Locutor, CharId.Mascota, CharId.Coro })
+            {
+                ai.SetSuspended(c, false); ai.SendToDoor(c);
+                Side side = Side.Left; bool there = false;
+                for (float until = Time.time + 25f; Time.time < until && !there; )
+                {
+                    foreach (Side s in new[] { Side.Left, Side.Right }) if (ai.AtDoor(c, s)) { side = s; there = true; }
+                    yield return null;
+                }
+                Check(c + " llega a una puerta", there);
+                if (!there) continue;
+                if (c != CharId.Coro) ai.SetSuspended(c, true);   // que no ataque a mitad de la prueba (el Coro sí: huye solo)
+                office.DebugSetYaw(side == Side.Left ? -68f : 68f);
+                GameObject holder = null;
+                int arr = Marcha.Arrivals;
+                office.SetLight(side, true); yield return null; yield return null; yield return null;
+                foreach (Marcha m in FindObjectsByType<Marcha>(FindObjectsSortMode.None)) if (m.Moving) holder = m.gameObject;
+                Check(c + ": al encender la luz viene andando hasta el marco", holder != null && Marcha.Arrivals == arr + 1);
+                if (holder != null)
+                {
+                    Marcha m = holder.GetComponent<Marcha>();
+                    float t0 = Time.time; Vector3 from = m.Now;
+                    int ex = Marcha.Exits;
+                    for (int k = 0; k < 4 && m.Moving && Marcha.Exits == ex; k++) { yield return Shot("p_" + c + "_llega" + k); yield return new WaitForSeconds(0.45f); }
+                    while (m.Moving && Marcha.Exits == ex && Time.time - t0 < 6f) yield return null;
+                    Check(c + ": acaba en su sitio (" + Vector3.Distance(from, holder.transform.position).ToString("0.0") + " m en " + (Time.time - t0).ToString("0.0") + " s)", holder.activeInHierarchy && (c == CharId.Coro || !m.Moving));
+                    if (c == CharId.Coro) for (float until = Time.time + 3f; Time.time < until && Marcha.Exits == ex; ) yield return null;
+                    yield return Shot("p_" + c + "_puesto");
+                    if (c != CharId.Coro) ai.Retreat(c);   // el Coro huye solo de la luz
+                    yield return null; yield return null;
+                    Check(c + ": al retirarse se va andando", Marcha.Exits == ex + 1 && m.Moving);
+                    yield return new WaitForSeconds(0.5f); yield return Shot("p_" + c + "_seva1");
+                    yield return new WaitForSeconds(0.6f); yield return Shot("p_" + c + "_seva2");
+                    for (float until = Time.time + 5f; Time.time < until && m.Moving; ) yield return null;
+                    Check(c + ": ya no está en la puerta", !m.Moving && !(holder.activeInHierarchy && Mathf.Abs(holder.transform.position.x) < 6f && holder.transform.position.z < 0.6f));
+                }
+                ai.SetSuspended(c, true); office.SetLight(side, false);
+            }
+            Check("ningún salto: paso más largo " + Marcha.MaxJump.ToString("0.00") + " m", Marcha.MaxJump < 0.5f);
+        }
+
         IEnumerator ImpostorTest()
         {
             yield return WaitStarted();

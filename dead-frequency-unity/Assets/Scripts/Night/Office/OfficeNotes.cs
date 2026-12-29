@@ -18,7 +18,9 @@ namespace DeadFrequency
         {
             public string Id;
             public int Night;
-            /// <summary>Centro, tamaño y giro del papel en el panorama web (corcho: x 1188..1376, y 154..294).</summary>
+            /// <summary>Centro, tamaño y giro del papel en el panorama web (corcho: x 1188..1376, y 154..294).
+            /// Ya están clavadas en la estación: la nota de R. (1202..1248 × 169..230), el recorte (1327..1362 × 169..218) y la
+            /// tarjeta (1323..1354 × 258..281). Las demás van en los huecos, sin pisarse (29-12; lo comprueba DebugOverlaps).</summary>
             public float X, Y, W, H, Rot;
             public bool Clipping;
             public string Text;
@@ -31,33 +33,33 @@ namespace DeadFrequency
         {
             new Note
             {
-                Id = "n2", Night = 2, X = 1222, Y = 198, W = 42, H = 52, Rot = 0.05f,
+                Id = "n2", Night = 2, X = 1213, Y = 264, W = 42, H = 48, Rot = 0.04f,
                 Text = "PROGRAMA INFANTIL · septiembre de 1981\n" +
                        "18:00 merienda. 18:30 cuentos. 19:45 canción de despedida, con Irene.\n(Alguien ha rodeado la última línea.)",
             },
             new Note
             {
-                Id = "n3", Night = 3, X = 1347, Y = 198, W = 36, H = 48, Rot = 0.2f, Clipping = true,
+                Id = "n3", Night = 3, X = 1300, Y = 262, W = 36, H = 48, Rot = -0.05f, Clipping = true,
                 Text = "RECORTE · El Diario del Valle, noviembre de 1981\n" +
                        "SAN MARTÍN DEL VALLE. Sin noticias de Irene, la joven que cantaba en Radio Kilohercio. " +
                        "Su madre asegura que llamó esa misma noche, «con una voz muy rara», y colgó sin despedirse.\n(Alguien ha rodeado «una voz muy rara» con bolígrafo.)",
             },
             new Note
             {
-                Id = "n5", Night = 5, X = 1272, Y = 261, W = 50, H = 40, Rot = -0.08f,
+                Id = "n5", Night = 5, X = 1288, Y = 194, W = 56, H = 44, Rot = -0.06f,
                 Text = "ENTRADA · «LA HORA KILOHERCIO» · 13 de noviembre de 1983\n" +
                        "Fila 4, butaca 7. Sin cortar.\nAl dorso: «Se ruega al público que permanezca sentado hasta el final.»",
             },
             new Note
             {
-                Id = "n7", Night = 7, X = 1352, Y = 262, W = 34, H = 40, Rot = 0.12f,
+                Id = "n7", Night = 7, X = 1347, Y = 238, W = 38, H = 30, Rot = 0.03f,
                 Text = "LISTA DE PERSONAL · 1982 (fotocopia)\n" +
                        "Tres nombres tachados con la misma tinta. Al lado de cada uno, la misma fecha: 22 de septiembre de 1981.\n" +
                        "En el margen: «Firmaron porque se lo pedí yo.» — R.",
             },
             new Note
             {
-                Id = "n9", Night = 9, X = 1212, Y = 266, W = 36, H = 40, Rot = -0.15f,
+                Id = "n9", Night = 9, X = 1257, Y = 260, W = 34, H = 42, Rot = 0.05f,
                 Text = "ORDEN DE DERRIBO · Finca Kilohercio\n" +
                        "Viernes 22 de noviembre, a primera hora. Se comprobará que el edificio está vacío.\n(«Vacío» está tachado.)",
             },
@@ -118,6 +120,32 @@ namespace DeadFrequency
         {
             var l = new List<KeyValuePair<string, int>>();
             foreach (Target t in targets) l.Add(new KeyValuePair<string, int>(t.label, t.outline != null ? t.outline.Parts : 0));
+            return l;
+        }
+
+        /// <summary>Solo pruebas: monta todas las notas (las de la noche 10) y devuelve las parejas de papeles del corcho que se pisan.</summary>
+        public List<string> DebugOverlaps()
+        {
+            Transform board = StationFind.Find("corkboard");
+            var l = new List<string>();
+            if (board == null) { l.Add("no hay corcho"); return l; }
+            foreach (Target t in targets) if (t.kind == TargetKind.Note) foreach (Renderer r in t.renderers) if (r != null) r.gameObject.SetActive(false);
+            targets.RemoveAll(t => t.kind == TargetKind.Note);
+            night = 10; BuildCorkNotes(board);
+            var papers = new List<Renderer>();
+            foreach (string n in new[] { "note", "cork_clipping", "cork_card" }) { Transform t = StationFind.Find(n); Renderer r = t != null ? t.GetComponent<Renderer>() : null; if (r != null) papers.Add(r); }
+            foreach (Target t in targets) if (t.kind == TargetKind.Note) papers.Add(t.renderers[0]);
+            Bounds edge = board.GetComponentInChildren<Renderer>().bounds;
+            for (int i = 0; i < papers.Count; i++)
+            {
+                Bounds a = papers[i].bounds;
+                if (a.min.x < edge.min.x || a.max.x > edge.max.x || a.min.y < edge.min.y || a.max.y > edge.max.y) l.Add(papers[i].name + " se sale");
+                for (int j = i + 1; j < papers.Count; j++)
+                {
+                    Bounds b = papers[j].bounds;
+                    if (a.min.x < b.max.x && b.min.x < a.max.x && a.min.y < b.max.y && b.min.y < a.max.y) l.Add(papers[i].name + " × " + papers[j].name);
+                }
+            }
             return l;
         }
 

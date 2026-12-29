@@ -15,10 +15,12 @@ $runs = @(
   @{n='n1_controles'; a=@('-dfmode','controles')},
   @{n='n1_ataque'; a=@('-dfmode','ataque')},
   @{n='n1_victoria'; a=@('-dfmode','victoria')},
+  @{n='puertas'; a=@('-dfnight','4','-dfmode','puertas')},   # llegada y salida andando, hueco negro sin luz, notas del corcho (29-12-2026)
   @{n='n2_noche'; a=@('-dfnight','2','-dfmode','noche')},
   @{n='n3_archivo'; a=@('-dfarchivo')},   # la noche 3 es el minijuego del archivo (no hay noche 3 de oficina)
   @{n='n4_noche'; a=@('-dfnight','4','-dfmode','noche')},
   @{n='n5_onair'; a=@('-dfmode','onair')},
+  @{n='n5_directo'; a=@('-dfdirecto')},   # noche 5 en 3D: Kila por las butacas y el Coro en sus puertas (29-12-2026)
   @{n='n6_control'; a=@('-dfcontrol')},   # noche 6 en 3D: sala de control (02-12-2026)
   @{n='n8_cabina'; a=@('-dfcabina')},   # noche 8 en 3D: cabina del Estudio A (02-12-2026)
   @{n='n9_antena'; a=@('-dfantena')},   # noche 9 en 3D: transmisor y calibración de fases (02-12-2026)
@@ -58,7 +60,7 @@ function Start-Prueba($r) {
   New-Item -ItemType Directory -Force $d | Out-Null
   Remove-Item "$d\estado.txt" -ErrorAction SilentlyContinue
   $shot = if ($r.a -contains '{d}') { @() } else { @('-dfshot',"`"$d`"") }   # las pruebas con carpeta propia no usan -dfshot (arrancaría la noche)
-  $argv = @('-screen-fullscreen','0','-screen-width','1280','-screen-height','720','-dfmute') + $shot + @('-logFile',"`"$d\player.log`"") + @($Extra | Where-Object { $_ }) + ($r.a | ForEach-Object { if ($_ -eq '{d}') { "`"$d`"" } else { $_ } })
+  $argv = @('-screen-fullscreen','0','-screen-width','1280','-screen-height','720','-dfmute') + $shot + @('-logFile',"`"$d\player.log`"") + @($Extra | Where-Object { $_ } | ForEach-Object { if ($_ -like "*{d}*") { "`"" + $_.Replace("{d}", $d) + "`"" } else { $_ } }) + ($r.a | ForEach-Object { if ($_ -eq '{d}') { "`"$d`"" } else { $_ } })
   $p = Start-Process -FilePath $exe -ArgumentList $argv -PassThru
   $null = $p.Handle
   return @{ r = $r; d = $d; p = $p; t = Get-Date }

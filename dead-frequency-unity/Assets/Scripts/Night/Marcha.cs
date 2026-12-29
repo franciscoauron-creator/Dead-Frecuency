@@ -1,0 +1,309 @@
+// Los enemigos llegan y se van andando (29-12-2026, fran: «que tengan una animación cuando se ponen en la puerta» y «en la
+// noche fuera de la oficina no quiero que aparezcan de la nada, sino que se muevan»).
+// Va en el soporte del muñeco (ArchivoNight.Spawn o AnimatronicPresenter). El soporte se queda SIEMPRE en el sitio final, así
+// que las reglas de cada noche no cambian; lo que anda es el modelo, su hijo:
+//  · Locutor: paso tieso de presentador, con piernas, brazos y pies que no patinan. · Kila: carrerita bamboleándose, o a saltos
+//  entre las butacas. · El Coro no tiene piernas bajo la túnica: se desliza con un vaivén.
+// Salen de un punto que no se ve desde donde está el jugador (detrás del marco o de una pared) y se van a otro igual.
+using UnityEngine;
+
+namespace DeadFrequency
+{
+    [DefaultExecutionOrder(-60)]   // antes de los huesos del Coro (CoroPoser) y de su ropa (CoroSpringBones)
+    public class Marcha : MonoBehaviour
+    {
+        enum Kind { Locutor, Kila, Coro }
+        enum State { Quieto, Llega, SeVa }
+
+        Kind kind;
+        State state = State.Quieto;
+        Transform model;
+        Vector3 basePos; Quaternion baseRot;       // el modelo dentro del soporte, tal como viene
+        Vector3 a, b; float len, gone, heading, headingV, phase, hop, speed;
+        bool destroyAtEnd;
+        Transform root, spine, head;
+        readonly Transform[] thigh = new Transform[2], shin = new Transform[2], foot = new Transform[2], arm = new Transform[2], fore = new Transform[2];
+        Transform[] bones; Quaternion[] rest;
+        float restFoot, legLen = 0.8f, seed;
+        int lastStep;
+        AudioSource src;
+
+        public bool Moving => state != State.Quieto;
+        /// <summary>Dónde está ahora mismo el muñeco (no su sitio final).</summary>
+        public Vector3 Now => state == State.Quieto ? transform.position : Vector3.Lerp(a, b, Mathf.Clamp01(gone / Mathf.Max(0.01f, len)));
+        /// <summary>Pruebas: metros andados en total y el salto más largo en un fotograma.</summary>
+        public static float Walked, MaxJump;
+        public static int Arrivals, Exits;
+
+        public static Marcha On(GameObject holder)
+        {
+            var m = holder.GetComponent<Marcha>();
+            if (m == null) { m = holder.AddComponent<Marcha>(); m.Init(); }
+            return m;
+        }
+
+        /// <summary>Se muestra y viene andando hasta su sitio desde un escondite cercano.</summary>
+        public static void Llegar(GameObject holder, Vector3 eye, float maxDist = 2.6f)
+        {
+            if (holder == null) return;
+            LlegarDesde(holder, Escondite(holder.transform.position, eye, maxDist));
+        }
+
+        public static void LlegarDesde(GameObject holder, Vector3 from, float hop = 0f, float speedK = 1f)
+        {
+            if (holder == null) return;
+            var m = On(holder);
+            if (!holder.activeSelf) holder.SetActive(true);
+            m.Go(State.Llega, from, holder.transform.position, hop, speedK);
+            Arrivals++;
+        }
+
+        /// <summary>Se da la vuelta, se va andando y al llegar se oculta (o se destruye).</summary>
+        public static void Irse(GameObject holder, Vector3 eye, bool destroy = false)
+        {
+            if (holder == null) return;
+            var m = On(holder);
+            IrseA(holder, Escondite(m.Now, eye, 2.6f), destroy);
+        }
+
+        public static void IrseA(GameObject holder, Vector3 to, bool destroy = false)
+        {
+            if (holder == null) return;
+            if (!holder.activeInHierarchy) { if (destroy) Destroy(holder); return; }
+            var m = On(holder);
+            m.Go(State.SeVa, m.Now, to, 0f, m.kind == Kind.Kila ? 0.95f : 1.35f);
+            m.destroyAtEnd = destroy;
+            Exits++;
+        }
+
+        /// <summary>Lo deja quieto en su sitio sin más (sustos, reinicios).</summary>
+        public static void Parar(GameObject holder)
+        {
+            var m = holder != null ? holder.GetComponent<Marcha>() : null;
+            if (m == null) return;
+            m.state = State.Quieto; m.Restore();
+        }
+
+        /// <summary>Punto cercano al que se llega andando y que no se ve desde 'eye'. Si no hay ninguno, el más alejado que quede libre.</summary>
+        public static Vector3 Escondite(Vector3 at, Vector3 eye, float maxDist)
+        {
+            Vector3 away = StationFind.Flat(at - eye);
+            away = away.sqrMagnitude > 1e-4f ? away.normalized : Vector3.forward;
+            Vector3 best = at + away * 0.8f; float bestScore = float.NegativeInfinity;
+            for (int k = 0; k < 24; k++)
+            {
+                Vector3 dir = Quaternion.Euler(0f, k * 15f, 0f) * away;
+                float free = maxDist;
+                if (Physics.SphereCast(at + Vector3.up * 0.9f, 0.22f, dir, out var hit, maxDist, ~0, QueryTriggerInteraction.Ignore)) free = hit.distance;
+                for (float d = 0.8f; d <= free; d += 0.3f)
+                {
+                    Vector3 p = at + dir * d;
+                    bool hidden = !Sees(eye, p + Vector3.up * 1.5f) && !Sees(eye, p + Vector3.up * 0.8f);
+                    // escondido manda; luego, de lado mejor que de frente, y ni pegado ni lejísimos
+                    float score = (hidden ? 10f : 0f) + Vector3.Dot(dir, away) * 0.6f - Mathf.Abs(d - 1.7f) * (hidden ? 0.8f : -0.8f);
+                    if (score > bestScore) { bestScore = score; best = p; }
+                }
+            }
+            return best;
+        }
+
+        static bool Sees(Vector3 eye, Vector3 p)
+        {
+            Vector3 d = p - eye; float l = d.magnitude;
+            if (l < 0.7f) return true;
+            d /= l;
+            return !Physics.Raycast(eye + d * 0.5f, d, l - 0.6f, ~0, QueryTriggerInteraction.Ignore);
+        }
+
+        void Init()
+        {
+            model = transform.childCount > 0 ? transform.GetChild(0) : null;
+            string n = (name + (model != null ? model.name : "")).ToLowerInvariant();
+            kind = n.Contains("coro") ? Kind.Coro : n.Contains("mascota") || n.Contains("kila") ? Kind.Kila : Kind.Locutor;
+            seed = Random.value * 10f;
+            if (model == null) return;
+            basePos = model.localPosition; baseRot = model.localRotation;
+            src = StationFind.MakeSource(gameObject, 0f, false);
+            src.spatialBlend = 1f; src.minDistance = 1.5f; src.maxDistance = 14f;
+            if (kind == Kind.Coro) return;   // sus huesos los llevan CoroPoser o la propia noche
+            Transform F(string b) => StationFind.FindDeep(model, b);
+            root = F("root"); spine = F("spine"); head = F("head");
+            for (int i = 0; i < 2; i++)
+            {
+                string s = i == 0 ? ".L" : ".R";
+                thigh[i] = F("thigh" + s); shin[i] = F("shin" + s); foot[i] = F("foot" + s); arm[i] = F("arm" + s); fore[i] = F("forearm" + s);
+            }
+            bones = System.Array.FindAll(new[] { root, spine, head, thigh[0], thigh[1], shin[0], shin[1], foot[0], foot[1], arm[0], arm[1], fore[0], fore[1] }, t => t != null);
+            rest = System.Array.ConvertAll(bones, t => t.localRotation);
+            if (Legs) { restFoot = FootY(); legLen = Mathf.Max(0.2f, thigh[0].position.y - foot[0].position.y); }
+            else Debug.LogWarning("[Marcha] " + name + ": sin huesos de piernas, se desliza.");
+        }
+
+        bool Legs => thigh[0] != null && thigh[1] != null && shin[0] != null && shin[1] != null && foot[0] != null && foot[1] != null;
+        float FootY() => Mathf.Min(foot[0].position.y, foot[1].position.y) - transform.position.y;
+
+        void Go(State s, Vector3 from, Vector3 to, float hopHeight, float speedK)
+        {
+            float was = heading; bool cont = state != State.Quieto;
+            state = s; a = from; b = to; gone = 0f; hop = hopHeight; destroyAtEnd = false;
+            len = Vector3.Distance(from, to);
+            speed = (kind == Kind.Locutor ? 1.15f : kind == Kind.Kila ? 2.1f : 0.95f) * speedK;
+            // al llegar ya viene de cara a donde va; al irse empieza mirando al frente y se gira
+            heading = s == State.SeVa ? (cont ? was : transform.eulerAngles.y) : Yaw(to - from, transform.eulerAngles.y);
+            headingV = 0f;
+            if (len < 0.02f) { End(); return; }
+            Apply(0f);
+            if (LogDir != null) StartCoroutine(Fotos());
+        }
+
+        static float Yaw(Vector3 d, float def) { d.y = 0f; return d.sqrMagnitude < 1e-4f ? def : Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
+
+        void End()
+        {
+            bool leaving = state == State.SeVa;
+            state = State.Quieto;
+            Restore();
+            if (!leaving) return;
+            if (destroyAtEnd) Destroy(gameObject); else gameObject.SetActive(false);
+        }
+
+        void Restore()
+        {
+            if (model != null) { model.localPosition = basePos; model.localRotation = baseRot; }
+            if (bones != null) for (int i = 0; i < bones.Length; i++) bones[i].localRotation = rest[i];
+        }
+
+        // ---- Pruebas: -dfmarcha <carpeta> apunta cada recorrido (y si empieza o acaba a la vista) y saca tres fotos.
+        static string logDir; static bool logRead; static int logN;
+        static string LogDir
+        {
+            get
+            {
+                if (logRead) return logDir;
+                logRead = true;
+                var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-dfmarcha");
+                if (i >= 0 && i < a.Length - 1) { logDir = a[i + 1]; System.IO.Directory.CreateDirectory(logDir); }
+                return logDir;
+            }
+        }
+
+        bool Seen(Vector3 p)
+        {
+            Camera c = Camera.main; if (c == null) foreach (Camera k in Camera.allCameras) if (k.targetTexture == null) c = k;
+            if (c == null) return false;
+            foreach (float h in new[] { 0.5f, 1.0f, 1.5f })
+            {
+                Vector3 v = c.WorldToViewportPoint(p + Vector3.up * h);
+                if (v.z > 0f && v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f && Sees(c.transform.position, p + Vector3.up * h)) return true;
+            }
+            return false;
+        }
+
+        System.Collections.IEnumerator Fotos()
+        {
+            int n = ++logN; State s = state; Vector3 from = a, to = b; float t0 = Time.time;
+            Debug.Log($"[MARCHA] {n} {name} {s} de {from:F2} a {to:F2} ({len:F2} m) sale_a_la_vista={Seen(from)} acaba_a_la_vista={Seen(to)}");
+            foreach (float k in new[] { 0.12f, 0.5f, 0.85f })
+            {
+                while (state == s && b == to && gone < len * k) yield return null;
+                if (state != s || b != to) yield break;
+                yield return new WaitForEndOfFrame();
+                if (logN < 40) DFFpsLog.Shot(System.IO.Path.Combine(logDir, $"m{n:00}_{kind}_{s}_{(int)(k * 100)}.png"));
+            }
+            while (state == s && b == to) yield return null;
+            Debug.Log($"[MARCHA] {n} {name} {s} llegó en {Time.time - t0:F1} s");
+        }
+
+        void OnDisable() { if (state != State.Quieto) { state = State.Quieto; Restore(); } }
+
+        void LateUpdate()
+        {
+            if (model == null) return;
+            if (state == State.Quieto) { if (kind != Kind.Coro) Idle(); return; }
+            Apply(Time.deltaTime);
+        }
+
+        void Apply(float dt)
+        {
+            dt = Mathf.Min(dt, 0.05f);   // un tirón del ordenador no lo hace saltar
+            float left = len - gone, turn = Mathf.Abs(Mathf.DeltaAngle(heading, Yaw(b - a, heading)));
+            float v = speed * Mathf.Clamp(left / 0.45f, 0.3f, 1f);                 // frena al llegar
+            if (state == State.SeVa) v *= Mathf.Clamp01(1.15f - turn / 110f);       // primero se gira, luego anda
+            float ds = Mathf.Min(v * dt, left);
+            gone += ds; Walked += ds; MaxJump = Mathf.Max(MaxJump, ds);
+            left = len - gone;
+            float want = Yaw(b - a, heading);
+            if (state == State.Llega && left < 0.55f) want = transform.eulerAngles.y;   // los últimos pasos ya mirando a su sitio
+            heading = Mathf.SmoothDampAngle(heading, want, ref headingV, kind == Kind.Coro ? 0.28f : 0.17f, 900f, Mathf.Max(dt, 1e-4f));
+            Vector3 pos = Vector3.Lerp(a, b, gone / len);
+            if (hop > 0f) pos.y += hop * Mathf.Abs(Mathf.Sin(Mathf.PI * gone / len * Mathf.Max(1f, Mathf.Round(len / 1.2f))));
+            float amp = Mathf.Clamp01(v / speed);
+
+            Quaternion face = Quaternion.Euler(0f, heading, 0f);
+            float lean = 0f, roll = 0f, bob = 0f;
+            if (kind == Kind.Coro)
+            {
+                phase += ds * 4.2f;
+                lean = 7f * amp; roll = Mathf.Sin(phase) * 2.6f * amp; bob = Mathf.Sin(phase * 2f) * 0.012f * amp;
+            }
+            else
+            {
+                float A = kind == Kind.Kila ? 34f : 25f;
+                float step = 2f * legLen * Mathf.Sin(A * Mathf.Deg2Rad);            // lo que avanza cada paso: así el pie no patina
+                phase += Mathf.PI * ds / Mathf.Max(0.1f, step);
+                lean = (kind == Kind.Kila ? 9f : 3f) * amp;
+                roll = Mathf.Sin(phase) * (kind == Kind.Kila ? 7f : 2.2f) * amp;
+                PlaceModel(pos, face * Quaternion.Euler(lean, 0f, roll), 0f);
+                Pose(A * amp, face);
+                if (Legs) bob = restFoot - (FootY() - (pos.y - transform.position.y));   // el pie más bajo, siempre en el suelo
+                int st = Mathf.FloorToInt(phase / Mathf.PI);
+                if (st != lastStep && dt > 0f)
+                {
+                    lastStep = st;
+                    var c = Night.Clip(kind == Kind.Kila ? "sfx/knock_" + (st & 1) : "sfx/step_A_" + Mathf.Abs(st) % 3);
+                    if (c != null) StationFind.PlayOneShot(src, c, kind == Kind.Kila ? 0.22f : 0.5f);
+                }
+            }
+            PlaceModel(pos, face * Quaternion.Euler(lean, 0f, roll), bob);
+            if (gone >= len - 0.004f && (state == State.SeVa || Mathf.Abs(Mathf.DeltaAngle(heading, transform.eulerAngles.y)) < 1.5f)) End();
+        }
+
+        /// <summary>Coloca el modelo como si el soporte estuviera en p con giro r.</summary>
+        void PlaceModel(Vector3 p, Quaternion r, float up)
+        {
+            model.SetPositionAndRotation(p + Vector3.up * up + r * Vector3.Scale(basePos, transform.lossyScale), r * baseRot);
+        }
+
+        void Pose(float A, Quaternion face)
+        {
+            for (int i = 0; i < bones.Length; i++) bones[i].localRotation = rest[i];
+            Vector3 right = face * Vector3.right;
+            for (int i = 0; i < 2; i++)
+            {
+                float s = Mathf.Sin(phase + (i == 0 ? 0f : Mathf.PI)), c = Mathf.Cos(phase + (i == 0 ? 0f : Mathf.PI));
+                float knee = Mathf.Max(0f, c) * A * 1.5f + A * 0.12f;                // dobla la rodilla solo cuando la pierna va hacia delante
+                Turn(thigh[i], -s * A - knee * 0.3f, right);
+                Turn(shin[i], knee, right);
+                Turn(foot[i], s * A - knee * 0.7f, right);                           // la suela, casi plana
+                Turn(arm[i], s * A * (kind == Kind.Kila ? 0.9f : 0.45f), right);     // brazo contrario a su pierna
+                Turn(fore[i], -Mathf.Max(0f, -s) * A * 0.35f, right);
+            }
+            Turn(head, Mathf.Sin(phase * 2f) * 1.6f, right);
+        }
+
+        static void Turn(Transform t, float deg, Vector3 axis) { if (t != null) t.rotation = Quaternion.AngleAxis(deg, axis) * t.rotation; }
+
+        /// <summary>Parado también respira: cambia el peso de lado despacio y mueve un poco la cabeza.</summary>
+        void Idle()
+        {
+            if (bones == null) return;
+            float t = Time.time + seed;
+            if (spine != null) spine.localRotation = rest[System.Array.IndexOf(bones, spine)];
+            if (head != null) head.localRotation = rest[System.Array.IndexOf(bones, head)];
+            Turn(spine, Mathf.Sin(t * 1.3f) * 1.1f, transform.right);
+            Turn(spine, Mathf.Sin(t * 0.7f) * 1.4f, transform.forward);
+            Turn(head, (Mathf.PerlinNoise(t * 0.35f, seed) - 0.5f) * 14f, Vector3.up);
+            Turn(head, (Mathf.PerlinNoise(seed, t * 0.3f) - 0.5f) * 10f, transform.forward);
+        }
+    }
+}

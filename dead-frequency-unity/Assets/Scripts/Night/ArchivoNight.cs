@@ -222,6 +222,7 @@ namespace DeadFrequency
             if (pose == 1) rot *= Quaternion.Euler(0f, 0f, Random.Range(-12f, 12f));          // asomado y ladeado
             if (pose == 2) rot *= Quaternion.Euler(Random.Range(6f, 12f), Random.Range(-20f, 20f), 0f);   // inclinado hacia delante
             locutor = Spawn(locutorModel, pos, rot);
+            Marcha.Llegar(locutor, Eye);   // 29-12: viene andando hasta la puerta
         }
         int locDoor = -1;
         float locNext, locSince, locFreq, locLock;
@@ -982,7 +983,7 @@ namespace DeadFrequency
             if (locLock >= LocLockTime)
             {
                 beepSrc.Stop();
-                if (locutor != null) Destroy(locutor);
+                Marcha.Irse(locutor, Eye, true); locutor = null;   // se da la vuelta y se va andando
                 locDoor = -1;
                 locNext = Time.time + Random.Range(40f, 60f) * Pace;
                 doorSrc.Stop();

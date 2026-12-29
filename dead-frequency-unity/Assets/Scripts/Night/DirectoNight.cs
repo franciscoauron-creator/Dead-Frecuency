@@ -441,8 +441,11 @@ namespace DeadFrequency
             kilaNext = Time.time + KilaStep * Mathf.Lerp(1f, 0.7f, seg / (float)Segments);
             kilaX = row >= RowZ.Length ? Random.Range(-1.5f, 1.5f) : Random.Range(-3.3f, 3.3f);
             Vector3 pos = row >= RowZ.Length ? new Vector3(kilaX, 0.5f, 26.25f) : new Vector3(kilaX, 0f, RowZ[row]);
-            kila.SetActive(true);
+            // 29-12: ya no aparece en la fila siguiente, va hasta ella a saltos por encima de las butacas.
+            bool first = !kila.activeSelf;
+            Vector3 from = first ? pos + Vector3.forward * 1.6f : Marcha.On(kila).Now;
             kila.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(StationFind.Flat(Eye - pos)));
+            Marcha.LlegarDesde(kila, from, row >= RowZ.Length ? 0.3f : 0.55f, Mathf.Max(1f, Vector3.Distance(from, pos) / 3.2f));
             Sfx("sfx/knock_" + Random.Range(0, 2), 0.25f);
         }
 
@@ -471,6 +474,9 @@ namespace DeadFrequency
             coroLight.range = 1.6f; coroLight.color = new Color(1f, 0.6f, 0.45f);
             ShowCoro(false);
         }
+
+        /// <summary>De dónde sale el Coro al abrirse su puerta: del archivo, por detrás del hueco.</summary>
+        Vector3 CoroBack(int door) => StationFind.Flat(CoroDoors[door] - Eye).normalized * 1.8f;
 
         void ShowCoro(bool on)
         {
@@ -573,7 +579,7 @@ namespace DeadFrequency
                 coroHome = CoroDoors[coroDoor];
                 coro.transform.position = coroHome;
                 coroBaseRot = Quaternion.LookRotation(StationFind.Flat(Eye - coroHome));
-                ShowCoro(true); PoseCoro(); bodyYaw = bodyYawT; bodyLean = bodyLeanT; AnimateCoro(); MakeEyes();
+                ShowCoro(true); Marcha.LlegarDesde(coro, coroHome + CoroBack(coroDoor)); PoseCoro(); bodyYaw = bodyYawT; bodyLean = bodyLeanT; AnimateCoro(); MakeEyes();
                 StationFind.PlayOneShot(sfxSrc, curtainClip, 0.9f);
                 Sfx("sfx/door_open", 0.6f);
                 Say("(Se abre la puerta " + (coroDoor == 0 ? "izquierda" : "derecha") + " del fondo, la del archivo.) " + CoroLines[Random.Range(0, CoroLines.Length)], 5f);
@@ -597,7 +603,7 @@ namespace DeadFrequency
         {
             coroOpenedAt = -1f;
             coroNext = Time.time + Random.Range(30f, 45f);
-            ShowCoro(false);
+            Marcha.IrseA(coro, coroHome + CoroBack(coroDoor));   // vuelve por donde ha venido
             if (eyes != null) foreach (var e in eyes) Destroy(e);
             StationFind.PlayOneShot(sfxSrc, curtainClip, 0.7f);
             chantSrc.volume = 0.5f * GameSettings.Music; chantSrc.Play();
@@ -621,7 +627,8 @@ namespace DeadFrequency
             dieAt = byCoro && coro != null ? MaskCenter(1)
                   : byKila && kila != null ? kila.transform.position + Vector3.up * 1.1f
                   : locutor != null ? locutor.transform.position + Vector3.up * 1.55f : cam.transform.position + cam.transform.forward * 2f;
-            if (byCoro && coro != null) ShowCoro(true);
+            Marcha.Parar(coro); Marcha.Parar(kila);
+            if (byCoro && coro != null) { coro.SetActive(true); ShowCoro(true); }
             if (byKila && kila != null) { kila.transform.position = Eye + StationFind.Flat(cam.transform.forward).normalized * 1.1f - Vector3.up * 1.12f; kila.transform.rotation = Quaternion.LookRotation(StationFind.Flat(Eye - kila.transform.position)); dieAt = kila.transform.position + Vector3.up * 1.1f; }
             Sfx(byCoro ? "sfx/stinger_coro" : byKila ? "sfx/stinger_mascota" : "sfx/stinger_locutor", 1f);
         }

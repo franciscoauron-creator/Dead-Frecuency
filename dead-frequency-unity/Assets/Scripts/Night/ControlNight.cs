@@ -354,7 +354,7 @@ namespace DeadFrequency
             GameObject prefab = ArchivoNight.CoroPrefab;
             if (prefab != null && coro == null)
                 coro = ArchivoNight.Spawn(prefab, targets[1] - Vector3.up * 1.4f, Quaternion.LookRotation(StationFind.Flat(eye - targets[1])));
-            if (coro != null) coro.SetActive(true);
+            Marcha.Llegar(coro, eye);
             chantSrc.volume = 0.5f * GameSettings.Music; chantSrc.Play();
             Say("(Tres voces, al otro lado de la puerta. Muy bajito. Cada vez más cerca.)", 4f);
         }
@@ -370,7 +370,7 @@ namespace DeadFrequency
             Vector3 p = new Vector3(glass.x, room.y, glass.z) + dir * 0.8f;
             if (ArchivoNight.LocutorPrefab != null && locutor == null)
                 locutor = ArchivoNight.Spawn(ArchivoNight.LocutorPrefab, p, Quaternion.LookRotation(StationFind.Flat(eye - p)));
-            if (locutor != null) locutor.SetActive(true);
+            Marcha.Llegar(locutor, eye);   // cruza por detrás del cristal
             if (onAir != null) onAir.enabled = true;
             Sfx("sfx/feedback", 0.45f);
             Say("Locutor (al otro lado del cristal de la cabina): «¡Silencio en la sala! Vamos a entrar en directo...»", 5f);
@@ -379,7 +379,7 @@ namespace DeadFrequency
         void LocutorLeaves()
         {
             LocutorIn = false;
-            if (locutor != null) locutor.SetActive(false);
+            Marcha.Irse(locutor, eye);
             if (onAir != null) onAir.enabled = false;
             locNext = Time.time + Random.Range(28f, 42f) * (Hour >= 4f ? 0.75f : 1f);
             Sfx("sfx/feedback", 0.5f);
@@ -392,7 +392,7 @@ namespace DeadFrequency
             FindKilaCorner();
             if (kila == null && DirectoNight.MascotaPrefab != null)
                 kila = ArchivoNight.Spawn(DirectoNight.MascotaPrefab, kilaBase, Quaternion.LookRotation(StationFind.Flat(eye - kilaBase)));
-            if (kila != null) kila.SetActive(true);
+            if (kila != null) { Marcha.Parar(kila); kila.SetActive(true); }
             if (kilaGlow == null)
             {
                 var g = new GameObject("control_kila_luz");
@@ -438,7 +438,7 @@ namespace DeadFrequency
         {
             float t = Time.time - kilaSince;
             float slide = Mathf.SmoothStep(0f, 1f, t / 0.8f);
-            Vector3 pos = kilaBase - kilaOut * (1f - slide) * 0.4f;
+            Vector3 pos = kilaBase - (kilaOut * 0.5f + Vector3.up * 0.7f) * (1f - slide);   // sube desde detrás del panel
             Quaternion face = Quaternion.LookRotation(StationFind.Flat(eye - pos));
             float lean = 14f + Mathf.Sin(t * 2.2f) * 5f;
             // inclinarla hacia fuera del panel (el signo depende de qué lado sea el rincón)
@@ -452,7 +452,7 @@ namespace DeadFrequency
         void KilaLeaves()
         {
             KilaIn = false;
-            if (kila != null) kila.SetActive(false);
+            if (kila != null) Marcha.IrseA(kila, kila.transform.position - kilaOut * 0.7f + Vector3.down * 0.8f);   // se agacha y se mete detrás del panel
             if (kilaGlow != null) kilaGlow.enabled = false;
             kilaNext = Time.time + Random.Range(35f, 50f) * (Hour >= 4f ? 0.75f : 1f);
             Sfx("sfx/stinger_mascota", 0.25f);
@@ -519,7 +519,7 @@ namespace DeadFrequency
             float eff = CalmEfficacy();
             calmUses++; lastCalm = Time.time;
             coroAtDoor = false;
-            if (coro != null) coro.SetActive(false);
+            Marcha.Irse(coro, eye);
             chantSrc.Stop();
             AmbienceController.PlayOneShot("jingle", 0.7f);
             coroNext = Time.time + Random.Range(25f, 40f) * (0.45f + eff);
@@ -761,6 +761,7 @@ namespace DeadFrequency
             ClickAt(TabRect(KilaView).center);
             yield return new WaitForSeconds(1.6f);
             testLamp = false;
+            for (float hasta = Time.time + 3f; Time.time < hasta && kila != null && kila.activeSelf; ) yield return null;   // se va andando
             Check("la linterna encima (vista PANEL) la echa", !KilaIn && (kila == null || !kila.activeSelf));
             locNext = kilaNext = Time.time + 999f;
             ClickAt(TabRect(1).center);

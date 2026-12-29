@@ -282,6 +282,7 @@ namespace DeadFrequency
         }
 
         /// <summary>Dos destellos de ojos entre las butacas, en la fila de Kila (de la del fondo a la primera).</summary>
+        bool kilaEyesSet; float kilaEyesT = 1f; Vector3 kilaEyesNow, kilaEyesFrom, kilaEyesTo;
         void PlaceKilaEyes()
         {
             if (kilaEyes == null)
@@ -299,7 +300,12 @@ namespace DeadFrequency
             }
             Vector3 seats = targets[2] - Vector3.up * 0.6f, toEye = StationFind.Flat(eye - seats).normalized, side = Vector3.Cross(Vector3.up, toEye);
             Vector3 p = seats + toEye * (KilaRow - 2f) * 1.15f + Vector3.up * 0.8f + side * (KilaRow % 2 == 0 ? 1.1f : -1.1f);   // filas cada 1,15 m y pasillo de 1,6 m (estudio de la noche 8, 04-12-2026)
-            for (int i = 0; i < 2; i++) kilaEyes[i].transform.position = p + side * (i == 0 ? -0.06f : 0.06f);
+            // 29-12: los ojos van de una fila a otra a saltitos en vez de cambiar de sitio de golpe
+            if (!kilaEyesSet) { kilaEyesSet = true; kilaEyesNow = kilaEyesFrom = kilaEyesTo = p; }
+            if ((p - kilaEyesTo).sqrMagnitude > 0.01f) { kilaEyesFrom = kilaEyesNow; kilaEyesTo = p; kilaEyesT = 0f; }
+            kilaEyesT = Mathf.Min(1f, kilaEyesT + Time.deltaTime / 1.1f);
+            kilaEyesNow = Vector3.Lerp(kilaEyesFrom, kilaEyesTo, Mathf.SmoothStep(0f, 1f, kilaEyesT)) + Vector3.up * (0.16f * Mathf.Abs(Mathf.Sin(kilaEyesT * Mathf.PI * 3f)));
+            for (int i = 0; i < 2; i++) kilaEyes[i].transform.position = kilaEyesNow + side * (i == 0 ? -0.06f : 0.06f);
         }
 
         void CoroArrives()
@@ -307,7 +313,7 @@ namespace DeadFrequency
             coroAtDoor = true; coroSince = Time.time;
             if (ArchivoNight.CoroPrefab != null && coro == null)
                 coro = ArchivoNight.Spawn(ArchivoNight.CoroPrefab, targets[3] - Vector3.up * 1.4f, Quaternion.LookRotation(StationFind.Flat(eye - targets[3])));
-            if (coro != null) coro.SetActive(true);
+            Marcha.Llegar(coro, eye);
             chantSrc.volume = 0.5f * GameSettings.Music; chantSrc.Play();
             Say("(Tres voces en la puerta del fondo del estudio.)", 4f);
         }
@@ -318,7 +324,7 @@ namespace DeadFrequency
             float eff = CalmEfficacy();
             calmUses++; lastCalm = Time.time;
             coroAtDoor = false;
-            if (coro != null) coro.SetActive(false);
+            Marcha.Irse(coro, eye);
             chantSrc.Stop();
             AmbienceController.PlayOneShot("jingle", 0.7f);
             coroNext = Time.time + Random.Range(25f, 40f) * (0.45f + eff);

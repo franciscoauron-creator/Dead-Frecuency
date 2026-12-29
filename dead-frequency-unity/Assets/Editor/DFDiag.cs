@@ -64,6 +64,11 @@ public static class DFDiag
             arm.sharedMaterials = sm;
             return;
         }
+        // 29-12: con las persianas subidas, como se juega (así se ve lo que hay detrás de cada puerta).
+        foreach (var n in new[] { "Shutter_left", "Shutter_right" }) { var s = F(n); if (s != null) s.gameObject.SetActive(false); }
+        foreach (var r in st.GetComponentsInChildren<Transform>(true)) if (r.name.StartsWith("Anchor_door") || r.name.StartsWith("Hall") || r.name == "OfficeCam" || r.name == "end_door") Debug.Log($"[DF] {r.name} {r.position:F2} activo={r.gameObject.activeInHierarchy}");
+        foreach (var r in st.GetComponentsInChildren<Renderer>()) { var b = r.bounds; if (b.center.z < -2.2f && b.center.z > -2.35f && b.center.x > -1.25f && b.center.x < -0.5f && b.center.y > 1.3f && b.center.y < 1.82f) Debug.Log($"[DF] corcho: {r.name} {b.min:F3} {b.max:F3}"); }
+        Shot("o_der_oscuro", 80, null, false);
         Shot("o_izq_luz", -80, "left", false);
         Shot("o_der_luz", 80, "right", false);
         Shot("o_izq_oscuro", -80, null, false);

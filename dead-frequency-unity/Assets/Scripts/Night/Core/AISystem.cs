@@ -13,6 +13,7 @@ namespace DeadFrequency
         private const float RunTime = 4.2f;
         /// <summary>Paso del reloj del Coro mientras espera en la puerta.</summary>
         private const float DoorStep = 0.25f;
+        private const float CoroLitTime = 1.1f;
 
         // ------------------------------------------------------------------ Estado por animatrónico
         public sealed class Animatronic
@@ -38,6 +39,8 @@ namespace DeadFrequency
             public bool Suspended;
             public int AttackTimer = -1;
             public float DoorOpenFor;
+            /// <summary>Coro pillado por la luz: momento en que se da la vuelta y se va (-1 = no le ha dado).</summary>
+            public float LitUntil = -1f;
             public float DoorClosedFor;
             public float NextBang;
             public int DoorTimer = -1;
@@ -566,7 +569,7 @@ namespace DeadFrequency
             List<Animatronic> here = new List<Animatronic>();
             for (int i = 0; i < _list.Count; i++) if (_list[i].Room == doorRoom) here.Add(_list[i]);
             // El Coro se espanta con la luz aunque la persiana esté cerrada.
-            for (int i = 0; i < here.Count; i++) if (here[i].Def.LightRepel) FleeFromLight(here[i]);
+            for (int i = 0; i < here.Count; i++) if (here[i].Def.LightRepel) CaughtByLight(here[i]);
             // Kila ya NO ataca al iluminarla: la luz solo deja verla (se ríe bajito). Hay que cerrarle la puerta.
             for (int i = 0; i < here.Count; i++) if (here[i].Def.Lurker) { kilo = here[i]; break; }
             if (kilo != null) EmitCue(kilo, "giggle");
@@ -659,6 +662,7 @@ namespace DeadFrequency
             a.Running = false;
             MoveTo(a, a.Path.Length - 1);
             a.DoorOpenFor = 0f;
+            a.LitUntil = -1f;
             a.DoorClosedFor = 0f;
             a.NextBang = 0f;
             ClearTimer(a.DoorTimer);
@@ -674,7 +678,7 @@ namespace DeadFrequency
             if (!CanAct(a) || !a.AtLast) { StopDoorWatch(a); return; }
             Side side = a.Door;
             // Con luz se va, esté la puerta como esté.
-            if (LightOn(side)) { FleeFromLight(a); return; }
+            if (a.LitUntil >= 0f || LightOn(side)) { CaughtByLight(a); return; }
             if (DoorClosed(side))
             {
                 // Aporrea la persiana, cada vez más fuerte. Si aguanta cerrada demasiado, la rompe.
@@ -717,8 +721,17 @@ namespace DeadFrequency
         }
 
         /// <summary>La luz la espanta: se va corriendo... y, si es saboteadora, baja a por el generador.</summary>
+        /// <summary>29-12: la luz le pilla asomándose; se le ve un momento en la puerta antes de salir huyendo. Basta con haberla
+        /// encendido: aunque la apagues, se va igual.</summary>
+        private void CaughtByLight(Animatronic a)
+        {
+            if (a.LitUntil < 0f) { a.LitUntil = Time.time + CoroLitTime; return; }
+            if (Time.time >= a.LitUntil) FleeFromLight(a);
+        }
+
         private void FleeFromLight(Animatronic a)
         {
+            a.LitUntil = -1f;
             if (a.Room == NightData.Oficina || !a.AtLast) return;
             StopDoorWatch(a);
             // Espantada, se aleja cantando.

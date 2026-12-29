@@ -31,10 +31,32 @@ public static class DFSalas
             if (v == null) { Debug.LogError("[DF] Salas: sin estación en " + p); continue; }
             DFGeneratorRoom.Recolocar(v.root.gameObject);
             Arreglar(v.root.gameObject);
+            if (p.Contains("Noche")) CerrarAntesala(v.root.gameObject);
             EditorSceneManager.MarkSceneDirty(sc);
             EditorSceneManager.SaveScene(sc);
         }
         AssetDatabase.SaveAssets();
+    }
+
+    /// <summary>29-12 (fran: «desde la oficina no se pueden ver los pasillos»): en la noche, el hueco entre la antesala y el
+    /// pasillo oeste lleva una puerta doble de madera cerrada. En el paseo sigue abierto, porque se pasa por él.</summary>
+    static void CerrarAntesala(GameObject station)
+    {
+        var jamba = station.GetComponentsInChildren<Renderer>(true).FirstOrDefault(r => r.name == "ante_door_jamb1_0");
+        if (jamba == null) { Debug.LogError("[DF] Salas: no encuentro el marco de la antesala oeste"); return; }
+        Material madera = jamba.sharedMaterial, metal = station.GetComponentsInChildren<Renderer>(true).Where(r => r.name == "end_door").Select(r => r.sharedMaterial).FirstOrDefault() ?? madera;
+        void Caja(Material m, float x0, float x1, float y0, float y1, float z0, float z1) => DFGeneratorRoom.Slab(root, "Antesala_puerta", m, new Vector3(x0, y0, z0), new Vector3(x1, y1, z1));
+        foreach (float z in new[] { -1.60f, -0.945f })   // dos hojas de 64 cm, con una rendija entre ellas
+        {
+            Caja(madera, -6.80f, -6.76f, 0.01f, 2.2f, z, z + 0.645f);
+            foreach (var (a, b) in new[] { (0.2f, 0.95f), (1.12f, 2.02f) })   // moldura de los cuarterones
+            {
+                Caja(madera, -6.76f, -6.742f, a, a + 0.05f, z + 0.1f, z + 0.545f); Caja(madera, -6.76f, -6.742f, b - 0.05f, b, z + 0.1f, z + 0.545f);
+                Caja(madera, -6.76f, -6.742f, a, b, z + 0.1f, z + 0.15f); Caja(madera, -6.76f, -6.742f, a, b, z + 0.495f, z + 0.545f);
+            }
+        }
+        foreach (float z in new[] { -1.03f, -0.89f }) Caja(metal, -6.76f, -6.70f, 0.98f, 1.10f, z, z + 0.02f);
+        Debug.Log("[DF] Antesala oeste cerrada en la noche");
     }
 
     static Transform StationTransform(string n) => Object.FindObjectsByType<Transform>(FindObjectsInactive.Include).FirstOrDefault(t => t.name == n);
@@ -63,6 +85,7 @@ public static class DFSalas
             ("control_racks", new Vector3(7.2f, 1.6f, 17.3f), new Vector3(8.9f, 0.9f, 19.9f)), ("control_suelo", new Vector3(10.6f, 1.6f, 17.3f), new Vector3(8.2f, 0.4f, 19.6f)),
             ("control_mesa", new Vector3(6.4f, 1.4f, 17.5f), new Vector3(8.6f, 0.9f, 15.8f)), ("vestibulo_escombro", new Vector3(-12.6f, 1.6f, 21.0f), new Vector3(-15.5f, 0.6f, 19.7f)),
             ("vestibulo_general", new Vector3(-8.4f, 1.6f, 14.8f), new Vector3(-13f, 0.9f, 21.5f)), ("vestibulo_bancos", new Vector3(-13f, 1.6f, 25.2f), new Vector3(-10f, 0.6f, 21f)),
+            ("pasillo_generador", new Vector3(-8.3f, 1.6f, 2.2f), new Vector3(-7.0f, 1.3f, 7f)), ("pasillo_generador_n", new Vector3(-8.3f, 1.6f, 12.4f), new Vector3(-7.0f, 1.3f, 7f)),
             ("generador_oeste", new Vector3(-0.8f, 1.6f, 9.2f), new Vector3(-6f, 1.2f, 6f)), ("generador_fusibles", new Vector3(-2.4f, 1.6f, 6.0f), new Vector3(-2.7f, 1.5f, 4.3f)), ("generador_fondo", new Vector3(-6.2f, 1.6f, 5.2f), new Vector3(-1f, 1.2f, 9.5f)), ("generador_cam6", new Vector3(3.15f, 2.55f, 9.47f), new Vector3(-2f, 0.8f, 6f)),
             ("vestibulo_techo", new Vector3(-13.6f, 1.6f, 20.9f), new Vector3(-15.5f, 3.6f, 18.7f)), ("vestibulo_salida", new Vector3(-10f, 1.6f, 18.2f), new Vector3(-19f, 1.0f, 20f)) })
         {

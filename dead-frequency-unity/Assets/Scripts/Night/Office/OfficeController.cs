@@ -59,6 +59,7 @@ namespace DeadFrequency
 
         class HallRig
         {
+            public GameObject dark;
             public Light[] lights;
             public float[] baseIntensity;
             public bool on;
@@ -263,7 +264,31 @@ namespace DeadFrequency
                 h.lights[i].enabled = false; // empiezan APAGADAS
             }
             h.on = false;
+            MakeDark(side, h);
         }
+
+        /// <summary>29-12 (fran: «desde la oficina no se pueden ver los pasillos»): con la luz apagada, el hueco de la puerta es
+        /// negro del todo. Un plano detrás del marco, que mira a la oficina (las cámaras del otro lado no lo ven).</summary>
+        void MakeDark(Side side, HallRig h)
+        {
+            Transform m = StationFind.Find(side == Side.Left ? "HallLight_left" : "HallLight_right");
+            Shader sh = Shader.Find("HDRP/Unlit"); if (sh == null) sh = Shader.Find("Unlit/Color"); if (sh == null) sh = Shader.Find("HDRP/Lit");
+            if (m == null || eye == null || sh == null) return;
+            float s = Mathf.Sign(m.position.x - eye.position.x);
+            h.dark = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            h.dark.name = "OscuridadPuerta_" + side;
+            Destroy(h.dark.GetComponent<Collider>());
+            h.dark.transform.SetPositionAndRotation(new Vector3(s * 2.74f, 1.1f, -0.95f), Quaternion.LookRotation(Vector3.right * s));
+            h.dark.transform.localScale = new Vector3(1.3f, 2.3f, 1f);
+            var mat = new Material(sh) { color = Color.black };
+            foreach (string p in new[] { "_UnlitColor", "_BaseColor", "_Color" }) if (mat.HasProperty(p)) mat.SetColor(p, Color.black);
+            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0f);
+            var r = h.dark.GetComponent<MeshRenderer>();
+            r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        /// <summary>Solo pruebas: si el hueco de esa puerta está tapado de negro.</summary>
+        public bool DebugDark(Side side) { var h = halls[(int)side]; return h.dark != null && h.dark.activeInHierarchy; }
 
         // ------------------------------------------------------------------ Bucle
 
@@ -451,6 +476,7 @@ namespace DeadFrequency
             if (on && halls[(int)Other(side)].on) SetLight(Other(side), false);
             h.on = on;
             if (h.lights != null) foreach (Light l in h.lights) if (l != null) l.enabled = on;
+            if (h.dark != null) h.dark.SetActive(!on);
             AudioClip c = on ? Night.Clip("sfx/light_on") : null;
             if (c != null) StationFind.PlayOneShot(h.src, c, 0.7f);
             else Click(on ? 1.2f : 0.9f);
@@ -477,11 +503,12 @@ namespace DeadFrequency
             for (int i = 0; i < pattern.Length; i++)
             {
                 if (h.on) yield break;   // el jugador la ha encendido: manda él
+                if (h.dark != null) h.dark.SetActive(i % 2 != 0);
                 for (int j = 0; j < h.lights.Length; j++)
                     if (h.lights[j] != null) { h.lights[j].enabled = i % 2 == 0; h.lights[j].intensity = h.baseIntensity[j] * 0.7f; }
                 yield return new WaitForSeconds(pattern[i]);
             }
-            if (!h.on) foreach (Light l in h.lights) if (l != null) l.enabled = false;
+            if (!h.on) { foreach (Light l in h.lights) if (l != null) l.enabled = false; if (h.dark != null) h.dark.SetActive(true); }
         }
 
         void AnimateLights()

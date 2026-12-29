@@ -34,6 +34,7 @@ namespace DeadFrequency
             public bool suppressed;
             public string anchorName;
             public CoroPoser poser;
+            public bool doorShown, leaving; public Side doorSide;   // 29-12: llegada y salida andando en las puertas
         }
 
         /// <summary>Solo pruebas (AutoShot -dfmode coro): fuerza dónde se ve el Coro sin depender de la IA.</summary>
@@ -209,10 +210,22 @@ namespace DeadFrequency
                 // Pasillo a oscuras: en la puerta no se ve nada hasta encender la luz.
                 if (visible && atDoor && !showAtDoorWhenDark && !dbg) visible = office != null && office.LightOn(side);
 
+                // Se va de la puerta con la luz encendida: se le ve marcharse antes de aparecer en otra sala.
+                bool doorAnchor = p.anchorName != null && p.anchorName.StartsWith("Anchor_door_");
+                if (p.doorShown && doorAnchor && anchorName != p.anchorName && room != "oficina" && !p.suppressed && !dbg)
+                {
+                    bool seen = p.holder.gameObject.activeSelf && office != null && office.LightOn(p.doorSide) && !office.CamerasUp;
+                    if (!p.leaving && seen) { p.leaving = true; Marcha.IrseA(p.holder.gameObject, DoorHide(p.doorSide, p.holder.position)); }
+                    if (p.leaving && seen) continue;
+                }
+                p.leaving = false;
+                if (!atDoor || p.anchorName != anchorName) p.doorShown = false;
+
                 if (visible)
                 {
                     if (p.anchorName != anchorName)
                     {
+                        Marcha.Parar(p.holder.gameObject);
                         p.anchorName = anchorName;
                         Place(p, anchor, atDoor, room);
                         // Asomado tras el telón: un paso hacia la abertura para que las cabezas salgan por ella.
@@ -226,7 +239,23 @@ namespace DeadFrequency
                 }
                 if (visible && p.poser != null) PoseCoro(p.poser, atDoor, room, coroStage);
                 if (p.holder.gameObject.activeSelf != visible) p.holder.gameObject.SetActive(visible);
+                // La primera vez que la luz le pilla en la puerta está llegando: da los últimos pasos hasta el marco.
+                if (visible && atDoor && !dbg && !p.doorShown)
+                {
+                    p.doorShown = true; p.doorSide = side;
+                    // El Coro huye de la luz enseguida: se asoma más deprisa y desde más cerca.
+                    bool coro = p.id == CharId.Coro;
+                    Vector3 at = p.holder.position, hide = DoorHide(side, at);
+                    Marcha.LlegarDesde(p.holder.gameObject, Vector3.MoveTowards(at, hide, coro ? 1.3f : 1.9f), 0f, coro ? 1.7f : 1f);
+                }
             }
+        }
+
+        /// <summary>Rincón de la antesala que no se ve desde la silla (al lado del marco): de ahí vienen y ahí vuelven.</summary>
+        Vector3 DoorHide(Side side, Vector3 at)
+        {
+            float s = Mathf.Sign(at.x - (officeEye != null ? officeEye.position.x : 0f));
+            return new Vector3(s * 4.6f, at.y, 0.1f);
         }
 
         // ------------------------------------------------------------------ Telón del archivo
@@ -286,6 +315,12 @@ namespace DeadFrequency
         void Place(Puppet p, Transform anchor, bool atDoor, string room)
         {
             Vector3 pos = anchor.position;
+            // En la puerta, siempre dentro de lo que se ve por el hueco: algunos sitios quedaban justo detrás del marco.
+            if (atDoor && officeEye != null)
+            {
+                float dx = Mathf.Abs(pos.x - officeEye.position.x);
+                pos.z = officeEye.position.z - dx * Mathf.Clamp((officeEye.position.z - pos.z) / Mathf.Max(0.1f, dx), p.id == CharId.Coro ? 0.29f : 0.24f, 0.47f);
+            }
             Vector3 look = Vector3.zero;
             if (faceCamera)
             {
