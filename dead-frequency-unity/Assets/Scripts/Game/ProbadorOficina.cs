@@ -49,12 +49,29 @@ namespace DeadFrequency
         }
 
         /// <summary>Desde donde acaba la película, andando hasta la oficina.</summary>
-        IEnumerator ArrivalWalk()
+        IEnumerator ArrivalWalk(bool film)
         {
             NightInMemory(1);
-            Flow.StartArrival();
             LlegadaOficina ll = null;
             float t = Time.realtimeSinceStartup;
+            if (film)
+            {
+                Flow.StartNightWithStory();
+                yield return null; yield return null;
+                Check("la partida nueva empieza por la intro", SceneManager.GetActiveScene().name == Flow.IntroScene);
+                var intro = FindAnyObjectByType<IntroDirector>();
+                bool shot = false; float lastV = 0f;
+                while (intro != null && SceneManager.GetActiveScene().name == Flow.IntroScene && Time.realtimeSinceStartup - t < 200f)
+                {
+                    lastV = Mathf.Max(lastV, Get<float>(intro, "_v"));
+                    if (Str(intro, "_phase") == "Hold") { yield return WaitReal(1f); Mouse(new Vector2(640f, 360f)); yield return ClickHere(); yield return WaitReal(1f); }
+                    if (!shot && lastV > 88.5f) { shot = true; yield return Photo("0_final_pelicula"); }
+                    yield return null;
+                }
+                Check($"la película llega al final ({lastV:F0} s)", lastV > 88f);
+                t = Time.realtimeSinceStartup;
+            }
+            else Flow.StartArrival();
             while (Time.realtimeSinceStartup - t < 60f && (ll = FindAnyObjectByType<LlegadaOficina>()) == null) yield return null;
             Check("tras la intro se empieza en el vestíbulo, no en la oficina", ll != null && SceneManager.GetActiveScene().name == Flow.WalkScene);
             if (ll == null) yield break;

@@ -28,6 +28,7 @@ namespace DeadFrequency
         {
             get
             {
+                if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-dfconcarga") >= 0) return false;   // prueba con la pantalla de carga de verdad
                 foreach (var a in System.Environment.GetCommandLineArgs())
                     if (a == "-dfshot" || a == "-dfmute" || a.StartsWith("-dfmode") || a == "-dfsotano") return true;
                 return false;

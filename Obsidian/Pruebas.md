@@ -28,9 +28,11 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | n2_noche | `-dfnight 2 -dfmode noche` | la noche 2 entera con el bot |
 | n3_archivo | `-dfarchivo` | las 4 vistas del archivo, los mandos de ratón y la sintonía del Locutor (margen ±35 kHz, señal y pitido; 08-12) |
 | n4_noche | `-dfnight 4 -dfmode noche` | la noche 4 con el bot |
+| panel | `-dfnight 4 -dfmode panel` | cuadro de detrás con clics de ratón: darse la vuelta, los diez pulsadores y la palanca, reinicio, acierto y fallo de la sobretensión (29-12) |
+| coro_salas | `-dfnight 4 -dfmode corosalas` | el Coro se ve por la cámara en las diez salas, una captura de cada una (29-12) |
 | operador | `-dfnight 4 -dfoperador <carpeta>` | el Operador en sus nueve salas (se le ve, gira la cabeza, parpadea el piloto, cae la cámara) y sus reglas: reiniciarla con él dentro no sirve, cuando se ha ido sí; nunca entra en el generador; máximo dos cámaras caídas; no mata |
 | n5_onair | `-dfmode onair` | el directo de la noche 5 |
-| n6_control | `-dfcontrol` | noche 6 en 3D: vistas, tracking del terminal, el Coro y CALMAR, el Locutor (walkie) y Kila asomada en el PANEL (que se vea, que la linterna la eche solo desde esa vista) |
+| n6_control | `-dfcontrol` | noche 6 en 3D: vistas, tracking del terminal, el Coro y la linterna, el Locutor (walkie) y Kila asomada en el PANEL (que se vea, que la linterna la eche solo desde esa vista) |
 | n8_cabina | `-dfcabina` | noche 8 en 3D: reproducir, tensión, empalme, Kila en las butacas, el Coro (MEDIA 873) |
 | n9_antena | `-dfantena` | noche 9 en 3D: calibración de fases, el Coro (ALTA 1404), el Locutor a las 4 AM, Kila en la escalera |
 | n7_transmisor | `-dfn7` | noche 7 (transmisor): llamadas de R. y del falso R. tras 3 pitidos sin sintonizar, preguntas, ordenador, contraseñas, rompecabezas, impresión; el Coro (BAJA 612); el Locutor con más margen que en la 9 (frecuencia de 50 en 50, ±30 kHz, 14 s con la puerta abierta) (08-12) |
@@ -73,7 +75,7 @@ Juega solo, con un ratón virtual, y anota lo que encuentra. No toca la partida 
 - `run_tests.ps1 -Extra '-dfmarcha','{d}\marcha'` apunta cada recorrido de los enemigos, dice si empieza a la vista y saca fotos.
 
 ## Llegada andando y BAJAR MONITOR (29-12, noche)
-Dos planes nuevos del probador: `monitor` (abre y cierra las cámaras con clics de verdad; antes del arreglo, 0 de 6, y ahora 6 de 6) y `llegada` (del vestíbulo a la oficina andando; 4 de 4). La prueba `mandos` no veía el fallo del botón porque llamaba a su función sin pasar por el clic. Batería completa en `Build\WindowsRapido`: todo en verde menos `intro`, porque esa compilación no lleva la película. Sin jugar a mano. Falta probar el paso real de la película al vestíbulo.
+Dos planes nuevos del probador: `monitor` (abre y cierra las cámaras con clics de verdad; antes del arreglo, 0 de 6, y ahora 6 de 6) y `llegada` (del vestíbulo a la oficina andando; 4 de 4). La prueba `mandos` no veía el fallo del botón porque llamaba a su función sin pasar por el clic. Batería completa en `Build\WindowsRapido`: todo en verde menos `intro`, porque esa compilación no lleva la película. Sin jugar a mano. El plan `intro` juega la partida nueva entera (película con sus clics, vestíbulo, oficina y noche 1): 6 de 6, también con la pantalla de carga de verdad (`-dfconcarga`). Instalado en `Build\Windows` el 29-12 por la noche (solo la DLL).
 Para compilar sin los cambios a medias de otro hilo: `compilar_rapido.ps1 -Fuente <copia de Assets\Scripts>`.
 
 ## Enemigos que andan (29-12, 15:00)

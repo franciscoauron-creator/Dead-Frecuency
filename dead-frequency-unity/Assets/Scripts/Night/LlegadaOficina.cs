@@ -60,6 +60,8 @@ namespace DeadFrequency
         {
             if (gone || PauseMenu.Paused) return;
             t += Time.deltaTime;
+            // La película acaba con el vestíbulo claro: se entra con más luz que en el paseo (−0,6) y al sentarse baja a la de la noche.
+            DFBrightness.ExtraEV = sitT < 0f ? Mathf.Lerp(1.5f, 0.6f, Mathf.SmoothStep(0f, 1f, (t - 2f) / 8f)) : Mathf.Lerp(0.6f, -0.6f, sitT / SitTime);
             if (sitT < 0f)
             {
                 Vector3 p = walker.transform.position;

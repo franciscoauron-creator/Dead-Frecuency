@@ -6,6 +6,7 @@
 //   -dfprobador <carpeta> -dfplan noche3|6|7|8|9  la noche entera a clics, desde que se entra andando hasta ganar (ProbadorNoches).
 //   -dfprobador <carpeta> -dfplan monitor         abre y cierra las cámaras de la oficina con clics de verdad (ProbadorOficina).
 //   -dfprobador <carpeta> -dfplan llegada         del final de la intro a la oficina, andando (ProbadorOficina).
+//   -dfprobador <carpeta> -dfplan intro           partida nueva: la película entera (con sus clics) y la llegada andando.
 //   -dfprobador <carpeta> -dfplan ordenes         obedece lo que se escriba en <carpeta>/orden.txt (contesta en respuesta.txt).
 //   -dfrapido N                                   velocidad del juego (1 = normal).
 // No guarda partida ni ajustes. Escribe <carpeta>/estado.txt (PASS/FAIL como las demás pruebas) y hallazgos.txt.
@@ -108,7 +109,8 @@ namespace DeadFrequency
             else if (plan == "sotano") { yield return Load(Flow.CellarScene); yield return Explore(true); }
             else if (plan == "sotano_vivo") { yield return Load(Flow.CellarScene); yield return CellarAlive(); }
             else if (plan == "monitor") yield return MonitorClicks();
-            else if (plan == "llegada") yield return ArrivalWalk();
+            else if (plan == "llegada") yield return ArrivalWalk(false);
+            else if (plan == "intro") yield return ArrivalWalk(true);
             else if (plan == "marcha") yield return MeasureGait();
             else if (plan.StartsWith("noche")) yield return PlayNight(int.Parse(plan.Substring(5)));
             else yield return Orders();
