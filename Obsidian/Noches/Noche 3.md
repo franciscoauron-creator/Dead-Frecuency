@@ -21,7 +21,7 @@ tags: [noche]
 - **Resumen:** Cuatro vistas fijas, linterna, walkie y documentos.
 
 ## Lo que dice el guion
-Archivo de cintas, caja documental, cuatro vistas fijas (escritorio, Coro, puerta frontal, lateral). Iluminar la cara de ojos blancos del Coro; sintonizar con el walkie la frecuencia del Locutor cuando surge en una puerta. Objetivo: oír todas las grabaciones y leer todos los portafolios. Después: recortes 1981-83, señal en 1610 imitando a R. («aquí se me oye mejor») y el Locutor emplaza al directo de «pasado mañana».
+Mikel busca una voz grabada. En el almacén hay una caja con su nombre. Carpetas, planos y cintas: el ensayo de 1981, la reunión del 22-9-81 (R. pide que los cuatro mientan) y los descartes del 18-9-81, los trozos con los que se montó la llamada de Irene. Al final: «Es ella. Son trozos. Alguien los pegó.» Después: recortes, la voz de 1610, el anuncio del directo y Robles, que reconoce a Alonso pero pide la cinta entera. Textos: [[Dialogos]].
 
 ## En el juego (02-12-2026)
 - Solo con ratón: flechas y pestañas para las 4 vistas, botón WALKIE, ◀ ▶ y la rueda para el dial, y clic en la lista del escritorio.

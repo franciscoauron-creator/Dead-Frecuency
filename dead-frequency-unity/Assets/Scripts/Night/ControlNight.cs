@@ -73,10 +73,10 @@ namespace DeadFrequency
         // Expediente del terminal (registro del 13/11/1983, guion general §4).
         static readonly string[] Blocks =
         {
-            "23:58 — Inicio del directo de «La Hora Kilohercio». Público en sala: 64 personas.",
-            "00:04 — El Locutor toma el micrófono. «La emisión debe continuar.» 00:05 — R. ordena cortar. El transmisor no responde.",
-            "00:06 — «No se preocupen. Solo he ampliado al personal.» 00:09 — Todos los altavoces: la misma pista de aplausos (1610).",
-            "01:17 — Fin de los aplausos. 01:18 — Sin respuesta del auditorio. Cerraduras bloqueadas desde el panel del Estudio A.",
+            "23:58 — Empieza el directo. Entradas vendidas: 64.",
+            "00:04 — El Locutor toma el micrófono sin pauta. «La emisión debe continuar.» 00:05 — R. ordena cortar. El transmisor no responde.",
+            "00:06 — Un señor de la fila cuatro se levanta. El Locutor: «No se preocupen. Solo he ampliado al personal.» Se bloquean las puertas del auditorio. 00:09 — Aplausos por todos los altavoces.",
+            "01:17 — Fin de los aplausos. Sin respuesta del auditorio. 08:40 — Cuerpos retirados: 63.",
         };
         readonly bool[] decoded = new bool[4];
         int openBlock = -1;
@@ -113,6 +113,7 @@ namespace DeadFrequency
         Light kilaGlow;
         const int KilaView = 2;             // vista PANEL
 
+        StoryTalk talk;   // R. por el walkie al principio de la noche (29-12-2026)
         string sub;
         float subUntil;
         string deathText;
@@ -136,7 +137,23 @@ namespace DeadFrequency
             targets = new[] { console, doorPos + Vector3.up * 1.4f, C("console_panel", console + Vector3.up * 0.3f), C("gr_cristal_control", room + Vector3.forward * 2f) };
             targets[3].y = eye.y - 0.25f;   // 04-12: la vista CABINA mira a través del cristal a la altura de una persona (antes, al suelo)
             trackTarget = Random.Range(0.15f, 0.85f);
-            Say("Mikel: «La sala de control. El terminal sigue encendido... con una cinta dentro.»", 6f);
+            Say("Mikel: «Si grabó aquella noche, grabó también quién cerró las puertas.»", 6f);
+            StoryTalk.Voice(sfxSrc, "n6_mikel");
+            talk = new StoryTalk(gameObject, "n6_charla", 5f, Say, new[]
+                {
+                    "R. (walkie): «Tenías que haberte marchado antes de las doce.»",
+                    "Mikel: «La puerta no abre.»",
+                    "R. (walkie): «No. Ya lo sé. Lo siento.»",
+                    "Mikel: «La cinta no estaba. La tienes tú.»",
+                    "R. (walkie): «…El cristal que tienes delante es de doce milímetros. Lo puse yo.»",
+                },
+                new StoryTalk.Option("«¿Qué pasó en el 83?»",
+                    "R. (walkie): «Que mandé cortar y no me hicieron caso. Sesenta y cuatro personas. Las conté desde la cabina, una a una, porque estaba contento.»",
+                    "R. (walkie): «Lo demás está en el periódico. Mal contado, pero está.»"),
+                new StoryTalk.Option("«¿Quién puso el anuncio?»",
+                    "R. (walkie): «Yo no.»",
+                    "R. (walkie): «Te lo juro. Pensé que me habías encontrado tú.»"),
+                new StoryTalk.Option("(Cortar)"));
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-dfcontrol") >= 0 && walker != null)
             {
                 var cc = walker.GetComponent<CharacterController>();
@@ -257,6 +274,7 @@ namespace DeadFrequency
             lamp.transform.SetPositionAndRotation(from, Quaternion.LookRotation(at - from));
 
             ReadInput();
+            if (shotDir == null) talk.Tick(Time.deltaTime, coroAtDoor || LocutorIn || KilaIn);
 
             // Tracking: el bloque abierto se descifra al sostener la onda cuadrada 1,5 s.
             if (openBlock >= 0 && !decoded[openBlock])
@@ -307,7 +325,7 @@ namespace DeadFrequency
         {
             if (shotDir != null) return;
             Vector2 m = GuiKit.Mouse;
-            if (Input.GetMouseButtonDown(0)) ClickAt(m);
+            if (Input.GetMouseButtonDown(0)) { if (talk.Click(m)) return; ClickAt(m); }
             // walkie: ◀ ▶ mantenidos; la rueda afina de 10 en 10 (salvo con el tracking abierto en el terminal)
             if (Input.GetMouseButton(0) && DialDown.Contains(m)) Walkie = Mathf.Max(600f, Walkie - 120f * Time.deltaTime);
             if (Input.GetMouseButton(0) && DialUp.Contains(m)) Walkie = Mathf.Min(1600f, Walkie + 120f * Time.deltaTime);
@@ -612,6 +630,7 @@ namespace DeadFrequency
             GuiKit.Fill(meter, new Color(0f, 0f, 0f, 0.55f));
             GuiKit.Fill(new Rect(meter.x + 3f, meter.y + 3f, (meter.width - 6f) * eff, meter.height - 6f), new Color(ink.r, ink.g, ink.b, 0.6f));
             DrawWalkie(ink, dim, red);
+            talk.Draw();
             if (view == 0)
             {
                 for (int i = 0; i < Blocks.Length; i++)
@@ -681,6 +700,14 @@ namespace DeadFrequency
 
         System.Collections.IEnumerator Checks()
         {
+            // Charla con R. (en las pruebas no corre sola)
+            talk.TestRun(); talk.Tick(99f, true);
+            Check("charla con R.: con una amenaza encima, las respuestas esperan", talk.Choosing);
+            yield return new WaitForSeconds(0.2f);
+            DeadFrequency.DFFpsLog.Shot(System.IO.Path.Combine(shotDir, "control_charla.png"));
+            yield return new WaitForSeconds(0.2f);
+            Check("charla con R.: un clic elige la respuesta", talk.Click(StoryTalk.TestOption(0)) && !talk.Choosing && !talk.Done);
+            talk.TestRun(); Check("charla con R.: contesta y termina", talk.Done);
             int v0 = view;
             ClickAt(ArrowRect(1).center); Check("flecha ▶ cambia a la vista siguiente", view == (v0 + 1) % 4);
             ClickAt(TabRect(0).center); Check("pestaña TERMINAL", view == 0);

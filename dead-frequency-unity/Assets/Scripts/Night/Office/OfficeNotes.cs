@@ -25,43 +25,41 @@ namespace DeadFrequency
         }
 
         public const string WelcomeText =
-            "Bienvenido al turno de noche.\nLa emisora lleva cerrada desde el 83, pero el equipo sigue encendido. No toques nada que no entiendas.\nMi voz solo sale por 1590. Si alguien te habla con mi voz en otra frecuencia, no soy yo: no le contestes.\n— R.";
+            "NORMAS DE LA OFICINA · 1981 (hoja plastificada)\n1. El termo es de Prieto.\n2. El último apaga la luz.\n3. Si alguien pregunta por mí, no estoy.\n— R.\n(Debajo, a lápiz y con otra letra: «Hola, Mikel. Estás en tu casa.»)";
 
         public static readonly Note[] Notes =
         {
             new Note
             {
                 Id = "n2", Night = 2, X = 1222, Y = 198, W = 42, H = 52, Rot = 0.05f,
-                Text = "No dejes la radio encendida sin motivo: el fusible de la radio es el que menos aguanta.\n" +
-                       "Y si oyes una caja de música... no la busques. Hubo un tiempo en que esa melodía me gustaba.\n— R.",
+                Text = "PROGRAMA INFANTIL · septiembre de 1981\n" +
+                       "18:00 merienda. 18:30 cuentos. 19:45 canción de despedida, con Irene.\n(Alguien ha rodeado la última línea.)",
             },
             new Note
             {
                 Id = "n3", Night = 3, X = 1347, Y = 198, W = 36, H = 48, Rot = 0.2f, Clipping = true,
                 Text = "RECORTE · El Diario del Valle, noviembre de 1981\n" +
-                       "SAN MARTÍN DEL VALLE. Sin noticias de Irene, la joven vista por última vez en los estudios de Radio Kilohercio. " +
-                       "Su familia asegura que llamó esa misma noche, «con una voz muy rara», y colgó sin despedirse.\n(Alguien ha rodeado «una voz muy rara» con bolígrafo.)",
+                       "SAN MARTÍN DEL VALLE. Sin noticias de Irene, la joven que cantaba en Radio Kilohercio. " +
+                       "Su madre asegura que llamó esa misma noche, «con una voz muy rara», y colgó sin despedirse.\n(Alguien ha rodeado «una voz muy rara» con bolígrafo.)",
             },
             new Note
             {
                 Id = "n5", Night = 5, X = 1272, Y = 261, W = 50, H = 40, Rot = -0.08f,
-                Text = "NORMAS PARA EL PERSONAL · K.H. (hoja vieja, sellada):\n" +
-                       "1. Las cajas que lleguen sin remitente NO se abren.\n" +
-                       "2. No abras a Kila. Por ningún motivo.\n" +
-                       "Debajo, a mano: «Ojalá hubiera cumplido yo la segunda.» — R.",
+                Text = "ENTRADA · «LA HORA KILOHERCIO» · 13 de noviembre de 1983\n" +
+                       "Fila 4, butaca 7. Sin cortar.\nAl dorso: «Se ruega al público que permanezca sentado hasta el final.»",
             },
             new Note
             {
                 Id = "n7", Night = 7, X = 1352, Y = 262, W = 34, H = 40, Rot = 0.12f,
                 Text = "LISTA DE PERSONAL · 1982 (fotocopia)\n" +
-                       "Tres nombres tachados con la misma tinta. Al lado de cada uno, una fecha y una sola palabra: «coros».\n" +
-                       "En el margen: «Eran los que mejor cantaban.» — R.",
+                       "Tres nombres tachados con la misma tinta. Al lado de cada uno, la misma fecha: 22 de septiembre de 1981.\n" +
+                       "En el margen: «Firmaron porque se lo pedí yo.» — R.",
             },
             new Note
             {
                 Id = "n9", Night = 9, X = 1212, Y = 266, W = 36, H = 40, Rot = -0.15f,
-                Text = "Los antiguos empleados no llegaron tan lejos. Tú sí.\n" +
-                       "Cuando acabe todo, cuéntalo. A quien sea. Que se sepa lo que son. Y no me busques. — R.",
+                Text = "ORDEN DE DERRIBO · Finca Kilohercio\n" +
+                       "Viernes 22 de noviembre, a primera hora. Se comprobará que el edificio está vacío.\n(«Vacío» está tachado.)",
             },
         };
 

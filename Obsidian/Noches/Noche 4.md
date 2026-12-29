@@ -17,7 +17,7 @@ tags: [noche]
 - **Resumen:** Entra el Coro.
 
 ## Lo que dice el guion
-Cinta: el Coro; frenarlo con luz y calmarlo en el generador. Llamada del Coro en 610 (tararear calma, apagar enfurece). ¿R.? en 1570 dice haber desviado corriente (responder quema fusibles; ignorar es lo correcto). Después: cinta de R. preparando el directo.
+Cinta: quiénes eran Alonso, Prieto y Cubero. Llamada del Coro en 610, con tres voces distintas (tararear calma; apagar enfurece). En 1570, ¿R.? da consejos y pide que Mikel hable: contestar calienta los fusibles, callar es lo correcto («Tímido. Como ella.»). Después: el puesto de vigilante no existe y una cinta firmada «R.» le manda al cajón del Estudio A. Textos: [[Dialogos]].
 
 ---
 Fuente: [[GUION_GENERAL_definitivo]] · Anterior: [[Noche 3]] · Siguiente: [[Noche 5]] · [[00 Índice]]

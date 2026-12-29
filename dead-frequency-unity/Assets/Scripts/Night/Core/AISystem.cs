@@ -109,6 +109,7 @@ namespace DeadFrequency
         private bool _playing;
         private bool _stopped = true;
         private readonly bool[] _prevLight = new bool[2];
+        private bool _firstVisitWaited;
 
         public IReadOnlyList<CharId> Active { get { return _active; } }
         /// <summary>Estado interno de cada animatrónico activo (para HUD/debug).</summary>
@@ -152,6 +153,7 @@ namespace DeadFrequency
             _list.Clear();
             _active.Clear();
             NightNumber = night;
+            _firstVisitWaited = false;
             if (aggression != null)
             {
                 // Orden fijo (Locutor, Mascota, Coro) para que sea reproducible.
@@ -531,6 +533,12 @@ namespace DeadFrequency
                     // Puerta cerrada: se rinde y vuelve al principio (o casi).
                     MoveTo(a, UnityEngine.Random.value < 0.5f ? 0 : 1);
                     EmitCue(a, "footsteps_leave");
+                }
+                else if (a.Def.RadioOnly && NightNumber == 1 && !_firstVisitWaited)
+                {
+                    // Noche 1: la primera visita del Locutor dura más. Llama y espera a que le den entrada.
+                    _firstVisitWaited = true;
+                    EmitCue(a, "knock");
                 }
                 else
                 {

@@ -1,5 +1,7 @@
 # Dead Frequency · Todos los diálogos de Mikel
 
+> **Textos anteriores.** Desde el 29-12-2026 manda [[Dialogos]] (historia nueva). Este documento se conserva por los nombres de los audios.
+
 Sacados del juego el 21-11-2026. Mikel es el jugador: casi no habla. Ninguna de sus frases tiene voz todavía; el juego solo las muestra como texto.
 Junto a cada una va el nombre que tendría su audio si se graba. Hay que conectarlo en el código: hoy el juego no busca esos archivos.
 

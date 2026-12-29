@@ -9,7 +9,7 @@ tags: [indice]
 - [[GUION_GENERAL_definitivo]]: guion general (fuente de verdad)
 - [[PROMPT_MAESTRO_Dead_Frequency]]
 - [[TRASPASO_CHAT]] · [[TRASPASO_CHAT_2026-11-12]]
-- [[Dialogos_R]] · [[Dialogos_Mikel]]
+- [[Dialogos]]: textos de la historia nueva · anteriores: [[Dialogos_R]] · [[Dialogos_Mikel]]
 - [[FABLE_SUSTO_CORO]]
 - [[GRABAR_voces_R.txt]]
 
@@ -33,7 +33,7 @@ Notas vivas: [[Estado del proyecto]] · [[Pruebas]] · [[Probar minijuegos]] · 
 - **El Locutor** (P.R.E.0.V): 1030 kHz, siempre por la izquierda; solo se le echa con REPELER.
 - **Kila**: oso-radio con caja de música; puede venir por cualquier puerta.
 - **El Coro**: tres cabezas tras la cortina del archivo (610 kHz).
-- **Irene**: no aparece.
+- **Irene**: hermana mayor de Mikel; entró en la emisora el 18-9-1981 y no salió. No aparece.
 - **La otra voz (¿R.?)**: imita a R. fuera del 1590.
 
 ## Noches
@@ -56,6 +56,7 @@ Frecuencias: 1030 emisora / el Locutor · 1590 R. · 1610 aplausos del 83 y tram
 ## Enlaces externos
 - **Descargar el juego (público):** [Dead-Frequency-Descargar · Releases](https://github.com/franciscoauron-creator/Dead-Frequency-Descargar/releases/latest). Repositorio público que solo tiene el .zip del build de Windows y las instrucciones; este es el enlace para pasar a otros.
 - **Repositorio en GitHub (copia de seguridad):** [franciscoauron-creator/Dead-Frecuency](https://github.com/franciscoauron-creator/Dead-Frecuency). Rama `main`. Contiene el proyecto de Unity y este vault; los binarios van en Git LFS. Qué entra y qué queda fuera: ver `README.md` y `.gitignore` en la raíz.
+- **Historia nueva y diálogos (aprobada por fran el 29-12; metiéndose en el juego):** [Dead Frequency · Historia nueva](https://claude.ai/artifact/CDtCbVnHRwDfPMwLfZe3AK)
 - [Propuesta de las noches 6-10](https://claude.ai/artifact/67Jngvq5NokNn321Sh83g4)
 - [Guion completo v2](https://claude.ai/artifact/Wsx9CgjwWXc6HfpiW3jYn4)
 - [Guion de grabación de R](https://claude.ai/artifact/UMqeqdbjH6s77p5QL5Rjbv)

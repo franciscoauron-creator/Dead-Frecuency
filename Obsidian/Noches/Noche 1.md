@@ -17,7 +17,7 @@ tags: [noche]
 - **Resumen:** Tutorial; solo el Locutor; 3 fusibles en CAM 6.
 
 ## Lo que dice el guion
-Cinta tutorial (puertas, luces, cámaras, radio; tres fusibles reiniciables en CAM 6). Solo el Locutor, REPELER. 06:02: la radio se enciende sola en 1590; R. felicita, avisa de más voces y deja 5.000 ptas en el cajón. Mikel va al cuartel; no le creen; vuelve por dinero.
+Cinta de 1982 «para el turno de noche»: R. presenta la casa (persianas, luces, cámaras, generador) y deja caer que al Locutor no hay que devolverle su voz. Solo el Locutor: su primera visita dura más y la radio zumba. El primer fusible fundido lleva la pantalla a la CAM 6. 06:02: R., en 1590, no esperaba a nadie y no quiere saber su nombre. Cajón: sobre con 5.000 pesetas y libro de visitas del 18-9-81 (Irene entra a las 19:40 y no sale). Robles: «Tráeme algo que no se pueda escribir». Textos: [[Dialogos]].
 
 ---
 Fuente: [[GUION_GENERAL_definitivo]] · Anterior: — · Siguiente: [[Noche 2]] · [[00 Índice]]

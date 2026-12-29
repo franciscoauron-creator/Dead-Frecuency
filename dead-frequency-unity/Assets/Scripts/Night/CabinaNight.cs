@@ -84,6 +84,18 @@ namespace DeadFrequency
         bool sangMedia;
         const float CoroWindow = 12f, CalmRecovery = 40f;
 
+        // Lo que se oye en la cara A según avanza (voces: voice/n8_cinta_<i>; las acotaciones no llevan voz).
+        static readonly (float at, string text)[] TapeCues =
+        {
+            (0.05f, "Locutor (cinta): «¡Buenas noches, Kilohercio! ¡Cuánta gente! No se me vaya nadie.»"),
+            (0.18f, "(Risas. Aplausos sueltos, de personas.)"),
+            (0.32f, "Locutor (cinta): «Caballero de la fila cuatro, siéntese. ¿No? Entonces cerremos, que hay corriente.»"),
+            (0.50f, "R. (cinta, lejos): «¡Corta! ¡Que cortes!»"),
+            (0.64f, "(Aplausos iguales, uno detrás de otro. Debajo, golpes. Muchos golpes.)"),
+            (0.80f, "Mikel: «Eso no son aplausos.»"),
+        };
+        int tapeCue;
+        StoryTalk talk;
         string sub;
         float subUntil;
         string deathText;
@@ -113,7 +125,13 @@ namespace DeadFrequency
             if (ArchivoNight.LocutorPrefab != null)
                 locutor = ArchivoNight.Spawn(ArchivoNight.LocutorPrefab, stage, Quaternion.LookRotation(StationFind.Flat(eye - stage)));
             N8Drips.Ensure(gameObject).Eye = eye;   // goteras del estudio (N8_Gotera_*), 04-12-2026
-            Say("Mikel: «La cabina del Estudio A. El magnetófono tiene puesta la cinta del 13 de noviembre.»" + (Flow.Active && Flow.HasFlag("n7_doc0_real") ? " «Como en la escaleta que imprimí: 64 personas... y nadie salió.»" : Flow.Active && Flow.HasFlag("n7_doc0_falso") ? " «La escaleta decía que todo acabó a la una, sin incidencias. Entonces, ¿por qué está esta cinta aquí?»" : ""), 7f);
+            Say("Mikel: «Desde aquí los contó.»" + (Flow.Active && Flow.HasFlag("n7_doc0_real") ? " «Sesenta y cuatro, ponía en la escaleta que imprimí.»" : Flow.Active && Flow.HasFlag("n7_doc0_falso") ? " «La escaleta decía que todo acabó a la una, sin incidencias. Entonces, ¿por qué está esta cinta aquí?»" : ""), 7f);
+            StoryTalk.Voice(sfxSrc, "n8_mikel");
+            talk = new StoryTalk(gameObject, "n8_charla", 3f, Say, new[]
+            {
+                "R. (walkie): «Estás en mi silla. La oigo crujir.»",
+                "R. (walkie): «Está vieja, la cinta. Si la fuerzas, se parte. Yo la he partido cuatro veces, siempre en el mismo sitio.»",
+            });
             var args = System.Environment.GetCommandLineArgs();
             if (System.Array.IndexOf(args, "-dfcabina") >= 0 && walker != null)
             {
@@ -208,6 +226,7 @@ namespace DeadFrequency
             lamp.transform.SetPositionAndRotation(from, Quaternion.LookRotation(at - from));
 
             ReadInput();
+            if (shotDir == null) talk.Tick(dt, coroAtDoor);
 
             // Cinta: suena solo con REPRODUCIR pulsado y sin romper.
             bool sounding = playing && !Broken && Progress < 1f;
@@ -216,7 +235,14 @@ namespace DeadFrequency
                 Progress = Mathf.Min(1f, Progress + dt / TapeLength);
                 Tension += dt * (0.09f + 0.08f * Mathf.PerlinNoise(Time.time * 0.7f, 2.2f));
                 if (!coroAtDoor) coroNext -= dt * 0.6f;   // la cinta irrita al Coro
-                if (Progress >= 1f) { Say("(Al final de la cara A, una voz: «Gracias, R. Desde ahora el programa es mío».)", 6f); Sfx("sfx/chime", 0.4f); }
+                if (tapeCue < TapeCues.Length && Progress >= TapeCues[tapeCue].at)
+                {
+                    if (!talk.Done) talk.Stop();   // la cinta manda: R. se calla para escucharla
+                    string line = TapeCues[tapeCue].text;
+                    Say(line, StoryTalk.Seconds(line, StoryTalk.Voice(sfxSrc, "n8_cinta_" + tapeCue)));
+                    tapeCue++;
+                }
+                if (Progress >= 1f) { Say("(Se acaba la cara A. Falta la otra.)", 5f); Sfx("sfx/chime", 0.4f); }
                 if (Tension >= 1f) { Broken = true; spliceX = 0.15f; Sfx("sfx/bang_0", 0.5f); Say("(¡Clac! La cinta se ha partido.)", 3f); }
             }
             else Tension = Mathf.Max(0f, Tension - dt * 0.25f);
@@ -296,7 +322,7 @@ namespace DeadFrequency
             chantSrc.Stop();
             AmbienceController.PlayOneShot("jingle", 0.7f);
             coroNext = Time.time + Random.Range(25f, 40f) * (0.45f + eff);
-            if (!sangMedia) { sangMedia = true; Say("El Coro canta con su voz media: «...ocho... siete... tres...»", 6f); }
+            if (!sangMedia) { sangMedia = true; Say("Prieto (voz media): «El mío va flojo de tensión. Ocho… siete… tres. Ya está. Ya no me pesa.»", 8f); StoryTalk.Voice(sfxSrc, "coro_873"); }
             else Say(eff < 0.4f ? "(La sintonía apenas le hace efecto.)" : "(Las tres voces se alejan.)", 3f);
         }
 
@@ -452,6 +478,7 @@ namespace DeadFrequency
 
         System.Collections.IEnumerator Checks()
         {
+            talk.TestRun(); Check("charla con R.: dice sus frases y termina", talk.Done);
             ClickAt(TabRect(0).center); Check("pestaña PLETINA", view == 0);
             var drips = GetComponent<N8Drips>();
             Check("goteras del estudio: 7 puntos y ya han caído gotas", drips != null && drips.Count == 7 && drips.Falls > 0);

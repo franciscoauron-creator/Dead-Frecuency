@@ -21,7 +21,7 @@ tags: [noche]
 - **Resumen:** CALMAR pierde eficacia; terminal del control y PARA_MIKEL.TXT.
 
 ## Lo que dice el guion
-Cinta: más agresividad; CALMAR pierde eficacia con el uso. El Coro sale desde el área del archivo/cabina técnica antes de que el transmisor escale su carga. Llamada de R. en 1590: pautas del Coro; R. nunca pedirá abrir una puerta; opción de preguntar por 1983. Después: terminal de control (registro, plantilla, informe del transmisor, PARA_MIKEL.TXT).
+El terminal guarda el registro del 13-11-83: 64 entradas, 63 cuerpos. Charla con R. por el walkie (preguntar por el 83, por el anuncio o cortar). Después: PLANTILLA, MANTENIMIENTO, PARA_QUIEN_QUEDE.TXT (los tres tonos) y la llamada a su madre con la voz robada de Mikel. Textos: [[Dialogos]].
 
 ## En el juego (02-12-2026), primera versión 3D
 - Se juega en la **sala de control** (escena del paseo, `ControlNight`; `Flow.IsWalkNight` incluye la 6). Mikel entra andando desde el vestíbulo y se sienta con cuatro vistas fijas: TERMINAL, PUERTA, PANEL y CABINA (el cristal de la sala de grabación).

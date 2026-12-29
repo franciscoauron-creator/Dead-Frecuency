@@ -52,6 +52,8 @@ namespace DeadFrequency
         public RadioChoice[] Choices;
         /// <summary>Si no contestas a tiempo (o no sintonizas).</summary>
         public RadioEffect[] Missed = new RadioEffect[0];
+        /// <summary>Lo que dice si la escuchas pero no eliges nada (voz: {id}_c9_{i}).</summary>
+        public string[] Silence;
     }
 
     public static class Transmissions
@@ -105,41 +107,41 @@ namespace DeadFrequency
         {
             var list = new List<Transmission>
             {
-                Tape("tutorial_n1", "CINTA · «PARA EL TURNO DE NOCHE»",
-                    "Hola, hola... ¿se oye? Bien. Soy yo, el que te llamó por el anuncio. Bienvenido a la Estación Kilohercio. Te he grabado esta cinta para tu primera noche.",
-                    "Lo básico: junto a cada puerta tienes una botonera. El botón de arriba cierra la persiana y la vuelve a abrir. Cerradas tiran mucho del generador, y el generador es muy viejo.",
-                    "El botón de abajo enciende la luz de ese pasillo. Y para ver las cámaras, toca la pantalla de la mesa.",
-                    "Tu trabajo es vigilarlos. De noche, los animatrónicos de la emisora se mueven. Esta noche solo uno: el Locutor. Una radio vieja con traje y micrófono. Fue la estrella de «La Hora Kilohercio».",
-                    "Viene siempre por la izquierda. Cerrar la puerta lo frena, pero no se irá: se quedará ahí, llamando. Solo hay una forma de echarlo: la radio.",
-                    "Te hablará con buenos modales. Siempre fue muy educado. Desde el último directo, hace ocho años, no ha dejado de buscar público. No se lo des.",
-                    "Para evitar que llegue a tu oficina, enciende la radio de la mesa y busca su voz en el dial. Cuando la tengas, pulsa REPELER. Se marchará y saltará a otra frecuencia, así que tendrás que volver a buscarla.",
-                    "El generador tiene tres fusibles: uno para las puertas, otro para las luces y otro para la radio. Cuanto más los uses, antes se funden.",
-                    "Si uno se funde, ve a la cámara 6, la del generador, y reinícialo. Si se funden los tres a la vez, te quedas a oscuras.",
-                    "Aguanta hasta las seis. Al amanecer vuelven a su sitio, como si no hubiera pasado nada. Mañana te dejo otra cinta. Firmado: R."),
+                // Historia nueva (29-12-2026, Dialogos.md): R. cuenta manías de la casa y nunca explica cómo defenderse.
+                Tape("tutorial_n1", "CINTA · «PARA EL TURNO DE NOCHE. MARZO DEL 82»",
+                    "Uno, dos… uno, dos. ¿Entra? Entra. Cinta para el turno de noche. Quien seas, buenas noches.",
+                    "Soy R. Esta casa la monté yo. Si algo no funciona, la culpa es mía. Si funciona también, pero eso nadie lo dice.",
+                    "Las persianas y las luces van con los botones de la pared. Las cámaras, en la pantalla de la mesa. El generador es de segunda mano: si le pides todo a la vez, se ofende.",
+                    "El café del termo es de Prieto. No lo toques. Te lo digo por tu bien.",
+                    "De madrugada oirás hablar en el estudio. Es el Locutor, que ensaya. No le hagas caso, que se crece.",
+                    "Eso sí, no le devuelvas su voz por la radio. Se acopla, se ofende y se va. La última vez tardamos media hora en encontrarlo.",
+                    "Y si llama a tu puerta, es que quiere pasar. Muy educado, eso sí. Espera a que le den entrada. Tiene más paciencia que tú.",
+                    "A las seis se apaga todo y aquí no ha pasado nada. Nunca pasa nada. Buen turno."),
                 Tape("briefing_n2", "CINTA DE R. · NOCHE 2",
-                    "Hola de nuevo, Mikel. ¿Has descansado bien? Seguro que sí.",
-                    "Hoy se despierta Kila. Un oso-radio con una caja musical dentro. Llegó a la emisora en una caja, en el 81. Nadie la había pedido, pero bueno, aquí está.",
-                    "Kila puede venir por cualquiera de las dos puertas. No soporta que la miren: mientras la vigiles por las cámaras, no puede moverse. Pero en cuanto apartas la mirada, empieza a correr.",
-                    "Cuando llega a la puerta, se queda un buen rato esperando. Ciérrala a tiempo y te salvarás. No es muy amiga de la luz, así que no le ilumines mucho.",
-                    "Sigue usando la radio. Cada uno habla en su propia frecuencia, y lo que dicen te da pistas de dónde puede estar.",
-                    "Cuando tengas a alguien sintonizado, dale a CALMAR: lo tranquilizará un rato. REPELER lo apartará de la puerta. Pero recuerda: intenta reservarlo para el Locutor, ya que es la única manera de echarlo.",
-                    "Si empiezas a recibir una llamada en la radio, ten cuidado con lo que contestas. Además, si oyes una caja de música, no la sigas.",
-                    "Suerte esta noche. Firmado: R."),
+                    "Si estás oyendo esto, has vuelto. Ya somos dos los que no aprendemos.",
+                    "No te voy a preguntar qué buscas. Nadie viene aquí por cinco mil pesetas.",
+                    "En el escenario hay una osa. Se llama Kila. Llegó en una caja, en octubre del 81, sin remite. A los críos les encantaba.",
+                    "Yo procuraba no quedarme a solas con ella. Lo dejamos ahí.",
+                    "Lleva una cajita de música dentro. Esa canción ya la conocía yo de antes. No me preguntes de qué.",
+                    "Y si una voz pregunta si hay alguien, piénsatelo. Aquí contestar siempre ha salido caro.",
+                    "Hoy no te doy las buenas noches. Te doy ánimos."),
+                // (id briefing_n3 = noche 4)
                 Tape("briefing_n3", "CINTA DE R. · NOCHE 4",
-                    "Cuarto turno. Anoche lo viste tras la cortina del archivo; hoy el Coro despierta del todo: tres cabezas bajo una misma túnica. Tres voces que nunca llegan a sonar completas.",
-                    "También llegó en una caja, en el 83. Fue lo último que entró en esta emisora antes del directo. No abras nunca esa túnica.",
-                    "El Coro no recorre los pasillos como los otros. Vive en la cabina del archivo de cintas, la cámara 2, detrás de una cortina.",
-                    "La mires o no, se va asomando poco a poco. Cuando la cabina se queda vacía, viene corriendo por el pasillo oeste. Usa CALMAR para que salga de la cortina más despacio, pero no te excedas.",
-                    "Cuando llegue a tu puerta, enciéndele la luz, aunque tengas la persiana bajada: es lo único que la espanta, y se irá cantando. No la dejes detrás de la persiana mucho rato: acabará rompiéndola.",
-                    "Y cuidado: cuando la echas, no vuelve a su cabina. Va a la sala del generador a destrozarlo. Búscala en la radio y pulsa CALMAR antes de que lo rompa: la sintonía la devuelve a su sitio.",
-                    // 02-12: la antigua cinta briefing_n4 no sonaba en ninguna noche y la trampa de 1570 llegaba sin aviso.
-                    // Su última frase (audio briefing_n4_3, copiado como briefing_n3_6) cierra ahora esta cinta.
-                    "Y otra cosa: esta noche alguien te hablará con una voz muy parecida a la mía. Si no suena en 1590, ¡no la escuches! Ten cuidado, y suerte. Firmado: R."),
+                    "Falta una caja en el archivo. Yo no la he movido. Prefiero pensar que has sido tú.",
+                    "Te debo una explicación y no te la voy a dar. Es de cobardes, ya lo sé. Llevo ocho años practicando.",
+                    "Detrás de la cortina hay tres que trabajaron conmigo. Alonso tenía la voz más bonita de León, y lo sabía.",
+                    "Prieto se entendía mejor con las máquinas que con nosotros. Cuando se enfadaba, bajaba al generador y allí se quedaba.",
+                    "Y Cubero mandaba callar a todo el mundo. Cuando encendía la luz de sala se acababa la función, y andando.",
+                    "Antes de salir les ponía la sintonía. Se les pasaban los nervios. No siempre, y cada vez menos.",
+                    "Eran buena gente. Firmaron lo que no debían porque se lo pedí yo. Si te hablan, sé amable."),
                 Tape("briefing_n5", "CINTA DE R. · NOCHE 5",
-                    "Quinta noche. Es domingo, y los domingos «La Hora Kilohercio» iba en directo. El Locutor no lo ha olvidado.",
-                    "Cuando se encienda el cartel ON AIR, se cortarán todas las cámaras menos la del estudio, la 1A.",
-                    "En la 1A verás en qué frecuencia emite. Sintonízala: una voz de máquina dictará un código de cuatro cifras. Apúntalo y tecléalo en el panel de la cámara 1A antes de que acabe el directo.",
-                    "Si la audiencia lo abandona tres veces, vendrá a buscarte. Y Kila y el Coro siguen despiertos: no te olvides de ellos. Firmado: R."),
+                    "Si suena esto, es que has venido.",
+                    "Esta noche manda él. Yo solo te cuento cómo eran los concursos: el invitado siempre quería ganar para irse antes a casa.",
+                    "Nunca se fue nadie antes."),
+                Tape("briefing_n10", "CINTA DE R. · NOCHE 10",
+                    "No me quedan cintas. Solo la de ella, y esa no la toco."),
+                // Las cintas y llamadas de las noches 6 a 9 de aquí abajo solo suenan con -dfnight (esas noches se juegan en
+                // 3D, con sus propios textos): se conservan para las pruebas y no llevan la historia nueva.
                 Tape("briefing_n6", "CINTA DE R. · NOCHE 6",
                     "Sexta noche. Sobreviviste al directo. Nadie lo había hecho desde el 83. Ahora los tres son más agresivos.",
                     "El Coro sale antes de su cabina, y Kila avanza en cuanto apartas la vista.",
@@ -164,8 +166,8 @@ namespace DeadFrequency
                     Lines = new[]
                     {
                         "Buenas noches, queridos oyentes de Radio Kilohercio, 1030 en su dial.",
-                        "Perdonad el silencio de estos años. Hemos tenido algunos problemas técnicos. Pero la emisión debe continuar.",
-                        "Decidme, queridos oyentes... ¿hay alguien ahí?",
+                        "Disculpen la pausa. Ocho años, un mes arriba, un mes abajo. La publicidad, ya saben.",
+                        "Pero noto algo. Noto… una silla ocupada. ¿Hay alguien ahí?",
                     },
                     Choices = new[]
                     {
@@ -173,13 +175,13 @@ namespace DeadFrequency
                         {
                             Label = "«Sí. Estoy aquí.»",
                             Effects = E(RadioEffect.Anger(CharId.Locutor, 2), RadioEffect.Flag("contesto_locutor")),
-                            Reply = new[] { "¡Maravilloso! Maravilloso. Te contaré un secreto, ya que eres tan amable:", "Hay alguien en esta estación que no quiere que el programa vuelva. Pero a mí no me van a olvidar." },
+                            Reply = new[] { "¡Maravilloso! No se levante. Se lo ruego: no se levante." },
                         },
                         new RadioChoice
                         {
                             Label = "(Guardar silencio)",
                             Effects = E(RadioEffect.Calm(CharId.Locutor, 2, 60)),
-                            Reply = new[] { "...Silencio. Siempre he odiado el silencio en antena." },
+                            Reply = new[] { "…Alguien respira y no contesta. Qué falta de educación." },
                         },
                     },
                     Missed = E(RadioEffect.Anger(CharId.Locutor, 1)),
@@ -187,16 +189,23 @@ namespace DeadFrequency
                 new Transmission
                 {
                     Id = "coro_n3", At = 0.2f, Freq = 610, Caller = "EL CORO", Pitch = 190, Window = 35,
-                    Lines = new[] { "Mmmmm... mmmmmm...", "Tres voces, un solo cuerpo. Y aun así... nos sentimos vacíos.", "Canta con nosotros. La sintonía. ¿Te la sabes?" },
+                    Lines = new[]
+                    {
+                        // Alonso (grave) · Prieto (media) · Cubero (aguda) · los tres
+                        "¿Se me oye bien? Dime que se me oye bien.",
+                        "Hace frío. El fuelle pierde.",
+                        "Silencio los dos. Hay alguien en sala.",
+                        "Canta con nosotros. Tú te la sabes. Ella te la cantaba.",
+                    },
                     Choices = new[]
                     {
                         new RadioChoice
                         {
                             Label = "Tararear la sintonía",
                             Effects = E(RadioEffect.Calm(CharId.Coro, 4, 140), RadioEffect.Flag("coro_canto")),
-                            Reply = new[] { "...Sí. Sí. Así... así casi estamos completos.", "Todo está frío... todo se oscurece... seguimos aquí... los tres." },
+                            Reply = new[] { "Eso es. Eso es… ¿Veis? Alguien se acuerda." },
                         },
-                        new RadioChoice { Label = "Apagar la radio", Effects = E(RadioEffect.Anger(CharId.Coro, 3)) },
+                        new RadioChoice { Label = "Apagar la radio", Effects = E(RadioEffect.Anger(CharId.Coro, 3)), Reply = new[] { "Se ha ido. Todos se van." } },
                     },
                     Missed = E(RadioEffect.Anger(CharId.Coro, 2)),
                 },
@@ -226,16 +235,16 @@ namespace DeadFrequency
                     },
                     Missed = E(RadioEffect.Anger(CharId.Locutor, 2)),
                 },
-                // La otra voz: se parece a la de R., pero no suena en 1590 (R. avisó en su cinta: «¡No la escuches!»).
-                // Nunca se aclara quién es. Ignorarla es lo correcto.
+                // La otra voz: se parece a la de R., pero no suena en 1590, sabe cómo se llama Mikel y lo explica todo.
+                // Nunca se aclara quién es. No contestarle es lo correcto: aprende de lo que él dice.
                 new Transmission
                 {
                     Id = "anonimo_n4", At = 0.55f, Freq = 1570, Caller = "¿R.?", Pitch = 150, Window = 35,
                     Lines = new[]
                     {
-                        "Si me oyes... no te fíes de ninguna voz de esta emisora. Ni siquiera de la mía.",
-                        "Soy yo. El que te llamó por el anuncio. El que te deja las cintas.",
-                        "He desviado algo de corriente del transmisor a tu generador. Aguanta.",
+                        "Mikel, te noto cansado. ¿Has comido algo?",
+                        "Un consejo, ya que él no te los da: la osa se rinde si encuentra la puerta cerrada. Espera a que se canse y abre.",
+                        "¿Lo ves? No es tan difícil contarte las cosas. Ahora dime algo tú. Lo que sea. Me gusta cómo suenas.",
                     },
                     Choices = new[]
                     {
@@ -243,32 +252,31 @@ namespace DeadFrequency
                         {
                             Label = "«¿Quién eres?»",
                             Effects = E(RadioEffect.Power(-12), RadioEffect.Anger(CharId.Locutor, 2), RadioEffect.Flag("escucho_impostor"),
-                                RadioEffect.Message("La voz termina en un chirrido metálico. Los fusibles se calientan. Sonaba como R... pero no estaba en 1590.")),
-                            Reply = new[]
-                            {
-                                "Me llamaban R. Fundé esta emisora. Construí lo que ahora te persigue.",
-                                "Estaba aquí la noche del directo, cuando el público dejó de aplaudir... y los altavoces siguieron aplaudiendo solos. Recuerda bien mi voz. Hay quien sabe imitarla.",
-                            },
+                                RadioEffect.Message("Los fusibles se calientan.")),
+                            Reply = new[] { "Otra vez. Dilo otra vez, más despacio." },
                         },
                         new RadioChoice
                         {
                             Label = "«Gracias.»",
                             Effects = E(RadioEffect.Power(-12), RadioEffect.Anger(CharId.Locutor, 1), RadioEffect.Flag("escucho_impostor"),
-                                RadioEffect.Message("La voz se ríe con un zumbido metálico. Los fusibles se calientan. No sonaba en 1590.")),
-                            Reply = new[] { "No me des las gracias. Solo aguanta. Hay cosas de esta casa que él no te va a contar. Yo sí. Pronto." },
+                                RadioEffect.Message("Los fusibles se calientan.")),
+                            Reply = new[] { "Gra-cias. Gracias. Qué bien te ha salido." },
                         },
                     },
                     Missed = E(RadioEffect.Flag("ignoro_impostor")),
+                    Silence = new[] { "…Tímido. Como ella." },
                 },
                 new Transmission
                 {
                     Id = "boss1_intro", At = 0.03f, Freq = 1030, Caller = "EL LOCUTOR", Pitch = 115, Window = 25,
+                    // Las reglas del concurso las explica él: R. no.
                     Lines = new[]
                     {
-                        "¡Buenas noches, oyentes de Kilohercio! ¡BIENVENIDOS A LA HORA KILOHERCIO, en directo! Ocho años sin vernos... pero la emisión debe continuar.",
-                        "Hoy tenemos un invitado muy especial. Nuestro... querido... OYENTE. ¡Un aplauso, por favor!",
-                        "Cuando mi cartel se encienda, sintoniza mi emisión. La frecuencia está en el Estudio A.",
-                        "Te espero allí. Si me dejas sin audiencia... pasará lo mismo que la última vez. No te preocupes: solo he ampliado al personal.",
+                        "¡Buenas noches, oyentes de Kilohercio! ¡Bienvenidos a «La Hora Kilohercio», en riguroso directo!",
+                        "Las normas del concurso son las de siempre. Se enciende el cartel. Nuestro invitado busca en el Estudio A por dónde emitimos, escucha cuatro cifras y las marca en el panel.",
+                        "Si acierta, se queda con nosotros. Si falla… se queda con nosotros.",
+                        "Tres fallos y bajo yo mismo a buscarle. Es una casa muy familiar.",
+                        "El estudio se abre al público a las seis, al terminar. No se levante, por favor.",
                     },
                 },
                 new Transmission

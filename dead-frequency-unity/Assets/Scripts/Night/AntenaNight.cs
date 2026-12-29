@@ -197,9 +197,25 @@ namespace DeadFrequency
             {
                 PC = new TransmisorPC(() => HasWalkie ? Walkie : -9999f, Say, (id, v) => Sfx(id, v));
                 BuildComputer();
-                Say("Mikel: «La sala del transmisor. Hay un ordenador encendido... y el walkie no para de pitar.»", 6f);
+                Say("Mikel: «Hay dos voces y una de ellas me quiere aquí dentro.»", 6f);
+                StoryTalk.Voice(sfxSrc, "n7_mikel");
             }
-            else Say("Mikel: «La sala del transmisor. Las tres fases en verde para la purga... y no perder de vista la puerta.»" + Night7Echo(), 7f);
+            else
+            {
+                string echo = Night7Echo();
+                if (echo.Length > 0) Say("Mikel:" + echo, 6f);
+                talk = new StoryTalk(gameObject, "n9_charla", echo.Length > 0 ? 6f : 1f, Say, new[]
+                    {
+                        "R. (walkie): «Tienes su forma de quedarte callado.»",
+                        "R. (walkie): «Hablaba mucho de un hermano pequeño. Decía que hacía trampas al escondite inglés.»",
+                        "R. (walkie): «Mikel. Con ka. Lo escribía en todos los cuadernos.»",
+                        "Mikel: «Tú sabías que la llamada era falsa.»",
+                        "R. (walkie): «La reconocí en la segunda palabra. Cortaba siempre igual, un pelín tarde. Se lo había enseñado yo.»",
+                        "R. (walkie): «Y me callé. Y tu madre estuvo diez años al lado del teléfono.»",
+                    },
+                    new StoryTalk.Option("«¿Y si mañana falla?»", "R. (walkie): «Entonces el nuevo locutor serás tú. Ya tiene tu voz. Solo le falta que te sientes.»"),
+                    new StoryTalk.Option("«¿Y a ti qué te pasa si se apaga?»", "R. (walkie): «A mí no me pasa nada. Yo llevo ocho años fuera de antena.»"));
+            }
             var args = System.Environment.GetCommandLineArgs();
             if ((System.Array.IndexOf(args, "-dfantena") >= 0 || System.Array.IndexOf(args, "-dfn7") >= 0) && walker != null)
             {
@@ -218,6 +234,14 @@ namespace DeadFrequency
             if (Flow.HasFlag(N7NoCellarFlag)) return " «Según el informe de obra, aquí no hay sótano. Mejor. Una cosa menos.»";
             return "";
         }
+
+        // Noche 9: charla con R. y el parte de Prieto pegado al transmisor (enseña de dónde sale PURGAR en la noche 10).
+        StoryTalk talk;
+        bool parteOpen;
+        const string Parte = "Los aplausos del 1610 no paran ni quitando la corriente. He probado a devolverle la misma onda del revés y se calla un rato. " +
+            "Luego vuelve por otro lado.\n\nSi algún día hay que apagarlo del todo, que alguien compruebe antes qué más cuelga de esta señal.\n\nJ. Prieto";
+        static Rect ParteBtn => new Rect(GuiKit.Left + 24f, GuiKit.Top + 60f, 190f, 34f);
+        static Rect PartePaper => new Rect(GuiKit.W / 2f - 290f, GuiKit.Top + 120f, 580f, 330f);
 
         public const string N7NoCellarFlag = "n7_sin_sotano";
 
@@ -418,6 +442,7 @@ namespace DeadFrequency
 
             ReadInput(ray);
             if (PC != null) PC.Tick(dt);
+            if (talk != null && shotDir == null) talk.Tick(dt, LocutorAtDoor || CoroAtDoor || KilaPhase >= 0 || !HasWalkie);
 
             // Calibración y mandos 3D.
             bool all = Green(0) && Green(1) && Green(2);
@@ -427,7 +452,7 @@ namespace DeadFrequency
                 greenFor = 0f; Calibrations++;
                 for (int i = 0; i < 3; i++) seed[i] = Random.value * 100f;
                 Sfx("sfx/chime", 0.5f);
-                Say(Calibrations >= CalibrationsNeeded ? "(Las tres fases en verde. El transmisor zumbará limpio para la purga.)" : "(Fases en verde. Las agujas vuelven a irse.)", 4f);
+                Say(Calibrations >= CalibrationsNeeded ? "(Las tres fases en verde. El transmisor zumba limpio.)" : "(Fases en verde. Las agujas vuelven a irse.)", 4f);
             }
             for (int i = 0; i < 3; i++)
             {
@@ -571,7 +596,7 @@ namespace DeadFrequency
             if (ArchivoNight.LocutorPrefab != null && locutor == null)
                 locutor = ArchivoNight.Spawn(ArchivoNight.LocutorPrefab, p, Quaternion.LookRotation(StationFind.Flat(eye - p)));
             if (locutor != null) locutor.SetActive(!DoorClosed);
-            Say("Locutor: «¡Última emisión, querido público! Y tú eres el invitado.»", 4f);
+            Say("Locutor: «¡Última semana, querido público! No se me levante nadie.»", 4f);
         }
 
         void LocutorLeaves()
@@ -593,8 +618,8 @@ namespace DeadFrequency
             chantSrc.Stop();
             AmbienceController.PlayOneShot("jingle", 0.7f);
             coroNext = Time.time + Random.Range(30f, 45f) * (0.45f + eff) * (Hour >= 4f ? 0.7f : 1f) * TimerK;
-            if (Mode7) { if (!sangBaja) { sangBaja = true; Say("El Coro canta con su voz grave: «...seis... uno... dos...»", 6f); } else Say(eff < 0.4f ? "(La sintonía apenas le hace efecto.)" : "(Las tres voces se alejan por el pasillo.)", 3f); }
-            else if (!sangAlta) { sangAlta = true; Say("El Coro canta con su voz aguda: «...uno... cuatro... cero... cuatro...»" + (Flow.Active && Flow.HasFlag("n7_doc2_real") ? " (El registro de fases decía que, en orden, abren el panel del Estudio A. Apúntalo.)" : ""), 7f); }
+            if (Mode7) { if (!sangBaja) { sangBaja = true; Say("Alonso (voz grave): «Esta me la sé yo. Seis… uno… dos. ¿He estado bien?»", 7f); StoryTalk.Voice(sfxSrc, "coro_612"); } else Say(eff < 0.4f ? "(La sintonía apenas le hace efecto.)" : "(Las tres voces se alejan por el pasillo.)", 3f); }
+            else if (!sangAlta) { sangAlta = true; StoryTalk.Voice(sfxSrc, "coro_1404"); Say("Cubero (voz aguda): «Prevenidos. Uno… cuatro… cero… cuatro. Hemos terminado. Luz de sala, por favor.»" + (Flow.Active && Flow.HasFlag("n7_doc2_real") ? " (Los tres tonos del registro que imprimiste.)" : ""), 7f); }
             else Say(eff < 0.4f ? "(La sintonía apenas le hace efecto.)" : "(Las tres voces se alejan hacia el generador.)", 3f);
         }
 
@@ -666,6 +691,9 @@ namespace DeadFrequency
             Vector2 m = GuiKit.Mouse;
             bool down = Input.GetMouseButtonDown(0), held = Input.GetMouseButton(0);
             if (down && PC != null && PC.ClickPanel(m)) return;   // llamada de R. / hoja impresa
+            if (down && parteOpen) { parteOpen = false; Sfx("sfx/click_1", 0.4f); return; }
+            if (down && talk != null && talk.Click(m)) return;
+            if (down && !Mode7 && CurrentView == View.Transmisor && ParteBtn.Contains(m)) { parteOpen = true; Sfx("sfx/click_0", 0.4f); return; }
             // Volver atrás: ratón en el borde de abajo estando junto a la puerta.
             if (CurrentView == View.PuertaCerca && BackZone.Contains(m) && !WalkieRect.Contains(m) && !CalmBtn.Contains(m)) { SetView(View.Puerta); return; }
             if (HasWalkie)
@@ -754,7 +782,9 @@ namespace DeadFrequency
             else GuiKit.Text("SIN WALKIE", WalkieRect.center.x, WalkieRect.center.y + 6f, 16, dim, 1, true, false);
             if (CurrentView == View.PuertaCerca) GuiKit.Fill(new Rect(GuiKit.Left, GuiKit.Bottom - 6f, GuiKit.W, 6f), new Color(ink.r, ink.g, ink.b, 0.15f));
             if (PC != null) PC.DrawPanel();
+            if (talk != null) talk.Draw();
             if (CurrentView != View.Transmisor) return;
+            if (!Mode7) GuiKit.MinimalButton(ParteBtn, "PARTE TÉCNICO, 1983", 13, ParteBtn.Contains(GuiKit.Mouse));
             for (int i = 0; i < 3; i++)
             {
                 Rect r = SliderRect(i);
@@ -770,6 +800,13 @@ namespace DeadFrequency
                 GuiKit.Fill(new Rect(r.center.x - 22f, Mathf.Clamp(ky, track.y, track.yMax) - 6f, 44f, 12f), ink);
                 GuiKit.Text(Bands[i], r.center.x, r.yMax + 18f, 13, dim, 1, true);
                 GuiKit.MinimalButton(SwitchRect(i), cut[i] ? "OFF" : "ON", 12, SwitchRect(i).Contains(GuiKit.Mouse));
+            }
+            if (parteOpen)
+            {
+                Rect p = PartePaper;
+                GuiKit.Fill(p, GuiKit.Hex("#d2c6a2"));
+                GuiKit.Text("PARTE TÉCNICO · 1983", p.center.x, p.y + 44f, 22, GuiKit.Hex("#1a1510"), 1, true, false);
+                GuiKit.Wrapped(Parte, p.x + 36f, p.y + 90f, p.width - 72f, 18, GuiKit.Hex("#221c12"));
             }
         }
 
@@ -863,7 +900,7 @@ namespace DeadFrequency
             // 4) Llamada falsa seguida: documento falso («no hay sótano»).
             PC.DebugRing(true); yield return WaitCall();
             PC.Ask(0); PC.Follow();
-            Check("seguir al falso R. da su instrucción falsa", PC.DebugInstructionFake && PC.Instruction.Contains("no existe"));
+            Check("seguir al falso R. da su instrucción falsa", PC.DebugInstructionFake && PC.Instruction.Contains("¿Un sótano?"));
             PC.DebugOpen("MANTENIMIENTO/INFORME_OBRAS_1979.DOC");
             Check("su contraseña (1979) abre el informe falso", PC.TryPassword("1979"));
             yield return new WaitForSeconds(0.4f);
@@ -919,6 +956,17 @@ namespace DeadFrequency
 
         System.Collections.IEnumerator Checks()
         {
+            if (talk != null)
+            {
+                // Charla con R. (en las pruebas no corre sola)
+                talk.TestRun(); talk.Tick(99f, true);
+                Check("charla con R.: con una amenaza encima, las respuestas esperan", talk.Choosing);
+                yield return new WaitForSeconds(0.2f);
+                DeadFrequency.DFFpsLog.Shot(System.IO.Path.Combine(shotDir, "antena_charla.png"));
+                yield return new WaitForSeconds(0.2f);
+                Check("charla con R.: un clic elige la respuesta", talk.Click(StoryTalk.TestOption(0)) && !talk.Choosing && !talk.Done);
+                talk.TestRun(); Check("charla con R.: contesta y termina", talk.Done);
+            }
             coroNext = kilaNext = locNext = Time.time + 999f;   // cada prueba los llama cuando toca
             Check("marcadores N9_* y mandos del transmisor en la escena", knobs[0] != null && knobs[1] != null && knobs[2] != null && pivots[0] != null && needles[0] != null);
             SetView(View.Transmisor);

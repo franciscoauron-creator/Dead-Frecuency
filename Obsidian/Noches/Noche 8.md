@@ -17,7 +17,7 @@ tags: [noche]
 - **Resumen:** El Coro canta MEDIA: 873; bobina cara B.
 
 ## Lo que dice el guion
-Cinta: entra la cinta del directo; escucharla entera sin descuidarse. 880: emisión del 83 (escucharla irrita algo al Coro). CALMAR: medio, MEDIA 873. Después: bobina «13/11/83 — NO EMITIR»; cara B: «Gracias, R. Desde ahora el programa es mío».
+La cinta del directo, en la cabina: según avanza se oyen el saludo, el señor de la fila cuatro, «¡Que cortes!» y los golpes bajo los aplausos. Prieto canta 873. Después: cara B, y R. cuenta que encontró en Kila la cajita de Irene. Textos: [[Dialogos]].
 
 ## En el juego (02-12-2026), primera versión 3D
 - Se juega en la **cabina del Estudio A** (escena del paseo, `CabinaNight`). Vistas fijas: PLETINA, ESCENARIO (el Locutor en su micro), BUTACAS y PUERTA del fondo.

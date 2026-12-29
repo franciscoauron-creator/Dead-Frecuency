@@ -148,7 +148,7 @@ namespace DeadFrequency
             }
             Sfx("glitch", 0.8f);
             Sfx("incoming", 0.9f);
-            Toast("● ¡EN DIRECTO! «¡Buenas noches, oyentes de Kilohercio!» Lee la frecuencia en la CAM 1A, escucha el código y tecléalo en el panel.", 6f);
+            Toast("● ¡EN DIRECTO! La frecuencia está en la CAM 1A.", 5f);
         }
 
         void Update()
@@ -287,7 +287,8 @@ namespace DeadFrequency
             if (success)
             {
                 Successes++;
-                Toast("Código aceptado. «¡Un aplauso para nuestro invitado!» El cartel ON AIR se apaga... por ahora.", 4f);
+                AmbienceController.PlayVoice(Night.Clip("voice/n5_acierto"));
+                Toast("«¡Correcto! Qué oído. Le viene de familia.»", 5f);
             }
             else
             {
@@ -298,7 +299,8 @@ namespace DeadFrequency
                     if (Director != null) Director.Kill(CharId.Locutor, "boss");
                     return;
                 }
-                Toast("«¡ME HAS DEJADO SIN AUDIENCIA!» — Fallo " + Strikes + "/" + MaxStrikes, 4f);
+                AmbienceController.PlayVoice(Night.Clip("voice/n5_fallo"));
+                Toast("«Oh. ¿Lo oyen? Es el ruido de una butaca al quedarse vacía. No lo soporto.» Fallo " + Strikes + "/" + MaxStrikes, 6f);
             }
             Schedule(30f + Random.value * 12f);
         }

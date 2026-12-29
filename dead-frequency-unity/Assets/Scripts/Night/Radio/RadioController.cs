@@ -557,7 +557,7 @@ namespace DeadFrequency
                 : "Suena la sintonía de la emisora. " + name + " deja de moverse, escuchando.");
         }
 
-        // Código del panel del Estudio A (lo explica PARA_MIKEL.TXT, tras la noche 6): tres frecuencias que el Locutor marcó
+        // Código del panel del Estudio A (lo explica PARA_QUIEN_QUEDE.TXT, tras la noche 6): tres frecuencias que el Locutor marcó
         // con tonos en el 83 y que recuerdan las tres cabezas del Coro. Una por noche al calmarlo; con las tres, final «El sótano».
         public static readonly (int night, string flag, string voice, string band, string number, string sung)[] CoroCode =
         {
@@ -809,7 +809,14 @@ namespace DeadFrequency
                     if (now > c.choiceUntil)
                     {
                         ApplyEffects(c.def.Missed);
-                        EndCall();
+                        if (call != c) return;
+                        if (c.def.Silence != null && c.def.Silence.Length > 0)
+                        {
+                            c.state = CallState.Replying;
+                            c.lines = c.def.Silence;
+                            c.lineIndex = 0; c.chars = 0f; c.holdUntil = 0f; c.choiceIndex = 9; c.clipLine = -1; c.voiceUntil = 0f;
+                        }
+                        else EndCall();
                     }
                     break;
             }

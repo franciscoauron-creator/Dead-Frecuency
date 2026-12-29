@@ -10,5 +10,5 @@ pasos/tile_*.ogg, pasos/wood_*.ogg — «Footsteps on different surfaces» (Open
   y de «Squeaky footstep.wav» de ceberation (freesound.org/people/ceberation/sounds/235524). https://creativecommons.org/licenses/by/3.0/
 
 29-12-2026: los pasos tile_* y wood_* están modificados (limpiados, ecualizados y con cola) con herramientas/sonido/hacer_sonidos.py.
-Audio/voice/code_*.wav — voz sintetizada con Piper (es_ES sharvard, medium), entrenada con el corpus Sharvard de Aubanel, García Lecumberri
+Audio/voice/code_*.wav y las voces de la historia del 29-12-2026 (Audio/voice, Audio/cintas, Story/Voice, Story/Comic/Voz; lista en herramientas/voces/historia.tsv) — voz sintetizada con Piper (es_ES sharvard, medium), entrenada con el corpus Sharvard de Aubanel, García Lecumberri
   y Cooke (datashare.ed.ac.uk/handle/10283/574), CC BY 3.0. https://creativecommons.org/licenses/by/3.0/

@@ -17,7 +17,7 @@ tags: [noche]
 - **Resumen:** El transmisor toma a Mikel; corrupción 0-100 %; sintonía y PURGAR.
 
 ## Lo que dice el guion
-El transmisor se enciende solo e intenta emitir usando a Mikel como portadora. Corrupción 0-100 %: localizar la frecuencia muerta que se mueve y PURGAR (invertir fase). Más corrupción: botones de puertas intercambiados, cortes de cámara. 100 % = derrota. 06:00: se evalúa si calmó al Coro en 7, 8 y 9 y si tiene los tres números en orden (finales «El sótano» y «El fémur»).
+Cinta: «No me quedan cintas. Solo la de ella, y esa no la toco.» La señal habla con la voz de Mikel al 30, 50, 75 y 90 % de corrupción; el Locutor se despide de la temporada. Al 100 %, Mikel presenta el programa. 06:00: final «El sótano» con 612, 873 y 1404; si no, «El fémur». Textos: [[Dialogos]].
 
 ## En el juego (02-12-2026)
 - Ya es jugable: `GameFlow.LastNight = 10`. Las partidas que acabaron en la 9 con la beta siguen en la 10.
@@ -27,7 +27,7 @@ El transmisor se enciende solo e intenta emitir usando a Mikel como portadora. C
 - Si la noche 9 quedó sin calibrar (bandera `n9_sin_calibrar`) se empieza en el 25 %.
 - Al ganarla sale el final: «El sótano» si se tienen 612, 873 y 1404; si no, «El fémur» (`Flow.EndingFor`).
 - Pruebas: `n10_jefe` (15 comprobaciones) y `n10_noche` (el bot llega a las 6 AM purgando).
-- Falta: la cinta de R. y la transmisión de esta noche (`CommunicationEvents` está vacío).
+- 29-12-2026: ya tiene cinta de R. (`briefing_n10`) y voces de la señal y del Locutor.
 
 ---
 Fuente: [[GUION_GENERAL_definitivo]] · Anterior: [[Noche 9]] · Siguiente: — · [[00 Índice]]

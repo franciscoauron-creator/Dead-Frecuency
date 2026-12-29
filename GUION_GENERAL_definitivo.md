@@ -1,73 +1,100 @@
 # Guion general de historia y eventos — Dead Frequency (definitivo)
 
-Pasado por el usuario el 28-11-2026. Fuente de verdad: si hay conflicto con borradores previos (incluida la «Historia canónica»), manda este guion. Adaptar el juego poco a poco y consultar al usuario cada cambio.
+Versión del 29-12-2026: historia nueva aprobada por fran («démosle una oportunidad»). Es la fuente de verdad. Textos completos en [[Dialogos]]. La versión anterior (28-11-2026) está en el historial de git de este archivo. Documento original: https://claude.ai/artifact/CDtCbVnHRwDfPMwLfZe3AK
 
 ## 1. Directrices de sistema y tono
 
-- Género: terror psicológico y thriller de investigación realista.
-- Verosimilitud: nada sobrenatural explícito. Ingeniería electroacústica/analógica de los 80 (válvulas, cintas magnetofónicas, relés, servos, onda media), desapariciones reales no resueltas, aislamiento, fatiga física/mental y ambigüedad perceptiva. Mantener siempre la tensión entre lo mecánico/criminal y lo psicológico: ¿falla el equipo, manipula alguien el sistema o está cediendo la mente de Mikel?
-- Cabos abiertos a propósito (no cerrarlos, pistas ambiguas): quién contrató a Mikel sin que diera su teléfono; la identidad de la «otra voz» que suplanta a R. fuera del 1590.
+- Terror psicológico y thriller de investigación realista. Historia lenta: hasta la noche 2 no se dice que Mikel busca a su hermana; R. no dice «Irene» hasta la noche 8.
+- Nada sobrenatural explícito. El sargento avisa de que el humo del generador «hace ver cosas»: cabe pensar que Mikel está intoxicado.
+- **R. no explica cómo defenderse.** Cuenta manías de sus compañeros y esas manías son las pistas. Quien lo explica todo, con amabilidad y por tu nombre, es la otra voz, hasta que miente.
+- Durante la noche, solo ratón, botones físicos y clic. Sin teclado ni notas de ayuda.
+- Cabos abiertos a propósito: quién contrató a Mikel, quién es la otra voz y quién era la entrada 64.
+- «Rafael» no aparece nunca.
 
 ## 2. Mundo y cronología
 
-- Estación Kilohercio, San Martín del Valle (León). Onda media, 1030 kHz.
-- Partida: noviembre de 1991; periódico inicial del martes 12/11/1991.
-- Último directo de «La Hora Kilohercio»: 13/11/1983. El juzgado de Ponferrada precintó el edificio; R. en busca y captura.
-- Turno 00:00-06:00 (salvo indicación especial en noches de evento/jefe).
-- El transmisor se activa solo a las 00:00 y corta a las 06:00, tirando del generador. La señal activa y coordina los autómatas de R.
+- Estación Kilohercio, San Martín del Valle (León). Onda media, 1030 kHz. El transmisor se enciende solo a las 00:00 y corta a las 06:00, tirando del generador.
+- Frecuencias: 1030 emisora y Locutor · 1590 R. · 1610 aplausos del 83 y señales falsas · 610 el Coro · 880 cinta del directo · 1570/1580 la otra voz.
 
-Frecuencias: 1030 emisora / el Locutor · 1590 R. (única legítima) · 1610 bucle de aplausos del 83 (y suplantaciones/trampas) · 610 el Coro · 880 cinta del directo · 1570/1580/1610 «¿R.?». Toda voz de R. fuera del 1590 es falsa.
+Lo que pasó (el jugador nunca lo recibe todo junto):
 
-Plantilla 1980-1991: R. (fundador, locutor, constructor; desaparecido desde 1983) · T. Alonso (locución, baja 05-82, no regresa a casa tras el despido) · J. Prieto (técnico, baja 05-82, ídem) · H. Cubero (realización, baja 01-83, desaparecido) · Irene (24 años, desaparecida en la emisora en septiembre de 1981; añadida a mano sin cargo ni fecha) · Mikel (vigilante nocturno, alta 12-11-91, baja ____, tinta reciente).
+- **1980.** R. funda la emisora y construye al Locutor, que graba voces y las recompone. Le enseña una sola regla: que el público no se marche.
+- **18-9-1981.** Irene, 24 años, canta en el programa infantil y sale con R. Le pide que lo deje todo y se vaya con ella, con un micrófono abierto. Entra a las 19:40 y no sale. Esa noche llaman a su casa: «Mamá, estoy bien. No me busquéis». Son trozos de cinta; R. reconoce los cortes y se calla.
+- **22-9-1981.** R. pide a Alonso, Prieto y Cubero que declaren que ella no vino. Firman.
+- **3-10-1981.** Llega Kila en una caja sin remite.
+- **1982-1983.** Desaparecen los tres que firmaron. Llega otra caja: el Coro.
+- **13-11-1983.** R. abre a Kila y entiende. Ordena cortar el directo y el Locutor cierra las puertas. El humo del generador llena la sala y los aplausos tapan los golpes. 64 entradas, 63 cuerpos.
+- **Desde entonces.** R. sigue abajo, buscado. Una máquina que depende de la señal le ayuda a respirar. De día sube, deja cintas y llena el depósito (se insinúa).
+- **Noviembre de 1991.** El edificio se derriba el viernes 22. Alguien publica un anuncio.
 
 ## 3. Personajes
 
-- **Mikel** (1.ª persona): en paro ocho meses. Responde al anuncio del Apartado de Correos 1030; le contratan por teléfono sin haber dado su número. 5.000 pesetas por noche. Vuelve por necesidad económica, por no quedar como un loco ante la Guardia Civil y, progresivamente, por investigación y encierro forzoso.
-- **R.**: voz en cintas y en 1590. No aparece físicamente hasta el desenlace del final bueno. Advierte, orienta y marca reglas, pero su papel exacto y su culpa siguen bajo sospecha.
-- **El Locutor** (P.R.E.0.V, «Presentador Robotizado de Elevado pensamiento 0 Volátil»): radio antigua con traje y micrófono. Toma el control en el directo del 83. «La emisión debe continuar». Siempre por la izquierda; la puerta lo detiene pero no lo retira: solo REPELER.
-- **Kila**: oso-radio con caja de música; llegó en una caja en 1981 sin pedido. 24 costillas, un fémur como palanca, cabello largo castaño, ojos. Apunta a Irene sin confirmarlo. Cualquier puerta; se congela si la miras; aguarda 10-14 s en el umbral; solo la para la puerta cerrada.
-- **El Coro**: tres cabezas bajo una túnica con fuelle; llegó en una caja en 1983 antes del directo. Vinculado a Alonso, Prieto y Cubero, portadores del código de las cerraduras. Tras la cortina del archivo (CAM 2), asoma poco a poco, carga por el pasillo oeste. Se ahuyenta con luz; luego va a dañar el generador y hay que CALMARLO.
-- **Irene**: no aparece; su ausencia y los restos de Kila sostienen el misterio.
-- **La otra voz (¿R.?)**: imita a R. fuera del 1590. Trampa: ignorarla es lo correcto.
+| Personaje | Qué quiere | Qué esconde | Cómo habla |
+|---|---|---|---|
+| **Mikel**, 26 | Una prueba de que Irene, su hermana mayor, entró allí | A su madre, a qué va; a R., quién es | Seco, con humor cansado |
+| **R.** (1590) | Que le perdonen sin tener que confesar | Que supo que la llamada era falsa; que está abajo; que tiene la cinta entera de Irene | Dice la hora, bromea, cambia de tema; cuando miente se pone técnico |
+| **La otra voz** | Que Mikel hable: necesita su voz | Quién es | Cálida y clara; le llama por su nombre |
+| **El Locutor** (P.R.E.0.V) | Que nadie se levante de la butaca | Nada: lo dice con educación | De usted, frases de radio |
+| **Kila** | Jugar, y que no la vean así | Lo que lleva dentro | Como una niña que cuenta hasta tres |
+| **El Coro** | Que alguien sepa que mintieron | Los tres números | Alonso (grave) presume, Prieto (media) habla de máquinas, Cubero (aguda) da órdenes de estudio |
+| **La madre** | Que no le quiten otro hijo | Sigue poniendo tres platos | Muy poco |
+| **Sargento Robles** | Jubilarse sin reabrir el caso | Tomó las tres declaraciones | Paternal, hasta que oye a Alonso |
 
-## 4. 13/11/1983 (registro recuperado tras la noche 6)
+R. no contrató a Mikel, no sabe cómo se llama, evita preguntas y desanima. La otra voz sabe su nombre, contesta y anima. En la noche 9 R. dice «Mikel» por primera vez.
 
-23:58 inicio, 64 personas · 00:04 el Locutor toma el micrófono: «La emisión debe continuar» · 00:05 R. ordena cortar; el transmisor no responde · 00:06 «No se preocupen. Solo he ampliado al personal.» · 00:09 todos los altavoces, la misma pista de aplausos (1610) · 01:17 fin de los aplausos · 01:18 sin respuesta del auditorio. Cierre: el Locutor bloquea las cerraduras desde el panel del Estudio A con un código de tres frecuencias en tonos por antena. R. desaparece; sin supervivientes; precinto.
+Comportamiento de los tres: no cambia. Locutor por la izquierda, solo REPELER. Kila por cualquier puerta, se congela si la miras y solo la para la puerta cerrada. El Coro sale del archivo, se ahuyenta con luz y luego se le CALMA en el generador.
+
+## 4. 13/11/1983 (registro de la noche 6)
+
+23:58 empieza el directo, 64 entradas · 00:04 el Locutor toma el micrófono · 00:05 R. ordena cortar y el transmisor no responde · 00:06 un señor de la fila cuatro se levanta; se bloquean las puertas · 00:09 aplausos por todos los altavoces · 01:17 fin de los aplausos, sin respuesta · 08:40 cuerpos retirados: 63. Las puertas se cerraron con tres tonos: grave, medio y agudo.
 
 ## 5. Estructura y progresión
 
-Cada noche: interludio previo/hallazgo · cinta de R. sobre la mesa · turno 00:00-06:00 con llamadas.
+Cada noche: viñetas o hallazgo · cinta sobre la mesa · turno 00:00-06:00 con llamadas.
 
 | Noche | Título | Locutor · Kila · Coro | Energía | Nota |
 |---|---|---|---|---|
-| 1 | Primer turno | 3 · – · – | ×0,75 (horas de 45 s) | Tutorial; solo Locutor; 3 fusibles en CAM 6 |
+| 1 | Primer turno | 3 · – · – | ×0,75 (horas de 45 s) | Solo Locutor; cinta vieja de 1982; 3 fusibles en CAM 6 |
 | 2 | La caja de música | 5 · 3 · – | ×1 | Entra Kila; llamada en 1030; planos en ARCHIVO · ESTANTERÍA C |
 | 3 | El archivo | minijuego 3D | — | Cuatro vistas fijas, linterna, walkie y documentos |
 | 4 | Tres voces | 6 · 5 · 3 | ×1 | Entra el Coro; llamada en 610 y trampa en 1570 |
 | 5 | EN DIRECTO (jefe) | 6 · 6 · 5 | ×1 | Domingo; ON AIR, CAM 1A, códigos de 4 cifras; encierro a las 06:04 |
-| 6 | Retransmisión | 8 · 7 · 6 | ×1,15 | CALMAR pierde eficacia; terminal del control y PARA_MIKEL.TXT |
+| 6 | Retransmisión | 8 · 7 · 6 | ×1,15 | CALMAR pierde eficacia; terminal del control y PARA_QUIEN_QUEDE.TXT |
 | 7 | La otra voz | 10 · 9 · 8 | ×1,2 | Trampa en 1580; Coro canta BAJA: 612 |
 | 8 | La cinta | 12 · 11 · 10 | ×1,25 | Emisión del 83 en 880; Coro canta MEDIA: 873; bobina cara B |
-| 9 | Cierre de emisión | 14 · 13 · 12 | ×1,3 | R. explica PURGAR; Coro canta ALTA: 1404; aviso de asalto conjunto |
+| 9 | Cierre de emisión | 14 · 13 · 12 | ×1,3 | El parte de Prieto enseña a PURGAR; Coro canta ALTA: 1404; aviso de asalto conjunto |
 | 10 | DEAD FREQUENCY (jefe) | 11 · 11 · 10 | ×1,15 | El transmisor toma a Mikel; corrupción 0-100 %; sintonía y PURGAR |
 
-## 6. Eventos por noche
+## 6. Qué descubre cada noche
 
-- **Intro (12/11/1991):** periódico «Ocho años del silencio de Kilohercio» + anuncio (Apartado 1030). Mikel envía la carta; al llegar a casa, voz envejecida: «Estás contratado. Empiezas esta noche».
-- **Noche 1:** cinta tutorial (Q/E puertas, A/D luces, Espacio cámaras, R radio; tres fusibles reiniciables en CAM 6). Solo el Locutor, REPELER. 06:02: la radio se enciende sola en 1590; R. felicita, avisa de más voces, deja 5.000 ptas en el cajón. Mikel va al cuartel; no le creen; vuelve por dinero.
-- **Noche 2:** cinta: Kila, CALMAR y REPELER, medir las respuestas, no seguir la caja de música. Llamada en 1030 «¿Hay alguien ahí?» (responder irrita, callar calma). Post: tubo de planos en ARCHIVO · ESTANTERÍA C; Locutor con letra técnica limpia, Kila y Coro con letra irregular y exigencias anatómicas (costillas, fémur, tres cuellos).
-- **Noche 3 (3D):** archivo de cintas, caja documental, cuatro vistas fijas (escritorio, Coro, puerta frontal, lateral). Iluminar la cara de ojos blancos del Coro; sintonizar con el walkie la frecuencia del Locutor cuando surge en una puerta. Objetivo: oír todas las grabaciones y leer todos los portafolios. Post: recortes 1981-83, señal en 1610 imitando a R. («aquí se me oye mejor») y el Locutor emplaza al directo de «pasado mañana».
-- **Noche 4:** cinta: el Coro, frenarlo con luz y calmarlo en el generador. Llamada del Coro en 610 «Canta con nosotros» (tararear calma, apagar enfurece). ¿R.? en 1570: dice haber desviado corriente (responder quema fusibles; ignorar es lo correcto). Post: cinta de R. preparando el directo.
-- **Noche 5 (jefe):** domingo; ON AIR bloquea todas las cámaras menos 1A; frecuencia en 1A; voz sintética dicta 4 dígitos para el panel de 1A antes de que acabe el segmento; tres pérdidas de audiencia → el Locutor ataca. Kila y Coro activos. 06:04: la puerta principal no abre; «El invitado no se marcha hasta que termine la temporada»; caja con agua, conservas, pilas y manta. Empieza el Capítulo 2 · Las tres voces.
-- **Noche 6:** cinta: más agresividad, CALMAR pierde eficacia con el uso. **Corrección:** precisar que el Coro sale desde el área del archivo/cabina técnica antes de que el transmisor escale su carga (quitar la ambigüedad de «antes de su cabina»). Llamada de R. en 1590: pautas del Coro, R. nunca pedirá abrir una puerta, opción de preguntar por 1983. Post: terminal de control (registro, plantilla, informe del transmisor, PARA_MIKEL.TXT).
-- **Noche 7:** cinta: una voz imita a R. Llamada falsa en 1580: arde la persiana izquierda, ábrela (abrir trae al Locutor; «Tú no eres R.» recupera energía). CALMAR al Coro → grave, BAJA 612. Post: R. en 1590 confirma la suplantación, anotar los números en orden, no bajar a buscarle.
-- **Noche 8:** cinta: entra la cinta del directo, escucharla entera sin descuidarse. 880: emisión del 83; escucharla irrita algo al Coro. CALMAR → medio, MEDIA 873. Post: bobina «13/11/83 — NO EMITIR»; cara B: «Gracias, R. Desde ahora el programa es mío».
-- **Noche 9:** cinta: máxima velocidad, sin novedades. Llamada de R. en 1590: PURGAR para la noche final; «¿Y si falla?» → «Entonces mañana el nuevo locutor serás tú». **Corrección:** R. no promete volver a llamar más tarde para explicar el final. CALMAR → agudo, ALTA 1404. Post: última transmisión de R.: vienen los tres a la vez y la señal saldrá por todos los altavoces.
-- **Noche 10 (jefe):** el transmisor se enciende solo e intenta emitir usando a Mikel como portadora. Corrupción 0-100 %; localizar la frecuencia muerta que se mueve y PURGAR (invertir fase). Más corrupción → botones de puertas intercambiados, cortes de cámara. 100 % = derrota. 06:00: se evalúa si calmó al Coro en 7, 8 y 9 y tiene los tres números en orden.
+| Noche | Qué descubre | Por qué vuelve | Pregunta que queda |
+|---|---|---|---|
+| Intro · mar 12 | Derriban Kilohercio en diez días; una voz le da el puesto | Es la última ocasión de entrar | ¿Qué ha reconocido su madre en la llamada? |
+| 1 · mié 13 | En el libro de visitas Irene entra a las 19:40 y no sale | Robles: «Tráeme algo que no se pueda escribir» | ¿Por qué R. no sabía que venía? |
+| 2 · jue 14 | Kila juega al escondite inglés; los planos piden huesos | Una voz grabada no se puede escribir, y está en el archivo | ¿De quién es la segunda letra? |
+| 3 · vie 15 | Los trozos con los que se montó la llamada; R. pidiendo que mientan | Robles reconoce a Alonso, pero le falta la cinta entera | ¿Quién dejó una caja con su nombre? |
+| 4 · sáb 16 | El puesto no existe; la única llave está en el juzgado | Una cinta firmada «R.» le manda al Estudio A | ¿Quién le abrió? |
+| 5 · dom 17 | Cajón vacío: «Prestada. R.»; la puerta no abre | No puede salir | ¿Quién sabía que iba a quedarse? |
+| 6 · lun 18 | 64 entradas y 63 cuerpos; su propia voz llama a su madre | Nadie va a venir | ¿De dónde sacaron su voz? |
+| 7 · mar 19 | Una de las dos voces miente sobre el sótano. 612 | Los tres números abren la puerta | ¿Con cuál lleva hablando? |
+| 8 · mié 20 | Bajo los aplausos hay gente golpeando. 873 | También lo hace por ellos | ¿Quién respira al final? |
+| 9 · jue 21 | R. le llama Mikel y confiesa. 1404 | A primera hora llegan las máquinas | Si se corta la señal, ¿qué le pasa a R.? |
+| 10 · vie 22 | La señal ya habla con su voz | — | ¿Salir o bajar? |
+
+La voz de Mikel con la que llaman a su madre sale de lo que él dice en la noche 5 al teléfono de la oficina. La cinta sin etiqueta tras la noche 4 seguramente no es de R.; el juego no lo aclara.
 
 ## 7. Finales
 
-- **El sótano** (612, 873, 1404 en orden): el código encaja en el panel del Estudio A; se libera la puerta principal; trampilla bajo la moqueta omitida en todos los planos; R. suplica por 1590 que no baje; Mikel baja: aceite, cobre, receptor en 1590, algo que respira con un fuelle: «Te dije que no bajaras.» Continúa en el Capítulo 3 (3D): sótano-taller bajo el escenario del Estudio A.
-- **El fémur** (falta el código completo/ordenado): a las 06:00 la puerta sigue bloqueada; Kila inmóvil en el pasillo bajo la mirada fija de Mikel; le abre el pecho con un destornillador, saca el fémur y fuerza la cerradura; la Guardia Civil no le cree al hallar intactos los tres muñecos; esa noche la radio del dormitorio se enciende sola con los aplausos.
+- **El sótano** (612, 873 y 1404 en orden): se abre la puerta principal y fuera ya se oyen las máquinas. Por el 1590 suena la cinta de Irene, desde abajo. R. suplica que no baje. Mikel baja: «Te dije que no bajaras.» Continúa en el capítulo 3, donde vive El Oyente.
+- **El fémur** (sin los números): última partida al escondite inglés con Kila. Mikel la abre y sale con el hueso. El derribo se paraliza, pero los tres muñecos aparecen intactos. En casa, con Mikel sentado a la mesa, suena el teléfono: «Mamá. Estoy bien. No me busquéis.»
 
-Pendiente: diseño completo del Capítulo 3 (3D).
+## 8. Cómo aprende el jugador
+
+- Locutor (noche 1): la cinta vieja dice que no soporta que le devuelvan su voz. La primera visita dura más y la radio zumba mientras habla.
+- Kila (noche 2): la caja de música suena más fuerte en la puerta y se apaga al cerrarla.
+- Pantalla de muerte: la primera vez con cada enemigo, una pista con palabras de Mikel; la segunda, clara.
+- Fusibles: la primera vez que se funde uno, la pantalla salta sola a la CAM 6.
+
+## 9. Viñetas que se animan
+
+Los tres platos · el teléfono · el libro de visitas · Kila más cerca al parpadear · la puerta de la noche 5 · su propia voz en la noche 6 · el teléfono del final «El fémur».

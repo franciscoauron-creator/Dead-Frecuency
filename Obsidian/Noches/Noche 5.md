@@ -17,7 +17,7 @@ tags: [noche]
 - **Resumen:** Domingo; ON AIR, CAM 1A, códigos de 4 cifras; encierro a las 06:04.
 
 ## Lo que dice el guion
-ON AIR bloquea todas las cámaras menos 1A; una voz sintética dicta 4 dígitos para el panel de 1A antes de que acabe el segmento; tres pérdidas de audiencia y el Locutor ataca. Kila y el Coro activos. 06:04: la puerta principal no abre («El invitado no se marcha hasta que termine la temporada»); caja con agua, conservas, pilas y manta. Empieza el Capítulo 2 · Las tres voces.
+Cinta de tres frases. El Locutor explica las reglas del concurso (código de cuatro cifras en la CAM 1A, tres fallos). 06:04: el cajón está vacío («PRESTADA», y una R.) y la puerta no abre. Mikel llama a casa: la línea no funciona, pero algo le graba. Empieza el capítulo 2. Textos: [[Dialogos]].
 
 ---
 Fuente: [[GUION_GENERAL_definitivo]] · Anterior: [[Noche 4]] · Siguiente: [[Noche 6]] · [[00 Índice]]

@@ -62,22 +62,22 @@ namespace DeadFrequency
         // Preguntas para comprobar quién es (fran: «el jugador las elige de una lista; el falso R. falla o duda»).
         static readonly string[,] Questions =
         {
-            { "¿Qué día fue el último directo?", "El 13 de noviembre de 1983. Un domingo. No se me olvida.", "Eh... en el 84, ¿no? O el 85. ¿Qué más da eso ahora?" },
-            { "¿Cuántas personas había en la sala?", "Sesenta y cuatro. Las conté yo desde la cabina.", "Muchas. La sala llena... como siempre, ¿no?" },
-            { "¿Qué sonó por todos los altavoces?", "La pista de aplausos. La 1610. Hora y pico sin parar.", "Música. La sintonía, creo. Había... interferencias." },
-            { "¿Qué hay debajo de la estación?", "El sótano. Hay una trampilla bajo el Estudio A. No bajes todavía.", "Nada. Cimientos. No existe ningún sótano, Mikel. Olvídalo." },
-            { "¿Quién ordenó cortar la emisión?", "Yo. A las doce y cinco. Y el transmisor no me obedeció.", "El... el técnico de guardia. No recuerdo cómo se llamaba." },
-            { "¿En qué frecuencia emite el Locutor?", "En la 1030. La de «La Hora Kilohercio».", "¿En la... 1300? Se mueve mucho, ya lo sabes." },
+            { "¿Cómo me llamo?", "No lo sé. Te pedí que no me lo dijeras.", "Mikel. ¿Cómo te vas a llamar?" },
+            { "¿Cuánta gente había en la sala?", "Sesenta y cuatro. Las conté yo.", "Sesenta y tres. Salió en el periódico." },
+            { "¿De quién era el café del termo?", "De Prieto. Y era malísimo.", "Mío. ¿Quieres un poco?" },
+            { "¿Qué hay debajo de la emisora?", "…Siguiente pregunta.", "Nada, Mikel. Cimientos. No existe ningún sótano." },
+            { "¿Quién ordenó cortar?", "Yo. Tarde.", "El técnico de guardia. Pobre hombre." },
+            { "¿Por qué no me ayudas?", "Porque lo que digo por aquí lo oyen todos.", "¡Si no hago otra cosa!" },
         };
 
         static readonly string[,] Instructions =
         {
-            { "Busca en EMISIONES › 1983 el archivo ESCALETA_13-11. La contraseña la tiré a la PAPELERA, en NOTA.TXT: está escrita al revés. Imprímela: es la prueba de lo que pasó.",
-              "Abre EMISIONES › 1983 › ESCALETA_FINAL. La contraseña está en PAPELERA › NOTA_2.TXT. Imprímela: es la versión buena, la oficial." },
-            { "En PERSONAL › R hay un plano: PLANO_ESTUDIO_A. La clave está en RECORDATORIO.TXT, cifrada: cada letra, una hacia atrás en el abecedario. Apúntala en la libreta.",
-              "Olvida eso del sótano: no existe. Imprime MANTENIMIENTO › INFORME_OBRAS_1979. La contraseña es el año de la obra." },
-            { "En MANTENIMIENTO › TRANSMISOR está REGISTRO_FASES. La clave son el día y el mes del último directo, cuatro cifras. Apúntala.",
-              "Imprime EMISIONES › 1991 › CIERRE. Contraseña: cuatro ceros, la de fábrica. Y luego descansa, que aquí no pasa nada." },
+            { "Está en EMISIONES, 1983. La contraseña la tiré a la papelera, escrita del revés. Imprímela. Quiero que quede en papel que no fue un accidente.",
+              "Coge la ESCALETA_FINAL, que está más limpia. La contraseña, en la papelera, en NOTA_2. Y no le des vueltas: fue un accidente." },
+            { "En PERSONAL hay un plano mío del Estudio A. La clave está en el recordatorio, cada letra corrida un puesto. Mira bien dónde pone «trampilla» y no la pises.",
+              "¿Un sótano? Qué ocurrencia. Imprime el informe de obras, la clave es el año, y quédate tranquilo." },
+            { "MANTENIMIENTO, el registro de fases. La clave es el día y el mes. Ya sabes cuál. Yo no puedo escribirlo.",
+              "Imprime el cierre, en EMISIONES, 1991. La clave son cuatro ceros. Descansa, Mikel. Ya casi eres de la casa." },
         };
 
         readonly Func<float> walkie;
@@ -195,7 +195,7 @@ namespace DeadFrequency
         void Connect()
         {
             State = Call.Talking; asked = 0; lastQ = lastA = null;
-            say("(Tras el tercer pitido, una voz entre interferencias: «¿Mikel? Soy... R.»)", 4f);
+            say("(Tras el tercer pitido, una voz entre interferencias: «¿Me recibes?»)", 4f);
             choices.Clear();
             var pool = new List<int> { 0, 1, 2, 3, 4, 5 };
             for (int i = 0; i < 3; i++) { int k = UnityEngine.Random.Range(0, pool.Count); choices.Add(pool[k]); pool.RemoveAt(k); }
@@ -226,7 +226,7 @@ namespace DeadFrequency
         public void HangUp()
         {
             if (State != Call.Talking) return;
-            if (CallFake) { FakesCaught++; fakeFor[Task] = false; say("(Cuelgas. Al otro lado, algo imita una risa... y se corta.)", 4f); nextCall = now + 8f; }
+            if (CallFake) { FakesCaught++; fakeFor[Task] = false; say("¿R.?: «Vale. Pero la voz ya la tengo.»", 4f); nextCall = now + 8f; }
             else { say("R.: «...Vale. Desconfía, haces bien. Te llamo otra vez.»", 4f); nextCall = now + 15f; }
             State = Call.Waiting;
         }

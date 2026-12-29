@@ -19,7 +19,7 @@ tags: [noche]
 - **Resumen:** R. explica PURGAR; el Coro canta ALTA: 1404; aviso de asalto conjunto.
 
 ## Lo que dice el guion
-Cinta: máxima velocidad, sin novedades. Llamada de R. en 1590: PURGAR para la noche final; «¿Y si falla?» → «Entonces mañana el nuevo locutor serás tú». CALMAR: agudo, ALTA 1404. Después: última transmisión de R.: vienen los tres a la vez y la señal saldrá por todos los altavoces.
+R. le llama Mikel por primera vez y confiesa que reconoció la llamada falsa y calló. El parte técnico de Prieto (1983), junto al transmisor, da la idea de purgar: la misma onda, del revés. Cubero canta 1404. Después: última transmisión de R. y el fuelle bajo el suelo. Textos: [[Dialogos]].
 
 ## Sala del transmisor (mapa v2, 02-12, en Blender)
 La sala de la antena (`room_antena_v2` en `build_art.py`; `DF_MAPA=old` vuelve a la anterior) ya está preparada para la calibración de tres fases. Mismas medidas (7 × 6 × 3,6 m), la misma puerta al vestíbulo, el mismo nodo del paseo y la CAM 5 en el mismo sitio.

@@ -96,6 +96,53 @@ namespace DeadFrequency
             }
         }
 
+        /// <summary>Primera muerte contra cada uno: lo que piensa Mikel, sin explicar los mandos. Null = directamente la explicación.</summary>
+        public static string FirstHint(string key, string ctx)
+        {
+            switch (key)
+            {
+                case "kila":
+                    if (ctx == "noche6") return "Se tapaba los ojos con la luz. Y yo, mirando a otro lado.";
+                    if (ctx == "noche8") return "Solo se mueve cuando no la miro. Como entonces.";
+                    if (ctx == "noche7" || ctx == "noche9") return "Estaba dentro del armario, enredando con una fase. Esa fase tiene interruptor.";
+                    if (ctx == "pelea") return null;
+                    return "Encendí la luz y me alegré de verla. La puerta seguía abierta.";
+                case "coro":
+                    if (ctx == "noche3") return "De las tres cabezas, solo una me miraba.";
+                    if (ctx == "pelea") return null;
+                    if (ctx == "noche6" || ctx == "noche7" || ctx == "noche8" || ctx == "noche9") return "Antes de salir les ponían la sintonía. Se les pasaban los nervios.";
+                    return "Cubero encendía la luz de sala y se acababa la función.";
+                case "oyente": return ctx == "pelea" ? null : "No me vio. Me oyó.";
+                case "energia": return "El generador es de segunda mano. Se lo pedí todo a la vez.";
+                case "senal": return "Prieto lo dejó escrito: la misma onda, del revés.";
+                default:
+                    if (ctx == "pelea") return null;
+                    if (ctx == "directo") return "Cuatro cifras. Las estaban diciendo por la radio.";
+                    if (ctx == "noche8") return "Mientras sonaba la cinta se quedaba escuchándose.";
+                    return "No soporta que le devuelvan su voz. Lo decía la cinta.";
+            }
+        }
+
+        static readonly HashSet<string> seen = new HashSet<string>();
+        static string curDeath;
+        static float lastT = float.MaxValue;
+        static bool curFirst;
+
+        /// <summary>¿Es la primera vez que muere así en esta partida? Se decide una vez por muerte y se guarda.</summary>
+        static bool First(string key, string ctx, float t)
+        {
+            string id = "muerte_" + key + "_" + ctx;
+            if (id != curDeath || t < lastT)
+            {
+                curDeath = id;
+                bool save = Flow.Active && !AutoShot.Active;
+                curFirst = FirstHint(key, ctx) != null && !(save ? Flow.HasFlag(id) : seen.Contains(id));
+                if (save) Flow.SetFlag(id); else seen.Add(id);
+            }
+            lastT = t;
+            return curFirst;
+        }
+
         static Texture2D grad;
         /// <summary>Dónde quedó el último texto y el último retrato (coordenadas virtuales; para la prueba -dfmuerte).</summary>
         public static Rect LastTextRect, LastPortraitRect;
@@ -147,10 +194,13 @@ namespace DeadFrequency
             Color ink = GuiKit.Ink, dim = new Color(0.58f, 0.57f, 0.54f, 1f), faint = new Color(Ink.r, Ink.g, Ink.b, 0.35f);
             string head = key == "energia" ? "TE HAS QUEDADO" : "TE HA ATRAPADO";
             string name = Name(key), sub = Subtitle(key);
-            string[] tips = Tips(key, ctx);
+            if (key == "senal") sub = "Mikel, por la radio: «Buenas noches, Kilohercio. No se me vaya nadie.»";
+            bool first = First(key, ctx, t);
+            string tipHead = first ? "MIKEL" : "CÓMO DEFENDERTE";
+            string[] tips = first ? new[] { "«" + FirstHint(key, ctx) + "»" } : Tips(key, ctx);
             const int HeadSz = 16, NameSz = 54, SubSz = 19, LabelSz = 15, TipSz = 19;
             float hHead = Height(head, HeadSz, true), hName = Height(name, NameSz, true), hSub = Height(sub, SubSz, false);
-            float hLabel = Height("CÓMO DEFENDERTE", LabelSz, true);
+            float hLabel = Height(tipHead, LabelSz, true);
             float hTips = 0f;
             foreach (var line in tips) hTips += Height(line, TipSz, false, TextW - 22f) + 10f;
             float total = hHead + 4f + hName + 14f + 1f + 14f + hSub + 40f + hLabel + 14f + hTips - 10f;
@@ -162,7 +212,7 @@ namespace DeadFrequency
             y += 1f + 14f;
             y += Label(sub, x, y, SubSz, false, new Color(0.74f, 0.73f, 0.70f, 1f), a) + 40f;
             float b = Mathf.Clamp01((t - 1.1f) / 0.6f);
-            y += Label("CÓMO DEFENDERTE", x, y, LabelSz, true, dim, b) + 14f;
+            y += Label(tipHead, x, y, LabelSz, true, dim, b) + 14f;
             foreach (var line in tips)
             {
                 GuiKit.Fill(new Rect(x + 1f, y + TipSz * 0.5f, 6f, 6f), new Color(ink.r, ink.g, ink.b, 0.8f * b));

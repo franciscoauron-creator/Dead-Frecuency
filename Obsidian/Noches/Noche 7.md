@@ -44,7 +44,7 @@ tags: [noche]
 - **Resumen:** Trampa en 1580; el Coro canta BAJA: 612.
 
 ## Lo que dice el guion
-Cinta: una voz imita a R. Llamada falsa en 1580: «arde la persiana izquierda, ábrela» (abrir trae al Locutor; «Tú no eres R.» recupera energía). CALMAR al Coro: grave, BAJA 612. Después: R. en 1590 confirma la suplantación, anotar los números en orden, no bajar a buscarle.
+Dos voces dicen ser R. y las dos empiezan «¿Me recibes?». Se distinguen preguntando. El R. de verdad no quiere saber su nombre; la otra le llama Mikel y niega el sótano. Al colgarle a la falsa: «Vale. Pero la voz ya la tengo.» Alonso canta 612. Después: en la libreta, un 1590 que Mikel no recuerda haber escrito. Textos: [[Dialogos]].
 
 ## En el juego (02-12-2026)
 - **Filtro de suplantación**: cuando hay una llamada de «R.» sintonizada, el osciloscopio de la radio (sobre la rejilla del altavoz) dibuja su portadora. La de 1590 es una onda limpia y quieta; la de cualquier otra frecuencia tiembla y se desvía. No hay texto: hay que mirarla.

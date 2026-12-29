@@ -17,7 +17,7 @@ tags: [noche]
 - **Resumen:** Entra Kila; planos en ARCHIVO · ESTANTERÍA C.
 
 ## Lo que dice el guion
-Cinta: Kila, CALMAR y REPELER, medir las respuestas, no seguir la caja de música. Llamada en 1030 (responder irrita, callar calma). Después: tubo de planos en ARCHIVO · ESTANTERÍA C; el Locutor con letra técnica limpia, Kila y el Coro con letra irregular y exigencias anatómicas (costillas, fémur, tres cuellos).
+Cinta: R. cuenta de dónde salió Kila, sin decir cómo pararla. Su caja de música suena más fuerte en la puerta abierta y calla al cerrarla; la primera vez que se queda quieta en cámara, Mikel: «Un, dos, tres… al escondite inglés». Llamada del Locutor en 1030. Después: el tubo de planos (dos letras distintas) y las viñetas de Irene, Kila acercándose al parpadear y la mentira a su madre. Textos: [[Dialogos]].
 
 ---
 Fuente: [[GUION_GENERAL_definitivo]] · Anterior: [[Noche 1]] · Siguiente: [[Noche 3]] · [[00 Índice]]
