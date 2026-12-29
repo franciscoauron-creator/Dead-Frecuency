@@ -1,12 +1,12 @@
 # Voces de la historia (29-12-2026). Carpetas: voice = Resources/Audio/voice, cintas = Resources/Audio/cintas, story = Resources/Story/Voice
-voice/tutorial_n1_0	Probando. Vale, parece que graba. Hola. Esta cinta es para quien haga el turno de noche.	--voz M --tono -3 --ritmo 1.2 --frase 0.7 --cinta 0.8 --boton ini
-voice/tutorial_n1_1	Soy Erre, el que montó esta emisora. Si algo no funciona, ya sabes a quién echarle la culpa.	--voz M --tono -3 --ritmo 1.2 --frase 0.7 --cinta 0.8
-voice/tutorial_n1_2	En la pared tienes los botones de las persianas y de las luces. Las cámaras se ven en la pantalla de la mesa. Procura no encenderlo todo a la vez. El generador es viejo y se ahoga.	--voz M --tono -3 --ritmo 1.2 --frase 0.7 --cinta 0.8
-voice/tutorial_n1_3	El café del termo es de Prieto. Pruébalo si quieres. Luego no digas que no te avisé.	--voz M --tono -3 --ritmo 1.2 --frase 0.7 --cinta 0.8
-voice/tutorial_n1_4	De madrugada puede que oigas a alguien hablando en el estudio. Es el Locutor, que se queda ensayando. Tú, a lo tuyo.	--voz M --tono -3 --ritmo 1.2 --frase 0.7 --cinta 0.8
-voice/tutorial_n1_5	Lo que peor lleva es oírse por la radio. Un día le devolvimos su propia voz, en broma. Se marchó tan enfadado que tardamos media hora en encontrarlo.	--voz M --tono -3 --ritmo 1.2 --frase 0.7 --cinta 0.8
-voice/tutorial_n1_6	Si alguna vez lo tienes al otro lado de la puerta, tranquilo. Espera a que le den paso. Tiene mucha paciencia.	--voz M --tono -3 --ritmo 1.2 --frase 0.7 --cinta 0.8
-voice/tutorial_n1_7	A las seis se apaga todo y te vas a casa. Casi nunca pasa nada. Buen turno.	--voz M --tono -3 --ritmo 1.2 --frase 0.7 --cinta 0.8 --boton fin
+voice/tutorial_n1_0	Probando. Vale, parece que graba. Hola. Esta cinta es para quien haga el turno de noche.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --cinta 0.8 --boton ini
+voice/tutorial_n1_1	Soy Erre, el que montó esta emisora. Si algo no funciona, ya sabes a quién echarle la culpa.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --cinta 0.8
+voice/tutorial_n1_2	En la pared tienes los botones de las persianas y de las luces. Las cámaras se ven en la pantalla de la mesa. Procura no encenderlo todo a la vez. El generador es viejo y se ahoga.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --cinta 0.8
+voice/tutorial_n1_3	El café del termo es de Prieto. Pruébalo si quieres. Luego no digas que no te avisé.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --cinta 0.8
+voice/tutorial_n1_4	De madrugada puede que oigas a alguien hablando en el estudio. Es el Locutor, que se queda ensayando. Tú, a lo tuyo.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --cinta 0.8
+voice/tutorial_n1_5	Lo que peor lleva es oírse por la radio. Un día le devolvimos su propia voz, en broma. Se marchó tan enfadado que tardamos media hora en encontrarlo.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --cinta 0.8
+voice/tutorial_n1_6	Si alguna vez lo tienes al otro lado de la puerta, tranquilo. Espera a que le den paso. Tiene mucha paciencia.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --cinta 0.8
+voice/tutorial_n1_7	A las seis se apaga todo y te vas a casa. Casi nunca pasa nada. Buen turno.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --cinta 0.8 --boton fin
 voice/briefing_n2_0	Si estás oyendo esto, has vuelto. Ya somos dos los que no aprendemos.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
 voice/briefing_n2_1	No te voy a preguntar qué buscas. Nadie viene aquí por cinco mil pesetas.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
 voice/briefing_n2_2	En el escenario hay una osa. Se llama Kila. Llegó en una caja, en octubre del 81, sin remite. A los críos les encantaba.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
@@ -65,13 +65,13 @@ voice/w_coro_archivo	¿Quién ha apagado la luz? Tú. No, tú.	--voz M --tono -6
 voice/w_coro_pasillo_oeste	¡¡EN EL AIRE!!	--voz M --tono -6 --ritmo 1.25 --radio 0.4
 voice/w_coro_puerta_izq	Ábrenos. Solo queremos decirte una cosa.	--voz M --tono -6 --ritmo 1.25 --radio 0.4
 voice/w_coro_generador	Esto suena mal. Déjame a mí.	--voz M --tono -1.5 --ritmo 1.2 --radio 0.4
-story/i_after1_0_0	¿Hola? La luz de la oficina está encendida. ¿Hay alguien ahí?	--voz M --tono -3 --ritmo 1.2 --frase 0.7 --radio 0.6
-story/i_after1_0_1	Espera. Mejor no me digas cómo te llamas. Por la radio escucha más gente.	--voz M --tono -3 --ritmo 1.2 --frase 0.7 --radio 0.6
-story/i_after1_0_2	Son más de las seis y sigues en pie. No me lo esperaba. ¿Quién te ha mandado venir?	--voz M --tono -3 --ritmo 1.2 --frase 0.7 --radio 0.6
-story/i_after1_0_3	Nadie. Vi un anuncio. Buscaban vigilante.	--voz M --tono 0.5 --ritmo 1.06 --frase 0.5
-story/i_after1_0_4	¿Qué anuncio? Déjalo. Da igual.	--voz M --tono -3 --ritmo 1.2 --frase 0.7 --radio 0.6
-story/i_after1_0_5	Hazme caso. Vete a casa, duerme un poco y no vuelvas esta noche.	--voz M --tono -3 --ritmo 1.2 --frase 0.7 --radio 0.6
-story/i_after1_0_6	Y si al final vienes, búscame en el quince noventa. Yo no me muevo de ahí.	--voz M --tono -3 --ritmo 1.2 --frase 0.7 --radio 0.6
+story/i_after1_0_0	¿Hola? La luz de la oficina está encendida. ¿Hay alguien ahí?	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --radio 0.6
+story/i_after1_0_1	Espera. Mejor no me digas cómo te llamas. Por la radio escucha más gente.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --radio 0.6
+story/i_after1_0_2	Son más de las seis y sigues en pie. No me lo esperaba. ¿Quién te ha mandado venir?	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --radio 0.6
+story/i_after1_0_3	Nadie. Vi un anuncio. Buscaban vigilante.	--voz M --tono 0.5 --ritmo 1.0 --frase 0.3
+story/i_after1_0_4	¿Qué anuncio? Déjalo. Da igual.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --radio 0.6
+story/i_after1_0_5	Hazme caso. Vete a casa, duerme un poco y no vuelvas esta noche.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --radio 0.6
+story/i_after1_0_6	Y si al final vienes, búscame en el quince noventa. Yo no me muevo de ahí.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --radio 0.6
 story/i_after3_1_2	Mikel, soy yo. Ya sé que esta no es mi frecuencia. Aquí se me oye mejor.	--voz M --tono -2.2 --ritmo 1.08 --radio 0.85
 story/i_after3_1_3	El del quince noventa no te cuenta nada, ¿verdad? Pregúntate por qué.	--voz M --tono -2.2 --ritmo 1.08 --radio 0.85
 story/i_after3_2_1	¡Atención, oyentes! “La Hora Kilohercio” vuelve pasado mañana, en directo.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
