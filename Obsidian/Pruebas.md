@@ -71,7 +71,10 @@ Juega solo, con un ratón virtual, y anota lo que encuentra. No toca la partida 
 - `n5_directo`: la noche 5 en 3D (Kila por las butacas y el Coro en sus puertas).
 - `run_tests.ps1 -Extra '-dfmarcha','{d}\marcha'` apunta cada recorrido de los enemigos, dice si empieza a la vista y saca fotos.
 
-## Última batería (29-12, 03:25)
+## Enemigos que andan (29-12, 15:00)
+Batería completa sobre `Build\WindowsRapido`: 27 de 28, 0 excepciones; solo falló `intro`, que esperaba la película nueva sin terminar. `puertas` falla con tres juegos a la vez si el ordenador va a tirones; a solas, 22 de 22. `n9_antena`, 20 de 20 tras ajustar la prueba a los 11 s del Locutor. Probador: gana las noches 3, 6, 7, 8 y 9. Sin jugar a mano.
+
+## Batería (29-12, 03:25)
 **26 de 26** en verde con la versión que está en `Build\Windows`: historia nueva, salas, sala del generador y conducto (`Pruebas_integracion\cierre_2912`). 0 excepciones. Recorridos: sótano sin atascos, emisora sin agujeros. Quedan avisos menores: el bot da vueltas sobre sí mismo en algún punto de la emisora, y 1 rayo de 220 se escapa en el pasillo norte del sótano. Sin jugar a mano.
 
 ## Batería anterior (29-12, 02:30)
