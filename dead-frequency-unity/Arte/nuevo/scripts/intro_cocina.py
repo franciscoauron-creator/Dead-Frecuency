@@ -138,26 +138,6 @@ cable1 = muelle('cable_colgado', (.90, Y1 - .08, TZ - .11), (.905, Y1 - .10, TZ 
 for f in range(fr('D', .4), fr('D', 3.6)):
     t = (f - fr('D', .4)) / FPS; on = t % 1.7 < 1.0; colgado.location = (-.055 + (random.uniform(-.0012, .0012) if on else 0), -.078, .005 + (random.uniform(-.001, .001) if on else 0)); colgado.keyframe_insert('location', frame=f)
 
-# ------------------------------------------------------------------ la madre: de espaldas o a contraluz, nunca la cara de cerca
-def madre(nombre, brazo_tel=False, sin_brazo=0):   # sin_brazo: ese lado (-1/1) lo lleva aparte brazo_movil
-    c = new_coll(nombre); CUR[0] = c; r = empty(nombre, (0, 0, 0))
-    q = lambda n, s, l, m, rot=(0, 0, 0): ell(n, s, l, m, rot=rot, parent=r)
-    q('rb', (.2, .125, .23), (0, 0, 1.12), lana); q('rb', (.215, .12, .13), (0, .012, 1.29), lana); q('rb', (.2, .15, .2), (0, 0, .92), lana); [q('rb', (.07, .075, .09), (d * .17, .01, 1.30), lana, (0, d * .5, 0)) for d in (-1, 1)]; q('rb', (.13, .1, .085), (0, .012, 1.385), lana)
-    for d in (-1, 1):
-        if d == sin_brazo: continue
-        if sin_brazo: rod('rb', (d * .205, 0, 1.32), (d * .285, .07, 1.08), .052, lana, parent=r); rod('rb', (d * .285, .07, 1.08), (d * .06, .17, .99), .044, lana, parent=r, r2=.036); continue   # la otra mano, a la espalda
-        if brazo_tel and d == 1: rod('rb', (d * .2, 0, 1.32), (d * .3, -.1, 1.12), .052, lana, parent=r); rod('rb', (d * .3, -.1, 1.12), (d * .13, -.13, 1.42), .043, lana, parent=r, r2=.034); (q('rm', (.024, .032, .042), (.142, -.108, 1.492), piel), rod('rm', (.132, -.128, 1.44), (.14, -.112, 1.48), .021, piel, parent=r), rod('rm', (.13, -.12, 1.51), (.098, -.108, 1.535), .0085, piel, parent=r),
-            [rod('rm', (.153, -.108, z), (.136, -.05, z - .002), .0088, piel, parent=r) for z in (1.465, 1.482, 1.499, 1.516)], [rod('rm', (.136, -.05, z - .002), (.104, -.046, z - .003), .0082, piel, parent=r, r2=.0068) for z in (1.465, 1.482, 1.499, 1.516)])
-        else: rod('rb', (d * .205, 0, 1.32), (d * .25, .01, 1.05), .052, lana, parent=r); rod('rb', (d * .25, .01, 1.06), (d * .2, -.09, .84), .044, lana, parent=r, r2=.036); q('rm', (.032, .035, .055), (d * .19, -.11, .79), piel)
-    torno(nombre + '_falda', [(.17, .95), (.2, .82), (.215, .6), (.235, .4), (.2, .39)], falda, (0, 0, 0), parent=r).scale = (1, .74, 1); [rod('pierna', (d * .08, 0, .42), (d * .08, 0, .05), .042, falda, parent=r, r2=.032) for d in (-1, 1)]; [box('zapatilla', (.085, .23, .06), (d * .08, -.03, .03), oscuro, bevel=.02, parent=r) for d in (-1, 1)]
-    q('rc', (.05, .05, .07), (0, .005, 1.42), piel); q('rc', (.073, .088, .105), (0, -.012, 1.54), piel); q('rc', (.012, .02, .02), (0, -.1, 1.53), piel); [q('rc', (.01, .02, .028), (d * .074, .0, 1.535), piel) for d in (-1, 1)]
-    q('rp', (.092, .098, .1), (0, .016, 1.575), pelo); q('rp', (.058, .055, .05), (.012, .095, 1.648), pelo); torus('rp_g', .034, .008, (.01, .08, 1.63), pelo, rot=(radians(30), 0, 0), parent=r)
-    bpy.context.view_layer.update(); _fuse(c, 'rb', ['rb'], .012, .006); _fuse(c, 'rc', ['rc'], .008, 0); _fuse(c, 'rm', ['rm'], .0028, .0012); CUR[0] = scene.collection
-    return r
-mad_tel = madre('MADRE_TEL', True); mad_pie = madre('MADRE_PIE'); mad_mesa = madre('MADRE_MESA', sin_brazo=-1)
-# D: junto al teléfono, de espaldas; G: en el hueco de la puerta, con la cocina detrás
-mad_tel.location = (.93, Y1 - .42, 0); mad_tel.rotation_euler = (0, 0, radians(175))
-
-# ------------------------------------------------------------------ manos (la de Mikel; la de la madre es la misma con la manga de lana)
-
+from mathutils import Quaternion
+exec(compile(open(r'D:\Juego de cloud\dead-frequency-unity\Arte\nuevo\scripts\intro_figuras.py', encoding='utf-8').read(), 'figuras', 'exec'))
 exec(compile(open(r'D:\Juego de cloud\dead-frequency-unity\Arte\nuevo\scripts\intro_cocina_planos.py', encoding='utf-8').read(), 'planos', 'exec'))
