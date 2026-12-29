@@ -247,7 +247,7 @@ namespace DeadFrequency
         void Finish()
         {
             if (_testDir != null) { TestFinish(); return; }
-            if (Flow.Active || Application.CanStreamedLevelBeLoaded(Flow.NightScene)) Flow.StartNight();
+            if (Flow.Active || Application.CanStreamedLevelBeLoaded(Flow.NightScene)) Flow.StartArrival();   // al vestíbulo, y andando hasta la oficina
             else Debug.Log("[Intro] Fin de la intro (escena '" + Flow.NightScene + "' no está en Build Settings).");
         }
 
