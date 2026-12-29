@@ -27,6 +27,7 @@ namespace DeadFrequency
         int _openDoc = -1;
         int _hover = HoverNone;
         bool _done;
+        NightVideo _video;
 
         StoryAudio.Radio _radio;
         readonly List<AudioClip> _voiceQueue = new List<AudioClip>();
@@ -38,7 +39,7 @@ namespace DeadFrequency
         /// <param name="allowTab">false cuando lo usa la intro (allí TAB se mantiene 3 s).</param>
         public InterludePlayer(Page[] pages, Action onDone, string voicePrefix, StoryAudio audio, bool allowTab = true)
         {
-            _pages = pages ?? new Page[0];
+            _pages = Array.FindAll(pages ?? new Page[0], p => p.kind != PageKind.Video || NightVideo.Exists(p.video));   // vídeo sin hacer: se pasa
             _onDone = onDone;
             _voicePrefix = voicePrefix ?? "";
             _audio = audio;
@@ -47,6 +48,10 @@ namespace DeadFrequency
 
         Page Current => _index < _pages.Length ? _pages[_index] : null;
         public bool Done => _done;
+        /// <summary>El vídeo de la página actual (null si no lo es).</summary>
+        public NightVideo Video => _video;
+        /// <summary>Número de página para los archivos de voz: los vídeos no cuentan, así las voces grabadas no se descuadran.</summary>
+        int VoicePage { get { int n = 0; for (int i = 0; i < _index; i++) if (_pages[i].kind != PageKind.Video) n++; return n; } }
 
         // ---- Para las pruebas grabadas (InterludeDirector -dfinterludio)
         /// <summary>Se avisa con el nombre de cada voz que empieza a sonar.</summary>
@@ -59,7 +64,7 @@ namespace DeadFrequency
                 var p = Current;
                 if (p == null) return false;
                 if (p.kind == PageKind.Transmission) return _voiceQueue.Count == 0 && _t >= _voiceNextAt && _chars >= TotalChars(p);
-                return p.kind != PageKind.Investigation && _t > 4f;
+                return p.kind != PageKind.Investigation && p.kind != PageKind.Video && _t > 4f;
             }
         }
         public void Advance() => Next();
@@ -70,7 +75,7 @@ namespace DeadFrequency
         {
             var p = Current; string s = "";
             if (p != null && p.kind == PageKind.Transmission)
-                for (int i = 0; i < p.lines.Length; i++) if (!p.lines[i].StartsWith("[")) { var n = _voicePrefix + "_" + _index + "_" + i; if (StoryAudio.Clip("Voice/" + n) == null) s += n + " "; }
+                for (int i = 0; i < p.lines.Length; i++) if (!p.lines[i].StartsWith("[")) { var n = _voicePrefix + "_" + VoicePage + "_" + i; if (StoryAudio.Clip("Voice/" + n) == null) s += n + " "; }
             return s;
         }
         /// <summary>Muestra todo el texto (y el documento doc, si es una página de objetos). Para InterludeTest.</summary>
@@ -82,10 +87,14 @@ namespace DeadFrequency
         {
             _radio?.Stop();
             _radio = null;
+            CloseVideo();
         }
+
+        void CloseVideo() { _video?.Close(); _video = null; }
 
         void StartPage()
         {
+            CloseVideo();
             _t = 0f;
             _chars = 0f;
             _read.Clear();
@@ -95,12 +104,13 @@ namespace DeadFrequency
             _voiceQueue.Clear();
             var p = Current;
             if (p == null) return;
+            if (p.kind == PageKind.Video) { _video = new NightVideo(p.video, _audio); return; }
             if (p.kind == PageKind.Transmission)
             {
                 if (_voicePrefix.Length > 0)
                     for (int i = 0; i < p.lines.Length; i++)
                     {
-                        var clip = StoryAudio.Clip("Voice/" + _voicePrefix + "_" + _index + "_" + i);
+                        var clip = StoryAudio.Clip("Voice/" + _voicePrefix + "_" + VoicePage + "_" + i);
                         if (clip != null) _voiceQueue.Add(clip);
                     }
                 _voiceNextAt = 0.6f;
@@ -123,6 +133,7 @@ namespace DeadFrequency
             {
                 _radio?.Stop();
                 _radio = null;
+                CloseVideo();
                 if (!_done) { _done = true; _onDone?.Invoke(); }
                 return;
             }
@@ -149,6 +160,8 @@ namespace DeadFrequency
                 Next();
                 return;
             }
+
+            if (p.kind == PageKind.Video) { _video.Update(dt); if (_video.Done) Next(); return; }   // avanza solo; un clic no lo corta
 
             bool advance = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
             bool click = Input.GetMouseButtonDown(0);
@@ -245,6 +258,7 @@ namespace DeadFrequency
             StoryGui.Alpha = 1f;
             StoryGui.Clear(StoryGui.Hex("#050505"));
             var p = Current;
+            if (_video != null) { _video.Draw(); return; }
             float fade = Mathf.Min(1f, _t / 0.6f);
 
             if (p != null)

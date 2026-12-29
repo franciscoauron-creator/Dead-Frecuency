@@ -44,12 +44,29 @@ namespace DeadFrequency
             var audio = GetComponent<StoryAudio>();
             foreach (var id in NarrativeData.TestOrder)
             {
+                foreach (var q in NarrativeData.Get(id)) if (q.kind == PageKind.Video && !NightVideo.Exists(q.video)) log.AppendLine("PENDIENTE  " + id + ": falta el vídeo " + q.video + ".mp4");
                 player = new InterludePlayer(NarrativeData.Get(id), null, "i_" + id, audio, true);
                 player.Enter();
                 int page = 0; string mudas = "";
                 while (!player.Done && page < 40)
                 {
                     var p = player.TestPage; string name = id + "_" + page.ToString("00");
+                    if (p.kind == PageKind.Video)
+                    {
+                        // Se ve entero, a su velocidad: una captura cada 2 s de película y comprobar que llega al final.
+                        var v = player.Video; float espera = 0f, foto = 0.5f;
+                        while (player.TestPage == p && !player.Done && espera < 60f)
+                        {
+                            if (v.Time_ >= foto) { DFFpsLog.Shot(Path.Combine(dir, $"{name}_{p.video}_{foto:00.0}s.png")); foto += 2f; }
+                            yield return null;
+                            espera += Time.unscaledDeltaTime;
+                            player.Update(Mathf.Min(0.1f, Time.unscaledDeltaTime));
+                        }
+                        Check(id + ": vídeo " + p.video + " hasta el final (" + v.Report + ")", v.Complete);
+                        if (player.TestPage == p) player.Advance();
+                        page++;
+                        continue;
+                    }
                     mudas += player.TestMissingVoices();
                     player.TestShowAll(-1); yield return Shot(name);
                     if (p.kind == PageKind.Investigation)

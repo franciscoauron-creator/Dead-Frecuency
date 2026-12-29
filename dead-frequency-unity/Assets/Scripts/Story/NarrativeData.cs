@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace DeadFrequency
 {
-    public enum PageKind { Title, Newspaper, Transmission, Investigation, Text }
+    public enum PageKind { Title, Newspaper, Transmission, Investigation, Text, Video }
 
     public class InvestigationItem
     {
@@ -37,6 +37,9 @@ namespace DeadFrequency
         public InvestigationItem[] items;
         public int minRead;
 
+        /// <summary>Vídeo entre noches (NightVideo): StreamingAssets/Noches/&lt;id&gt;.mp4. No cuenta para numerar las voces.</summary>
+        public string video;
+        public static Page VideoP(string id) => new Page { kind = PageKind.Video, video = id };
         public static Page TitleP(string[] lines, string sub = null) => new Page { kind = PageKind.Title, lines = lines, sub = sub };
         public static Page Newspaper(string paper, string date, string headline, string body) =>
             new Page { kind = PageKind.Newspaper, paper = paper, date = date, headline = headline, body = body };
@@ -106,7 +109,7 @@ namespace DeadFrequency
                     "Un sobre con un billete de 5.000 pesetas. En el sobre, tu nombre.\n\n" +
                     "Debajo, el libro de visitas de 1981, abierto por el 18 de septiembre:\n\n" +
                     "«Irene. Entrada, 19:40. Salida, ________»"),
-                // aquí va el vídeo de noche1 (sustituye a las viñetas retiradas el 29-12-2026)
+                Page.VideoP("noche1"),
                 Page.TextP(
                     "Cuartel de la Guardia Civil · 8:10",
                     "Sargento Robles: «¿Otra vez tú, hijo?»\n" +
@@ -138,7 +141,7 @@ namespace DeadFrequency
                         "Tres cuellos enteros, con la garganta. Un fuelle. Una túnica larga, para que no se vean las costuras.\n\n" +
                         "Al margen: «Que sigan diciendo lo que firmaron.»",
                         "parte_coro")),
-                // aquí va el vídeo de noche2 (sustituye a las viñetas retiradas el 29-12-2026)
+                Page.VideoP("noche2"),
             },
 
             ["after3"] = new[]
@@ -183,7 +186,7 @@ namespace DeadFrequency
                     "«Pero vas a venir, así que te ahorro la búsqueda. Sé lo que falta en tu caja. La cinta entera de aquel viernes.»",
                     "«Estaba en el Estudio A, en el cajón del atril. Yo nunca he tenido valor para escucharla.»",
                     "«Entra, cógela y vete. No te quedes a ver el programa.»"),
-                // aquí va el vídeo de noche4 (sustituye a las viñetas retiradas el 29-12-2026)
+                Page.VideoP("noche4"),
             },
 
             ["after5"] = new[]
@@ -201,7 +204,7 @@ namespace DeadFrequency
                     "[Da tono. Marcas el número de casa. Solo se oye un zumbido.]",
                     "Mikel: «¿Mamá? Mamá, estoy bien. Se ha atascado la puerta. No vengáis, ¿vale? No me busquéis aquí.»",
                     "[El zumbido sigue. Al colgar se oye un clic, como el de una grabadora al pararse.]"),
-                // aquí va el vídeo de noche5 (sustituye a las viñetas retiradas el 29-12-2026)
+                Page.VideoP("noche5"),
                 Page.TitleP(new[] { "CAPÍTULO 2" }, "Las tres voces"),
             },
 
@@ -241,7 +244,7 @@ namespace DeadFrequency
                     "[Silencio.]",
                     "Madre: «Eso ya me lo dijisteis una vez.»",
                     "[Cuelga.]"),
-                // aquí va el vídeo de noche6 (sustituye a las viñetas retiradas el 29-12-2026)
+                Page.VideoP("noche6"),
             },
 
             ["after7"] = new[]
@@ -250,7 +253,7 @@ namespace DeadFrequency
                     "«Esta noche alguien ha hablado con mi voz. Lo peor es que caía mejor que yo.»",
                     "«Alonso te ha dado el suyo. No lo pierdas. Le ha costado diez años.»",
                     "«Si alguien te ofrece llevarte hasta mí, di que no. Te lo digo en serio. No soy como me imaginas.»"),
-                // aquí va el vídeo de noche7 (sustituye a las viñetas retiradas el 29-12-2026)
+                Page.VideoP("noche7"),
             },
 
             ["after8"] = new[]
@@ -265,7 +268,7 @@ namespace DeadFrequency
                     "«Ese día por la tarde abrí a Kila. Quería arreglarle la cajita de música. Irene la llevaba siempre colgada del cuello.»",
                     "«Hasta aquel día quise creer que se había marchado. Le había comprado un anillo.»",
                     "[No contestas. Él tampoco cuelga.]"),
-                // aquí va el vídeo de noche8 (sustituye a las viñetas retiradas el 29-12-2026)
+                Page.VideoP("noche8"),
             },
 
             ["after9"] = new[]
@@ -275,7 +278,7 @@ namespace DeadFrequency
                     "«Vendrán los tres. No les guardes rencor. Dos noches de cada tres, yo tampoco sé lo que hago.»",
                     "«Si sales, ve a ver a tu madre. Dile que ella sí entró. Que cantó muy bien aquella tarde.»",
                     "«Son las seis y cuatro. Aquí R. Cierro.»"),
-                // aquí va el vídeo de noche9 (sustituye a las viñetas retiradas el 29-12-2026)
+                Page.VideoP("noche9"),
                 Page.TitleP(new[] { "NOCHE 10" }, "La emisión debe continuar."),
             },
 
@@ -329,7 +332,7 @@ namespace DeadFrequency
                     "Cocina de casa",
                     "Tres platos en la mesa. Cenas con tu madre.\n\n" +
                     "Suena el teléfono. Lo coge ella."),
-                // aquí va el vídeo de noche10 (sustituye a las viñetas retiradas el 29-12-2026)
+                Page.VideoP("noche10"),
                 Page.Transmission("TELÉFONO DE CASA", null,
                     "«Mamá. Estoy bien. No me busquéis.»",
                     "[Tu madre te mira. Estás sentado delante de ella.]",
