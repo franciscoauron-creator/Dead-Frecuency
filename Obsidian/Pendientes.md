@@ -13,7 +13,8 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
   - [x] números del código de la noche 5 con Piper; **no usar ElevenLabs**
   - [ ] resto de voces: con los diálogos nuevos (hilo «Rehacer la historia y los diálogos»)
   - [x] 25 pruebas en verde y versión puesta en `Build\Windows`
-  - [ ] mirar los «agujeros» pequeños que marca el probador junto a la sala del generador
+  - [x] sala del generador recolocada en las escenas
+  - [ ] que ese arreglo entre en `Build\Windows` (con la compilación de la historia nueva)
   - [ ] escuchar los sonidos y los números nuevos, y jugar a mano
 - [ ] **Tanda del 04-12 (versión 1.2)**: todo con pruebas automáticas, **sin jugar a mano**
   - [x] intro (periódico + historieta + puerta): prueba `intro` PASS 3/3, hoja en `Pruebas_integracion\intro\intro_contactos.png`

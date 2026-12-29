@@ -29,6 +29,7 @@ public static class DFSalas
             var sc = EditorSceneManager.OpenScene(p);
             var v = StationTransform("Spawn_vestibulo");
             if (v == null) { Debug.LogError("[DF] Salas: sin estación en " + p); continue; }
+            DFGeneratorRoom.Recolocar(v.root.gameObject);
             Arreglar(v.root.gameObject);
             EditorSceneManager.MarkSceneDirty(sc);
             EditorSceneManager.SaveScene(sc);
@@ -62,6 +63,7 @@ public static class DFSalas
             ("control_racks", new Vector3(7.2f, 1.6f, 17.3f), new Vector3(8.9f, 0.9f, 19.9f)), ("control_suelo", new Vector3(10.6f, 1.6f, 17.3f), new Vector3(8.2f, 0.4f, 19.6f)),
             ("control_mesa", new Vector3(6.4f, 1.4f, 17.5f), new Vector3(8.6f, 0.9f, 15.8f)), ("vestibulo_escombro", new Vector3(-12.6f, 1.6f, 21.0f), new Vector3(-15.5f, 0.6f, 19.7f)),
             ("vestibulo_general", new Vector3(-8.4f, 1.6f, 14.8f), new Vector3(-13f, 0.9f, 21.5f)), ("vestibulo_bancos", new Vector3(-13f, 1.6f, 25.2f), new Vector3(-10f, 0.6f, 21f)),
+            ("generador_oeste", new Vector3(-0.8f, 1.6f, 9.2f), new Vector3(-6f, 1.2f, 6f)), ("generador_fusibles", new Vector3(-2.4f, 1.6f, 6.0f), new Vector3(-2.7f, 1.5f, 4.3f)), ("generador_fondo", new Vector3(-6.2f, 1.6f, 5.2f), new Vector3(-1f, 1.2f, 9.5f)), ("generador_cam6", new Vector3(3.15f, 2.55f, 9.47f), new Vector3(-2f, 0.8f, 6f)),
             ("vestibulo_techo", new Vector3(-13.6f, 1.6f, 20.9f), new Vector3(-15.5f, 3.6f, 18.7f)), ("vestibulo_salida", new Vector3(-10f, 1.6f, 18.2f), new Vector3(-19f, 1.0f, 20f)) })
         {
             go.transform.SetPositionAndRotation(p, Quaternion.LookRotation(q - p));

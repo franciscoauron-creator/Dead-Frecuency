@@ -139,7 +139,25 @@ public static class DFGeneratorRoom
         // ---- 6) Cámara 6 en la esquina alta junto a la puerta: se ve la sala entera, generador incluido.
         var cam = T("CCTV_generador");
         if (cam != null) cam.position = new Vector3(3.15f, 2.55f, 11.2f);   // por debajo de las tuberías de la pared sur
+        Recolocar(station);
         Debug.Log("[DF] Sala del generador nueva: " + root.childCount + " piezas");
+    }
+
+    /// <summary>29-12: en el mapa v3 la sala del generador está 1,73 m más al norte y todo lo de aquí seguía en el sitio del mapa
+    /// anterior: una franja sin suelo ni pared, las palancas y la tapa de los fusibles flotando y la CAM 6 fuera de la sala.
+    /// Mueve la ampliación y la cámara de una vez. Se puede repetir: si ya está en su sitio no hace nada.</summary>
+    internal static void Recolocar(GameObject station)
+    {
+        const float dz = -1.73f;
+        var all = station.GetComponentsInChildren<Transform>(true);
+        var muro = all.FirstOrDefault(t => t.name == "Gen_pared_n"); var sala = all.FirstOrDefault(t => t.name == "SalaGenerador"); var cam = all.FirstOrDefault(t => t.name == "CCTV_generador");
+        if (muro == null || sala == null) return;
+        if (muro.GetComponent<Renderer>().bounds.min.z > 5f) sala.position += Vector3.forward * dz;
+        if (cam != null && cam.position.z > 10.3f) cam.position += Vector3.forward * dz;
+        // En el cuadro del mapa v3 las palancas caen dentro de los propios fusibles: solo asomaba una punta roja.
+        foreach (var t in all) if (t.name.StartsWith("Fuse_palanca")) t.gameObject.SetActive(false);
+        Physics.SyncTransforms();
+        Debug.Log($"[DF] Sala del generador: muro norte en z {muro.GetComponent<Renderer>().bounds.min.z:F2}, CAM 6 en {(cam != null ? cam.position.ToString("F2") : "-")}");
     }
 
     internal static void Slab(Transform root, string name, Material m, Vector3 a, Vector3 b)

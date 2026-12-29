@@ -67,7 +67,7 @@ Juega solo, con un ratón virtual, y anota lo que encuentra. No toca la partida 
 ## Última batería (29-12)
 25 de 25 en verde con la versión del 29-12 (`Pruebas_integracion\final_2912`). `sotano` falló una vez en «cables con física» con tres juegos a la vez y pasó 17 de 17 a solas. Probador: noches 3, 6, 7, 8 y 9 sin errores; emisora sin atascos en la última vuelta.
 
-El probador sigue marcando dos avisos que no son fallos: «agujeros» de 1 a 7 rayos de 220 alrededor de la sala del generador (sin ver nada raro en las fotos; pendiente de mirar) y un atasco en la boca del conducto del sótano si se entra de pie pegado a la tubería derecha.
+Los «agujeros» que marcaba el probador eran de verdad: la ampliación de la sala del generador seguía 1,73 m desplazada (franja sin suelo, tapa de fusibles flotando, CAM 6 fuera). Arreglado en `DFGeneratorRoom.Recolocar`; con el arreglo, 11 de 11 pruebas (menú, mandos y noches 1 a 6) y ningún agujero en el recorrido. Queda un atasco en la boca del conducto del sótano si se entra de pie pegado a la tubería derecha.
 
 ## Probar a mano
 Para jugar un minijuego concreto sin pasar por la noche entera: `Probar minijuegos.lnk` (ver [[Probar minijuegos]]).
