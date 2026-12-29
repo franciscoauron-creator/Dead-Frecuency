@@ -32,7 +32,7 @@ La sala de la antena (`room_antena_v2` en `build_art.py`; `DF_MAPA=old` vuelve a
 ## En el juego (02-12-2026), rehecha según fran
 - Sala del transmisor (`AntenaNight`). **Dos vistas**: TRANSMISOR y PUERTA. Mirando a la puerta, un clic acerca a Mikel a ella; ya cerca, un clic en la puerta la cierra o la abre; con el ratón en el borde de abajo se vuelve atrás.
 - **Calibración** (como antes): tres deslizadores BAJA, MEDIA y ALTA. Con 3 calibraciones queda `n9_calibrado`; si no, la [[Noche 10]] empieza en el 25 %.
-- **El Locutor** en la puerta: se le echa encontrando **su frecuencia en el walkie** (abajo a la derecha: ◀ ▶ y la rueda) y manteniéndola 1,5 s. Con la puerta cerrada hay 25 s; abierta, 8 s.
+- **El Locutor** en la puerta: se le echa encontrando **su frecuencia en el walkie** (abajo a la derecha: ◀ ▶ y la rueda) y manteniéndola 1,5 s. Con la puerta cerrada hay 25 s; abierta, 11 s (antes 8; subido el 29-12 porque ahora llega andando y tarda unos 2 s).
 - **La puerta no puede quedarse cerrada**: si llega el Coro con ella cerrada, la revienta (queda rota 40 s) y además hay que calmarlo. Con CALMAR (se gasta) canta **ALTA 1404**.
 - **Kila**: entra riendo, corre a un armario de válvulas y desajusta la aguja de una fase. **Nunca mata.** Se la echa cortando un momento esa fase con su interruptor (ON/OFF), y esa fase pierde lo avanzado. Si se la deja más de 20 s, **roba el walkie** y lo esconde por la sala: hay que encontrarlo con la linterna y hacerle clic.
 - Ya no hay escalera.

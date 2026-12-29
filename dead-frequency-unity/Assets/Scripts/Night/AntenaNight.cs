@@ -137,7 +137,7 @@ namespace DeadFrequency
         int calmUses;
         float lastCalm = -999f;
         bool sangAlta;
-        const float CoroWindow = 12f, CalmRecovery = 40f, LocClosed = 25f, LocOpen = 8f;
+        const float CoroWindow = 12f, CalmRecovery = 40f, LocClosed = 25f, LocOpen = 11f;   // 29-12: 8 → 11, porque ahora tarda unos 2 s en llegar andando a la puerta
         public int KilaPhase { get; private set; } = -1;   // fase que está desajustando (-1 = no está)
         float kilaNext, kilaSince;
         const float KilaStealAfter = 20f;
@@ -1042,8 +1042,8 @@ namespace DeadFrequency
             // Locutor con la puerta abierta: poco tiempo.
             locNext = Time.time; yield return null; yield return null;
             float t0 = Time.time;
-            while (LocutorAtDoor && phase == Phase.Static && Time.time - t0 < 12f) yield return null;
-            Check("con la puerta abierta hay muy poco tiempo para el Locutor (" + (Time.time - t0).ToString("0") + " s)", phase == Phase.Dead && Time.time - t0 < 10f);
+            while (LocutorAtDoor && phase == Phase.Static && Time.time - t0 < LocOpen + 3f) yield return null;
+            Check("con la puerta abierta hay muy poco tiempo para el Locutor (" + (Time.time - t0).ToString("0") + " s)", phase == Phase.Dead && Time.time - t0 < LocOpen + 1f);
             phase = Phase.Static;   // seguir probando tras el susto
             LocutorAtDoor = false; if (locutor != null) locutor.SetActive(false); locNext = Time.time + 999f;
             // Kila.
