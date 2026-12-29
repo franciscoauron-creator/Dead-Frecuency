@@ -11,11 +11,11 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
   - [x] probador automático, marcha de El Oyente, linterna, desgaste y sonidos (detalles en [[Estado del proyecto]])
   - [x] aseos, sala de control y vestíbulo arreglados (fran dijo que sí el 29-12)
   - [x] números del código de la noche 5 con Piper; **no usar ElevenLabs**
-  - [ ] resto de voces: con los diálogos nuevos (hilo «Rehacer la historia y los diálogos»)
+  - [x] resto de voces, con los diálogos nuevos
   - [x] 25 pruebas en verde y versión puesta en `Build\Windows`
   - [x] sala del generador recolocada en las escenas
-  - [ ] conducto del sótano: de pie no se cabe (margen de colisión 0,08 m → 1,76 m en 1,70 libres); probar `cc.skinWidth = 0.025f` en `FirstPersonWalker`
-  - [ ] que ese arreglo entre en `Build\Windows` (con la compilación de la historia nueva)
+  - [x] conducto del sótano: ya se pasa de pie
+  - [x] historia nueva, generador y conducto puestos en `Build\Windows` (26 pruebas en verde)
   - [ ] escuchar los sonidos y los números nuevos, y jugar a mano
 - [ ] **Tanda del 04-12 (versión 1.2)**: todo con pruebas automáticas, **sin jugar a mano**
   - [x] intro (periódico + historieta + puerta): prueba `intro` PASS 3/3, hoja en `Pruebas_integracion\intro\intro_contactos.png`

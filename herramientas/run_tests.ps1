@@ -29,6 +29,7 @@ $runs = @(
   @{n='n10_noche'; a=@('-dfnight','10','-dfmode','noche')},
   @{n='creditos'; a=@('-dfcreditos','{d}')},
   @{n='historieta'; a=@('-dfhistorieta','{d}')},
+  @{n='interludios'; a=@('-dfinterludios','{d}')},   # escenas entre noches de la historia nueva (29-12-2026)
   @{n='intro'; a=@('-dfintro','{d}')},
   @{n='sotano'; a=@('-dfsotano','{d}')},
   @{n='oyente'; a=@('-dfoyente','{d}')},

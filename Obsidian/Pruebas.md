@@ -38,6 +38,7 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | n10_noche | `-dfnight 10 -dfmode noche` | la noche 10 entera con el bot purgando |
 | creditos | `-dfcreditos <carpeta>` | créditos del menú y del final (04-12) |
 | historieta | `-dfhistorieta <carpeta>` | todas las viñetas de la historieta, una captura por viñeta (04-12) |
+| interludios | `-dfinterludios <carpeta>` | escenas entre noches de la historia nueva (29-12) |
 | intro | `-dfintro <carpeta>` | periódico, historieta y vídeo de la puerta (04-12) |
 | sotano | `-dfsotano <carpeta>` | sótano con El Oyente: rig, patrulla, oído, investigar, escondites, memoria, conducto, esquinas; mide los fps al empezar (04-12) |
 | carga | `-dfcarga <carpeta>` | pantalla de carga VHS entrando al sótano, 3 capturas (04-12) |
@@ -64,10 +65,13 @@ Juega solo, con un ratón virtual, y anota lo que encuentra. No toca la partida 
 ## Varias pruebas a la vez (29-12)
 `run_tests.ps1 -Paralelo 3` (por defecto) lanza tres juegos a la vez, repite a solas lo que falle y restaura la partida, la libreta y los ajustes al acabar. Con más de cuatro juegos abiertos la gráfica se queda sin memoria. En las pruebas el juego ya no se pone en PAUSA al perder el foco: era lo que dejaba colgadas `n6_control` y `sotano`.
 
-## Última batería (29-12)
+## Última batería (29-12, 03:25)
+**26 de 26** en verde con la versión que está en `Build\Windows`: historia nueva, salas, sala del generador y conducto (`Pruebas_integracion\cierre_2912`). 0 excepciones. Recorridos: sótano sin atascos, emisora sin agujeros. Quedan avisos menores: el bot da vueltas sobre sí mismo en algún punto de la emisora, y 1 rayo de 220 se escapa en el pasillo norte del sótano. Sin jugar a mano.
+
+## Batería anterior (29-12, 02:30)
 25 de 25 en verde con la versión del 29-12 (`Pruebas_integracion\final_2912`). `sotano` falló una vez en «cables con física» con tres juegos a la vez y pasó 17 de 17 a solas. Probador: noches 3, 6, 7, 8 y 9 sin errores; emisora sin atascos en la última vuelta.
 
-Los «agujeros» que marcaba el probador eran de verdad: la ampliación de la sala del generador seguía 1,73 m desplazada (franja sin suelo, tapa de fusibles flotando, CAM 6 fuera). Arreglado en `DFGeneratorRoom.Recolocar`; con el arreglo, 11 de 11 pruebas (menú, mandos y noches 1 a 6) y ningún agujero en el recorrido. Queda un atasco en la boca del conducto del sótano si se entra de pie pegado a la tubería derecha.
+Los «agujeros» que marcaba el probador eran de verdad: la ampliación de la sala del generador seguía 1,73 m desplazada (franja sin suelo, tapa de fusibles flotando, CAM 6 fuera). Arreglado en `DFGeneratorRoom.Recolocar`; con el arreglo, 11 de 11 pruebas (menú, mandos y noches 1 a 6) y ningún agujero en el recorrido. El atasco del conducto del sótano también era de verdad y ya está arreglado (`FirstPersonWalker.Skin`).
 
 ## Probar a mano
 Para jugar un minijuego concreto sin pasar por la noche entera: `Probar minijuegos.lnk` (ver [[Probar minijuegos]]).

@@ -65,8 +65,8 @@ namespace DeadFrequency
 
         void OnGUI()
         {
+            GUI.depth = -100;   // antes del return: el orden se decide en Layout
             if (player == null || Event.current.type != EventType.Repaint) return;
-            GUI.depth = -100;
             GuiKit.BeginVirtual();
             player.Draw();
         }

@@ -33,6 +33,9 @@ public class FirstPersonWalker : MonoBehaviour
     Vector3 vel;
     float stepPhase;                      // 1 = una pisada
     int lastStep;
+    // Con el margen por defecto (0,08 m) el cuerpo ocupaba 1,76 m de pie y chocaba con el techo del conducto del sótano (1,70 libres).
+    // El cuerpo se apoya a esa distancia del suelo, así que la cámara sube la diferencia y la vista queda a la misma altura.
+    const float Skin = 0.025f, SkinLift = 0.08f - Skin;
     float eye, roll, landDip, landVel, baseFov, movingS;
     bool wasGrounded = true;
     AudioSource steps;
@@ -54,6 +57,7 @@ public class FirstPersonWalker : MonoBehaviour
         cc = GetComponent<CharacterController>();
         cc.height = 1.6f;
         cc.radius = 0.25f;
+        cc.skinWidth = Skin;
         cc.stepOffset = 0.25f;
         cc.center = new Vector3(0, cc.height / 2f, 0);
         cam = GetComponentInChildren<Camera>();
@@ -68,7 +72,7 @@ public class FirstPersonWalker : MonoBehaviour
         cam.nearClipPlane = Mathf.Min(cam.nearClipPlane, 0.03f);   // la mano queda muy cerca de la cámara
         baseFov = cam.fieldOfView;
         eye = eyeHeight;
-        cam.transform.localPosition = new Vector3(0, eyeHeight, 0);
+        cam.transform.localPosition = new Vector3(0, eyeHeight + SkinLift, 0);
         flashlight = cam.GetComponentInChildren<Light>();
         if (flashlight == null)
         {
@@ -213,7 +217,7 @@ public class FirstPersonWalker : MonoBehaviour
         roll = Mathf.Lerp(roll, rollWant, 1f - Mathf.Exp(-dt * 6f));
 
         HeadBob = new Vector3(bobX, bobY + landDip, 0f);
-        cam.transform.localPosition = new Vector3(bobX, eye + bobY + breath + landDip, 0);
+        cam.transform.localPosition = new Vector3(bobX, eye + SkinLift + bobY + breath + landDip, 0);
         cam.transform.localEulerAngles = new Vector3(pitch + s2 * 0.25f * movingS, 0, roll);
         cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, baseFov + (run && hs > walkSpeed ? 4f : 0f), 1f - Mathf.Exp(-dt * 4f));
     }
