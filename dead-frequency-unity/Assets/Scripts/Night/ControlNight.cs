@@ -8,6 +8,9 @@
 // · Se gana al llegar a las 6 AM. Leer todos los bloques no es obligatorio (deja la bandera n6_auditoria).
 // · 04-12: el Locutor tras el cristal de la CABINA (walkie: ◀ ▶ o rueda; barra SEÑAL; mantener su frecuencia 1,5 s) y
 //   Kila bajo la consola del TERMINAL (linterna sobre sus ojos 1,2 s). Descifrar un bloque recarga CALMAR. Sala más clara.
+// · 08-12 (fran: «en la noche 6 no se puede echar a Kila porque no se la ve»): Kila ya no son dos puntitos bajo el
+//   terminal; es su modelo, que se asoma por el rincón del extremo del PANEL de señales (vista PANEL), con los ojos
+//   brillando. Se la echa igual: linterna (el ratón) sobre ella 1,2 s con la vista PANEL.
 // Solo ratón: flechas y pestañas para las vistas, clic en los bloques, arrastre o rueda en el tracking, botón CALMAR, walkie.
 using System.Collections.Generic;
 using UnityEngine;
@@ -104,7 +107,11 @@ namespace DeadFrequency
         bool testLamp;
         const float KilaWindow = 18f;
         GameObject[] kilaEyes;
-        Vector3 kilaSpot;
+        Vector3 kilaSpot;                   // su cabeza/pecho: donde tiene que caer la linterna
+        GameObject kila;                    // el modelo (DirectoNight.MascotaPrefab)
+        Vector3 kilaBase, kilaOut;          // pies en el rincón del panel y hacia dónde se asoma
+        Light kilaGlow;
+        const int KilaView = 2;             // vista PANEL
 
         string sub;
         float subUntil;
@@ -281,11 +288,11 @@ namespace DeadFrequency
             staticSrc.volume = (LocutorIn ? Mathf.Lerp(0.08f, 0.45f, sig) : 0.05f) * GameSettings.Master;
             staticSrc.pitch = LocutorIn ? Mathf.Lerp(0.7f, 1.25f, sig) : 1f;
 
-            // Kila, bajo la consola del TERMINAL: se la echa con la linterna en los ojos (mirando el terminal).
+            // Kila, asomada por el rincón del PANEL: se la echa con la linterna encima (mirando el panel).
             if (!KilaIn && Time.time >= kilaNext) KilaArrives();
             if (KilaIn)
             {
-                if (view == 0 && LampOnKila()) kilaLit += Time.deltaTime; else kilaLit = Mathf.Max(0f, kilaLit - Time.deltaTime * 0.5f);
+                if (view == KilaView && LampOnKila()) kilaLit += Time.deltaTime; else kilaLit = Mathf.Max(0f, kilaLit - Time.deltaTime * 0.5f);
                 if (kilaLit >= 1.2f) KilaLeaves();
                 else if (Time.time - kilaSince > KilaWindow) Die("KILA TE HA ALCANZADO");
                 // mientras está, revuelve la cinta: la onda del tracking salta
@@ -364,25 +371,102 @@ namespace DeadFrequency
         void KilaArrives()
         {
             KilaIn = true; kilaSince = Time.time; kilaLit = 0f; kilaJump = Time.time + 1.5f;
-            Vector3 c = targets[0], toEye = StationFind.Flat(eye - c).normalized, side = Vector3.Cross(Vector3.up, toEye);
-            kilaSpot = new Vector3(c.x, room.y + 0.45f, c.z) + toEye * 0.35f + side * 0.35f;
+            FindKilaCorner();
+            if (kila == null && DirectoNight.MascotaPrefab != null)
+                kila = ArchivoNight.Spawn(DirectoNight.MascotaPrefab, kilaBase, Quaternion.LookRotation(StationFind.Flat(eye - kilaBase)));
+            if (kila != null) kila.SetActive(true);
+            if (kilaGlow == null)
+            {
+                var g = new GameObject("control_kila_luz");
+                kilaGlow = DFLight.Add(g, LightType.Point, 0.7f);
+                kilaGlow.color = new Color(1f, 0.55f, 0.45f); kilaGlow.range = 1.6f; kilaGlow.shadows = LightShadows.None;
+            }
+            kilaGlow.enabled = true;
+            PlaceKila();
             Sfx("voice/w_mascota_control", 0.6f);
-            Say("(Una risa de niña bajo la consola del terminal. Dos puntitos brillan entre los cables.)", 4f);
+            Say("(Una risita junto al panel de señales. Algo pequeño se asoma por el rincón.)", 4f);
+        }
+
+        /// <summary>El rincón: el extremo del panel de señales que queda a la izquierda en la vista PANEL, un poco por
+        /// detrás. Kila se esconde tras ese extremo y asoma la cabeza y un hombro hacia fuera.</summary>
+        void FindKilaCorner()
+        {
+            Vector3 fwd = StationFind.Flat(targets[KilaView] - eye).normalized, right = Vector3.Cross(Vector3.up, fwd);
+            Transform pt = StationFind.Find("console_panel");
+            Renderer pr = pt != null ? pt.GetComponent<Renderer>() : null;
+            if (pr != null)
+            {
+                Bounds b = pr.bounds;
+                Vector3 axis = b.size.x >= b.size.z ? Vector3.right : Vector3.forward;
+                float ext = b.size.x >= b.size.z ? b.extents.x : b.extents.z;
+                Vector3 a = b.center + axis * ext, c = b.center - axis * ext;
+                Vector3 end = Vector3.Dot(a - eye, right) < Vector3.Dot(c - eye, right) ? a : c;
+                kilaOut = StationFind.Flat(end - b.center).normalized;
+                kilaBase = new Vector3(end.x, room.y, end.z) + kilaOut * KilaCornerOut + fwd * KilaCornerBack;
+            }
+            else
+            {
+                Vector3 t = targets[KilaView];
+                kilaOut = -right;
+                kilaBase = new Vector3(t.x, room.y, t.z) - right * 1.2f + fwd * 0.3f;
+            }
+        }
+
+        // Ajustes del rincón (metros): cuánto sale del extremo del panel y cuánto queda por detrás.
+        const float KilaCornerOut = 0.25f, KilaCornerBack = 0.2f, KilaHead = 0.95f;
+
+        /// <summary>Kila asomándose: sale de detrás del extremo del panel al llegar y se balancea, inclinada hacia fuera.</summary>
+        void PlaceKila()
+        {
+            float t = Time.time - kilaSince;
+            float slide = Mathf.SmoothStep(0f, 1f, t / 0.8f);
+            Vector3 pos = kilaBase - kilaOut * (1f - slide) * 0.4f;
+            Quaternion face = Quaternion.LookRotation(StationFind.Flat(eye - pos));
+            float lean = 14f + Mathf.Sin(t * 2.2f) * 5f;
+            // inclinarla hacia fuera del panel (el signo depende de qué lado sea el rincón)
+            Quaternion rot = face * Quaternion.Euler(0f, 0f, lean);
+            if (Vector3.Dot(rot * Vector3.up, kilaOut) < 0f) rot = face * Quaternion.Euler(0f, 0f, -lean);
+            if (kila != null) kila.transform.SetPositionAndRotation(pos, rot);
+            kilaSpot = pos + rot * new Vector3(0f, KilaHead, 0f);
+            if (kilaGlow != null) kilaGlow.transform.position = kilaSpot + StationFind.Flat(eye - kilaSpot).normalized * 0.5f;
         }
 
         void KilaLeaves()
         {
             KilaIn = false;
+            if (kila != null) kila.SetActive(false);
+            if (kilaGlow != null) kilaGlow.enabled = false;
             kilaNext = Time.time + Random.Range(35f, 50f) * (Hour >= 4f ? 0.75f : 1f);
             Sfx("sfx/stinger_mascota", 0.25f);
-            Say("(Kila chilla con la luz en los ojos y sale gateando por la puerta.)", 3f);
+            Say("(Kila chilla con la luz en los ojos y se esconde detrás del panel.)", 3f);
         }
 
         bool LampOnKila()
         {
             if (shotDir != null) return testLamp;   // en la prueba no se mueve el ratón: se simula la linterna encima
             Ray ray = cam.ScreenPointToRay(Input.mousePosition);
-            return Vector3.Cross(ray.direction, kilaSpot - ray.origin).magnitude < 0.3f;
+            // vale cualquier punto entre su cabeza y su cintura
+            Vector3 waist = kilaSpot - (kila != null ? kila.transform.up : Vector3.up) * 0.45f;
+            for (int i = 0; i <= 3; i++)
+            {
+                Vector3 p = Vector3.Lerp(kilaSpot, waist, i / 3f);
+                if (Vector3.Cross(ray.direction, p - ray.origin).magnitude < 0.3f) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Para las pruebas: si Kila se ve en la vista PANEL (dentro del encuadre y sin nada delante).</summary>
+        bool KilaVisible(out string why)
+        {
+            Quaternion q = Quaternion.LookRotation(targets[KilaView] - eye);
+            Vector3 local = Quaternion.Inverse(q) * (kilaSpot - eye);
+            float halfV = cam.fieldOfView * 0.5f * Mathf.Deg2Rad, halfH = Mathf.Atan(Mathf.Tan(halfV) * cam.aspect);
+            float vx = Mathf.Atan2(local.x, local.z) / halfH, vy = Mathf.Atan2(local.y, local.z) / halfV;
+            Vector3 dir = kilaSpot - eye;
+            bool blocked = Physics.Raycast(eye + dir.normalized * 0.4f, dir.normalized, out RaycastHit hit, dir.magnitude - 0.6f)
+                           && (kila == null || !hit.transform.IsChildOf(kila.transform));
+            why = $"encuadre x={vx:0.00} y={vy:0.00}" + (blocked ? " tapada por " + hit.transform.name : "");
+            return local.z > 0f && Mathf.Abs(vx) < 0.9f && Mathf.Abs(vy) < 0.85f && !blocked;
         }
 
         void PlaceKilaEyes()
@@ -402,10 +486,13 @@ namespace DeadFrequency
             }
             foreach (var e in kilaEyes) e.SetActive(KilaIn);
             if (!KilaIn) return;
-            Vector3 side = Vector3.Cross(Vector3.up, StationFind.Flat(eye - kilaSpot).normalized);
-            float bob = Mathf.Sin(Time.time * 3f) * 0.01f;
-            for (int i = 0; i < 2; i++) kilaEyes[i].transform.position = kilaSpot + side * (i == 0 ? -0.05f : 0.05f) + Vector3.up * bob;
+            PlaceKila();
+            // los ojos, brillando en su cara (hacia Mikel)
+            Vector3 toEye = StationFind.Flat(eye - kilaSpot).normalized, side = Vector3.Cross(Vector3.up, toEye);
+            for (int i = 0; i < 2; i++) kilaEyes[i].transform.position = kilaSpot + toEye * KilaEyeFront + side * (i == 0 ? -0.05f : 0.05f);
         }
+
+        const float KilaEyeFront = 0.12f;
 
         /// <summary>CALMAR: con la vista en la puerta y el Coro en ella, lo devuelve a su cabina. Se gasta.</summary>
         void Calm()
@@ -630,17 +717,24 @@ namespace DeadFrequency
             Walkie = LocutorFreq;
             yield return new WaitForSeconds(1.8f);
             Check("manteniendo su frecuencia 1,5 s se va", !LocutorIn);
-            // Kila bajo la consola del TERMINAL: linterna en los ojos
-            ClickAt(TabRect(0).center);
+            // Kila asomada por el rincón del PANEL: se la ve y la linterna encima la echa
+            ClickAt(TabRect(KilaView).center);
             kilaNext = Time.time; yield return null; yield return null;
-            Check("Kila aparece bajo el terminal", KilaIn);
-            yield return new WaitForSeconds(1f);
+            Check("Kila aparece en la vista PANEL", KilaIn && view == KilaView);
+            Check("Kila tiene su modelo (no solo los ojos)", kila != null && kila.activeSelf);
+            yield return new WaitForSeconds(1.5f);
+            bool seen = KilaVisible(out string why);
+            Check("Kila se ve en el PANEL (" + why + ")", seen);
             DeadFrequency.DFFpsLog.Shot(System.IO.Path.Combine(shotDir, "control_kila.png"));
             yield return new WaitForSeconds(0.3f);
+            ClickAt(TabRect(0).center); yield return new WaitForSeconds(0.2f);
             testLamp = true;
             yield return new WaitForSeconds(1.6f);
+            Check("con la linterna desde otra vista no se va", KilaIn);
+            ClickAt(TabRect(KilaView).center);
+            yield return new WaitForSeconds(1.6f);
             testLamp = false;
-            Check("la linterna en sus ojos la echa", !KilaIn);
+            Check("la linterna encima (vista PANEL) la echa", !KilaIn && (kila == null || !kila.activeSelf));
             locNext = kilaNext = Time.time + 999f;
             ClickAt(TabRect(1).center);
             coroNext = Time.time; yield return null; yield return null;

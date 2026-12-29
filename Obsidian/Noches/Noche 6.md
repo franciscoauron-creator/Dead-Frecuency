@@ -11,6 +11,8 @@ tags: [noche]
 
 > [!done] 04-12-2026 (fran: «solo está el Coro» y «la cabina y el terminal son inútiles»): ahora están los tres. **CABINA**: el Locutor aparece tras el cristal (luz roja EN EL AIRE); se le echa con su frecuencia en el walkie (◀ ▶ o rueda, barra SEÑAL, mantener 1,5 s; 24 s o te saca al aire). **TERMINAL**: Kila bajo la consola (risa, dos ojos); linterna en sus ojos 1,2 s (18 s o te alcanza; mientras está, la onda del tracking salta). Descifrar un bloque recarga CALMAR. Sala más clara (+1 EV, luz de techo con parpadeo, linterna más ancha y fuerte). Prueba n6_control 15/15. No jugada a mano.
 
+> [!done] 08-12-2026 (fran: «no se puede echar a Kila porque no se la ve»): Kila ya no es un par de ojos bajo el terminal. Ahora está en la vista **PANEL**: su modelo sale de detrás del extremo izquierdo del panel de señales (el rincón junto a la estantería) y se asoma inclinada, balanceándose, con los ojos encendidos y una luz tenue en la cara. Aviso: «Una risita junto al panel de señales…». Se la echa con la linterna (el ratón) encima, de la cabeza a la cintura, 1,2 s con la vista PANEL; desde otra vista no vale. Sigue: 18 s o te alcanza, y mientras está la onda del tracking salta. Captura: `Pruebas_integracion_kila\n6_control\control_kila.png`. Prueba n6_control 18/18. No jugada a mano.
+
 #noche
 
 - **Locutor · Kila · Coro:** 8 · 7 · 6

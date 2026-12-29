@@ -18,6 +18,8 @@ namespace DeadFrequency
     public class DirectoNight : MonoBehaviour
     {
         public GameObject coroModel, locutorModel, mascotaModel;
+        /// <summary>El modelo de Kila (asignado en la escena del paseo): también lo usa la noche 6 (ControlNight).</summary>
+        public static GameObject MascotaPrefab;
 
         enum Phase { Walk, Cinematic, Static, Dead, Won }
         Phase phase = Phase.Walk;
@@ -129,6 +131,7 @@ namespace DeadFrequency
 
         void Start()
         {
+            if (mascotaModel != null) MascotaPrefab = mascotaModel;
             if (!ShouldRun()) { Destroy(this); return; }
             walker = FindAnyObjectByType<FirstPersonWalker>();
             cam = walker != null ? walker.GetComponentInChildren<Camera>() : Camera.main;

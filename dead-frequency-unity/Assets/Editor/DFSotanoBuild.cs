@@ -1,4 +1,4 @@
-﻿// SÃ³tano (2Âº mapa, primera persona) Â· blockout + El Oyente (04-12-2026).
+// SÃ³tano (2Âº mapa, primera persona) Â· blockout + El Oyente (04-12-2026).
 //   Unity -batchmode -quit -projectPath <proyecto> -executeMethod DFSotanoBuild.Build
 // Monta Assets/Scenes/Sotano.unity con:
 //  - Salas: Escalera (entrada), pasillo, Calderas (suelo mÃ¡s bajo, escalones), conducto de techo bajo (1,70 m libres),
@@ -119,27 +119,29 @@ public static class DFSotanoBuild
         DFHdrpSetup.AddNightVolumes();
         geo = new GameObject("Prueba_Geometria").transform;
 
-        const float H = 2.6f;
-        Room("Inicio", -3, 3, -3, 3, 0f, H, mWall, D('E', -1, 1, 2.2f));
-        Room("Pasillo", 3, 12, -1, 1, 0f, H, mWall, Open('W'), Open('E'), D('N', 4, 6, 2.3f));
-        Room("Cruce", 12, 16, -2, 2, 0f, H, mWall, D('W', -1, 1, H), D('N', 13, 15, 2.3f), D('S', 13, 15, 2.3f));
-        Room("PasilloNorte", 13, 15, 2, 10, 0f, H, mWall, Open('S'), Open('N'));
-        Room("SalaNorte", 10, 18, 10, 16, 0f, H, mTile, D('S', 13, 15, 2.3f), D('W', 12, 14, 2.3f));
-        Room("PasilloOeste", 4, 10, 12, 14, 0f, H, mWall, Open('E'), D('S', 4, 6, 2.3f));
-        Room("Bajada", 4, 6, 1, 12, 0f, H, mWall, Open('N'), Open('S'));
-        Room("PasilloSur", 13, 15, -10, -2, 0f, H, mWall, Open('N'), Open('S'));
-        Room("SalaSur", 10, 18, -16, -10, 0f, H, mWall, D('N', 13, 15, 2.3f));
-        // marco de puerta en mitad del pasillo sur (hueco de 1,2 m y dintel a 2,1 m): obliga a pasar justo
-        Box("marco_izq", new Vector3(13.2f, H / 2, -6f), new Vector3(0.4f, H, 0.25f), mRust);
-        Box("marco_der", new Vector3(14.8f, H / 2, -6f), new Vector3(0.4f, H, 0.25f), mRust);
-        Box("marco_dintel", new Vector3(14f, 2.35f, -6f), new Vector3(1.2f, 0.5f, 0.25f), mRust);
-        Box("puerta_abierta", new Vector3(14.85f, 1.02f, -5.45f), new Vector3(0.05f, 2.04f, 1.0f), mRust, true, 0f);
+        // 05-12-2026 (fran: «que tenga más luz y que sea más abierto»): pasillos de 4 m en vez de 2, salas más grandes,
+        // techo a 3,2 m y el doble de bombillas, más fuertes y casi sin parpadeo. Mismo recorrido y mismas esquinas.
+        const float H = 3.2f;
+        Room("Inicio", -4, 4, -4, 4, 0f, H, mWall, D('E', -2, 2, 3.0f));
+        Room("Pasillo", 4, 12, -2, 2, 0f, H, mWall, Open('W'), Open('E'), D('N', 5, 9, 3.0f));
+        Room("Cruce", 12, 20, -2, 2, 0f, H, mWall, Open('W'), D('N', 14, 18, 3.0f), D('S', 14, 18, 3.0f));
+        Room("PasilloNorte", 14, 18, 2, 10, 0f, H, mWall, Open('S'), Open('N'));
+        Room("SalaNorte", 10, 22, 10, 19, 0f, H, mTile, D('S', 14, 18, 3.0f), D('W', 12, 16, 3.0f));
+        Room("PasilloOeste", 5, 10, 12, 16, 0f, H, mWall, Open('E'), D('S', 5, 9, 3.0f));
+        Room("Bajada", 5, 9, 2, 12, 0f, H, mWall, Open('N'), Open('S'));
+        Room("PasilloSur", 14, 18, -10, -2, 0f, H, mWall, Open('N'), Open('S'));
+        Room("SalaSur", 10, 22, -18, -10, 0f, H, mWall, D('N', 14, 18, 3.0f));
+        // marco de puerta en mitad del pasillo sur (hueco de 1,4 m y dintel a 2,1 m): obliga a pasar justo
+        Box("marco_izq", new Vector3(14.65f, H / 2, -6.5f), new Vector3(1.3f, H, 0.25f), mRust);
+        Box("marco_der", new Vector3(17.35f, H / 2, -6.5f), new Vector3(1.3f, H, 0.25f), mRust);
+        Box("marco_dintel", new Vector3(16f, 2.1f + (H - 2.1f) / 2f, -6.5f), new Vector3(1.4f, H - 2.1f, 0.25f), mRust);
+        Box("puerta_abierta", new Vector3(16.75f, 1.02f, -5.95f), new Vector3(0.05f, 2.04f, 1.0f), mRust, true, 0f);
         // pilares en el cruce y en la sala norte (más esquinas que rodear)
-        Box("pilar_cruce", new Vector3(15.3f, H / 2, 1.3f), new Vector3(0.5f, H, 0.5f), mWall);
-        Box("pilar_norte", new Vector3(16f, H / 2, 13f), new Vector3(0.6f, H, 0.6f), mWall);
-        Locker("taquilla_norte", new Vector3(10.45f, 0f, 15.0f));
-        Prop("steel_frame_shelves_01", new Vector3(17.4f, 0f, -13f), 90);
-        Prop("wooden_military_crate", new Vector3(11f, 0f, -15f), 15);
+        Box("pilar_cruce", new Vector3(19f, H / 2, 1.2f), new Vector3(0.5f, H, 0.5f), mWall);
+        Box("pilar_norte", new Vector3(19f, H / 2, 14.5f), new Vector3(0.6f, H, 0.6f), mWall);
+        Locker("taquilla_norte", new Vector3(10.45f, 0f, 17.8f));
+        Prop("steel_frame_shelves_01", new Vector3(21.4f, 0f, -15f), 90);
+        Prop("wooden_military_crate", new Vector3(11f, 0f, -17f), 15);
 
         // objetos ruidosos
         void Ruido(string name, Vector3 p, string what, float radius, float interval, Vector3 size, Material mat)
@@ -148,12 +150,12 @@ public static class DFSotanoBuild
             GameObjectUtility.SetStaticEditorFlags(g, 0);
             var r = g.AddComponent<SotanoRuidoso>(); r.what = what; r.noiseRadius = radius; r.interval = interval; r.tips = interval <= 0f && what != "cristales";
         }
-        Ruido("lata_pasillo", new Vector3(8f, 0f, 0.4f), "lata", 10f, 0f, new Vector3(0.08f, 0.12f, 0.08f), mRust);
-        Ruido("lata_bajada", new Vector3(5.3f, 0f, 7f), "lata", 10f, 0f, new Vector3(0.08f, 0.12f, 0.08f), mRust);
-        Ruido("cubo_norte", new Vector3(14.4f, 0f, 6f), "cubo", 12f, 0f, new Vector3(0.3f, 0.32f, 0.3f), mRust);
-        Ruido("cristales_cruce", new Vector3(13.4f, 0f, -0.6f), "cristales", 9f, 0f, new Vector3(0.6f, 0.01f, 0.6f), mGlass);
-        Ruido("radio_vieja", new Vector3(16.8f, 0.8f, -15.4f), "radio", 14f, 25f, new Vector3(0.45f, 0.28f, 0.2f), mDark);
-        Box("mesa_radio", new Vector3(16.8f, 0.4f, -15.4f), new Vector3(1.0f, 0.8f, 0.6f), mRust);
+        Ruido("lata_pasillo", new Vector3(9f, 0f, 1.0f), "lata", 10f, 0f, new Vector3(0.08f, 0.12f, 0.08f), mRust);
+        Ruido("lata_bajada", new Vector3(6f, 0f, 7f), "lata", 10f, 0f, new Vector3(0.08f, 0.12f, 0.08f), mRust);
+        Ruido("cubo_norte", new Vector3(16.8f, 0f, 6f), "cubo", 12f, 0f, new Vector3(0.3f, 0.32f, 0.3f), mRust);
+        Ruido("cristales_cruce", new Vector3(13.6f, 0f, -1.2f), "cristales", 9f, 0f, new Vector3(0.8f, 0.01f, 0.8f), mGlass);
+        Ruido("radio_vieja", new Vector3(20.8f, 0.8f, -17.4f), "radio", 14f, 25f, new Vector3(0.45f, 0.28f, 0.2f), mDark);
+        Box("mesa_radio", new Vector3(20.8f, 0.4f, -17.4f), new Vector3(1.0f, 0.8f, 0.6f), mRust);
 
         // grafo
         var root = new GameObject("Sotano_Nodos").transform;
@@ -165,20 +167,21 @@ public static class DFSotanoBuild
             var n = g.AddComponent<SotanoNode>(); n.kind = k; n.room = room; n.peek = peek; N[id] = n;
         }
         void L(string a, string b) { N[a].links.Add(N[b]); N[b].links.Add(N[a]); }
+        // las esquinas, algo arrimadas al canto de dentro del giro (en pasillos de 4 m el canto queda más lejos)
         Add("inicio", NodeKind.Room, "Inicio", new Vector3(0, 0, 0));
-        Add("esquina_bajada", NodeKind.Corner, "Pasillo", new Vector3(5f, 0, 0));
-        Add("pasillo", NodeKind.Pass, "Pasillo", new Vector3(8.5f, 0, 0));
-        Add("cruce", NodeKind.Corner, "Cruce", new Vector3(14f, 0, 0));
-        Add("pasillo_norte", NodeKind.Pass, "PasilloNorte", new Vector3(14f, 0, 6f));
-        Add("sala_norte", NodeKind.Room, "SalaNorte", new Vector3(14f, 0, 12.5f));
-        Add("puerta_oeste_norte", NodeKind.Corner, "SalaNorte", new Vector3(11f, 0, 13f));
-        Add("pasillo_oeste", NodeKind.Pass, "PasilloOeste", new Vector3(8f, 0, 13f));
-        Add("esquina_oeste", NodeKind.Corner, "PasilloOeste", new Vector3(5f, 0, 13f));
-        Add("bajada", NodeKind.Pass, "Bajada", new Vector3(5f, 0, 6.5f));
-        Add("pasillo_sur", NodeKind.Pass, "PasilloSur", new Vector3(14f, 0, -4f));
-        Add("marco", NodeKind.Pass, "PasilloSur", new Vector3(14f, 0, -7.5f));
-        Add("sala_sur", NodeKind.Room, "SalaSur", new Vector3(14f, 0, -13f));
-        Add("taquilla", NodeKind.Hide, "taquilla", new Vector3(10.45f, 0, 15.0f), Vector3.left);
+        Add("esquina_bajada", NodeKind.Corner, "Pasillo", new Vector3(6.6f, 0, 0.8f));
+        Add("pasillo", NodeKind.Pass, "Pasillo", new Vector3(10f, 0, 0));
+        Add("cruce", NodeKind.Corner, "Cruce", new Vector3(15.2f, 0, 0));
+        Add("pasillo_norte", NodeKind.Pass, "PasilloNorte", new Vector3(16f, 0, 6.5f));
+        Add("sala_norte", NodeKind.Room, "SalaNorte", new Vector3(16f, 0, 14.5f));
+        Add("puerta_oeste_norte", NodeKind.Corner, "SalaNorte", new Vector3(11.2f, 0, 14f));
+        Add("pasillo_oeste", NodeKind.Pass, "PasilloOeste", new Vector3(9.2f, 0, 14f));
+        Add("esquina_oeste", NodeKind.Corner, "PasilloOeste", new Vector3(7.6f, 0, 12.8f));
+        Add("bajada", NodeKind.Pass, "Bajada", new Vector3(7f, 0, 7f));
+        Add("pasillo_sur", NodeKind.Pass, "PasilloSur", new Vector3(16f, 0, -4.5f));
+        Add("marco", NodeKind.Pass, "PasilloSur", new Vector3(16f, 0, -8f));
+        Add("sala_sur", NodeKind.Room, "SalaSur", new Vector3(16f, 0, -14f));
+        Add("taquilla", NodeKind.Hide, "taquilla", new Vector3(10.45f, 0, 17.8f), Vector3.left);
         L("inicio", "esquina_bajada"); L("esquina_bajada", "pasillo"); L("pasillo", "cruce");
         L("cruce", "pasillo_norte"); L("pasillo_norte", "sala_norte");
         L("sala_norte", "puerta_oeste_norte"); L("puerta_oeste_norte", "pasillo_oeste"); L("pasillo_oeste", "esquina_oeste");
@@ -188,12 +191,19 @@ public static class DFSotanoBuild
 
         // luces
         var warm = new Color(1f, 0.72f, 0.42f);
-        Bulb("luz_inicio", new Vector3(0f, 2.2f, 0f), 0.7f, 7f, warm, 0.05f);
-        Bulb("luz_pasillo", new Vector3(8f, 2.2f, 0f), 0.55f, 6f, warm, 0.4f);
-        Bulb("luz_cruce", new Vector3(14f, 2.2f, 0f), 0.6f, 6f, warm, 0.1f);
-        Bulb("luz_norte", new Vector3(14f, 2.2f, 13f), 0.6f, 8f, new Color(0.8f, 0.9f, 1f), 0.2f);
-        Bulb("luz_oeste", new Vector3(5f, 2.2f, 9f), 0.45f, 7f, warm, 0.7f);
-        Bulb("luz_sur", new Vector3(14f, 2.2f, -12f), 0.6f, 8f, warm, 0.15f);
+        // luces (05-12-2026): el doble de bombillas y mucho más fuertes (06-12: ×2 otra vez, las primeras salían oscuras); con sombra solo las 6 principales (rendimiento)
+        var cold = new Color(0.8f, 0.9f, 1f);
+        Bulb("luz_inicio", new Vector3(0f, 2.9f, 0f), 3.2f, 15f, warm, 0.03f);
+        Bulb("luz_pasillo", new Vector3(8f, 2.9f, 0f), 2.8f, 14f, warm, 0.12f, false);
+        Bulb("luz_cruce", new Vector3(16f, 2.9f, 0f), 3f, 14f, warm, 0.05f);
+        Bulb("luz_pasillo_norte", new Vector3(16f, 2.9f, 6.5f), 2.4f, 13f, warm, 0.08f, false);
+        Bulb("luz_norte", new Vector3(13f, 2.9f, 14.5f), 3f, 15f, cold, 0.05f);
+        Bulb("luz_norte_2", new Vector3(19.5f, 2.9f, 16.5f), 2.6f, 14f, cold, 0.05f, false);
+        Bulb("luz_bajada", new Vector3(7f, 2.9f, 7f), 2.6f, 14f, warm, 0.15f, false);
+        Bulb("luz_oeste", new Vector3(7.5f, 2.9f, 14f), 2.6f, 13f, warm, 0.1f);
+        Bulb("luz_pasillo_sur", new Vector3(16f, 2.9f, -4.5f), 2.4f, 13f, warm, 0.08f, false);
+        Bulb("luz_sur", new Vector3(13f, 2.9f, -14f), 3f, 15f, warm, 0.05f);
+        Bulb("luz_sur_2", new Vector3(19f, 2.9f, -14f), 2.6f, 14f, warm, 0.05f);
 
         // jugador y El Oyente
         var player = new GameObject("Jugador");
@@ -209,7 +219,7 @@ public static class DFSotanoBuild
         var spawn = new GameObject("Spawn_inicio").transform;
         spawn.SetPositionAndRotation(player.transform.position, player.transform.rotation);
         var oy = new GameObject("ElOyente");
-        oy.transform.SetPositionAndRotation(new Vector3(14f, 0f, -13f), Quaternion.Euler(0, 0f, 0));
+        oy.transform.SetPositionAndRotation(new Vector3(16f, 0f, -14f), Quaternion.Euler(0, 0f, 0));
         if (oyentePrefab != null)
         {
             var model = (GameObject)PrefabUtility.InstantiatePrefab(oyentePrefab);
@@ -730,7 +740,7 @@ public static class DFSotanoBuild
     }
 
     // ================================================================== luces
-    static void Bulb(string name, Vector3 p, float legacy, float range, Color c, float flicker)
+    static void Bulb(string name, Vector3 p, float legacy, float range, Color c, float flicker, bool shadow = true)
     {
         var cord = Pipe(name + "_cable", p + Vector3.up * 0.08f, p + Vector3.up * 0.6f, 0.008f, mDark);
         var b = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -740,7 +750,7 @@ public static class DFSotanoBuild
         var lg = new GameObject(name);
         lg.transform.SetParent(geo, false); lg.transform.position = p - Vector3.up * 0.08f;
         var l = DFLight.Add(lg, LightType.Point, legacy);
-        l.range = range; l.color = c; l.shadows = flicker < 0.3f ? LightShadows.Soft : LightShadows.None;   // solo 3 luces con sombra (rendimiento)
+        l.range = range; l.color = c; l.shadows = shadow && flicker < 0.3f ? LightShadows.Soft : LightShadows.None;   // solo 3 luces con sombra (rendimiento)
         if (flicker > 0f) { var f = lg.AddComponent<SotanoFlicker>(); f.amount = flicker; f.bulb = b.GetComponent<Renderer>(); }
     }
 

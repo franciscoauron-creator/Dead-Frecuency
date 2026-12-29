@@ -38,6 +38,8 @@ namespace DeadFrequency
             public Action run;
             public Transform press;        // se hunde un momento al pulsar
             public Vector3 pressDir;
+            public Vector3 home;           // posición local de reposo, tomada una sola vez (05-12: los clics rápidos lo hundían)
+            public float pressedAt = -1f;
             public DFOutline.Handle outline;   // contorno de lo clicable (02-12-2026)
             public Bounds? zone;               // zona de clic propia (botonera, 04-12)
         }
@@ -51,11 +53,6 @@ namespace DeadFrequency
         Target hovered;
         HudController hud;
         bool built;
-        float pressedAt = -1f;
-        Transform pressed;
-        Vector3 pressedHome, pressedDir;
-        Transform[] toggles = new Transform[2];
-        Vector3[] toggleHome = new Vector3[2];
         const float MaxDistance = 6f;
 
         void Build()
@@ -94,7 +91,8 @@ namespace DeadFrequency
         Target AddR(string label, Action run, Vector3 pressDir, Renderer r)
         {
             if (r == null) { Debug.LogWarning("[Office] Mando sin pieza en la escena: " + label); return null; }
-            var t = new Target { label = label, renderers = new[] { r }, grow = 0.03f, run = run, press = r.transform, pressDir = -pressDir, outline = DFOutline.Add(new List<Renderer> { r }) };
+            var t = new Target { label = label, renderers = new[] { r }, grow = 0.03f, run = run, press = r.transform, pressDir = -pressDir, home = r.transform.localPosition,
+                                 outline = DFOutline.Add(new List<Renderer> { r }) };
             targets.Add(t);
             return t;
         }
@@ -125,7 +123,7 @@ namespace DeadFrequency
                 if (r != null) rs.Add(r);
             }
             if (rs.Count == 0) { Debug.LogWarning("[Office] Mando sin pieza en la escena: " + label); return; }
-            targets.Add(new Target { label = label, renderers = rs.ToArray(), grow = grow, run = run, press = pressDir != Vector3.zero ? rs[0].transform : null, pressDir = -pressDir,
+            targets.Add(new Target { label = label, renderers = rs.ToArray(), grow = grow, run = run, press = pressDir != Vector3.zero ? rs[0].transform : null, pressDir = -pressDir, home = rs[0].transform.localPosition,
                                      outline = DFOutline.Add(rs) });
         }
 
@@ -180,22 +178,31 @@ namespace DeadFrequency
         void Run(Target t)
         {
             AmbienceController.PlayClick(1.05f);
-            if (t.press != null) { pressed = t.press; pressedHome = t.press.position; pressedDir = t.pressDir; pressedAt = Time.time; }
+            if (t.press != null) t.pressedAt = Time.time;
             t.run();
         }
 
-        /// <summary>El botón pulsado se hunde 5 mm un instante; la palanca del interruptor sube con la luz encendida.</summary>
+        /// <summary>El botón pulsado se hunde 5 mm un instante y vuelve siempre a su sitio de reposo, aunque se pulse muy
+        /// seguido (05-12: antes cada clic rápido tomaba como reposo la posición ya hundida y el botón acababa dentro de la
+        /// pared, con el led y el contorno tapados).</summary>
         void AnimateParts()
         {
-            if (pressed != null)
+            foreach (Target t in targets)
             {
-                float k = Time.time - pressedAt;
-                pressed.position = k < 0.15f ? pressedHome + pressedDir * 0.005f : pressedHome;
-                if (k >= 0.15f) pressed = null;
+                if (t.press == null || t.pressedAt < 0f) continue;
+                bool down = Time.time - t.pressedAt < 0.15f;
+                Vector3 off = Vector3.zero;
+                if (down) off = t.press.parent != null ? t.press.parent.InverseTransformVector(t.pressDir * 0.005f) : t.pressDir * 0.005f;
+                t.press.localPosition = t.home + off;
+                if (!down) t.pressedAt = -1f;
             }
-            for (int i = 0; i < 2; i++)
-                if (toggles[i] != null && toggles[i] != pressed)
-                    toggles[i].position = toggleHome[i] + Vector3.up * (office.LightOn((Side)i) ? 0.018f : 0f);
+        }
+
+        /// <summary>Solo pruebas: cuánto se ha separado ese mando de su posición de reposo (m).</summary>
+        public float DebugPressOffset(string label)
+        {
+            foreach (Target t in targets) if (t.label == label && t.press != null) return Vector3.Distance(t.press.localPosition, t.home);
+            return -1f;
         }
 
         bool CanInteract()

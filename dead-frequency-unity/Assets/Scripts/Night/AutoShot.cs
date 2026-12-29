@@ -557,6 +557,25 @@ namespace DeadFrequency
                 if (office.LightOn(side)) oc.DebugPress(OfficeClicks.PanelBottom(lab));
                 yield return WaitGame(0.3f);
             }
+            // Clics muy seguidos (05-12, fran): el botón se hundía un poco más en cada clic hasta desaparecer en la pared.
+            foreach (string lab in new[] { OfficeClicks.PanelTop("izquierda"), OfficeClicks.PanelBottom("derecha") })
+            {
+                bool dc0 = office.DoorClosed(Side.Left), lt0 = office.LightOn(Side.Right);
+                float maxOff = 0f;
+                for (int i = 0; i < 10; i++)
+                {
+                    oc.DebugPress(lab);
+                    yield return null; yield return null;
+                    maxOff = Mathf.Max(maxOff, oc.DebugPressOffset(lab));
+                }
+                yield return WaitGame(0.4f);
+                float rest = oc.DebugPressOffset(lab);
+                Check("10 clics rápidos en «" + lab + "»: el botón no se mete en la pared (máx " + (maxOff * 1000f).ToString("0.0") + " mm, al final "
+                      + (rest * 1000f).ToString("0.0") + " mm)", maxOff < 0.0065f && rest >= 0f && rest < 0.0005f);
+                if (office.DoorClosed(Side.Left) != dc0) office.SetDoor(Side.Left, dc0);
+                if (office.LightOn(Side.Right) != lt0) office.SetLight(Side.Right, lt0);
+                yield return WaitGame(0.3f);
+            }
             // Apuntar: el centro de cada botón visto desde la silla cae sobre su propio mando; y la zona es más grande que
             // el botón (4 cm por fuera del borde también vale).
             foreach (var (obj, lab, yaw, off) in new[] { ("door_btn_subir-1", "?top-1", -office.maxYaw, 0f), ("door_btn_bajar-1", "?bot-1", -office.maxYaw, 0f),

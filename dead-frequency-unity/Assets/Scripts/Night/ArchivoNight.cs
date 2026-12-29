@@ -222,6 +222,28 @@ namespace DeadFrequency
         int locDoor = -1;
         float locNext, locSince, locFreq, locLock;
         const float LocWindow = 22f;
+        // Sintonía más fácil en la noche 3 (08-12-2026): margen ±35 kHz (la radio de oficina usa ±10), basta 1,5 s
+        // mirándole, el progreso se pierde despacio si te sales un momento, y un pitido del walkie que se acelera
+        // al acercarte (se oye desde 600 kHz) y suena continuo dentro del margen.
+        internal const float LocLockRange = 35f, LocLockTime = 1.5f, LocHearRange = 600f;
+        internal static bool LocInLock(float dist) => dist <= LocLockRange;
+        /// <summary>Señal 0..1 según la distancia a la frecuencia del Locutor (llega a 1 dentro del margen).</summary>
+        internal static float LocSignal(float dist) => Mathf.Clamp01(1f - Mathf.Max(0f, dist - LocLockRange) / LocHearRange);
+        /// <summary>Segundos entre pitidos: 1,1 s lejos, 0,12 s casi encima; 0 = tono continuo (dentro del margen).</summary>
+        internal static float LocBeepGap(float dist) => LocInLock(dist) ? 0f : Mathf.Lerp(0.12f, 1.1f, Mathf.Clamp01((dist - LocLockRange) / LocHearRange));
+        AudioSource beepSrc;
+        float nextBeep;
+        static AudioClip beepClip;
+        static AudioClip BeepClip()
+        {
+            if (beepClip != null) return beepClip;
+            const int rate = 44100, n = 2646;   // 60 ms de tono de 1,2 kHz con caída suave
+            var d = new float[n];
+            for (int k = 0; k < n; k++) d[k] = Mathf.Sin(2f * Mathf.PI * 1200f * k / rate) * Mathf.Exp(-k / (float)rate * 30f) * Mathf.Min(1f, k / 60f);
+            beepClip = AudioClip.Create("walkie_pip", n, 1, rate, false);
+            beepClip.SetData(d, 0);
+            return beepClip;
+        }
         bool walkie;
         float dial = 1030f;
         AudioSource staticSrc, voiceSrc, sfxSrc;
@@ -272,6 +294,8 @@ namespace DeadFrequency
             voiceSrc = StationFind.MakeSource(gameObject, 0f, true);
             voiceSrc.clip = Night.Clip("loop/coro_gregoriano");
             sfxSrc = StationFind.MakeSource(gameObject, 0f, false);
+            beepSrc = StationFind.MakeSource(gameObject, 0f, true);
+            beepSrc.clip = BeepClip();
             tapeSrc = StationFind.MakeSource(gameObject, 0f, true);
             curtainClip = CurtainClip();
             Say("Mikel: «Faltan las hojas de esos planos. Vuelvo al archivo, al almacén del fondo.»", 6f);
@@ -345,6 +369,11 @@ namespace DeadFrequency
             bool w = walkie;
             ClickAt(WalkieBtn.center); Check("botón WALKIE lo guarda", walkie == !w);
             ClickAt(WalkieBtn.center); Check("botón WALKIE lo vuelve a sacar", walkie == w);
+            // Sintonía más fácil del Locutor (08-12-2026).
+            Check("sintonía: ±30 kHz ya cuenta (antes ±10)", LocInLock(30f) && !LocInLock(40f));
+            Check("sintonía: señal llena dentro del margen y media a ~335 kHz", LocSignal(20f) >= 1f && Mathf.Abs(LocSignal(335f) - 0.5f) < 0.02f && LocSignal(700f) <= 0f);
+            Check("pitido más rápido al acercarse y continuo dentro", LocBeepGap(500f) > LocBeepGap(100f) && LocBeepGap(100f) > 0f && LocBeepGap(10f) == 0f);
+            Check("pitido del walkie preparado", beepSrc != null && beepSrc.clip != null && beepSrc.clip.length > 0.03f);
             // Bombilla del archivo que parpadea a veces (02-12-2026).
             FlickerLight bulb = FlickerLight.All.Count > 0 ? FlickerLight.All[0] : null;
             Check("bombilla del archivo con parpadeo", bulb != null && bulb.lamp != null && bulb.BaseIntensity > 0f);
@@ -886,6 +915,7 @@ namespace DeadFrequency
                 staticSrc.pitch = 1f;
                 if (walkie && !staticSrc.isPlaying) staticSrc.Play();
                 if (doorSrc.isPlaying) doorSrc.Stop();
+                if (beepSrc.isPlaying) beepSrc.Stop();
                 signal = 0f;
                 if (Time.time >= locNext)
                 {
@@ -917,20 +947,24 @@ namespace DeadFrequency
             if (walkie && dialRectsValid && Input.GetMouseButton(0) && shotDir == null)
             {
                 Vector2 mm = GuiKit.Mouse;
-                if (dialDownBtn.Contains(mm)) dial = Mathf.Max(RadioController.FREQ_MIN, dial - 160f * Time.deltaTime);
-                else if (dialUpBtn.Contains(mm)) dial = Mathf.Min(RadioController.FREQ_MAX, dial + 160f * Time.deltaTime);
+                // El barrido frena al acercarse a su voz (de 160 a 45 kHz/s) para no pasarse de largo.
+                float sweep = Mathf.Lerp(160f, 45f, LocSignal(Mathf.Abs(dial - locFreq)));
+                if (dialDownBtn.Contains(mm)) dial = Mathf.Max(RadioController.FREQ_MIN, dial - sweep * Time.deltaTime);
+                else if (dialUpBtn.Contains(mm)) dial = Mathf.Min(RadioController.FREQ_MAX, dial + sweep * Time.deltaTime);
             }
             float dist = Mathf.Abs(dial - locFreq);
-            signal = walkie ? Mathf.Clamp01(1f - dist / 400f) : 0f;
+            signal = walkie ? LocSignal(dist) : 0f;
+            UpdateBeep(dist);
             if (Time.time >= nextLocLine) { Say(LocWait[Random.Range(0, LocWait.Length)], 4.5f); nextLocLine = Time.time + 7f; }
             if (!staticSrc.isPlaying) staticSrc.Play();
-            staticSrc.volume = walkie ? Mathf.Lerp(0.05f, 0.6f, Mathf.Clamp01(dist / 300f)) : 0.08f;
-            staticSrc.pitch = walkie ? Mathf.Lerp(0.6f, 1.2f, Mathf.Clamp01(dist / 600f)) : 1f;
+            staticSrc.volume = walkie ? Mathf.Lerp(0.04f, 0.6f, Mathf.Clamp01((dist - LocLockRange) / 450f)) : 0.08f;
+            staticSrc.pitch = walkie ? Mathf.Lerp(0.6f, 1.2f, Mathf.Clamp01(dist / LocHearRange)) : 1f;
             // Para devolverle la voz hay que mirarle: solo cuenta con la vista puesta en su puerta.
             bool facing = view == 2 + locDoor;
-            locLock = walkie && facing && dist <= RadioController.LOCK_RANGE ? locLock + Time.deltaTime : Mathf.Max(0f, locLock - Time.deltaTime);
-            if (locLock >= 2f)
+            locLock = walkie && facing && LocInLock(dist) ? locLock + Time.deltaTime : Mathf.Max(0f, locLock - Time.deltaTime * 0.4f);
+            if (locLock >= LocLockTime)
             {
+                beepSrc.Stop();
                 if (locutor != null) Destroy(locutor);
                 locDoor = -1;
                 locNext = Time.time + Random.Range(40f, 60f) * Pace;
@@ -942,6 +976,26 @@ namespace DeadFrequency
         }
 
         float signal;
+
+        /// <summary>Pitido del walkie: cada vez más rápido y más agudo al acercarse; continuo dentro del margen.</summary>
+        void UpdateBeep(float dist)
+        {
+            if (!walkie || dist > LocLockRange + LocHearRange) { if (beepSrc.isPlaying) beepSrc.Stop(); return; }
+            float gap = LocBeepGap(dist), k = LocSignal(dist);
+            beepSrc.pitch = Mathf.Lerp(0.8f, 1.35f, k);
+            if (gap <= 0f)
+            {
+                if (!beepSrc.loop || !beepSrc.isPlaying) { beepSrc.loop = true; beepSrc.volume = 0.3f; beepSrc.Play(); }
+                return;
+            }
+            if (beepSrc.loop) { beepSrc.loop = false; beepSrc.Stop(); }
+            if (Time.time >= nextBeep)
+            {
+                beepSrc.volume = Mathf.Lerp(0.1f, 0.35f, k);
+                beepSrc.Play();
+                nextBeep = Time.time + gap;
+            }
+        }
 
         // ------------------------------------------------------------------ Walkie (modelo en la mano: WalkieView)
         readonly WalkieView walkieView = new WalkieView();
@@ -963,7 +1017,7 @@ namespace DeadFrequency
             {
                 var bar = new Rect(bx, by, v.width + 80f, 6f);
                 GuiKit.Fill(bar, new Color(0f, 0f, 0f, 0.5f));
-                GuiKit.Fill(new Rect(bar.x, bar.y, bar.width * Mathf.Clamp01(locLock / 2f), bar.height), GuiKit.Hex("#9fe08a"));
+                GuiKit.Fill(new Rect(bar.x, bar.y, bar.width * Mathf.Clamp01(locLock / LocLockTime), bar.height), GuiKit.Hex("#9fe08a"));
                 bool facing = view == 2 + locDoor;
                 GuiKit.Text(facing ? "Sintoniza su voz" : "Mira hacia la puerta de la que viene", bar.center.x, by + 10f, 14, dim, 1);
             }
@@ -981,7 +1035,7 @@ namespace DeadFrequency
         {
             if (phase == Phase.Dead) return;
             phase = Phase.Dead; phaseT = 0f; deathText = text;
-            staticSrc.Stop(); voiceSrc.Stop(); tapeSrc.Stop(); if (doorSrc != null) doorSrc.Stop();
+            staticSrc.Stop(); voiceSrc.Stop(); tapeSrc.Stop(); if (doorSrc != null) doorSrc.Stop(); if (beepSrc != null) beepSrc.Stop();
             sfxSrc.panStereo = 0f;
             // Susto: la vista se abalanza contra la cara de quien te ha cogido, con su golpe sonoro.
             bool byCoro = text.Contains("CORO");

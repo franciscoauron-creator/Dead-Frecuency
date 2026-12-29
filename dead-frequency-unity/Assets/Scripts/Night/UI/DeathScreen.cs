@@ -1,6 +1,7 @@
 // Pantalla de muerte común (04-12-2026, fran: «cuando mueras tendrás una pantalla de muerte en la que se verá a quien te
 // mató posando y te explicarán cómo puedes defenderte de él»). Para todas las noches y modos.
-// El retrato (pose amenazante, fondo transparente) sale de Arte/nuevo/scripts/retratos_muerte.py → Resources/Muerte/<id>.png.
+// El retrato (pose de cuerpo entero, blanco y negro, fondo transparente, recortado al contorno) sale de
+// Arte/nuevo/scripts/retratos_muerte.py → Resources/Muerte/<id>.png. v2 del 05-12: texto en blanco y gris, centrado.
 // Uso, dentro de OnGUI tras GuiKit.BeginVirtual(): DeathScreen.Draw(quién, segundos desde la muerte, contexto).
 //   quién: "locutor", "kila" (o "mascota"), "coro", "oyente", "energia", "senal".
 //   contexto: "oficina", "directo" (noche 5), "noche3", "noche6", "noche7", "noche8", "noche9", "dead" (noche 10), "sotano".
@@ -96,54 +97,102 @@ namespace DeadFrequency
         }
 
         static Texture2D grad;
+        /// <summary>Dónde quedó el último texto y el último retrato (coordenadas virtuales; para la prueba -dfmuerte).</summary>
+        public static Rect LastTextRect, LastPortraitRect;
+
+        // Maquetación (05-12-2026, fran: «el texto y el modelo se ven mal»). Lienzo 1280x720; abajo queda libre la franja
+        // de los botones (REINTENTAR / MENÚ a Bottom-84) o del «haz clic» (Bottom-48).
+        const float TextX = 96f, TextW = 520f;          // columna del texto
+        const float PicX0 = 680f, PicX1 = 1200f;        // columna del retrato
+        const float AreaTop = 44f;                      // arriba de las dos columnas
+        static float AreaBottom => GuiKit.Bottom - 108f; // abajo de las dos columnas (por encima de los botones)
 
         /// <summary>Dibuja la pantalla (llamar tras GuiKit.BeginVirtual, en Repaint). t = segundos desde la muerte.</summary>
         public static void Draw(string who, float t, string ctx)
         {
             if (Event.current.type != EventType.Repaint) return;
             string key = Key(who);
-            float W = GuiKit.W, H = GuiKit.H;
             GuiKit.Fill(GuiKit.FullScreen, new Color(0f, 0f, 0f, Mathf.Clamp01(t * 1.5f) * 0.96f));
             if (t < 0.25f) return;
             float a = Mathf.Clamp01((t - 0.25f) / 0.6f);
-            // retrato: entra desde la derecha y «posa» (respira, se mece y parpadea como una señal mala)
+            float bottom = AreaBottom;
+            // retrato: encajado en su columna (sin deformar, apoyado abajo), entra despacio y «posa»: respira y,
+            // de vez en cuando, tiembla como una señal mala
             var tex = Portrait(key);
+            LastPortraitRect = new Rect();
             if (tex != null)
             {
-                float h = H * 0.92f, w = h * tex.width / tex.height;
-                float slide = (1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 0.25f) / 0.9f))) * 120f;
-                float breathe = 1f + Mathf.Sin(t * 1.7f) * 0.012f;
-                float sway = Mathf.Sin(t * 0.9f) * 6f;
-                var r = new Rect(W * 0.70f - w * breathe / 2f + slide + sway, H * 0.04f + h * (1f - breathe), w * breathe, h * breathe);
-                // halo rojo detrás
+                float boxW = PicX1 - PicX0, boxH = bottom - AreaTop;
+                float s = Mathf.Min(boxW / tex.width, boxH / tex.height) * 0.97f;   // 3 % de holgura para respirar
+                float w = tex.width * s, h = tex.height * s;
+                float breathe = 1f + Mathf.Sin(t * 1.7f) * 0.01f;
+                float rise = (1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 0.25f) / 1.0f))) * 14f;
+                float cx = (PicX0 + PicX1) / 2f;
+                var r = new Rect(cx - w * breathe / 2f, bottom - h * breathe + rise, w * breathe, h * breathe);
+                LastPortraitRect = r;
+                // halo claro muy suave detrás, y una sombra de suelo
                 if (grad == null) grad = MakeGlow();
                 Color pc = GUI.color;
-                GUI.color = new Color(0.75f, 0.08f, 0.05f, 0.55f * a);
-                GUI.DrawTexture(new Rect(r.center.x - r.width * 0.75f, r.center.y - r.height * 0.55f, r.width * 1.5f, r.height * 1.1f), grad);
-                bool glitch = Mathf.PerlinNoise(t * 3f, 7.3f) > 0.78f;
-                GUI.color = new Color(1f, 1f, 1f, a * (glitch ? 0.6f : 1f));
-                if (glitch) GUI.DrawTexture(new Rect(r.x + Random.Range(-10f, 10f), r.y, r.width, r.height), tex);
+                GUI.color = new Color(1f, 1f, 1f, 0.07f * a);
+                GUI.DrawTexture(new Rect(cx - boxW * 0.55f, r.center.y - r.height * 0.6f, boxW * 1.1f, r.height * 1.2f), grad);
+                GUI.color = new Color(0f, 0f, 0f, 0.9f * a);
+                GUI.DrawTexture(new Rect(cx - w * 0.45f, bottom - 10f, w * 0.9f, 20f), grad);
+                bool glitch = Mathf.PerlinNoise(t * 3f, 7.3f) > 0.8f;
+                GUI.color = new Color(1f, 1f, 1f, a * (glitch ? 0.55f : 1f));
+                if (glitch) GUI.DrawTexture(new Rect(r.x + Random.Range(-6f, 6f), r.y, r.width, r.height), tex);
                 else GUI.DrawTexture(r, tex);
                 GUI.color = pc;
             }
-            // texto a la izquierda
-            Color ink = GuiKit.Hex("#e8e2c8"), red = GuiKit.Hex("#d24030"), dim = GuiKit.Hex("#9a9480");
-            float x = GuiKit.Left + 70f;
-            GuiKit.Text(key == "energia" ? "TE HAS QUEDADO" : "TE HA ATRAPADO", x, 120f, 20, dim, 0, true, true, a);
-            GuiKit.Text(Name(key), x + 3f, 184f, 64, new Color(0.45f, 0.05f, 0.03f, 0.9f), 0, true, false, a);
-            GuiKit.Text(Name(key), x, 181f, 64, red, 0, true, false, a);
-            GuiKit.Wrapped(Subtitle(key), x, 214f, 560f, 19, ink, a);
+            // texto: columna izquierda, centrada en vertical; blanco y gris, sin colores
+            Color ink = GuiKit.Ink, dim = new Color(0.58f, 0.57f, 0.54f, 1f), faint = new Color(Ink.r, Ink.g, Ink.b, 0.35f);
+            string head = key == "energia" ? "TE HAS QUEDADO" : "TE HA ATRAPADO";
+            string name = Name(key), sub = Subtitle(key);
+            string[] tips = Tips(key, ctx);
+            const int HeadSz = 16, NameSz = 54, SubSz = 19, LabelSz = 15, TipSz = 19;
+            float hHead = Height(head, HeadSz, true), hName = Height(name, NameSz, true), hSub = Height(sub, SubSz, false);
+            float hLabel = Height("CÓMO DEFENDERTE", LabelSz, true);
+            float hTips = 0f;
+            foreach (var line in tips) hTips += Height(line, TipSz, false, TextW - 22f) + 10f;
+            float total = hHead + 4f + hName + 14f + 1f + 14f + hSub + 40f + hLabel + 14f + hTips - 10f;
+            float y = Mathf.Max(AreaTop, AreaTop + (bottom - AreaTop - total) / 2f);
+            float top = y, x = TextX;
+            y += Label(head, x, y, HeadSz, true, dim, a) + 4f;
+            y += Label(name, x, y, NameSz, true, ink, a) + 14f;
+            GuiKit.Fill(new Rect(x, y, 56f, 1f), new Color(faint.r, faint.g, faint.b, faint.a * a));
+            y += 1f + 14f;
+            y += Label(sub, x, y, SubSz, false, new Color(0.74f, 0.73f, 0.70f, 1f), a) + 40f;
             float b = Mathf.Clamp01((t - 1.1f) / 0.6f);
-            if (b <= 0f) return;
-            GuiKit.Text("CÓMO DEFENDERTE", x, 312f, 22, ink, 0, true, true, b);
-            GuiKit.Fill(new Rect(x, 320f, 230f, 2f), new Color(red.r, red.g, red.b, b));
-            float y = 352f;
-            foreach (var line in Tips(key, ctx))
+            y += Label("CÓMO DEFENDERTE", x, y, LabelSz, true, dim, b) + 14f;
+            foreach (var line in tips)
             {
-                GuiKit.Text("•", x, y, 20, red, 0, true, false, b);
-                GuiKit.Wrapped(line, x + 22f, y - 18f, 560f, 19, ink, b);
-                y += GuiKit.WrappedHeight(line, 560f, 19) + 12f;
+                GuiKit.Fill(new Rect(x + 1f, y + TipSz * 0.5f, 6f, 6f), new Color(ink.r, ink.g, ink.b, 0.8f * b));
+                y += Label(line, x + 22f, y, TipSz, false, ink, b, TextW - 22f) + 10f;
             }
+            LastTextRect = Rect.MinMaxRect(x, top, x + TextW, y - 10f);
+        }
+
+        static Color Ink => GuiKit.Ink;
+
+        static float Height(string text, int size, bool bold, float width = TextW)
+        {
+            return GuiKit.Style(size, bold, TextAnchor.UpperLeft, true).CalcHeight(new GUIContent(text), width);
+        }
+
+        /// <summary>Texto con salto de línea colocado por su borde de arriba (con sombra). Devuelve el alto ocupado.</summary>
+        static float Label(string text, float x, float y, int size, bool bold, Color c, float alpha, float width = TextW)
+        {
+            var st = GuiKit.Style(size, bold, TextAnchor.UpperLeft, true);
+            float h = st.CalcHeight(new GUIContent(text), width);
+            if (alpha > 0f)
+            {
+                Color prev = GUI.color;
+                GUI.color = new Color(0f, 0f, 0f, 0.85f * alpha);
+                GUI.Label(new Rect(x + 2f, y + 2f, width, h), text, st);
+                GUI.color = new Color(c.r, c.g, c.b, c.a * alpha);
+                GUI.Label(new Rect(x, y, width, h), text, st);
+                GUI.color = prev;
+            }
+            return h;
         }
 
         static Texture2D MakeGlow()

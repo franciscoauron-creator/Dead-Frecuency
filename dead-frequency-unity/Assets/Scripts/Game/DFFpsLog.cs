@@ -18,7 +18,7 @@ namespace DeadFrequency
         static DFFpsLog inst;
         readonly List<float> ms = new List<float>(20000);
         readonly List<(float ms, float at, string why)> spikes = new List<(float, float, string)>();
-        string lastLog = ""; int lastGc;
+        string lastLog = ""; int lastGc, fontRebuilds;
         string scene = "";
         float sceneStart, last;
         int skipUntilFrame, stalls;
@@ -45,10 +45,12 @@ namespace DeadFrequency
             inst = go.AddComponent<DFFpsLog>();
             inst.Begin(SceneManager.GetActiveScene().name);
             SceneManager.activeSceneChanged += (a, b) => { inst.Report(); inst.Begin(b.name); };
-            Application.logMessageReceived += (m, st, ty) => { if (inst != null && !m.StartsWith("[FPS]")) inst.lastLog = m.Length > 70 ? m.Substring(0, 70) : m; };
+            // (05-12) la fuente dinámica de la interfaz rehace su textura cuando aparecen letras o tamaños nuevos
+            Font.textureRebuilt += f => { if (inst != null) { inst.fontRebuilds++; inst.lastLog = $"fuente rehecha {f.name} {(f.material != null && f.material.mainTexture != null ? f.material.mainTexture.width + "x" + f.material.mainTexture.height : "")}; " + inst.lastLog; } };
+            Application.logMessageReceived +=(m, st, ty) => { if (inst != null && !m.StartsWith("[FPS]")) inst.lastLog = m.Length > 70 ? m.Substring(0, 70) : m; };
         }
 
-        void Begin(string s) { scene = s; ms.Clear(); spikes.Clear(); pendingSpike = -1; stalls = 0; sceneStart = Time.realtimeSinceStartup; last = sceneStart; }
+        void Begin(string s) { scene = s; ms.Clear(); spikes.Clear(); pendingSpike = -1; stalls = 0; fontRebuilds = 0; sceneStart = Time.realtimeSinceStartup; last = sceneStart; }
 
         void Update()
         {
@@ -121,7 +123,7 @@ namespace DeadFrequency
             var top = new List<string>();
             for (int i = 0; i < Mathf.Min(8, spikes.Count); i++) top.Add($"{spikes[i].ms:F0} ms a los {spikes[i].at:F1} s" + (spikes[i].why.Length > 0 ? $" ({spikes[i].why})" : ""));
             Debug.Log($"[FPS] {scene}: media {1000f / avg:F0} fps, peor 1 % {1000f / p99:F0} fps, mínimo {1000f / worst:F0} fps ({worst:F0} ms), " +
-                      $"bajo 40 fps: {spikes.Count} de {s.Count} fotogramas" + (stalls > 0 ? $", paradas > 1 s: {stalls}" : "") +
+                      $"bajo 40 fps: {spikes.Count} de {s.Count} fotogramas" + (stalls > 0 ? $", paradas > 1 s: {stalls}" : "") + $", fuente rehecha {fontRebuilds} veces" +
                       (top.Count > 0 ? " · tirones: " + string.Join("; ", top) : ""));
         }
 

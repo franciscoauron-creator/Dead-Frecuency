@@ -95,7 +95,7 @@ namespace DeadFrequency
                     "Una voz vieja, cansada, con un zumbido de fondo:\n" +
                     "«Mikel. Estás contratado. Empiezas esta noche.»\n\n" +
                     "No le habías dado tu número a nadie."),
-                Page.TitleP(new[] { "ESTACIÓN KILOHERCIO" }, "Ocho años después"),
+                Page.TitleP(new[] { "ESTACIÓN KILOHERCIO" }),
             },
 
             ["after1"] = new[]

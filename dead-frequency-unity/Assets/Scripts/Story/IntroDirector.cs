@@ -3,7 +3,7 @@
 //     ENTER o clic en la esquina (Resources/Story/intro.json "corner") -> pasa página.
 //  2. periodico_2.mp4: página de anuncios con la oferta de empleo. ENTER / clic -> continuar.
 //  3. puerta.mp4: la puerta se abre y entras al vestíbulo. Desde intro_door.json "holdStart" aparece,
-//     borroso como un recuerdo, «ESTACIÓN KILOHERCIO / Ocho años después». Fundido a negro -> Flow.StartNight().
+//     borroso como un recuerdo, «ESTACIÓN KILOHERCIO». Fundido a negro -> Flow.StartNight().
 // Mantener TAB 3 s salta toda la intro.
 // Robustez: si un vídeo no carga (error o 4 s sin datos) se usa la imagen fija *_fin.jpg y, si tampoco
 // existe, la página equivalente del interludio de texto "intro". Los vídeos van sin audio.
@@ -108,6 +108,7 @@ namespace DeadFrequency
                 if (state != ClipState.Ready) return;
                 state = ClipState.Playing;
                 vp.Play();
+                Debug.Log($"[Intro] vídeo {System.IO.Path.GetFileName(vp.url)} empieza a los {Time.timeSinceLevelLoad:F1} s");
             }
 
             public float VTime => vp != null ? (float)vp.time : 0f;
@@ -119,6 +120,23 @@ namespace DeadFrequency
             {
                 state = ClipState.Failed;
                 if (vp != null) vp.Stop();
+            }
+
+            // (05-12) Cebado: el primer Play de cada vídeo paraba la tarjeta ~175 ms (arranque del decodificador). Los vídeos
+            // que aún no tocan se ponen en marcha un instante en cuanto están preparados (pintan en su propia textura, que
+            // no se ve) y se paran al primer fotograma; cuando les toca, siguen desde el principio.
+            const bool PrimeVideos = false;
+            int _primeFrames = -1; bool _primed;
+            public void Prime()
+            {
+                if (!PrimeVideos) return;   // APAGADO hasta probarlo (fran paró las pruebas el 05-12 a las 19:14)
+                if (_primed || _needed || !_prepared || state != ClipState.Loading) return;
+                if (_primeFrames < 0) { vp.Play(); _primeFrames = 0; return; }
+                if (++_primeFrames >= 2 && (vp.frame > 0 || _primeFrames > 30))
+                {
+                    vp.Pause(); vp.frame = 0; _primed = true;
+                    Debug.Log($"[Intro] vídeo {System.IO.Path.GetFileName(vp.url)} cebado ({_primeFrames} fotogramas)");
+                }
             }
 
             public void Dispose()
@@ -338,6 +356,7 @@ namespace DeadFrequency
             float dt = Mathf.Min(0.1f, Time.unscaledDeltaTime);
             _t += dt;
             _time += dt;
+            if (_clips != null) foreach (var c in _clips) c.Prime();
             TestTick();
 
             // Saltar: TAB mantenido 3 s (soltar antes cancela).
@@ -571,7 +590,7 @@ namespace DeadFrequency
 
         static readonly Color TitleGlow = StoryGui.Rgba(190, 40, 30, 0.7f);
 
-        /// <summary>«ESTACIÓN KILOHERCIO / Ocho años después», borroso como un recuerdo que se enfoca a medias.</summary>
+        /// <summary>«ESTACIÓN KILOHERCIO», borroso como un recuerdo que se enfoca a medias.</summary>
         void DrawTitle()
         {
             float since = _clips[(int)Step.Door].VTime - _door.holdStart;
@@ -593,7 +612,6 @@ namespace DeadFrequency
             // canvas blur(b) ~ desenfoque gaussiano de sigma b/2; el disco de muestras cubre ~b.
             StoryGui.Soft("ESTACIÓN KILOHERCIO", cx + dx, y, 58, TitleGlow, 1, true, b + 9f, alpha * 0.7f * 0.6f);
             StoryGui.Soft("ESTACIÓN KILOHERCIO", cx + dx, y, 58, StoryGui.Hex("#e6dfc4"), 1, true, b, alpha);
-            StoryGui.Soft("Ocho años después", cx + dx * 0.6f, y + 46, 24, StoryGui.Hex("#b8b29a"), 1, false, b * 0.55f, alpha);
         }
 
         void DrawSkip()

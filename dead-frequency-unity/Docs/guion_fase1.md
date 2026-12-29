@@ -39,7 +39,7 @@ Emisora: «Radio Kilohercio» / «Estación Kilohercio» (K.H.), 1030 AM. Pueblo
 - **El Coro**: tres voces que quieren sentirse completas; aunque son tres se sienten vacías y se desahogan cantando. Canta y aplaude con el aire de los cuellos.
 
 ## Qué pasa en cada noche (fase 1: noches 1-5 jugables; LastNight = 5)
-- **Antes de la noche 1 (intro)**: ya hecha en vídeo (periódico de 1991 + oferta + puerta). El respaldo de texto debe decir lo mismo: «OCHO AÑOS DEL SILENCIO DE KILOHERCIO» (El Diario del Valle, martes 12-11-1991, 100 pesetas) y el anuncio «SE BUSCA VIGILANTE NOCTURNO para la antigua Estación Kilohercio… Apartado de Correos 1030, San Martín del Valle (León)». Título final: «ESTACIÓN KILOHERCIO» / «Ocho años después».
+- **Antes de la noche 1 (intro)**: ya hecha en vídeo (periódico de 1991 + oferta + puerta). El respaldo de texto debe decir lo mismo: «OCHO AÑOS DEL SILENCIO DE KILOHERCIO» (El Diario del Valle, martes 12-11-1991, 100 pesetas) y el anuncio «SE BUSCA VIGILANTE NOCTURNO para la antigua Estación Kilohercio… Apartado de Correos 1030, San Martín del Valle (León)». Título final: solo «ESTACIÓN KILOHERCIO» (el subtítulo «Ocho años después» se quitó el 05-12-2026 a petición de fran).
 - **Noche 1**: cinta en la oficina con una voz parecida a la que le contrató (R): explica el trabajo; los animatrónicos se mueven de noche y vuelven a su sitio al amanecer. Mantener las instrucciones de juego de la cinta tutorial (teclas, reglas) pero contadas por R, sin decir su nombre completo (firma «R.»).
 - **after1**: mensaje de la voz vieja (contestador o cinta): ánimo extraño, «hay más de una voz en el dial», «la mía siempre en 1590».
 - **Noches 2-4**: R por cintas y radio; aparece la otra voz parecida que intenta engañar.

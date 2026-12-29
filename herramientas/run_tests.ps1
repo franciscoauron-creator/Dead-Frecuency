@@ -1,8 +1,9 @@
 ﻿# Uso: run_tests.ps1                 -> batería completa (solo si fran la pide o el cambio es grande)
 #      run_tests.ps1 -Solo mandos,n8_cabina   -> solo las pruebas afectadas (norma del 03-12-2026). Siempre en silencio (-dfmute).
-param([string[]]$Solo, [string[]]$Extra)   # -Extra: argumentos más para el juego (p. ej. -force-d3d11)
-$exe = 'D:\Juego de cloud\dead-frequency-unity\Build\Windows\DeadFrequencyUnity.exe'
-$root = 'D:\Juego de cloud\dead-frequency-unity\Pruebas_integracion'
+param([string[]]$Solo, [string[]]$Extra, [string]$Exe, [string]$Root)   # -Extra: argumentos más para el juego (p. ej. -force-d3d11)
+# -Exe / -Root: otro build y otra carpeta de resultados (para probar sin pisar el exe con el que se está jugando)
+$exe = if ($Exe) { $Exe } else { 'D:\Juego de cloud\dead-frequency-unity\Build\Windows\DeadFrequencyUnity.exe' }
+$root = if ($Root) { $Root } else { 'D:\Juego de cloud\dead-frequency-unity\Pruebas_integracion' }
 New-Item -ItemType Directory -Force $root | Out-Null
 # Tras cada cambio: mandos, noche 1, noche 2 con el bot, noche 3 (archivo, mandos con ratón) y noche 5.
 $runs = @(
@@ -29,7 +30,8 @@ $runs = @(
   @{n='sotano'; a=@('-dfsotano','{d}')},
   @{n='oyente'; a=@('-dfoyente','{d}')},
   @{n='carga'; a=@('-dfcarga','{d}')},
-  @{n='menu'; a=@('-dfmenu','{d}')}
+  @{n='menu'; a=@('-dfmenu','{d}')},
+  @{n='muerte'; a=@('-dfmuerte','{d}')}   # pantalla de muerte de cada personaje: capturas y que nada se pise (05-12-2026)
 )
 if ($Solo) { $runs = $runs | Where-Object { $Solo -contains $_.n } }
 foreach ($r in $runs) {

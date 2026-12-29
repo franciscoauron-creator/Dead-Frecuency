@@ -296,11 +296,19 @@ public static class DeadFrequencyBuild
         var opts = new BuildPlayerOptions
         {
             scenes = AllScenes.Where(File.Exists).ToArray(),
-            locationPathName = "Build/Windows/DeadFrequencyUnity.exe",
+            // -dfbuildout <carpeta>: compila en otra carpeta (para no pisar el exe mientras fran juega con el de Build/Windows)
+            locationPathName = BuildOut() + "/DeadFrequencyUnity.exe",
             target = BuildTarget.StandaloneWindows64,
             options = BuildOptions.None,
         };
         var report = BuildPipeline.BuildPlayer(opts);
-        Debug.Log("[DF] Build: " + report.summary.result + " " + report.summary.totalSize / (1024 * 1024) + " MB");
+        Debug.Log("[DF] Build: " + report.summary.result + " " + report.summary.totalSize / (1024 * 1024) + " MB → " + opts.locationPathName);
+    }
+
+    static string BuildOut()
+    {
+        var a = System.Environment.GetCommandLineArgs();
+        int i = System.Array.IndexOf(a, "-dfbuildout");
+        return i >= 0 && i + 1 < a.Length ? a[i + 1] : "Build/Windows";
     }
 }
