@@ -14,6 +14,7 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
   - [ ] resto de voces: con los diálogos nuevos (hilo «Rehacer la historia y los diálogos»)
   - [x] 25 pruebas en verde y versión puesta en `Build\Windows`
   - [x] sala del generador recolocada en las escenas
+  - [ ] conducto del sótano: de pie no se cabe (margen de colisión 0,08 m → 1,76 m en 1,70 libres); probar `cc.skinWidth = 0.025f` en `FirstPersonWalker`
   - [ ] que ese arreglo entre en `Build\Windows` (con la compilación de la historia nueva)
   - [ ] escuchar los sonidos y los números nuevos, y jugar a mano
 - [ ] **Tanda del 04-12 (versión 1.2)**: todo con pruebas automáticas, **sin jugar a mano**
