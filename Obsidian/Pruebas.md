@@ -39,6 +39,7 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | creditos | `-dfcreditos <carpeta>` | créditos del menú y del final (04-12) |
 | historieta | `-dfhistorieta <carpeta>` | todas las viñetas de la historieta, una captura por viñeta (04-12) |
 | interludios | `-dfinterludios <carpeta>` | escenas entre noches de la historia nueva (29-12) |
+| pausa | `-dfpausa <carpeta>` | camino del archivo (noche 3): pausar y volver 4 veces, y el juego a 3 imágenes por segundo; la cámara no se va al infinito ni la pantalla se queda en negro (29-12) |
 | intro | `-dfintro <carpeta>` | periódico, historieta y vídeo de la puerta (04-12) |
 | sotano | `-dfsotano <carpeta>` | sótano con El Oyente: rig, patrulla, oído, investigar, escondites, memoria, conducto, esquinas; mide los fps al empezar (04-12) |
 | carga | `-dfcarga <carpeta>` | pantalla de carga VHS entrando al sótano, 3 capturas (04-12) |
@@ -64,6 +65,11 @@ Juega solo, con un ratón virtual, y anota lo que encuentra. No toca la partida 
 
 ## Varias pruebas a la vez (29-12)
 `run_tests.ps1 -Paralelo 3` (por defecto) lanza tres juegos a la vez, repite a solas lo que falle y restaura la partida, la libreta y los ajustes al acabar. Con más de cuatro juegos abiertos la gráfica se queda sin memoria. En las pruebas el juego ya no se pone en PAUSA al perder el foco: era lo que dejaba colgadas `n6_control` y `sotano`.
+
+## Pruebas nuevas (29-12, tarde)
+- `puertas`: los tres enemigos llegan y se van andando en la oficina, hueco negro sin luz y notas del corcho sin pisarse.
+- `n5_directo`: la noche 5 en 3D (Kila por las butacas y el Coro en sus puertas).
+- `run_tests.ps1 -Extra '-dfmarcha','{d}\marcha'` apunta cada recorrido de los enemigos, dice si empieza a la vista y saca fotos.
 
 ## Última batería (29-12, 03:25)
 **26 de 26** en verde con la versión que está en `Build\Windows`: historia nueva, salas, sala del generador y conducto (`Pruebas_integracion\cierre_2912`). 0 excepciones. Recorridos: sótano sin atascos, emisora sin agujeros. Quedan avisos menores: el bot da vueltas sobre sí mismo en algún punto de la emisora, y 1 rayo de 220 se escapa en el pasillo norte del sótano. Sin jugar a mano.
