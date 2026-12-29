@@ -36,7 +36,7 @@ for h, s in ((H1, 1), (H2, -1)):
     clave(h, 'rotation_euler', fr('H', 0), (0, 0, 0))
 # lluvia: rayas finas que caen en bucle, y salpicaduras en el suelo
 import random; random.seed(3); gota = material('x_lluvia', (.5, .55, .6), .2, grime=0, ao=False, emit=(.55, .62, .75), estr=.10)
-nt = gota.node_tree; N, L = nt.nodes, nt.links; out = N['Material Output']; mx = N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = .30; L.new(N.new('ShaderNodeBsdfTransparent').outputs[0], mx.inputs[1]); L.new(out.inputs[0].links[0].from_socket, mx.inputs[2]); L.new(mx.outputs[0], out.inputs[0]); gota.surface_render_method = 'BLENDED'
+nt = gota.node_tree; N, L = nt.nodes, nt.links; out = N['Material Output']; mx = N.new('ShaderNodeMixShader'); cd_ = N.new('ShaderNodeCameraData'); mr = N.new('ShaderNodeMapRange'); [setattr(mr.inputs[i_], 'default_value', v_) for i_, v_ in ((1, 1.6), (2, 3.6), (3, 0.), (4, .30))]; L.new(cd_.outputs['View Distance'], mr.inputs[0]); L.new(mr.outputs[0], mx.inputs[0]); L.new(N.new('ShaderNodeBsdfTransparent').outputs[0], mx.inputs[1]); L.new(out.inputs[0].links[0].from_socket, mx.inputs[2]); L.new(mx.outputs[0], out.inputs[0]); gota.surface_render_method = 'BLENDED'
 AL, DUR = 8., 24     # altura del bloque y fotogramas por vuelta
 bm = bmesh.new()
 for i in range(5200):
@@ -63,7 +63,7 @@ nb = bpy.data.materials.new('x_niebla'); nb.use_nodes = True; nn = nb.node_tree.
 llave = llave_vieja(material('x_niquel', (.62, .52, .34), .42, .75, grime=.15, ao=False)); mk = mano_llave('mano_mikel'); mk.parent = llave
 K = V(lx + .028, vy + .075, 1.05); LL = .072      # boca del bombín y largo de la llave; la mano y la llave se mueven como una sola pieza
 R0L = Matrix(((-1, 0, 0), (0, 0, -1), (0, -1, 0)))    # la llave apunta a la puerta, la palma abajo y el pulgar a la izquierda
-for t, d, lado, g in ((0, .17, .05, -8), (1.35, .012, .0, 0), (1.7, .010, 0, 0), (2.4, -.030, 0, 0), (2.8, -.030, 0, 0), (3.5, -.030, 0, 82), (5, -.030, 0, 82)):
+for t, d, lado, g in ((0, .17, .05, -8), (1.35, .012, .0, 0), (1.7, .010, 0, 0), (2.35, -.030, 0, 0), (2.6, -.030, 0, 0), (3.7, -.030, 0, 56), (5, -.030, 0, 56)):
     f = fr('I', t); clave(llave, 'location', f, K + V(d + LL, lado, -.35 * lado)); llave.rotation_mode = 'QUATERNION'; clave(llave, 'rotation_quaternion', f, (Matrix.Rotation(radians(-g), 3, 'X') @ R0L).to_quaternion())
 visible(hijos(llave), 'I')
 # cámaras
@@ -89,8 +89,9 @@ EXPO = {'H': 1.25, 'I': .6, 'J': 1.75}; r = scene.render
 try: r.engine = 'BLENDER_EEVEE'
 except TypeError: r.engine = 'BLENDER_EEVEE_NEXT'
 ee = scene.eevee
-for k, v in (('taa_render_samples', 40), ('use_shadows', True), ('use_raytracing', True), ('volumetric_tile_size', '8'), ('volumetric_end', 40.)):
+for k, v in (('taa_render_samples', 40), ('use_shadows', True), ('use_raytracing', True), ('volumetric_tile_size', '8'), ('volumetric_end', 40.), ('shadow_pool_size', '512')):
     if hasattr(ee, k): setattr(ee, k, v)
+if hasattr(ee, 'shadow_resolution_scale'): ee.shadow_resolution_scale = .75
 r.resolution_x, r.resolution_y, r.resolution_percentage, r.fps = 1280, 720, PCT, FPS; r.use_motion_blur = False; r.use_border = False; r.film_transparent = False; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGB'; os.makedirs(OUT, exist_ok=True)
 def saca(f):
     p = os.path.join(OUT, 'c_%04d.png' % f)

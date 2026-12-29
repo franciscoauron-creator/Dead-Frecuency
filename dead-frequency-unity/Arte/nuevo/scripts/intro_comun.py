@@ -60,7 +60,7 @@ def mano(nombre, manga=None):
     nm = N.new('ShaderNodeNormalMap'); L.new(n.outputs[0], nm.inputs['Color']); L.new(nm.outputs[0], b.inputs['Normal']); b.inputs['Roughness'].default_value = .62; col = c.outputs[0]
     if manga:   # tela azul oscura -> lana; la piel (rojiza y clara) se queda
         s = N.new('ShaderNodeSeparateColor'); L.new(col, s.inputs[0]); esp = math(N, L, 'GREATER_THAN', math(N, L, 'SUBTRACT', s.outputs[0], s.outputs[2]), .035); w = N.new('ShaderNodeTexWave'); w.inputs['Scale'].default_value = 60; w.inputs['Distortion'].default_value = 2; L.new(N.new('ShaderNodeTexCoord').outputs['Object'], w.inputs[0])
-        col = mix(N, L, 'MIX', esp, mix(N, L, 'MIX', w.outputs[1], rgb(N, (.060, .017, .022)), rgb(N, (.095, .030, .038))), col)
+        col = mix(N, L, 'MIX', esp, mix(N, L, 'MIX', w.outputs[1], rgb(N, (.034, .009, .011)), rgb(N, (.054, .015, .018))), col)
     L.new(col, b.inputs['Base Color']); mesh.data.materials.clear(); mesh.data.materials.append(m); mesh.name = nombre
     p = empty(nombre + '_p', (0, 0, 0)); arm.parent = p; arm.rotation_mode = 'XYZ'; return p, arm, mesh
 def dedos(arm, cierre, pulgar=None, frame=None):

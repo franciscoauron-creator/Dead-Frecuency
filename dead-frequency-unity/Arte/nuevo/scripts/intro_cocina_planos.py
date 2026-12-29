@@ -1,17 +1,17 @@
 # Lo que pasa en cada plano (lo ejecuta intro_cocina.py, con sus mismas funciones). Manos y madre: intro_figuras.py.
 def RFS(f, s): s = V(*s).normalized(); f = V(*f); f = (f - s * f.dot(s)).normalized(); n = s.cross(f); return Matrix((f, n, s)).transposed()     # dedos hacia f y pulgar hacia s (mano derecha)
 def mat_mikel(): p, a_, m = mano('mano_tmp'); mt_ = m.data.materials[0]; [bpy.data.objects.remove(o, do_unlink=True) for o in (m, a_, p)]; return mt_
-ESC = .93; MA = Madre(); P_PLATO, P_PAPEL, P_SUELTA, P_PUNO, P_BOLI, P_ANILLA = PINZA(.006), PINZA(.0035), SUELTA_(), PUNO(), PINZA(.0086), PINZA(.027)
+ESC = .93; MA = MadreMeshy(); MA.mat_puno = material('i_puno', (.040, .011, .013), .92, grime=.1, ao=False); P_PLATO, P_PAPEL, P_SUELTA, P_PUNO, P_BOLI, P_ANILLA = PINZA(.006), PINZA(.0035), SUELTA_(), PUNO(), PINZA(.0086), PINZA(.027)
 MA.manos['R'] = hacer_mano('mm_der', {'plato': P_PLATO, 'suelta': P_SUELTA, 'puno': P_PUNO}, corte=-.014, mat=_mano_base()['lana'], escala=ESC); MA.manos['L'] = hacer_mano('mm_izq', {'suelta': P_SUELTA, 'puno': P_PUNO}, izquierda=True, corte=-.014, mat=_mano_base()['lana'], escala=ESC)
 MD, MI = MA.manos['R'], MA.manos['L']; CEN = lambda o, k: V(*o['centros'][k]); mun = lambda o, k, punto, R: (V(*punto) - R @ CEN(o, k), R); T3 = lambda g: Matrix.Rotation(radians(g), 3, 'Z')
-cierra(MI, 1, puno=0)
+cierra(MI, 1, puno=0); PUNOS = [MA.puno(MD), MA.puno(MI)]
 def en_cuerpo(p, R=None, off=None): return lambda s: ((s.M @ V(*p)), s.M.to_3x3() @ R)
 
 # ---- A · la mesa: la madre trae el tercer plato, se inclina, lo deja, mira el sitio vacío y se va
 camara('A', [(0, (-.34, -1.18, 1.46)), (8, (-.10, -.98, 1.30))], [(0, (.10, .12, .80)), (8, (.02, .26, .79))], 34, [(0, (.3, .0, .78)), (3.6, (0, .3, .78))], f=3.2)
 grupo = empty('g_vacio', (0, 0, 0)); [setattr(o, 'parent', grupo) for o in de('p_vacio', 'p_vacio_f')]
-A_POS = [(0, (1.62, .98)), (2.15, (.425, .668)), (4.15, (.425, .668)), (7.2, (2.3, 1.05))]; A_GIRO = [(0, -80), (1.2, -66), (2.3, -14), (3.9, -12), (4.9, 55), (5.6, 84), (8, 86)]
-A_INCL = [(1.5, 0), (2.7, 25), (3.15, 25), (4.2, 0)]; A_ENC = [(0, 6), (1.6, 6), (2.7, 13), (3.2, 13), (4.4, 6)]; A_CAB = [(0, (4, 0, 0)), (1.2, (12, 10, 0)), (2.6, (16, -6, 3)), (3.4, (14, -10, 5)), (3.9, (8, 14, 0)), (4.9, (3, 12, 0)), (6, (2, 0, 0))]
+A_POS = [(0, (1.62, .98)), (2.15, (.425, .668, 0)), (2.75, (.425, .660, -.045)), (3.15, (.425, .660, -.045)), (4.0, (.425, .668, 0)), (4.2, (.425, .668, 0)), (7.2, (2.3, 1.05, 0))]; A_GIRO = [(0, -80), (1.2, -66), (2.3, -14), (3.9, -12), (4.9, 55), (5.6, 84), (8, 86)]
+A_INCL = [(1.5, 0), (2.7, 32), (3.15, 32), (4.2, 0)]; A_ENC = [(0, 6), (1.6, 6), (2.7, 13), (3.2, 13), (4.4, 6)]; A_CAB = [(0, (4, 0, 0)), (1.2, (12, 10, 0)), (2.6, (16, -6, 3)), (3.4, (14, -10, 5)), (3.9, (8, 14, 0)), (4.9, (3, 12, 0)), (6, (2, 0, 0))]
 PF = V(0, .32, Z); U_F = V(.50, .86, 0).normalized(); ARR = .128
 def plato_en(s, t):
     k = sm((t - 1.35) / 1.40); w = s.M @ V(-.13, -.37, 1.02 + .006 * mt.sin(2 * s.fase)); p = w.lerp(PF, k) + V(0, 0, .05 * mt.sin(pi * k)); u = (s.M.to_3x3() @ V(-.28, .96, 0)).lerp(U_F, k).normalized(); return p, u
@@ -77,7 +77,7 @@ b_ = V(.7071, .7071, 0); zh = V(0, 0, -1); R_G = Matrix((b_.cross(zh), b_, zh)).
 M_PARED = Matrix.Translation(V(.98 - .02 - .055, Y1 - .02 - .078, TZ + .005))
 def mano_de(M_): H_ = M_ @ GI; return H_.to_translation(), H_.to_3x3()
 def oreja(s):
-    zz = V(.10, .40, .90).normalized(); yy = V(-1, .08, 0); yy = (yy - zz * yy.dot(zz)).normalized(); R_ = Matrix((yy.cross(zz), yy, zz)).transposed(); c_ = V(.079, .000, 1.540) - yy * .021 - zz * .083; return mano_de(s.M @ s.D['hd'] @ Matrix.Translation(c_) @ R_.to_4x4())
+    zz = V(.10, .40, .90).normalized(); yy = V(-1, .08, 0); yy = (yy - zz * yy.dot(zz)).normalized(); R_ = Matrix((yy.cross(zz), yy, zz)).transposed(); c_ = V(.087, .014, 1.530) - yy * .021 - zz * .083; return mano_de(s.M @ s.D['hd'] @ Matrix.Translation(c_) @ R_.to_4x4())
 def tiende(s): yy = V(-.55, -.82, .1).normalized(); zz = V(.1, .05, 1); zz = (zz - yy * zz.dot(yy)).normalized(); R_ = Matrix((yy.cross(zz), yy, zz)).transposed(); return mano_de(Matrix.Translation(V(.74, 1.00, 1.27)) @ R_.to_4x4())
 def pared_(s): return mano_de(M_PARED)
 def cerca(s): p, R = mano_de(M_PARED); return p + V(.02, -.10, -.02), R
@@ -108,7 +108,9 @@ zd = V(0, 0, 1); bd = V(.7071, .7071, 0); R_GD = Matrix((bd.cross(zd), bd, zd)).
 MA.corta()
 for n in range(fr('E', 0), fr('E', 8) + 1):
     t = (n - fr('E', 0)) / FPS; tmb = (1 - sm((t - 4.5) / 2)); M_ = Matrix.Translation(V(.0022 * mt.sin(t * 1.3), .0015 * mt.sin(t * .9), .0028 * mt.sin(t * 1.75)) * tmb) @ M_E; clave(aur, 'location', n, M_.to_translation()); H_ = M_ @ GDI
-    MA.cuadro(n, t, (.53, -.02, -.02), 8, 6, 6, (6, 0, 0), {'R': 3}, {'R': lambda s: (H_.to_translation(), H_.to_3x3())}); cierra(MD, n, suelta=0, puno=1)
+    if t == 0:      # el cuerpo se coloca para que el antebrazo salga recto de la muñeca y el codo cuelgue
+        F_ = (H_.to_3x3() @ V(1, 0, 0)); print('MANO E', H_.to_translation(), F_); El_ = H_.to_translation() - F_ * MA.L[-1][1]; Gz = Matrix.Rotation(radians(8), 3, 'Z'); S_ = El_ + V(.03, .05, .98).normalized() * MA.L[-1][0]; P_E = S_ - Gz @ MA.S0[-1]; po_ = Gz.transposed() @ (El_ - (S_ + H_.to_translation()) / 2); COD_E = (-po_.x, po_.y, po_.z); print('CUERPO E', P_E)
+    MA.cuadro(n, t, tuple(P_E), 8, 0, 0, (6, 0, 0), {}, {'R': lambda s: (H_.to_translation(), H_.to_3x3())}, {'R': COD_E}); cierra(MD, n, suelta=0, puno=1)
 cable3 = muelle('cable_mikel', tuple(M_E @ V(0, -.01, -.1)), (.93, 1.9, 1.3), .5, .009, 70)
 
 # ---- F · el buzón (decorado aparte, en x = 20)
@@ -138,18 +140,18 @@ box('g_suelo', (1.5, 4.2, .1), (PX, Y1 + 2.2, -.051), suelo); box('g_techo', (1.
 HJ = V(PX + .45, Y1 - .105, 0); hojap = empty('g_puerta', HJ); box('g_h', (.90, .04, 2.09), (-.45, 0, 1.045), madera, bevel=.005, parent=hojap); [box('g_cu', (.6, .012, .8), (-.45, sy * .022, z), madera, bevel=.01, parent=hojap) for z in (.52, 1.5) for sy in (-1, 1)]
 for sy in (-1, 1): ell('g_po', (.027, .027, .027), (-.81, sy * .062, 1.02), laton, parent=hojap); rod('g_pv', (-.81, sy * .02, 1.02), (-.81, sy * .05, 1.02), .010, laton, parent=hojap)
 G_PUERTA = lambda t: 100 * (1 - min(1, max(0, (t - 6.05) / 1.80)) ** 1.7)
-G_POS = [(0, (PX - .02, Y1 - .16)), (4.75, (PX - .02, Y1 - .16)), (6.05, (PX + .15, Y1 - 1.10)), (9, (PX + .15, Y1 - 1.10))]; G_CAB = [(0, (4, 0, 0)), (.7, (9, 6, 2)), (1.5, (2, 0, 0)), (3.0, (1, 2, 4)), (3.6, (3, 0, 3)), (4.5, (13, -4, 2)), (5.4, (8, -12, 0)), (6.2, (4, -10, 0)), (8, (4, 0, 0))]
+G_POS = [(0, (PX - .02, Y1 - .16)), (4.75, (PX - .02, Y1 - .16)), (6.05, (PX + .21, Y1 - 1.07)), (9, (PX + .19, Y1 - 1.09))]; G_CAB = [(0, (4, 0, 0)), (.7, (9, 6, 2)), (1.5, (2, 0, 0)), (3.0, (1, 2, 4)), (3.6, (3, 0, 3)), (4.5, (13, -4, 2)), (5.4, (8, -12, 0)), (6.2, (4, -10, 0)), (8, (4, 0, 0))]
 def junta(d): return lambda s: (s.M @ V(d * .055, -.175 - .012 * (d > 0), .985 + .012 * d), s.M.to_3x3() @ base_mano((-d * .80, -.30, -.42), (0, 1, .15)))
 def pomo(s):
-    R_ = Matrix.Rotation(radians(G_PUERTA(t)), 3, 'Z'); return mun(MD, 'suelta', HJ + R_ @ V(-.81, -.066, 1.02), RFS(R_ @ V(0, 1, -.15), V(0, 0, 1)))
+    R_ = Matrix.Rotation(radians(G_PUERTA(t)), 3, 'Z'); g = HJ + R_ @ V(-.875, .0, 1.03); F_ = g - s.M @ V(-.17, .03, 1.25); return mun(MD, 'suelta', g, RFS(F_, V(0, 0, 1)))
 MA.corta()
 for n in range(fr('G', 0), fr('G', 9) + 1):
     t = (n - fr('G', 0)) / FPS; clave(hojap, 'rotation_euler', n, (0, 0, radians(G_PUERTA(t)))); cierra(MD, n, suelta=1, puno=0); cierra(MI, n, puno=0)
     MA.cuadro(n, t, curva(G_POS, t), 180 + 4 * sm((t - 4.8) / .8), 0, 7 + 2 * sm((t - 3.8) / .8) - 2 * sm((t - 4.8) / .6), tuple(curva(G_CAB, t)), {'R': 5 * sm((t - 5.2) / .6)}, {'R': lambda s: mezcla([(4.7, junta(-1)), (5.95, pomo), (7.9, pomo), (8.6, COLG)], t, s), 'L': lambda s: mezcla([(4.7, junta(1)), (5.7, COLG)], t, s)})
 camara('G', [(0, (PX + .02, Y1 + 1.75, 1.50)), (9, (PX + .0, Y1 + 2.65, 1.52))], [(0, (PX - .02, Y1, 1.40)), (9, (PX - .02, Y1, 1.36))], 35, f=2.6)
 contra = light('g_contra', 'AREA', (PX - .1, Y1 - 1.75, 1.80), 0, (1, .64, .34), rot=(radians(78), 0, 0), size=.9)
-cara = light('g_cara', 'AREA', (PX - .3, Y1 + 1.5, 1.9), 0, (.45, .55, .8), rot=(radians(-65), 0, 0), size=.4)
-for l, e in ((contra, 74), (cara, 3.2)):
+cara = light('g_cara', 'AREA', (PX - .3, Y1 + 1.5, 1.9), 0, (.60, .62, .78), rot=(radians(-65), 0, 0), size=.4)
+for l, e in ((contra, 74), (cara, 6.5)):
     for k, v in (('A', 0), ('G', e)): l.data.energy = v; l.data.keyframe_insert('energy', frame=fr(k, 0))
     for fc in _curvas(l.data): [setattr(q, 'interpolation', 'CONSTANT') for q in fc.keyframe_points]
 cen = [light('l_aur', 'AREA', (-.42, -.82, 1.62), 0, (1, .7, .42), size=.35), 3.2]; aim(cen[0], boca)
@@ -158,7 +160,7 @@ for fc in _curvas(cen[0].data): [setattr(q, 'interpolation', 'CONSTANT') for q i
 
 # ---- qué se ve en cada plano (también las luces: las que no tocan llenaban la memoria de sombras)
 visible(de('f_luz', 'f_fria'), 'F'); visible([contra, cara], 'G'); visible([lz, lz2, lv] + de('l_techo'), 'ABCDEG'); visible([cen[0]], 'E'); bpy.data.objects['l_techo'].data.use_shadow = False
-visible(MA.partes + [MD, MI], 'ABDEG'); visible([mk], 'C'); visible([mf], 'F'); visible(hijos(boli) + [an, ca, so], 'C'); visible([per], 'B')
+visible(MA.partes + [MD, MI] + PUNOS, 'ABDEG'); visible([mk], 'C'); visible([mf], 'F'); visible(hijos(boli) + [an, ca, so], 'C'); visible([per], 'B')
 visible(de('p_mikel', 'p_mikel_f', 'p_mikel_s', 'p_madre', 'p_madre_f', 'p_madre_s') + hijos(grupo) + de('cuchara_m', 'cuchara', 'vaso', 'servilleta'), 'ABDEG'); visible(VAHO, 'AB'); visible(de('pan', 'tabla'), 'ADEG')
 visible(hijos(aur) + [cable3], 'E')
 for o in hijos(aur_m) + [cable2]:
@@ -171,7 +173,7 @@ for o in bpy.data.objects:     # las visibilidades y los objetos que cambian de 
                 ks = list(fc.keyframe_points); ini = [fr(k, 0) for k in INI]
                 for q, r in zip(ks, ks[1:]):
                     if any(q.co.x < i <= r.co.x for i in ini): q.interpolation = 'CONSTANT'
-AGARRES = [(36, 76), (fr('B', 7.55), fr('B', 9.4)), (fr('D', 4.5), fr('D', 9.1)), (fr('D', 10.3), fr('D', 11)), (fr('E', 0), fr('E', 8) - 1), (fr('G', 5.95), fr('G', 7.2))]; print('LARGOS', len(MA.largos), 'en agarres:', [x for x in MA.largos if any(a_ <= x[0] <= b_ for a_, b_ in AGARRES)][::4]); print('INFORME', INFORME)
+AGARRES = [(36, 76), (fr('B', 7.55), fr('B', 9.4)), (fr('D', 4.5), fr('D', 9.1)), (fr('D', 10.3), fr('D', 11)), (fr('E', 0), fr('E', 8) - 1), (fr('G', 5.95), fr('G', 7.2))]; print('LARGOS', len(MA.largos), 'en agarres:', [x for x in MA.largos if any(a_ <= x[0] <= b_ for a_, b_ in AGARRES)][::4]); print('INFORME', INFORME, 'ANGULOS', [(k_, v_) for k_, v_ in MA.ang.items() if k_[0] % 12 == 0 and v_ > 45 and any(a_ <= k_[0] <= b_ for a_, b_ in AGARRES)])
 
 # ------------------------------------------------------------------ render
 r = scene.render
@@ -181,7 +183,7 @@ ee = scene.eevee
 for k, v in (('taa_render_samples', 48), ('use_shadows', True), ('use_raytracing', True), ('use_shadow_jitter_viewport', False), ('use_fast_gi', True), ('shadow_pool_size', '1024')):
     if hasattr(ee, k): setattr(ee, k, v)
 scene.view_settings.exposure = .5;  BG.inputs[0].default_value = (.002, .0025, .004, 1)
-r.resolution_x, r.resolution_y, r.resolution_percentage, r.fps = 1280, 720, PCT, FPS; r.use_motion_blur = PCT == 100; r.motion_blur_shutter = .4
+r.resolution_x, r.resolution_y, r.resolution_percentage, r.fps = 1280, 720, PCT, FPS; r.use_motion_blur = PCT == 100; r.motion_blur_shutter = .4; r.motion_blur_position = 'START'
 r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGB'; r.use_overwrite = False; scene.frame_start, scene.frame_end = 1, 65 * FPS
 os.makedirs(OUT, exist_ok=True)
 def saca(f):

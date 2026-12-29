@@ -140,4 +140,5 @@ for f in range(fr('D', .4), fr('D', 3.6)):
 
 from mathutils import Quaternion
 exec(compile(open(r'D:\Juego de cloud\dead-frequency-unity\Arte\nuevo\scripts\intro_figuras.py', encoding='utf-8').read(), 'figuras', 'exec'))
+exec(compile(open(r'D:\Juego de cloud\dead-frequency-unity\Arte\nuevo\scripts\intro_madre.py', encoding='utf-8').read(), 'madre', 'exec'))
 exec(compile(open(r'D:\Juego de cloud\dead-frequency-unity\Arte\nuevo\scripts\intro_cocina_planos.py', encoding='utf-8').read(), 'planos', 'exec'))
