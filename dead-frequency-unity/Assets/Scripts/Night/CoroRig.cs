@@ -127,10 +127,7 @@ namespace DeadFrequency
         /// <summary>Prepara una instancia del Coro v2 (en cualquier noche): materiales HDRP y muelles de la ropa.</summary>
         public static CoroSpringBones Setup(GameObject model)
         {
-            Material lit = null;
-            if (StationFind.Root != null)
-                foreach (var sr in StationFind.Root.GetComponentsInChildren<Renderer>(true))
-                    if (sr.sharedMaterial != null && sr.sharedMaterial.shader.name == "HDRP/Lit") { lit = sr.sharedMaterial; break; }
+            Material lit = StationFind.LitBase();
             ApplyMaterials(model, lit);
             var sb = model.GetComponent<CoroSpringBones>();
             return sb != null ? sb : model.AddComponent<CoroSpringBones>();

@@ -100,8 +100,8 @@ namespace DeadFrequency
         }
 
         // Cambiar de ventana pausa la noche: no se puede morir sin estar mirando.
-        void OnApplicationFocus(bool focus) { if (!focus) SetPaused(true); }
-        void OnApplicationPause(bool pause) { if (pause) SetPaused(true); }
+        void OnApplicationFocus(bool focus) { if (!focus && !DFTestMute.Active) SetPaused(true); }   // 29-12: en las pruebas no, que otra ventana las paraba
+        void OnApplicationPause(bool pause) { if (pause && !DFTestMute.Active) SetPaused(true); }
 
         static bool Pressed(params KeyCode[] keys)
         {

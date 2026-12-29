@@ -1,4 +1,4 @@
-﻿// El Oyente · cuerpo con movimiento 100 % procedural. Sin clips de animación.
+// El Oyente · cuerpo con movimiento 100 % procedural. Sin clips de animación.
 // v3 (04-12-2026, fran: «mejora las animaciones procedurales»): más detalle en todas las capas.
 // El paquete Animation Rigging NO está instalado (es una descarga y necesita el visto bueno de fran), así que el IK es
 // propio: TwoBoneIK analítico en las piernas y CCD en el brazo largo, con los huesos ik_* del rig como reposo.
@@ -25,6 +25,14 @@
 //  - Cabeceo al apoyar el peso y balanceo del pie (despega de punta, apoya de talón).
 //  - El brazo corto tantea hacia lo que escucha.
 //  - Muelles con subpasos fijos (estables aunque baje la tasa de fotogramas; antes podían dar NaN).
+// v5 (29-12-2026, fran: «que tenga un movimiento más natural»):
+//  - Marcha con reloj de fase (StepLimbs/Gait): cada extremidad tiene su turno en la zancada. Antes daba el paso la que
+//    quedaba lejos y la izquierda siempre iba primero: corriendo, la derecha no llegaba a pisar y colgaba detrás.
+//    Orden de cojo con muleta: brazo largo y pierna corta a la vez, los dos pies en el suelo, pierna buena, y otra vez.
+//  - El pie cae donde va a hacer falta: por delante de la cadera, contando lo que andará y girará hasta apoyar.
+//  - El cuerpo no va a velocidad constante: se apresura sobre la pierna corta y se demora sobre la buena.
+//  - La cadera baja lo justo para que la pierna de apoyo llegue al suelo, gira con la zancada y se echa sobre quien pisa.
+//  - Gira con aceleración (antes, a 140°/s de golpe), afloja en las curvas y anda hacia donde mira.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -158,6 +166,10 @@ namespace DeadFrequency.Sotano
             public float press;                  // cuánto peso carga al apoyar (hundimiento)
             public bool weak;
             public float tipLift;                // altura del tobillo/punta sobre el suelo en reposo
+            public Vector3 center;               // dónde pisa a mitad del apoyo, andando (espacio de la raíz)
+            public bool gait;                    // este paso es de la marcha: su destino se recalcula hasta que casi apoya
+            public float s0, share;              // turno en la zancada: cuándo levanta y qué parte está en el aire
+            public float roll, load = 1f;        // balanceo del pie y peso que carga, suavizados
         }
         Limb legL, legR, arm;
         readonly List<Limb> limbs = new List<Limb>();
@@ -172,6 +184,11 @@ namespace DeadFrequency.Sotano
         readonly List<Cable> cables = new List<Cable>();
 
         float stumbleT, stumbleSide = 1f, idleT;
+        // marcha (v5)
+        float gaitPhase, gaitW, yawVel, hipDrop, hipDropVel, hipYaw, hipSide; bool gaiting;
+        Vector3? faceDir;
+        /// <summary>Quieto, se gira hacia aquí dando pasos (hay que pedirlo en cada fotograma).</summary>
+        public void Face(Vector3 dir) { dir.y = 0f; if (dir.sqrMagnitude > 1e-4f) faceDir = dir.normalized; }
         float groundY;
         AudioSource stepSrc;
 
@@ -260,7 +277,7 @@ namespace DeadFrequency.Sotano
             float h = tHead.position.y - transform.position.y;
             Debug.Log($"[Oyente] rig listo: {limbs.Count} extremidades, cabeza a {h:F2} m, pies a {minY - transform.position.y:F2} m, " +
                       $"lumbares {(HasLumbar ? "sí" : "no")}, brazo corto {(shortArm[0] != null ? "sí" : "no")}, brazo mini {(HasMiniArm ? "sí" : "no")}, " +
-                      $"cóccix {(HasTail ? "sí" : "no")}, cables {cables.Count}");
+                      $"cóccix {(HasTail ? "sí" : "no")}, cables {cables.Count}, piernas {(legL != null ? legL.la + legL.lb : 0f):F2}/{(legR != null ? legR.la + legR.lb : 0f):F2} m, cadera a {(legL != null ? legL.a.position.y - transform.position.y : 0f):F2} m");
             prevYaw = transform.eulerAngles.y;
             Ready = limbs.Count == 3;
         }
@@ -275,6 +292,7 @@ namespace DeadFrequency.Sotano
             L.restLocal = transform.InverseTransformPoint(c.position);
             L.tipLift = c.position.y - transform.position.y;
             L.poleLocal = pole != null ? transform.InverseTransformPoint(pole.position) : L.restLocal + Vector3.forward + Vector3.up * 0.5f;
+            L.center = new Vector3(L.restLocal.x, 0f, transform.InverseTransformPoint(a.position).z + (s == "L" ? 0.03f : -0.05f));
             L.restLocal.y = 0f;
             L.stride = s == "L" ? 0.5f : 0.38f;
             L.planted = Ground(transform.TransformPoint(L.restLocal));
@@ -292,7 +310,7 @@ namespace DeadFrequency.Sotano
             L.tipLocal = last.InverseTransformPoint(tip.position);
             L.restLocal = transform.InverseTransformPoint(tip.position);
             L.tipLift = tip.position.y - transform.position.y;
-            L.restLocal.y = 0f;
+            L.restLocal.y = 0f; L.center = L.restLocal;
             L.stride = 0.62f;
             L.planted = Ground(transform.TransformPoint(L.restLocal));
             return L;
@@ -342,6 +360,11 @@ namespace DeadFrequency.Sotano
 
             // Velocidad: acelera y frena con peso; al tropezar casi se para.
             Vector3 want = desiredVel * (Stumbling ? 0.15f : 1f) * Mathf.Lerp(1f, 0.55f, Crouch01);
+            if (want.sqrMagnitude > 0.01f)
+            {   // en las curvas afloja y va hacia donde mira el cuerpo, no de lado
+                float off = Vector3.SignedAngle(transform.forward, want, Vector3.up), ab = Mathf.Abs(off);
+                want = Quaternion.AngleAxis(ab < 110f ? -off * 0.5f : 0f, Vector3.up) * want * Mathf.Lerp(1f, 0.25f, Mathf.InverseLerp(25f, 110f, ab));
+            }
             if (fallT > 0f)
             {   // caído: la inercia lo arrastra un poco al caer y luego nada
                 fallT -= dt;
@@ -353,23 +376,27 @@ namespace DeadFrequency.Sotano
             else Velocity = Vector3.MoveTowards(Velocity, want, dt * 2.2f);
             // no se mete por las paredes: frena la parte de la velocidad que va contra un muro cercano
             Velocity = SlideAlongWalls(Velocity);
-            transform.position += Velocity * dt;
+            transform.position += Velocity * (dt * StrideRhythm());
             KeepOffWalls();
 
             var g = Ground(transform.position);
             groundY = Mathf.Lerp(groundY, g.y, 1f - Mathf.Exp(-dt * 10f));
             transform.position = new Vector3(transform.position.x, groundY, transform.position.z);
 
-            // Giro hacia donde anda; si un ruido le sobresalta estando quieto, el cuerpo sigue a la radio de golpe.
+            // Giro con peso: arranca y para poco a poco. Hacia donde quiere ir; quieto, hacia donde le piden (Face) o hacia
+            // el ruido que le sobresalta.
             Vector3 hv = Velocity; hv.y = 0f;
-            if (fallT > 0f) { }   // en el suelo no gira
-            else if (hv.sqrMagnitude > 0.02f)
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(hv.normalized, Vector3.up), turnRate * dt);
-            else if (alertT > 0f && alertT < 0.55f)
             {
-                Vector3 ad = alertDir; ad.y = 0f;
-                if (ad.sqrMagnitude > 0.01f && Vector3.Angle(transform.forward, ad) > 25f)
-                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(ad.normalized), 230f * dt);
+                Vector3? to = null; float max = turnRate, acc = 420f;
+                Vector3 dv = desiredVel; dv.y = 0f;
+                if (fallT > 0f) { }
+                else if (dv.sqrMagnitude > 0.02f) to = dv;
+                else if (faceDir.HasValue) to = faceDir;
+                else if (alertT > 0f && alertT < 0.55f && Vector3.Angle(transform.forward, Flat(alertDir)) > 25f) { to = Flat(alertDir); max = 200f; acc = 1100f; }
+                float wantYaw = to.HasValue ? Mathf.Clamp(Vector3.SignedAngle(transform.forward, to.Value, Vector3.up) * 3.4f, -max, max) : 0f;
+                yawVel = Mathf.MoveTowards(yawVel, wantYaw, acc * dt);
+                if (Mathf.Abs(yawVel) > 0.01f) transform.rotation = Quaternion.AngleAxis(yawVel * dt, Vector3.up) * transform.rotation;
+                faceDir = null;
             }
 
             // Techo: delante y encima. Si no cabe, se agacha (suave, con muelle).
@@ -477,14 +504,80 @@ namespace DeadFrequency.Sotano
             }
         }
 
+        /// <summary>Ritmo de la zancada: el cuerpo se apresura mientras lo aguanta la pierna corta y se demora sobre la buena.</summary>
+        float StrideRhythm() => 1f + gaitW * Mathf.Lerp(0.16f, 0.08f, huntB) * Mathf.Cos((gaitPhase - 0.72f) * 2f * Mathf.PI);
+
+        /// <summary>Reloj de la zancada. Pone en marcha a cada extremidad cuando le toca y lleva los pies a donde harán falta.</summary>
+        void Gait(float dt)
+        {
+            Vector3 v = Flat(Velocity); float sp = v.magnitude;
+            if (gaiting && (sp < 0.1f || fallT > 0f)) gaiting = false;
+            else if (!gaiting && sp > 0.14f && Flat(desiredVel).sqrMagnitude > 0.02f && fallT <= 0f && legL != null && legR != null)
+            {   // arranca con el pie que más atrás está
+                gaiting = true;
+                Vector3 dir = v / sp;
+                float bl = Vector3.Dot(legL.planted - transform.TransformPoint(legL.center), dir), br = Vector3.Dot(legR.planted - transform.TransformPoint(legR.center), dir);
+                gaitPhase = legL.stepping || (!legR.stepping && br < bl) ? 0f : 0.54f;
+            }
+            gaitW = Mathf.MoveTowards(gaitW, gaiting ? 1f : 0f, dt * 2.5f);
+            if (!gaiting) return;
+
+            // turnos: brazo y pierna corta casi a la vez (la muleta apoya un poco antes), luego la pierna buena
+            float run = Mathf.InverseLerp(walkSpeed, huntSpeed, sp);
+            if (arm != null) { arm.s0 = 0.93f; arm.share = 0.42f; }
+            legR.s0 = 0f; legR.share = Mathf.Lerp(0.42f, 0.45f, run);
+            legL.s0 = 0.54f; legL.share = Mathf.Lerp(0.36f, 0.42f, run);
+            float strideLen = Mathf.Lerp(Mathf.Lerp(0.5f, 0.98f, Mathf.Clamp01(sp / walkSpeed)), 1.36f, run) * Mathf.Lerp(1f, 0.8f, Crouch01);
+            float T = Mathf.Clamp(strideLen / sp, 0.6f, 1.6f);
+            gaitPhase = Mathf.Repeat(gaitPhase + dt / T, 1f);
+
+            foreach (var L in limbs)
+            {
+                bool isArm = L == arm;
+                float into = Mathf.Repeat(gaitPhase - L.s0, 1f);
+                bool other = !isArm && (L == legL ? legR : legL).stepping;
+                if (!L.stepping && !(isArm && ArmBusy))
+                {
+                    bool turn = into < L.share * 0.45f && L.sinceContact > 0.12f;
+                    // red de seguridad: la pierna ya no llega a su apoyo (un empujón, una curva cerrada)
+                    if (!isArm && !turn) turn = Vector3.Distance(L.a.position, L.planted + Vector3.up * L.tipLift) > (L.la + L.lb) * 1.12f;
+                    if (turn && !(other && run < 0.5f))
+                    {
+                        float lift = isArm ? 0.2f : L.weak ? 0.09f : 0.14f + 0.04f * run;
+                        float drag = isArm ? Mathf.Lerp(0.2f, 0.1f, huntB) : L.weak && UnityEngine.Random.value < 0.6f ? 0.2f : 0f;
+                        BeginStep(L, L.planted, L.share * T, lift, drag);
+                        L.gait = true;
+                        if (drag > 0f) Drags++;
+                    }
+                }
+                if (L.stepping && L.gait)
+                {
+                    L.dur = Mathf.Max(0.18f, L.share * T);
+                    if (L.t < 0.8f)
+                    {
+                        float rem = (1f - L.t) * L.dur;
+                        var turnQ = Quaternion.AngleAxis(Mathf.Clamp(yawVel * rem, -45f, 45f), Vector3.up);
+                        Vector3 p = transform.position + v * rem + turnQ * (transform.rotation * L.center) + turnQ * v * ((1f - L.share) * T * 0.5f);
+                        if (isArm) p += transform.forward * (Crouch01 * 0.3f);
+                        p = ClampToWalls(p); if (isArm) p = ArmFit(p);
+                        L.to = Ground(p);
+                    }
+                }
+            }
+        }
+
+        bool ArmBusy => gripW > 0.05f || reachW > 0.3f || (fallT > 0f && fallLen - fallT < FallDrop + 0.1f);   // agarrado a la esquina, tanteando o apoyando la caída
+
         void BeginStep(Limb L, Vector3 to, float dur, float lift, float drag)
         {
+            L.gait = false;
             L.stepping = true; L.t = 0f; L.from = L.planted; L.to = to; L.dur = dur; L.lift = lift; L.drag = drag;
         }
 
         void StepLimbs(float dt)
         {
             float speed01 = Mathf.Clamp01(Velocity.magnitude / huntSpeed);
+            Gait(dt);
             bool legBusy = (legL != null && legL.stepping) || (legR != null && legR.stepping);
             foreach (var L in limbs)
             {
@@ -510,7 +603,8 @@ namespace DeadFrequency.Sotano
                     continue;
                 }
                 if (fallT > 0f && L != arm) continue;          // en el suelo las piernas no dan pasos
-                if (L == arm && (gripW > 0.05f || reachW > 0.3f || (fallT > 0f && fallLen - fallT < FallDrop + 0.1f))) continue;   // agarrado a la esquina / apoyando la caída
+                if (L == arm && ArmBusy) continue;
+                if (gaiting && !(L == arm && armBlocked)) continue;   // andando manda el reloj de la zancada
                 Vector3 lead = Velocity * (L == arm ? 0.45f : 0.3f);
                 // agachado o girando deprisa: apoya los nudillos por delante, como un bastón
                 if (L == arm) lead += transform.forward * (Crouch01 * 0.45f + Mathf.Clamp01(Mathf.Abs(yawRate) / 120f) * 0.35f);
@@ -521,7 +615,7 @@ namespace DeadFrequency.Sotano
                 if (L == arm && armBlocked) { armBlocked = false; BeginStep(L, ideal, 0.3f, 0.1f, 0f); continue; }
                 float d = Vector3.Distance(Flat(ideal), Flat(L.planted));
                 float dy = Mathf.Abs(ideal.y - L.planted.y);
-                bool far = d > L.stride || dy > 0.3f;
+                bool far = d > (Mathf.Abs(yawVel) > 20f ? 0.24f : L.stride) || dy > 0.3f;   // girando en el sitio, pasos cortos
                 bool settle = idleT > 0.4f && d > 0.12f;     // quieto: recoloca el pie que quedó lejos
                 bool isLeg = L != arm;
                 if ((far || settle) && !(isLeg && legBusy))
@@ -898,7 +992,7 @@ namespace DeadFrequency.Sotano
             }
             if (apply && push.sqrMagnitude > 1e-6f)
             {
-                push = Vector3.ClampMagnitude(push, 0.6f);
+                push = Vector3.ClampMagnitude(push, Mathf.Max(0.03f, 3f * Time.deltaTime));   // se aparta deprisa, pero sin saltos (antes, hasta 60 cm en un fotograma)
                 transform.position += push;   // los apoyos se quedan donde están: las piernas se estiran un poco
                 WallPushes++;
             }
@@ -944,19 +1038,10 @@ namespace DeadFrequency.Sotano
                 p = Vector3.Lerp(L.from, L.to, Mathf.SmoothStep(0f, 1f, t)); p.y += L.lift * Mathf.Sin(t * Mathf.PI);
                 return p;
             }
-            const float dragShare = 0.2f;   // fracción del recorrido que se hace arrastrando
-            if (dragEnd > 0f && t < dragEnd)
-            {
-                float u = t / dragEnd;
-                p = Vector3.Lerp(L.from, L.to, dragShare * u * u);
-                p.y = Mathf.Lerp(L.from.y, L.to.y, dragShare * u) + 0.004f;
-                return p;
-            }
-            float w = dragEnd > 0f ? (t - dragEnd) / (1f - dragEnd) : t;
-            float s0 = dragEnd > 0f ? dragShare : 0f;
-            float s = s0 + (1f - s0) * Mathf.SmoothStep(0f, 1f, w);
-            p = Vector3.Lerp(L.from, L.to, s);
-            p.y += Mathf.Sin(Mathf.Pow(w, 0.7f) * Mathf.PI) * L.lift;
+            // de un apoyo al otro sin tirones: sale y llega con velocidad cero, también al dejar de arrastrar
+            p = Vector3.Lerp(L.from, L.to, Mathf.SmoothStep(0f, 1f, t));
+            float w = Mathf.Clamp01((t - dragEnd) / (1f - dragEnd));
+            p.y += (w < 0.45f ? Mathf.SmoothStep(0f, 1f, w / 0.45f) : Mathf.SmoothStep(1f, 0f, (w - 0.45f) / 0.55f)) * L.lift + 0.003f;
             return p;
         }
 
@@ -982,16 +1067,37 @@ namespace DeadFrequency.Sotano
             float onWeak = legL != null && legL.stepping ? Mathf.Sin(Mathf.Clamp01(legL.t) * Mathf.PI) : 0f;
             float onStrong = legR != null && legR.stepping ? Mathf.Sin(Mathf.Clamp01(legR.t) * Mathf.PI) : 0f;
             float swingRise = (onWeak + onStrong) * 0.012f;
+            // el peso va hacia el pie que pisa; la cadera acompaña al pie que va delante
+            if (legL != null && legR != null)
+            {
+                legL.load = Mathf.MoveTowards(legL.load, legL.stepping ? 0f : 1f, dt * 6f); legR.load = Mathf.MoveTowards(legR.load, legR.stepping ? 0f : 1f, dt * 6f);
+                float sideL = Mathf.Sign(legL.restLocal.x);
+                hipSide = Mathf.Lerp(hipSide, (legL.load - legR.load) * sideL * 0.045f, 1f - Mathf.Exp(-dt * 9f));
+                hipYaw = Mathf.Lerp(hipYaw, gaitW * Mathf.Clamp(Vector3.Dot(LimbPos(legL) - LimbPos(legR), fwd) * -sideL * 15f, -11f, 11f), 1f - Mathf.Exp(-dt * 14f));
+            }
             float shift = Mathf.Sin(t * 0.45f) * 0.018f * idle01;                       // en reposo pasa el peso de un pie a otro
             float lower = (feetY - groundY) * 0.6f + swingRise - onWeak * 0.035f + joltPos * 0.06f
                           - Crouch01 * 0.42f - dip * 0.16f - listenB * 0.03f - fall01 * 0.62f;
             // caído: la pelvis se va hacia delante (cae de bruces) y se retuerce en el suelo
             float writhe = fallT > FallRise && fallLen - fallT > FallDrop ? Mathf.Sin(t * 5.3f) * 0.5f + (Mathf.PerlinNoise(t * 3f, 4.4f) - 0.5f) : 0f;
-            pelvis.position += up * lower + right * (shift + onWeak * 0.03f - onStrong * 0.02f + fall01 * 0.12f * fallSide) + fwd * fall01 * 0.28f;
+            pelvis.position += up * lower + right * (shift + hipSide + fall01 * 0.12f * fallSide) + fwd * fall01 * 0.28f;
             float roll = -3f - 4f * speed01 - onWeak * 9f + onStrong * 3f - dip * 12f * stumbleSide + shift * 120f
                          + fall01 * (22f + writhe * 8f) * fallSide;
-            float twist = (legL != null && legL.stepping ? 1f : legR != null && legR.stepping ? -1f : 0f) * 6f * speed01;
+            float twist = hipYaw;
             pelvis.rotation = Quaternion.AngleAxis(twist, up) * Quaternion.AngleAxis(roll, fwd) * pelvis.rotation;
+            // baja lo justo para que la pierna que pisa llegue al suelo (si no, el pie flotaría o resbalaría)
+            {
+                float over = 0f;
+                foreach (var L in limbs)
+                {
+                    if (L == arm || (L.stepping && L.t < 0.75f)) continue;
+                    Vector3 hip = L.a.position, foot = LimbPos(L) + Vector3.up * L.tipLift;
+                    float reach = (L.la + L.lb) * 0.985f, h = Vector3.Distance(Flat(hip), Flat(foot));
+                    over = Mathf.Max(over, hip.y - foot.y - Mathf.Sqrt(Mathf.Max(0f, reach * reach - h * h)));
+                }
+                hipDrop = Mathf.SmoothDamp(hipDrop, Mathf.Clamp(over, 0f, 0.16f), ref hipDropVel, over > hipDrop ? 0.03f : 0.12f, 6f, dt);
+                pelvis.position -= up * hipDrop;
+            }
 
             // ---- columna: lumbar_01, lumbar_02, spine_01..04 (de abajo arriba)
             var chain = new List<Transform>(6);
@@ -1019,8 +1125,8 @@ namespace DeadFrequency.Sotano
                 float wave = Mathf.Sin(breathPhase - i * 0.55f) * breathAmp / n;                  // onda de respiración
                 float counterRoll = -roll * 0.75f / n;                                              // mantiene la radio nivelada
                 float counterTwist = -twist * 0.9f / n;
-                float micro = (Mathf.PerlinNoise(t * 0.35f, i * 1.7f) - 0.5f) * 4f * (0.4f + idle01);   // se recoloca
-                float sideMicro = (Mathf.PerlinNoise(i * 2.3f, t * 0.3f) - 0.5f) * 3f * (0.4f + idle01);
+                float micro = (Mathf.PerlinNoise(t * 0.35f, i * 1.7f) - 0.5f) * 4f * (0.2f + idle01);   // se recoloca
+                float sideMicro = (Mathf.PerlinNoise(i * 2.3f, t * 0.3f) - 0.5f) * 3f * (0.2f + idle01);
                 var q = Quaternion.AngleAxis(bendTotal * share + wave + micro, right)
                         * Quaternion.AngleAxis(yaw / n + counterTwist, Vector3.up)
                         * Quaternion.AngleAxis(lean / n + counterRoll + sideMicro, fwd);
@@ -1069,7 +1175,7 @@ namespace DeadFrequency.Sotano
             }
             // tics de la radio que sintoniza + espasmo
             float tic = Mathf.PerlinNoise(t * 0.7f, 3.1f);
-            if (tic > 0.75f) head.rotation = Quaternion.AngleAxis((tic - 0.75f) * 90f * Mathf.Sin(t * 37f), hf) * head.rotation;
+            if (tic > 0.75f && gaitW < 0.1f) head.rotation = Quaternion.AngleAxis((tic - 0.75f) * 90f * Mathf.Sin(t * 37f), hf) * head.rotation;
             head.rotation = spasmQ * head.rotation;
             // cabeceo al cargar el peso (la radio pesa: cae un poco y rebota); el cuello compensa la mitad
             {
@@ -1265,6 +1371,7 @@ namespace DeadFrequency.Sotano
                 if (L.drag > 0f && u < L.drag) roll = -12f;   // la punta que arrastra va doblada
             }
             else if (L.sinceContact < 0.25f) roll = 6f * (1f - L.sinceContact / 0.25f);   // se aplana al cargar
+            L.roll = Mathf.Lerp(L.roll, roll, 1f - Mathf.Exp(-Time.deltaTime * 22f)); roll = L.roll;
             if (Mathf.Abs(roll) > 0.01f) L.c.rotation = Quaternion.AngleAxis(roll, transform.right) * L.c.rotation;
         }
 
@@ -1373,7 +1480,8 @@ namespace DeadFrequency.Sotano
             transform.SetPositionAndRotation(p, r);
             groundY = p.y; Velocity = Vector3.zero; desiredVel = Vector3.zero;
             fallT = 0f; fall01 = 0f; gripW = 0f; gripFound = false; gripSearched = false; stumbleT = 0f;
-            foreach (var L in limbs) { L.stepping = false; L.planted = Ground(transform.TransformPoint(L.restLocal)); }
+            foreach (var L in limbs) { L.stepping = false; L.gait = false; L.planted = Ground(transform.TransformPoint(L.restLocal)); }
+            gaiting = false; gaitW = 0f; yawVel = 0f; hipDrop = 0f; hipDropVel = 0f;
             headDir = slowDir = transform.forward; headDirVel = Vector3.zero;
             foreach (var C in cables) ResetCable(C);
         }

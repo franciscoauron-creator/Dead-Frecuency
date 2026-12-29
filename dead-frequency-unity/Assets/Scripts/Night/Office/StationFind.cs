@@ -9,6 +9,20 @@ namespace DeadFrequency
     {
         static Transform root;
 
+        /// <summary>Un material HDRP/Lit opaco y corriente de la estación, para copiarlo. Las paredes y suelos llevan desde el
+        /// 29-12 el shader con desgaste: sin este filtro la copia podía salir de un cristal o de un recorte.</summary>
+        public static Material LitBase()
+        {
+            if (Root == null) return null;
+            foreach (var r in Root.GetComponentsInChildren<Renderer>(true))
+            {
+                var m = r.sharedMaterial;
+                if (m != null && m.shader.name == "HDRP/Lit" && m.GetFloat("_SurfaceType") < 0.5f && m.GetFloat("_AlphaCutoffEnable") < 0.5f
+                    && !m.IsKeywordEnabled("_EMISSIVE_COLOR_MAP") && m.GetTexture("_BaseColorMap") != null) return m;
+            }
+            return null;
+        }
+
         /// <summary>Raíz de la estación (GameObject "Estacion"). Se puede asignar a mano; si no, se busca en la escena.</summary>
         public static Transform Root
         {

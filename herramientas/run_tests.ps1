@@ -1,6 +1,9 @@
 ﻿# Uso: run_tests.ps1                 -> batería completa (solo si fran la pide o el cambio es grande)
 #      run_tests.ps1 -Solo mandos,n8_cabina   -> solo las pruebas afectadas (norma del 03-12-2026). Siempre en silencio (-dfmute).
-param([string[]]$Solo, [string[]]$Extra, [string]$Exe, [string]$Root)   # -Extra: argumentos más para el juego (p. ej. -force-d3d11)
+param([string[]]$Solo, [string[]]$Extra, [string]$Exe, [string]$Root, [int]$Paralelo = 3)   # -Extra: argumentos más para el juego (p. ej. -force-d3d11)
+# -Paralelo: cuántas pruebas a la vez (29-12-2026). Lo que falle se repite a solas y se dan los dos resultados.
+# Los fps medidos con varias a la vez no valen: para medir tirones, -Paralelo 1.
+# La partida, la libreta y los ajustes de fran se copian antes y se restauran al acabar.
 # -Exe / -Root: otro build y otra carpeta de resultados (para probar sin pisar el exe con el que se está jugando)
 $exe = if ($Exe) { $Exe } else { 'D:\Juego de cloud\dead-frequency-unity\Build\Windows\DeadFrequencyUnity.exe' }
 $root = if ($Root) { $Root } else { 'D:\Juego de cloud\dead-frequency-unity\Pruebas_integracion' }
@@ -34,24 +37,67 @@ $runs = @(
   @{n='muerte'; a=@('-dfmuerte','{d}')}   # pantalla de muerte de cada personaje: capturas y que nada se pise (05-12-2026)
 )
 if ($Solo) { $runs = $runs | Where-Object { $Solo -contains $_.n } }
-foreach ($r in $runs) {
+
+$prefsKey = 'Software\DefaultCompany\dead-frequency-unity'
+$protect = '^deadfrequency\.(save|libreta|settings)\.v1_h'
+function Save-Partida {
+  $copia = @{}
+  $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($prefsKey)
+  if ($k) { foreach ($n in $k.GetValueNames()) { if ($n -match $protect) { $copia[$n] = @($k.GetValue($n), $k.GetValueKind($n)) } }; $k.Close() }
+  return $copia
+}
+function Restore-Partida($copia) {
+  $k = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($prefsKey)
+  foreach ($n in $k.GetValueNames()) { if ($n -match $protect -and -not $copia.ContainsKey($n)) { $k.DeleteValue($n) } }
+  foreach ($n in $copia.Keys) { $k.SetValue($n, $copia[$n][0], $copia[$n][1]) }
+  $k.Close()
+}
+function Start-Prueba($r) {
   $d = Join-Path $root $r.n
   New-Item -ItemType Directory -Force $d | Out-Null
   Remove-Item "$d\estado.txt" -ErrorAction SilentlyContinue
   $shot = if ($r.a -contains '{d}') { @() } else { @('-dfshot',"`"$d`"") }   # las pruebas con carpeta propia no usan -dfshot (arrancaría la noche)
-  $args = @('-screen-fullscreen','0','-screen-width','1280','-screen-height','720','-dfmute') + $shot + @('-logFile',"`"$d\player.log`"") + @($Extra | Where-Object { $_ }) + ($r.a | ForEach-Object { if ($_ -eq '{d}') { "`"$d`"" } else { $_ } })
-  $p = Start-Process -FilePath $exe -ArgumentList $args -PassThru
-  if (-not $p.WaitForExit(420000)) { $p.Kill(); "$($r.n): TIMEOUT" }
-  $res = Get-Content "$d\estado.txt" -ErrorAction SilentlyContinue
-  $pass = ($res | Select-String '^PASS  ').Count; $fail = ($res | Select-String '^FAIL  ').Count
-  $exc = ($res | Select-String 'errores/excepciones')
-  "$($r.n): PASS=$pass FAIL=$fail excepciones=$exc"
-  $res | Select-String '^FAIL  ' | ForEach-Object { "   $_" }
-  Select-String -Path "$d\player.log" -Pattern '^\[FPS\]' -ErrorAction SilentlyContinue | ForEach-Object { "   $($_.Line)" }
+  $argv = @('-screen-fullscreen','0','-screen-width','1280','-screen-height','720','-dfmute') + $shot + @('-logFile',"`"$d\player.log`"") + @($Extra | Where-Object { $_ }) + ($r.a | ForEach-Object { if ($_ -eq '{d}') { "`"$d`"" } else { $_ } })
+  $p = Start-Process -FilePath $exe -ArgumentList $argv -PassThru
+  $null = $p.Handle
+  return @{ r = $r; d = $d; p = $p; t = Get-Date }
+}
+function Read-Prueba($e, [string]$nota) {   # escribe el resultado y devuelve si fue bien
+  $res = @(Get-Content "$($e.d)\estado.txt" -Encoding UTF8 -ErrorAction SilentlyContinue)
+  $pass = @($res | Select-String '^PASS  ').Count; $fail = @($res | Select-String '^FAIL  ').Count
+  $exc = ($res | Select-String 'errores/excepciones' | Select-Object -First 1)
+  Write-Host "$($e.r.n)${nota}: PASS=$pass FAIL=$fail excepciones=$exc ($([int]((Get-Date)-$e.t).TotalSeconds) s)"
+  $res | Select-String '^FAIL  ' | ForEach-Object { Write-Host "   $_" }
+  if ($Paralelo -le 1) { Select-String -Path "$($e.d)\player.log" -Pattern '^\[FPS\]' -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "   $($_.Line)" } }
+  return ($pass -gt 0 -and $fail -eq 0)
+}
+function Wait-Prueba($e) {   # $true si acabó; pasados 7 minutos cierra solo ese proceso (lo abrió este script)
+  if ($e.p.HasExited) { return $true }
+  if (((Get-Date) - $e.t).TotalSeconds -gt 420) { $e.p.Kill(); Write-Host "$($e.r.n): TIMEOUT"; return $true }
+  return $false
 }
 
-
-
-
-
-
+$copia = Save-Partida
+$vivas = @(); $repetir = @()
+try {
+  $cola = New-Object System.Collections.Queue
+  foreach ($r in $runs) { $cola.Enqueue($r) }
+  while ($cola.Count -gt 0 -or $vivas.Count -gt 0) {
+    while ($cola.Count -gt 0 -and $vivas.Count -lt [Math]::Max(1, $Paralelo)) { $vivas += Start-Prueba $cola.Dequeue(); Start-Sleep -Milliseconds 1500 }
+    $siguen = @()
+    foreach ($e in $vivas) { if (Wait-Prueba $e) { if (-not (Read-Prueba $e '')) { $repetir += $e.r } } else { $siguen += $e } }
+    $vivas = $siguen
+    if ($vivas.Count -gt 0) { Start-Sleep -Milliseconds 500 }
+  }
+  if ($Paralelo -gt 1) {
+    foreach ($r in $repetir) {
+      $e = Start-Prueba $r; $vivas = @($e)
+      while (-not (Wait-Prueba $e)) { Start-Sleep -Milliseconds 500 }
+      $null = Read-Prueba $e ' (repetida a solas)'; $vivas = @()
+    }
+  }
+} finally {
+  foreach ($e in $vivas) { if (-not $e.p.HasExited) { $e.p.Kill() } }
+  Restore-Partida $copia
+  Write-Host 'Partida guardada restaurada.'
+}

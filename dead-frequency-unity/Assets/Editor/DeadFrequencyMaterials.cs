@@ -186,6 +186,7 @@ public static class DeadFrequencyMaterials
             Debug.Log($"[DF] {model}: {ok} ranuras del json, {made} materiales Poly Haven HDRP, sin textura: {noTex.Count} [{string.Join(", ", noTex)}]");
         }
         Debug.Log($"[DF] Materiales Poly Haven con imagen: {ph}");
+        DFAge.Apply();   // 29-12: desgaste de paredes, suelos, techos y muebles
     }
 
     // ------------------------------------------------------------------ Emisión

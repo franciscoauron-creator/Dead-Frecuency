@@ -43,6 +43,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _DFAgeTex:
+        m_Texture: {fileID: 2800000, guid: 1e0ad264eb0c2844e8fb5fce61774efc, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _DFMask:
         m_Texture: {fileID: 2800000, guid: 31dc83fe002c9614a9fa4ec50b0ee27c, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -166,6 +170,9 @@ Material:
     - _CullModeForward: 2
     - _Cutoff: 0.5
     - _DFAOStrength: 1
+    - _DFAge: 1
+    - _DFAgeFloor: 0
+    - _DFAgeKind: 0
     - _DFMetal: 0
     - _DFNormalStrength: 1
     - _DFObjectSpace: 0
@@ -176,6 +183,7 @@ Material:
     - _DFSharp: 5
     - _DFUseMask: 1
     - _DFUseNormal: 1
+    - _DFUv: 0
     - _DFVal: 1
     - _DepthOffsetEnable: 0
     - _DetailAlbedoScale: 1

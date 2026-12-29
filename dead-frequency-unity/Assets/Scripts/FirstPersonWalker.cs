@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using Input = DeadFrequency.Input;   // ratón/teclado reales, o los virtuales del probador
 
 /// <summary>
 /// Paseo en primera persona por la estación: WASD/flechas para andar, ratón para mirar, Mayús para correr,
@@ -75,16 +76,39 @@ public class FirstPersonWalker : MonoBehaviour
             l.transform.SetParent(cam.transform, false);
             l.transform.localPosition = new Vector3(0.15f, -0.12f, 0.1f);
             flashlight = DeadFrequency.DFLight.Add(l, LightType.Spot, 4.5f);   // intensidad heredada → candelas (HDRP); el paseo es oscuro
-            flashlight.spotAngle = 48f;
-            flashlight.innerSpotAngle = 22f;
+            // 29-12: más ancha y suave (era un círculo pequeño y quemado con todo lo demás negro)
+            flashlight.spotAngle = 74f;
+            flashlight.innerSpotAngle = 12f;
             flashlight.range = 20f;
             flashlight.color = new Color(1f, 0.93f, 0.8f);
             flashlight.shadows = LightShadows.Soft;
         }
+        beamFull = flashlight.intensity;
+        // lo que rebota de la linterna: un resplandor débil alrededor, para intuir la sala fuera del haz
+        var sp = new GameObject("FlashlightSpill");
+        sp.transform.SetParent(cam.transform, false);
+        sp.transform.localPosition = new Vector3(0f, 0.1f, 0.35f);
+        spill = DeadFrequency.DFLight.Add(sp, LightType.Point, 0.62f);
+        spill.range = 9f; spill.color = new Color(1f, 0.9f, 0.76f); spill.shadows = LightShadows.None;
+        spillFull = spill.intensity;
         steps = gameObject.AddComponent<AudioSource>();
         steps.playOnAwake = false;
         steps.spatialBlend = 0f;
         DeadFrequency.FirstPersonHands.Attach(this);
+    }
+
+    Light spill; float beamFull, spillFull, beamGain = 1f;
+    /// <summary>Como el ojo: si el haz da en algo muy cerca, baja para no quemarlo; el resplandor sigue a la linterna.</summary>
+    void LateUpdate()
+    {
+        if (flashlight == null || spill == null) return;
+        var c = cam.transform; float d = 6f;
+        if (Physics.SphereCast(c.position, 0.12f, c.forward, out var hit, 6f, ~(1 << 2), QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(transform)) d = hit.distance;
+        float want = Mathf.Lerp(0.1f, 1f, Mathf.Pow(Mathf.Clamp01(d / 3.6f), 1.6f));
+        beamGain = Mathf.Lerp(beamGain, want, 1f - Mathf.Exp(-Time.deltaTime * 7f));
+        flashlight.intensity = beamFull * beamGain;
+        spill.enabled = flashlight.isActiveAndEnabled;
+        spill.intensity = spillFull * Mathf.Lerp(0.55f, 1f, beamGain);
     }
 
     void OnEnable()
@@ -117,7 +141,7 @@ public class FirstPersonWalker : MonoBehaviour
 
         // Ratón con un suavizado muy corto (quita el temblor sin notarse retraso).
         float mx = 0f, my = 0f;
-        if (Cursor.lockState == CursorLockMode.Locked)
+        if (Cursor.lockState == CursorLockMode.Locked || Input.Virtual)
         {
             mx = Input.GetAxis("Mouse X") * mouseSensitivity;
             my = Input.GetAxis("Mouse Y") * mouseSensitivity;
@@ -135,6 +159,9 @@ public class FirstPersonWalker : MonoBehaviour
         bool run = !crouch && Input.GetKey(KeyCode.LeftShift) && Input.GetAxisRaw("Vertical") > 0f;
         var input = Vector3.ClampMagnitude(new Vector3(Input.GetAxisRaw("Horizontal"), 0, Input.GetAxisRaw("Vertical")), 1f);
         if (bot) { input = botMove; run = botRun; crouch = false; }
+        // 29-12: bajo un techo bajo no se puede poner de pie (antes la cabeza atravesaba tuberías y mesas).
+        if (!crouch && cc.height < 1.58f && Physics.SphereCast(transform.position + Vector3.up * (cc.height - cc.radius), cc.radius * 0.95f,
+                Vector3.up, out _, 1.62f - cc.height, ~0, QueryTriggerInteraction.Ignore)) { crouch = true; run = false; }
         float speed = crouch ? crouchSpeed : run ? runSpeed : walkSpeed;
         if (input.z < 0f) speed *= 0.75f;                        // hacia atrás, más despacio
         Vector3 want = transform.TransformDirection(input) * speed;

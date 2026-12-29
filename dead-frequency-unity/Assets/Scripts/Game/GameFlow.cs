@@ -73,7 +73,7 @@ namespace DeadFrequency
             if (IsToggle(key)) { if ((v >= 0.5f) != Get(key) >= 0.5f) Toggle(key); return; }
             if (key == "master") Master = v; else if (key == "music") Music = v; else if (key == "voices") Voices = v;
             else if (key == "brightness") Brightness = v;
-            PlayerPrefs.SetString(Key, JsonUtility.ToJson(new Raw { master = Master, music = Music, voices = Voices, brightness = Brightness }));
+            if (!Input.Virtual) PlayerPrefs.SetString(Key, JsonUtility.ToJson(new Raw { master = Master, music = Music, voices = Voices, brightness = Brightness }));
             PlayerPrefs.Save();
             Apply();
         }
@@ -294,6 +294,7 @@ namespace DeadFrequency
 
         static void Write()
         {
+            if (Input.Virtual) return;   // el probador juega noches sin tocar la partida guardada
             try { PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(_save)); PlayerPrefs.Save(); } catch { }
         }
     }

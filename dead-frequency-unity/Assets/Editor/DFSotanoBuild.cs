@@ -399,6 +399,7 @@ public static class DFSotanoBuild
         mGlass.SetFloat("_Smoothness", 0.95f);
         mBulb = Emissive("Sotano_Bombilla", new Color(1f, 0.75f, 0.45f), DFLight.EmissionNits(6f));
         mBoilerGlow = Emissive("Sotano_Brasas", new Color(1f, 0.25f, 0.05f), DFLight.EmissionNits(3f));
+        DFAge.ApplyIn(MatDir);
     }
 
     // ================================================================== El Oyente
@@ -622,7 +623,7 @@ public static class DFSotanoBuild
         Box(name + "_lado1", c + new Vector3(0, h / 2, -w / 2), new Vector3(dpt, h, 0.04f), mRust);
         Box(name + "_lado2", c + new Vector3(0, h / 2, w / 2), new Vector3(dpt, h, 0.04f), mRust);
         Box(name + "_techo", c + new Vector3(0, h, 0), new Vector3(dpt, 0.04f, w), mRust);
-        var door = Box(name + "_puerta", c + new Vector3(dpt / 2 + 0.28f, h / 2, w / 2 + 0.2f), new Vector3(0.03f, h - 0.05f, w - 0.05f), mRust, false, 55f);
+        var door = Box(name + "_puerta", c + new Vector3(dpt / 2 + 0.28f, h / 2, w / 2 + 0.2f), new Vector3(0.03f, h - 0.05f, w - 0.05f), mRust, true, 55f);
         // rejilla de ventilaciÃ³n (tiras oscuras)
         for (int i = 0; i < 4; i++) Box(name + "_rejilla" + i, door.transform.position + Vector3.up * (0.6f + i * 0.06f) + door.transform.right * 0.02f, new Vector3(0.01f, 0.02f, 0.4f), mDark, false, 55f);
     }
@@ -681,10 +682,10 @@ public static class DFSotanoBuild
         Box("armario_lado1", new Vector3(ax, 0.65f, az - 0.6f), new Vector3(1.0f, 2.0f, 0.05f), mRust);
         Box("armario_lado2", new Vector3(ax, 0.65f, az + 0.6f), new Vector3(1.0f, 2.0f, 0.05f), mRust);
         Box("armario_techo", new Vector3(ax, 1.65f, az), new Vector3(1.0f, 0.05f, 1.2f), mRust);
-        Box("armario_puerta", new Vector3(18.15f, 0.65f, az + 0.95f), new Vector3(0.04f, 1.95f, 0.6f), mRust, false, 60f);
+        Box("armario_puerta", new Vector3(18.15f, 0.65f, az + 0.95f), new Vector3(0.04f, 1.95f, 0.6f), mRust, true, 60f);
 
         // Recodo: una escalera de mano tirada
-        Prop("ladder_sectioned_01", new Vector3(7.6f, 0f, 12.5f), 80, 1f, false);
+        Prop("ladder_sectioned_01", new Vector3(7.6f, 0f, 12.5f), 80);
     }
 
     // ================================================================== grafo de la IA

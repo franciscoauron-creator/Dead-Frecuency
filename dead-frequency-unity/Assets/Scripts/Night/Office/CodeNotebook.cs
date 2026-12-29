@@ -45,13 +45,13 @@ namespace DeadFrequency
         {
             if (text != null) return;
             text = "";
-            if (AutoShot.Active) return;
+            if (AutoShot.Active || Input.Virtual) return;
             try { text = PlayerPrefs.GetString(Key, ""); } catch { text = ""; }
         }
 
         static void Save()
         {
-            if (AutoShot.Active) return;   // las pruebas no tocan lo apuntado
+            if (AutoShot.Active || Input.Virtual) return;   // las pruebas no tocan lo apuntado
             try { PlayerPrefs.SetString(Key, text); PlayerPrefs.Save(); } catch { }
         }
 

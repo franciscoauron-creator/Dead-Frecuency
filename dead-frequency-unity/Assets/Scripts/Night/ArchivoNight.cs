@@ -765,9 +765,7 @@ namespace DeadFrequency
 
         internal static void FixImportedMaterials(GameObject go, string res)
         {
-            if (litBase == null && StationFind.Root != null)
-                foreach (var sr in StationFind.Root.GetComponentsInChildren<Renderer>(true))
-                    if (sr.sharedMaterial != null && sr.sharedMaterial.shader.name == "HDRP/Lit") { litBase = sr.sharedMaterial; break; }
+            if (litBase == null) litBase = StationFind.LitBase();
             Material baseMat = litBase;
             if (baseMat == null) return;
             foreach (var rr in go.GetComponentsInChildren<Renderer>(true))

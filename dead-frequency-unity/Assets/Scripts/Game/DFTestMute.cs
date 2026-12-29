@@ -33,6 +33,7 @@ namespace DeadFrequency
         static void Boot()
         {
             if (!Active) return;
+            Application.runInBackground = true;   // 29-12: sin esto, con varias pruebas a la vez solo avanzaba la que tenía el foco
             Apply();
             var go = new GameObject("DFTestMute");
             go.hideFlags = HideFlags.HideInHierarchy;
