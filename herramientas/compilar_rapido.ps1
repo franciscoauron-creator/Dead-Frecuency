@@ -2,7 +2,7 @@
 # Sirve mientras no cambien escenas, modelos, materiales ni sonidos (para eso, DeadFrequencyBuild.BuildWindows).
 #   compilar_rapido.ps1                 -> comprueba que compila y actualiza Build\WindowsRapido
 #   compilar_rapido.ps1 -SoloComprobar  -> solo errores
-param([switch]$SoloComprobar, [string]$Base = 'D:\Juego de cloud\dead-frequency-unity\Build\WindowsProbador', [string]$Destino = 'D:\Juego de cloud\dead-frequency-unity\Build\WindowsRapido')
+param([switch]$SoloComprobar, [string]$Base = 'D:\Juego de cloud\dead-frequency-unity\Build\WindowsProbador', [string]$Destino = 'D:\Juego de cloud\dead-frequency-unity\Build\WindowsRapido', [string]$Fuente = '')
 $proj = 'D:\Juego de cloud\dead-frequency-unity'
 $ud = 'C:\Program Files\Unity\Hub\Editor\6000.6.8f1\Editor\Data'
 $dotnet = "$ud\DotNetSdk\dotnet.exe"
@@ -12,7 +12,8 @@ if (-not $csc -or -not $rsp) { Write-Host 'Falta el compilador o el .rsp (compil
 $out = "$proj\Temp_rapido"; New-Item -ItemType Directory -Force $out | Out-Null
 # mismo .rsp que usa Unity, con la lista de .cs al día y otra salida
 $lines = Get-Content $rsp.FullName | Where-Object { $_ -notmatch '^"?Assets/.*\.cs"?$' -and $_ -notmatch '^[-/](out|refout|pdb):' }
-$cs = Get-ChildItem "$proj\Assets\Scripts" -Recurse -Filter *.cs | Where-Object { $_.Extension -eq '.cs' } | ForEach-Object { '"' + $_.FullName + '"' }
+if (-not $Fuente) { $Fuente = "$proj\Assets\Scripts" }   # -Fuente: otra copia de Assets\Scripts (p. ej. la de git, si otro hilo tiene cambios a medias)
+$cs = Get-ChildItem $Fuente -Recurse -Filter *.cs | Where-Object { $_.Extension -eq '.cs' -and $_.FullName -notmatch '\\Editor\\' } | ForEach-Object { '"' + $_.FullName + '"' }
 $otros = Get-Content $rsp.FullName | Where-Object { $_ -match '^"?Assets/.*\.cs"?$' -and $_ -notmatch '^"?Assets/Scripts/' }
 ($lines + $otros + $cs + "-out:`"$out\Assembly-CSharp.dll`"") | Set-Content "$out\juego.rsp" -Encoding UTF8
 Push-Location $proj

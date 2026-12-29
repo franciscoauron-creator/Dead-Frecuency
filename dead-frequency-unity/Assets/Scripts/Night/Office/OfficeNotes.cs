@@ -220,7 +220,7 @@ namespace DeadFrequency
         bool CanInteract()
         {
             if (AutoShot.Active) return false;
-            if (office.Locked || office.IsDisabled || office.CamerasUp || CodeNotebook.IsOpen) return false;
+            if (office.Locked || office.IsDisabled || office.CamerasUp || office.TabletRaise > 0.02f || CodeNotebook.IsOpen) return false;
             var radio = Night.Radio as RadioController;
             if (radio != null && radio.PointerOverPanel) return false;
             var hud = FindAnyHud();

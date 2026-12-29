@@ -190,6 +190,21 @@ namespace DeadFrequency
         //   // 3D: 3 archivo (ArchivoNight) · 6 sala de control (ControlNight) · 8 cabina del Estudio A (CabinaNight) · 9 transmisor (AntenaNight), 02-12-2026. La noche 5 en 3D (DirectoNight) quedó aparcada el 30-11.
         public static void StartNight() { Active = true; Time.timeScale = 1f; LoadingScreen.Go(IsWalkNight(CurrentNight) ? WalkScene : NightScene, "NOCHE " + CurrentNight); }   // 1.2: con pantalla de carga
 
+        /// <summary>Fin de la intro: el jugador empieza en el vestíbulo y va andando a la oficina (LlegadaOficina); al entrar, StartNight.</summary>
+        public static void StartArrival()
+        {
+            if (IsWalkNight(CurrentNight) || !Application.CanStreamedLevelBeLoaded(WalkScene)) { StartNight(); return; }
+            Active = true; Time.timeScale = 1f;
+            SceneManager.sceneLoaded -= ArrivalLoaded; SceneManager.sceneLoaded += ArrivalLoaded;
+            LoadingScreen.Go(WalkScene, "");   // sin carátula: del negro de la película al vestíbulo
+        }
+
+        static void ArrivalLoaded(Scene s, LoadSceneMode m)
+        {
+            SceneManager.sceneLoaded -= ArrivalLoaded;
+            if (s.name == WalkScene) new GameObject("LlegadaOficina").AddComponent<LlegadaOficina>();
+        }
+
         /// <summary>Muestra un interludio (si no existe ese id, salta directamente a <paramref name="then"/>).</summary>
         public static void ShowInterlude(string id, Action then)
         {

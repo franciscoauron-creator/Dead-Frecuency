@@ -209,6 +209,9 @@ namespace DeadFrequency
         {
             if (AutoShot.Active) return false;
             if (office.Locked || office.IsDisabled || office.CamerasUp || office.ViewCamera == null) return false;
+            // 29-12 (fran: «el botón de cerrar pantalla no funciona»): al bajar el monitor la vista sigue un momento pegada a la
+            // tele, y el mismo clic de BAJAR MONITOR la volvía a abrir. Sin clics hasta que la vista está de vuelta.
+            if (office.TabletRaise > 0.02f) return false;
             if (radio != null && radio.PointerOverPanel) return false;
             if (CodeNotebook.IsOpen) return false;
             if (hud == null) hud = FindAnyObjectByType<HudController>();

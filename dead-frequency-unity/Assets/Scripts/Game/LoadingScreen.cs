@@ -34,7 +34,7 @@ namespace DeadFrequency
             }
         }
 
-        /// <summary>Carga una escena con la pantalla de carga. title: «NOCHE 3», «SÓTANO»...</summary>
+        /// <summary>Carga una escena con la pantalla de carga. title: «NOCHE 3», «SÓTANO»...; vacío = solo negro, sin carátula ni zumbido.</summary>
         public static void Go(string scene, string title)
         {
             if (Busy) return;
@@ -78,6 +78,7 @@ namespace DeadFrequency
             Application.Quit();
         }
 
+        bool Plain => title == "";
         string scene, title, line;
         float t, progress, alpha = 0f, shown;
         bool activated, fading;
@@ -93,13 +94,13 @@ namespace DeadFrequency
             if (testDir != null) { var h = new GameObject("PruebaCarga"); DontDestroyOnLoad(h); h.AddComponent<Runner>().StartCoroutine(TestShots()); }
             MakeTextures();
             hum = gameObject.AddComponent<AudioSource>();
-            hum.clip = MakeHum(); hum.loop = true; hum.volume = 0.18f; hum.spatialBlend = 0f; hum.ignoreListenerPause = true;
+            hum.clip = MakeHum(); hum.loop = true; hum.volume = Plain ? 0f : 0.18f; hum.spatialBlend = 0f; hum.ignoreListenerPause = true;
             hum.Play();
             // fundido a negro desde lo que hubiera
             while (alpha < 1f) { alpha = Mathf.Min(1f, alpha + Time.unscaledDeltaTime / 0.35f); yield return null; }
             var op = SceneManager.LoadSceneAsync(scene);
             op.allowSceneActivation = false;
-            while (op.progress < 0.9f || shown < MinShow)
+            while (op.progress < 0.9f || shown < (Plain ? 0.5f : MinShow))
             {
                 progress = Mathf.Max(progress, Mathf.Min(op.progress / 0.9f, shown / MinShow) * 0.9f);
                 yield return null;
@@ -115,7 +116,7 @@ namespace DeadFrequency
             while (alpha > 0f)
             {
                 alpha = Mathf.Max(0f, alpha - Time.unscaledDeltaTime / FadeOut);
-                hum.volume = 0.18f * alpha;
+                hum.volume = Plain ? 0f : 0.18f * alpha;
                 yield return null;
             }
             Busy = false;
@@ -183,6 +184,7 @@ namespace DeadFrequency
             var keep = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, alpha);
             GuiKit.Fill(fs, Color.black);
+            if (Plain) { GUI.color = keep; return; }
             if (noise != null) { GUI.color = new Color(1f, 1f, 1f, alpha * 0.55f); GUI.DrawTexture(fs, noise, ScaleMode.StretchToFill, false); }
             // líneas de barrido
             for (float y = fs.yMin; y < fs.yMax; y += 3f) GuiKit.Fill(new Rect(fs.x, y, fs.width, 1f), new Color(0f, 0f, 0f, 0.35f * alpha));
