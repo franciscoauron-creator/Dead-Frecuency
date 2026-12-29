@@ -28,6 +28,7 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | n2_noche | `-dfnight 2 -dfmode noche` | la noche 2 entera con el bot |
 | n3_archivo | `-dfarchivo` | las 4 vistas del archivo, los mandos de ratón y la sintonía del Locutor (margen ±35 kHz, señal y pitido; 08-12) |
 | n4_noche | `-dfnight 4 -dfmode noche` | la noche 4 con el bot |
+| operador | `-dfnight 4 -dfoperador <carpeta>` | el Operador en sus nueve salas (se le ve, gira la cabeza, parpadea el piloto, cae la cámara) y sus reglas: reiniciarla con él dentro no sirve, cuando se ha ido sí; nunca entra en el generador; máximo dos cámaras caídas; no mata |
 | n5_onair | `-dfmode onair` | el directo de la noche 5 |
 | n6_control | `-dfcontrol` | noche 6 en 3D: vistas, tracking del terminal, el Coro y CALMAR, el Locutor (walkie) y Kila asomada en el PANEL (que se vea, que la linterna la eche solo desde esa vista) |
 | n8_cabina | `-dfcabina` | noche 8 en 3D: reproducir, tensión, empalme, Kila en las butacas, el Coro (MEDIA 873) |
@@ -70,6 +71,10 @@ Juega solo, con un ratón virtual, y anota lo que encuentra. No toca la partida 
 - `puertas`: los tres enemigos llegan y se van andando en la oficina, hueco negro sin luz y notas del corcho sin pisarse.
 - `n5_directo`: la noche 5 en 3D (Kila por las butacas y el Coro en sus puertas).
 - `run_tests.ps1 -Extra '-dfmarcha','{d}\marcha'` apunta cada recorrido de los enemigos, dice si empieza a la vista y saca fotos.
+
+## Llegada andando y BAJAR MONITOR (29-12, noche)
+Dos planes nuevos del probador: `monitor` (abre y cierra las cámaras con clics de verdad; antes del arreglo, 0 de 6, y ahora 6 de 6) y `llegada` (del vestíbulo a la oficina andando; 4 de 4). La prueba `mandos` no veía el fallo del botón porque llamaba a su función sin pasar por el clic. Batería completa en `Build\WindowsRapido`: todo en verde menos `intro`, porque esa compilación no lleva la película. Sin jugar a mano. Falta probar el paso real de la película al vestíbulo.
+Para compilar sin los cambios a medias de otro hilo: `compilar_rapido.ps1 -Fuente <copia de Assets\Scripts>`.
 
 ## Enemigos que andan (29-12, 15:00)
 Batería completa sobre `Build\WindowsRapido`: 27 de 28, 0 excepciones; solo falló `intro`, que esperaba la película nueva sin terminar. `puertas` falla con tres juegos a la vez si el ordenador va a tirones; a solas, 22 de 22. `n9_antena`, 20 de 20 tras ajustar la prueba a los 11 s del Locutor. Probador: gana las noches 3, 6, 7, 8 y 9. Sin jugar a mano.
