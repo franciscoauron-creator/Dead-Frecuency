@@ -30,7 +30,7 @@ Notas vivas: [[Estado del proyecto]] · [[Pruebas]] · [[Probar minijuegos]] · 
 #personaje
 - **Mikel**: el vigilante nocturno (primera persona).
 - **R.**: la voz de las cintas y del 1590. Es la única voz legítima.
-- **El Locutor** (P.R.E.0.V): 1030 kHz, siempre por la izquierda; solo se le echa con REPELER.
+- **El Locutor** (P.R.E.0.V): 1030 kHz, siempre por la izquierda; solo se le echa con REALIMENTAR.
 - **Kila**: oso-radio con caja de música; puede venir por cualquier puerta.
 - **El Coro**: tres cabezas tras la cortina del archivo (610 kHz).
 - **Irene**: hermana mayor de Mikel; entró en la emisora el 18-9-1981 y no salió. No aparece.

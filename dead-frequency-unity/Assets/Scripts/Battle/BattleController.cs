@@ -3,7 +3,7 @@
 //  · Turno de Mikel: SINTONIZAR (atacar: parar la aguja del dial en la frecuencia del muñeco), ACTUAR (acciones que
 //    los calman), OBJETO (lo de la caja de la noche 5) o CALMAR (apagarlo cuando su calma llega al 100 %).
 //  · Turno de ellos: la señal de Mikel (el piloto del walkie) esquiva en la pantalla del osciloscopio.
-//    Rozar las balas sin tocarlas carga la SEÑAL, que gasta REPELER.
+//    Rozar las balas sin tocarlas carga la SEÑAL, que gasta REALIMENTAR.
 //  · Final según cómo acabe cada uno: calmados («Silencio en antena»), cortados («Emisión cortada») o mezcla.
 // Se dibuja todo con OnGUI (GuiKit, lienzo virtual 1280x720). Escena «Pelea» (StoryBuild.SetupBattle).
 // Pruebas: -dfshot <carpeta> -dfpelea → capturas y estado.txt con PASS/FAIL.
@@ -168,7 +168,7 @@ namespace DeadFrequency
                 A("Aplaudir", f => { Calm(f, 34); Say(new[] { "Aplaudes. El Locutor hace una reverencia exagerada.", "«¡Por fin! ¡Un público como Dios manda!»" }, EnemyTurn); }),
                 A("Pedir un autógrafo", f => { Calm(f, 22); Say(new[] { "Le tiendes tu libreta. Firma despacio: «R.»", "Se queda mirando la firma mucho rato." }, EnemyTurn); }),
                 A("Guardar silencio", f => { Calm(f, 8); Say(new[] { "Te quedas callado. El silencio en antena le pone nervioso.", "«...¿Hola? ¿Sigue ahí la audiencia?»" }, EnemyTurn); }),
-                A("REPELER", f => Repel(f), 50),
+                A("REALIMENTAR", f => Repel(f), 50),
             },
         };
 
@@ -189,7 +189,7 @@ namespace DeadFrequency
                     else { Calm(f, 8); Say(new[] { "Alargas la mano mirándola a los ojos.", "Kila se gira de golpe. No le gusta que la toquen mientras la miras." }, EnemyTurn); }
                 }),
                 A("Decir un nombre", f => { Calm(f, 15); Say(new[] { "Dices «Irene» en voz muy baja.", "La caja de música se salta una nota. Nada más." }, EnemyTurn); }),
-                A("REPELER", f => Repel(f), 50),
+                A("REALIMENTAR", f => Repel(f), 50),
             },
         };
 
@@ -211,7 +211,7 @@ namespace DeadFrequency
                     Calm(f, 12);
                     Say(new[] { "Pegas la oreja al walkie.", n[f.listened++ % 3] }, EnemyTurn);
                 }),
-                A("REPELER", f => Repel(f), 50),
+                A("REALIMENTAR", f => Repel(f), 50),
             },
         };
 
@@ -1004,7 +1004,7 @@ namespace DeadFrequency
             GuiKit.Text(pilas + "/" + MaxPilas, bat.xMax + 34f, bat.y + 20f, 18, Ink, 1, true);
             if (manta) GuiKit.Text("MANTA: daño a la mitad", port.xMax + 14f, cardM.y + 113f, 12, new Color(0.6f, 0.8f, 1f));
 
-            // SEÑAL: medidor de aguja por segmentos; a partir del 50 % se puede REPELER.
+            // SEÑAL: medidor de aguja por segmentos; a partir del 50 % se puede REALIMENTAR.
             Rect vu = new Rect(18f, 590f, 34f, 120f);
             GuiKit.Fill(vu, new Color(0.03f, 0.06f, 0.04f));
             GuiKit.Stroke(vu, graze > 0f ? Phosphor : new Color(0.25f, 0.45f, 0.3f), 2f);

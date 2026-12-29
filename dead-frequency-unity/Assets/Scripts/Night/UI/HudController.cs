@@ -42,7 +42,7 @@ namespace DeadFrequency
                 1, new[]
                 {
                     "Lleva el ratón a los bordes para mirar a las puertas. Escucha la cinta.",
-                    "Al Locutor solo se le echa con la radio: haz clic en ella, busca su voz y pulsa REPELER.",
+                    "Al Locutor solo se le echa con la radio: haz clic en ella, busca su voz y pulsa REALIMENTAR.",
                     "Los fusibles (abajo a la izquierda) se gastan con el uso. Se pueden fundir: si pasa, reinícialos en la CAM 6.",
                 }
             },
@@ -50,7 +50,7 @@ namespace DeadFrequency
                 2, new[]
                 {
                     "Abre la radio haciendo clic en ella. Gira el dial (rueda / flechas): cada animatrónico habla en su propia frecuencia.",
-                    "Lo que dicen te da pistas de DÓNDE están. CALMAR los tranquiliza; REPELER los aleja si ya están cerca, pero con ellos gasta más energía que con el Locutor.",
+                    "Lo que dicen te da pistas de DÓNDE están. CALMAR los tranquiliza; REALIMENTAR los aleja si ya están cerca, pero con ellos gasta más energía que con el Locutor.",
                     "Kila puede venir por cualquier puerta. Si está ahí, ciérrala: la luz solo te deja verla.",
                 }
             },

@@ -37,7 +37,7 @@ namespace DeadFrequency
         public float Interval;
         /// <summary>Segundos que tarda en atacar una vez dentro de la oficina.</summary>
         public float AttackDelay;
-        /// <summary>La puerta cerrada no lo espanta: solo se va con REPELER por radio.</summary>
+        /// <summary>La puerta cerrada no lo espanta: solo se va con REALIMENTAR por radio.</summary>
         public bool RadioOnly;
 
         /// <summary>Ruta alternativa (por la otra puerta), null si no tiene. En cada viaje elige una al azar.</summary>

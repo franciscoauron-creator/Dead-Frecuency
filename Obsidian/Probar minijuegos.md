@@ -21,8 +21,8 @@ Doble clic en **`D:\Juego de cloud\Probar minijuegos.lnk`**. Sale una ventana co
 ## Qué comprobar en cada uno
 | Botón | Argumentos | Qué mirar |
 |---|---|---|
-| Noche 1 · Oficina básica | `-dfnight 1` | Botones verde y rojo de las persianas, luces, cámaras (CAM 6: reiniciar los fusibles), radio en 1030 y REPELER al Locutor. Llegar a las 6 AM. |
-| Noche 2 · Kila | `-dfnight 2` | Kila por cualquier puerta; CALMAR y REPELER; la llamada en 1030 (responder la irrita, callar la calma). |
+| Noche 1 · Oficina básica | `-dfnight 1` | Botones verde y rojo de las persianas, luces, cámaras (CAM 6: reiniciar los fusibles), radio en 1030 y REALIMENTAR al Locutor. Llegar a las 6 AM. |
+| Noche 2 · Kila | `-dfnight 2` | Kila por cualquier puerta; CALMAR y REALIMENTAR; la llamada en 1030 (responder la irrita, callar la calma). |
 | Noche 3 · El archivo (3D) | `-dfarchivo` | Flechas y pestañas para las 4 vistas, linterna sobre la cara del Coro, WALKIE con ◀ ▶ y la rueda cuando el Locutor sale en una puerta, clic en la lista del escritorio (cintas y portafolios). |
 | Noche 4 · El Coro | `-dfnight 4` | Frenar al Coro con luz y calmarlo; llamada del Coro en 610 y trampa de «¿R.?» en 1570 (responder quema fusibles). |
 | Noche 5 · ON AIR | `-dfnight 5` | Hacia los 24 s empieza el directo: solo funciona CAM 1A, sintonizar su frecuencia, oír los 4 dígitos y teclearlos en el panel antes de que acabe el segmento (40 s). Fallo = −5 s; 3 pérdidas de audiencia = ataque. |

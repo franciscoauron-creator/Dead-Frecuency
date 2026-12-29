@@ -11,7 +11,7 @@ namespace DeadFrequency
     /// Solo para pruebas: con "-dfshot <carpeta>" en la línea de comandos el ejecutable se juega solo, hace capturas,
     /// vuelca el estado de la noche y se cierra. "-dfmode <modo>" elige la prueba:
     ///   reposo    (por defecto) 25 s sin tocar nada; registra el desgaste de los fusibles cada 5 s.
-    ///   controles puertas, luces, monitor, CAM 6 + reinicio de fusible, radio + REPELER (teclas simuladas).
+    ///   controles puertas, luces, monitor, CAM 6 + reinicio de fusible, radio + REALIMENTAR (teclas simuladas).
     ///   ataque    el Locutor entra por la puerta abierta: susto + GAME OVER.
     ///   victoria  tiempo x12 con un "bot" que reinicia fusibles y echa al Locutor por radio hasta las 6 AM.
     ///   noche     tiempo x6 con un bot completo (Locutor, Kilo, Coro, fusibles y los bosses) hasta las 6 AM.
@@ -876,7 +876,7 @@ namespace DeadFrequency
             yield return WaitGame(0.5f);
             Check("ESPACIO baja el monitor", !office.CamerasUp);
 
-            // Radio y REPELER
+            // Radio y REALIMENTAR
             yield return Press(KeyCode.R);
             yield return WaitGame(0.3f);
             Check("R abre la radio", radio.Open);
@@ -893,9 +893,9 @@ namespace DeadFrequency
             radio.DoRepel();
             yield return null;
             float rw1 = power.Wear(Fuse.Radio);
-            Ev(string.Format("REPELER: F3 {0:F1} -> {1:F1}, Locutor en {2}", rw0, rw1, ai.RoomOf(CharId.Locutor)));
-            Check("REPELER devuelve al Locutor al estudio", ai.RoomOf(CharId.Locutor) == NightData.Estudio);
-            Check("REPELER pega un pico de 5..20 % en F3", rw1 - rw0 >= 4.9f && rw1 - rw0 <= 20.1f);
+            Ev(string.Format("REALIMENTAR: F3 {0:F1} -> {1:F1}, Locutor en {2}", rw0, rw1, ai.RoomOf(CharId.Locutor)));
+            Check("REALIMENTAR devuelve al Locutor al estudio", ai.RoomOf(CharId.Locutor) == NightData.Estudio);
+            Check("REALIMENTAR pega un pico de 5..20 % en F3", rw1 - rw0 >= 4.9f && rw1 - rw0 <= 20.1f);
             Check("el Locutor salta a otra frecuencia", !Mathf.Approximately(StationOf(CharId.Locutor), st));
             yield return WaitGame(0.5f);
             yield return Shot("c08_repeler");
@@ -984,7 +984,7 @@ namespace DeadFrequency
                     continue;
                 }
 
-                // 1) El Locutor se acerca (índice de ruta >= 2): radio, sintonizar, REPELER (con el amplificador frío).
+                // 1) El Locutor se acerca (índice de ruta >= 2): radio, sintonizar, REALIMENTAR (con el amplificador frío).
                 if (loc != null && loc.PathIndex >= 2 && loc.Room != NightData.Oficina && !power.Blown(Fuse.Radio)
                     && Time.time >= nextRepel && power.Wear(Fuse.Radio) < 85f)
                 {
@@ -995,7 +995,7 @@ namespace DeadFrequency
                     yield return null;
                     radio.DoRepel();
                     repels++;
-                    Ev("bot: REPELER -> Locutor en " + loc.Room + " · " + Fuses());
+                    Ev("bot: REALIMENTAR -> Locutor en " + loc.Room + " · " + Fuses());
                     if (!shotRepel) { shotRepel = true; Time.timeScale = 1f; yield return Shot("v02_repeler"); Time.timeScale = speed; }
                     yield return Press(KeyCode.R);
                     continue;
@@ -1024,7 +1024,7 @@ namespace DeadFrequency
                 yield return null;
             }
             Time.timeScale = 1f;
-            Ev(string.Format("bot: {0} REPELER, {1} reinicios", repels, resets));
+            Ev(string.Format("bot: {0} REALIMENTAR, {1} reinicios", repels, resets));
             Check("se llega a las 6 AM (victoria)", won);
             Check("sin ataques durante la noche", !gameOver);
             yield return WaitGame(4f);
@@ -1154,7 +1154,7 @@ namespace DeadFrequency
                     continue;
                 }
 
-                // 5) El Locutor en la puerta abierta: cerrar; si se acerca, REPELER.
+                // 5) El Locutor en la puerta abierta: cerrar; si se acerca, REALIMENTAR.
                 if (At(loc, NightData.PuertaIzq) && !office.DoorClosed(Side.Left) && !power.Blown(Fuse.Doors)) { yield return SetDoorTo(Side.Left, true); continue; }
                 if (loc != null && loc.PathIndex >= 2 && loc.Room != NightData.Oficina && !ai.IsSuspended(CharId.Locutor) && !power.Blown(Fuse.Radio)
                     && Time.time >= nextRepel && power.Wear(Fuse.Radio) < 85f)
@@ -1220,7 +1220,7 @@ namespace DeadFrequency
                 yield return null;
             }
             Time.timeScale = 1f;
-            Ev(string.Format("bot: {0} REPELER, {1} CALMAR, {2} luces, {3} reinicios, {4} códigos", repels, calms, lights, resets, codes));
+            Ev(string.Format("bot: {0} REALIMENTAR, {1} CALMAR, {2} luces, {3} reinicios, {4} códigos", repels, calms, lights, resets, codes));
             if (onAir != null) Ev("EN DIRECTO: " + onAir.Segments + " directos, " + onAir.Successes + " aciertos, " + onAir.Strikes + " fallos");
             if (dead != null)
             {

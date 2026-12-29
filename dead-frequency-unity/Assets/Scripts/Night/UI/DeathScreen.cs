@@ -67,7 +67,7 @@ namespace DeadFrequency
             {
                 if (key == "kila") return new[] { "ACTUAR: «Apartar la vista» y, sin mirarla, girarle la llave.", "No la toques mientras la miras.", "Sus lágrimas solo avanzan si te mueves: quédate quieto." };
                 if (key == "coro") return new[] { "ACTUAR: «Tararear la sintonía» los calma mucho.", "La voz grave avisa despacio; la aguda, casi nada: atento al esquivar.", "SINTONIZAR en 610 les quita señal." };
-                return new[] { "ACTUAR: «Aplaudir» le calma mucho; quiere público.", "SINTONIZAR en 1030 le quita señal.", "Roza las balas sin tocarlas para cargar la SEÑAL y usar REPELER." };
+                return new[] { "ACTUAR: «Aplaudir» le calma mucho; quiere público.", "SINTONIZAR en 1030 le quita señal.", "Roza las balas sin tocarlas para cargar la SEÑAL y usar REALIMENTAR." };
             }
             switch (key)
             {
@@ -75,7 +75,7 @@ namespace DeadFrequency
                     if (ctx == "noche6") return new[] { "Se esconde bajo la consola del TERMINAL: oirás su risa.", "Mira al TERMINAL y mantén la linterna sobre sus ojos hasta que se vaya.", "Si la dejas mucho rato, ataca." };
                     if (ctx == "noche8") return new[] { "Salta de fila en fila en las BUTACAS cuando no la miras.", "Mírala un rato y retrocede. Si llega a la primera fila, ataca." };
                     if (ctx == "noche9" || ctx == "noche7") return new[] { "Se mete en un armario y desajusta una fase.", "Corta esa fase con su interruptor (OFF) y se irá.", "Si tardas, te roba el walkie: búscalo por la sala." };
-                    return new[] { "Puede venir por cualquiera de las dos puertas.", "Enciende la luz para verla y CIERRA la puerta mientras esté ahí.", "La radio la CALMA o la REPELE, pero gasta más energía." };
+                    return new[] { "Puede venir por cualquiera de las dos puertas.", "Enciende la luz para verla y CIERRA la puerta mientras esté ahí.", "CALMAR y REALIMENTAR en la radio también sirven, pero con ella gastan más energía." };
                 case "coro":
                     if (ctx == "noche3") return new[] { "Detrás de la cortina hay tres cabezas: una tiene los ojos blancos.", "Mantén la linterna quieta sobre la de ojos blancos para calmarlo.", "La cabeza equivocada lo enfada." };
                     if (ctx == "noche6" || ctx == "noche8" || ctx == "noche9" || ctx == "noche7") return new[] { "Llega cantando a la puerta.", "Mira la puerta y pulsa CALMAR (la sintonía del walkie) antes de que acabe la canción.", "CALMAR se gasta con el uso: no lo malgastes." };
@@ -92,7 +92,7 @@ namespace DeadFrequency
                     if (ctx == "noche9" || ctx == "noche7") return new[] { "Llega a la puerta: lo oirás acercarse.", "Busca SU frecuencia en el walkie: la barra de SEÑAL se llena cuanto más cerca estés. Mantenla 1,5 s.", "Con la puerta cerrada tienes más tiempo." };
                     if (ctx == "noche8") return new[] { "Vigila el ESCENARIO: si deja el micro, viene a por ti.", "Mantén la cinta sonando: su propia voz lo retiene." };
                     if (ctx == "noche3") return new[] { "Habla por el walkie desde el pasillo.", "Encuentra su frecuencia y mantenla para que se vaya." };
-                    return new[] { "Solo se le echa con la radio: haz clic en ella, busca su voz y pulsa REPELER.", "Las puertas no lo paran para siempre." };
+                    return new[] { "Solo se le echa con la radio: haz clic en ella, busca su voz y pulsa REALIMENTAR.", "Las puertas no lo paran para siempre." };
             }
         }
 

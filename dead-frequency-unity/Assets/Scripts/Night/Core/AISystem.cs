@@ -240,7 +240,7 @@ namespace DeadFrequency
         }
 
         /// <summary>
-        /// REPELER (lo llama Radio sintonizado en su frecuencia). Lo devuelve a su sala inicial si está cerca
+        /// REALIMENTAR (lo llama Radio sintonizado en su frecuencia). Lo devuelve a su sala inicial si está cerca
         /// (índice de ruta >= 2). Al Coro no le afecta. Si no estaba lo bastante cerca, se enfada (+1).
         /// OJO: el pico de consumo NO se aplica aquí; Radio debe llamar antes a Night.Power.RepelSpike(c != Locutor).
         /// </summary>

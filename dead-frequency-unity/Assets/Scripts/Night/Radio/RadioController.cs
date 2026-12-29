@@ -1,7 +1,7 @@
 // Radio de onda media (port de RadioSystem.ts + RadioView.ts del juego web).
 //  - Cada animatrónico activo emite en su propia frecuencia (al azar cada noche). Sintonizarlo deja oír lo que
 //    susurra, y eso revela DÓNDE está.
-//  - CALMAR: Night.AI.Calm. REPELER: pico en el fusible de la radio + Night.AI.Repel. Al Locutor, si funciona,
+//  - CALMAR: Night.AI.Calm. REALIMENTAR: pico en el fusible de la radio + Night.AI.Repel. Al Locutor, si funciona,
 //    le cambia la frecuencia.
 //  - Llamadas con guion (Transmissions.cs): entran a una hora concreta en su frecuencia fija; hay que sintonizarlas a
 //    tiempo, escuchar y a veces contestar. Sus efectos tocan la IA, la energía, las puertas y los flags de la partida
@@ -350,7 +350,7 @@ namespace DeadFrequency
             return bossSignals.TryGetValue(key, out s) ? s.freq : (float?)null;
         }
 
-        /// <summary>Botón especial junto a CALMAR/REPELER (null = quitarlo).</summary>
+        /// <summary>Botón especial junto a CALMAR/REALIMENTAR (null = quitarlo).</summary>
         public void SetSpecial(SpecialAction action) { special = action; }
 
         IEnumerable<Signal> AllSignals()
@@ -594,7 +594,7 @@ namespace DeadFrequency
             nightNumber = saved;
         }
 
-        /// <summary>Botón REPELER (RadioSystem.doRepel).</summary>
+        /// <summary>Botón REALIMENTAR (RadioSystem.doRepel).</summary>
         public void DoRepel()
         {
             float now = Time.time;
@@ -1032,7 +1032,7 @@ namespace DeadFrequency
                 return buttons;
             }
             buttons.Add(new Button { rect = CalmBtn, label = "CALMAR", enabled = true, run = DoCalm });
-            buttons.Add(new Button { rect = RepelBtn, label = "REPELER", enabled = true, run = DoRepel });
+            buttons.Add(new Button { rect = RepelBtn, label = "REALIMENTAR", enabled = true, run = DoRepel });
             if (special != null)
             {
                 SpecialAction sp = special;
@@ -1231,7 +1231,7 @@ namespace DeadFrequency
             {
                 string label = b.label;
                 if (label == "CALMAR" && calmLeft > 0f) label += " (" + Mathf.CeilToInt(calmLeft) + ")";
-                else if (label == "REPELER" && repelLeft > 0f) label += " (" + Mathf.CeilToInt(repelLeft) + ")";
+                else if (label == "REALIMENTAR" && repelLeft > 0f) label += " (" + Mathf.CeilToInt(repelLeft) + ")";
                 DrawButton(b.rect, label, b.enabled, m);
             }
         }

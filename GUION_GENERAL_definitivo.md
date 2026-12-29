@@ -42,7 +42,7 @@ Lo que pasó (el jugador nunca lo recibe todo junto):
 
 R. no contrató a Mikel, no sabe cómo se llama, evita preguntas y desanima. La otra voz sabe su nombre, contesta y anima. En la noche 9 R. dice «Mikel» por primera vez.
 
-Comportamiento de los tres: no cambia. Locutor por la izquierda, solo REPELER. Kila por cualquier puerta, se congela si la miras y solo la para la puerta cerrada. El Coro sale del archivo, se ahuyenta con luz y luego se le CALMA en el generador.
+Comportamiento de los tres: no cambia. Locutor por la izquierda, solo REALIMENTAR. Kila por cualquier puerta, se congela si la miras y solo la para la puerta cerrada. El Coro sale del archivo, se ahuyenta con luz y luego se le CALMA en el generador.
 
 ## 4. 13/11/1983 (registro de la noche 6)
 

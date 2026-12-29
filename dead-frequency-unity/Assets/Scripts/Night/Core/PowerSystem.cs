@@ -181,7 +181,7 @@ namespace DeadFrequency
         }
 
         /// <summary>
-        /// Pico de REPELER en el fusible de la radio: normalmente +5..20 %; si ya pasa del 70 %, +5..7 %.
+        /// Pico de REALIMENTAR en el fusible de la radio: normalmente +5..20 %; si ya pasa del 70 %, +5..7 %.
         /// max=true (repeler a alguien que no es el Locutor) siempre sube lo máximo.
         /// </summary>
         public void RepelSpike(bool max)
