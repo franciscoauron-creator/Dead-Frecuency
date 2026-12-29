@@ -208,8 +208,14 @@ public class FirstPersonWalker : MonoBehaviour
         float breath = Mathf.Sin(Time.time * 1.6f) * 0.004f * idle;
 
         // Aterrizaje: un muelle que hunde la vista y vuelve.
-        landVel += (-landDip * 90f - landVel * 12f) * dt;
-        landDip += landVel * dt;
+        // 29-12: en pasos cortos. Con el juego a tirones (menos de ~6 fps) el muelle se disparaba, la cámara se iba al
+        // infinito y la pantalla se quedaba en negro para siempre (le pasó a fran camino del archivo). Prueba: -dfpausa.
+        for (float left = Mathf.Min(dt, 0.5f); left > 1e-5f; left -= 0.02f)
+        {
+            float h1 = Mathf.Min(left, 0.02f);
+            landVel += (-landDip * 90f - landVel * 12f) * h1;
+            landDip += landVel * h1;
+        }
 
         // Inclinación: hacia el lado al que te mueves y un poco al girar rápido.
         float side = Vector3.Dot(vel, transform.right);
