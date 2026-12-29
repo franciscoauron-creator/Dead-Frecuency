@@ -28,23 +28,24 @@ Todo el texto nuevo, en el orden en que se oye. Entre paréntesis, lo que se ve 
 
 **Cinta vieja sobre la mesa. Etiqueta: «Para el turno de noche. Marzo del 82»**
 
-- R.: «Uno, dos… uno, dos. ¿Entra? Entra. Cinta para el turno de noche. Quien seas, buenas noches.»
-- R.: «Soy R. Esta casa la monté yo. Si algo no funciona, la culpa es mía. Si funciona también, pero eso nadie lo dice.»
-- R.: «Las persianas y las luces van con los botones de la pared. Las cámaras, en la pantalla de la mesa. El generador es de segunda mano: si le pides todo a la vez, se ofende.»
-- R.: «El café del termo es de Prieto. No lo toques. Te lo digo por tu bien.»
-- R.: «De madrugada oirás hablar en el estudio. Es el Locutor, que ensaya. No le hagas caso, que se crece.»
-- R.: «Eso sí, no le devuelvas su voz por la radio. Se acopla, se ofende y se va. La última vez tardamos media hora en encontrarlo.»
-- R.: «Y si llama a tu puerta, es que quiere pasar. Muy educado, eso sí. Espera a que le den entrada. Tiene más paciencia que tú.»
-- R.: «A las seis se apaga todo y aquí no ha pasado nada. Nunca pasa nada. Buen turno.»
+- R.: «Probando… Vale, parece que graba. Hola. Esta cinta es para quien haga el turno de noche.»
+- R.: «Soy R., el que montó esta emisora. Si algo no funciona, ya sabes a quién echarle la culpa.»
+- R.: «En la pared tienes los botones de las persianas y de las luces. Las cámaras se ven en la pantalla de la mesa. Procura no encenderlo todo a la vez. El generador es viejo y se ahoga.»
+- R.: «El café del termo es de Prieto. Pruébalo si quieres. Luego no digas que no te avisé.»
+- R.: «De madrugada puede que oigas a alguien hablando en el estudio. Es el Locutor, que se queda ensayando. Tú, a lo tuyo.»
+- R.: «Lo que peor lleva es oírse por la radio. Un día le devolvimos su propia voz, en broma. Se marchó tan enfadado que tardamos media hora en encontrarlo.»
+- R.: «Si alguna vez lo tienes al otro lado de la puerta, tranquilo. Espera a que le den paso. Tiene mucha paciencia.»
+- R.: «A las seis se apaga todo y te vas a casa. Casi nunca pasa nada. Buen turno.»
 
 **06:02 · la radio de la oficina se enciende sola en 1590**
 
-- R.: «¿Hola? Hay una luz encendida en la oficina. ¿Quién anda ahí?»
-- R.: «No. Espera. No me digas tu nombre. Aquí los nombres no se dicen por antena.»
-- R.: «Son las seis y dos y sigues ahí sentado. Bueno. Enhorabuena, supongo.» / Mikel: «Vengo por el anuncio. El de vigilante.»
-- R.: «¿Un anuncio?» (Silencio.) «…Ya.»
-- R.: «Vete a casa, duerme, y si tienes dos dedos de frente no vuelvas esta noche.»
-- R.: «Y si vuelves… yo estoy en el 1590. Siempre en el 1590.»
+- R.: «¿Hola? La luz de la oficina está encendida. ¿Hay alguien ahí?»
+- R.: «Espera. Mejor no me digas cómo te llamas. Por la radio escucha más gente.»
+- R.: «Son más de las seis y sigues en pie. No me lo esperaba. ¿Quién te ha mandado venir?»
+- Mikel: «Nadie. Vi un anuncio. Buscaban vigilante.»
+- R.: «¿Qué anuncio? …Déjalo. Da igual.»
+- R.: «Hazme caso. Vete a casa, duerme un poco y no vuelvas esta noche.»
+- R.: «Y si al final vienes, búscame en el 1590. Yo no me muevo de ahí.»
 
 **En el cajón**
 
@@ -52,11 +53,12 @@ Un sobre con un billete de 5.000 pesetas y el nombre de Mikel. Debajo, el libro 
 
 **Cuartel de la Guardia Civil · 8:10**
 
-- Sargento Robles: «Otra vez, hijo.»
-- Mikel: «Entró. Aquí pone que entró.»
-- Robles: «Tengo tres testigos que firmaron que esa tarde no apareció por allí.»
+- Sargento Robles: «¿Otra vez tú, hijo?»
+- Mikel: «Mi hermana entró en la emisora. Está apuntada aquí, mire.»
+- Robles: «Tengo a tres testigos que firmaron que esa tarde no la vieron.»
 - Mikel: «Pues mintieron.»
-- Robles: «Eso lo has podido escribir tú anoche. Tráeme algo que no se pueda escribir.» (Pausa.) «Y ventila aquello. El humo de ese generador hace ver cosas.»
+- Robles: «Esto lo has podido escribir tú esta noche. Tráeme algo que no se pueda escribir.»
+- Ya en la puerta: «Y abre las ventanas. El humo de ese generador hace ver cosas raras.»
 
 ## Noche 2 · La caja de música
 
@@ -451,11 +453,11 @@ Dan pistas de dónde está cada uno, como ahora.
 
 | Dónde | El Locutor | Kila | El Coro |
 |---|---|---|---|
-| Estudio A | «…fila uno, vacía. Fila dos, vacía…» | «…cuenta tú, que yo me escondo…» | |
+| Estudio A | «…la fila uno, vacía. La dos, también…» | «…cuenta tú, que yo me escondo…» | |
 | Sala de control | «…quién me ha tocado los mandos…» | «…aquí me dijo que esperara un momento…» | |
 | Vestíbulo | | «…la puerta de la calle no abre. Ya he probado…» | |
 | Archivo | | | «…¿quién ha apagado la luz? …Tú. …No, tú…» |
-| Pasillos | «…pasos. Qué alegría. Alguien se había levantado…» | «…un, dos, tres…» | «¡¡EN EL AIRE!!» |
+| Pasillos | «…oigo pasos. Qué alegría. Se ha levantado alguien…» | «…un, dos, tres…» | «¡¡EN EL AIRE!!» |
 | Esquinas | «…prevenidos en oficina. Tres, dos…» | «…no vale mirar tanto…» | |
 | Tu puerta | «¿Da usted su permiso?» | «…te toca. Abre los ojos…» | «…ábrenos. Solo queremos decirte una cosa…» |
 | Generador | | | Prieto: «…esto suena mal. Déjame a mí…» |

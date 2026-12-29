@@ -29,7 +29,7 @@ namespace DeadFrequency
         /// <summary>Hay una cinta sonando.</summary>
         public bool Playing { get; private set; }
 
-        AudioSource src;
+        AudioSource src, bed;   // bed: soplido y motor del casete entre frase y frase (de momento, solo la cinta de la noche 1)
         Transmission def;
         int line = -1;
         float lineUntil;
@@ -54,6 +54,10 @@ namespace DeadFrequency
             src.playOnAwake = false;
             src.loop = false;
             src.spatialBlend = 0f;
+            bed = gameObject.AddComponent<AudioSource>();
+            bed.playOnAwake = false;
+            bed.loop = true;
+            bed.spatialBlend = 0f;
         }
 
         void OnDestroy()
@@ -153,12 +157,18 @@ namespace DeadFrequency
             line = -1;
             lineUntil = Time.time;
             chars = 0f;
+            bed.clip = t.Id == TapeId ? Night.Clip("voice/cinta_fondo") : null;
+            if (bed.clip == null) return;
+            bed.volume = Mathf.Clamp01(1.1f * volume * GameSettings.Voices);
+            bed.panStereo = pan;
+            bed.Play();
         }
 
         /// <summary>Corta la cinta (SALTAR, fin de la noche...).</summary>
         public void Stop()
         {
             if (src != null) src.Stop();
+            if (bed != null) bed.Stop();
             Playing = false;
             line = -1;
             def = null;

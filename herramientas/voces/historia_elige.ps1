@@ -6,7 +6,7 @@ $eng.LoadGrammar((New-Object System.Speech.Recognition.DictationGrammar))
 function Get-Words($s) { @([regex]::Matches($s.ToLower(), '\p{L}+') | ForEach-Object { $_.Value }) }
 Get-Content (Join-Path $PSScriptRoot 'historia.tsv') -Encoding UTF8 | Where-Object { $_ -notlike "#*" -and $_.StartsWith($Solo) } | ForEach-Object {
   $n, $t, $o = $_ -split "`t"; $want = Get-Words $t; $best = -1; $file = $null
-  foreach ($k in 0..2) {
+  foreach ($k in 0..9) {
     $f = Join-Path $Dir "${n}_t$k.wav"; if (-not (Test-Path $f)) { continue }
     $eng.SetInputToWaveFile($f); $got = @(); while ($true) { try { $r = $eng.Recognize() } catch { break }; if (-not $r) { break }; $got += Get-Words $r.Text }   # al acabar el archivo, Recognize da error
     $s = @($want | Where-Object { $got -contains $_ }).Count / $want.Count

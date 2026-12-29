@@ -8,7 +8,7 @@ v = d.PiperVoice.load(os.path.join(d.PIPER, 'voz', 'es_ES-sharvard-medium.onnx')
 for l in open(os.path.join(d.AQUI, 'historia.tsv'), encoding='utf-8'):
     if l.startswith('#') or (len(sys.argv) > 2 and sys.argv[2] not in l.split('\t')[0]): continue
     n, t, o = l.rstrip('\n').split('\t'); os.makedirs(os.path.dirname(os.path.join(sys.argv[1], n)), exist_ok=True)
-    for i in range(3):
+    for i in range(int(os.environ.get("TOMAS", "3"))):
         y = d.di(v, t, d.opciones(shlex.split(o)))
         with wave.open(os.path.join(sys.argv[1], f'{n}_t{i}.wav'), 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(d.SR); w.writeframes((np.clip(y, -1, 1) * 32767).astype('<i2').tobytes())
     print(n, f'{len(y)/d.SR:.1f} s', flush=True)

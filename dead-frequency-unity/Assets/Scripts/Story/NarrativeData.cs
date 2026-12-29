@@ -104,13 +104,13 @@ namespace DeadFrequency
             {
                 // 06:02, en la oficina: la radio de la mesa se enciende sola en 1590. R. no esperaba a nadie.
                 Page.Call("RADIO DE LA OFICINA · 06:02", "1590",
-                    "«¿Hola? Hay una luz encendida en la oficina. ¿Quién anda ahí?»",
-                    "«No. Espera. No me digas tu nombre. Aquí los nombres no se dicen por antena.»",
-                    "«Son las seis y dos y sigues ahí sentado. Bueno. Enhorabuena, supongo.»",
-                    "Mikel: «Vengo por el anuncio. El de vigilante.»",
-                    "«¿Un anuncio? …Ya.»",
-                    "«Vete a casa, duerme, y si tienes dos dedos de frente no vuelvas esta noche.»",
-                    "«Y si vuelves… yo estoy en el 1590. Siempre en el 1590.»"),
+                    "«¿Hola? La luz de la oficina está encendida. ¿Hay alguien ahí?»",
+                    "«Espera. Mejor no me digas cómo te llamas. Por la radio escucha más gente.»",
+                    "«Son más de las seis y sigues en pie. No me lo esperaba. ¿Quién te ha mandado venir?»",
+                    "Mikel: «Nadie. Vi un anuncio. Buscaban vigilante.»",
+                    "«¿Qué anuncio? …Déjalo. Da igual.»",
+                    "«Hazme caso. Vete a casa, duerme un poco y no vuelvas esta noche.»",
+                    "«Y si al final vienes, búscame en el 1590. Yo no me muevo de ahí.»"),
                 Page.TextP(
                     "En el cajón",
                     "Un sobre con un billete de 5.000 pesetas. En el sobre, tu nombre.\n\n" +
@@ -119,12 +119,12 @@ namespace DeadFrequency
                 Page.Comic("noche1"),   // el libro de visitas
                 Page.TextP(
                     "Cuartel de la Guardia Civil · 8:10",
-                    "Sargento Robles: «Otra vez, hijo.»\n" +
-                    "Mikel: «Entró. Aquí pone que entró.»\n" +
-                    "Robles: «Tengo tres testigos que firmaron que esa tarde no apareció por allí.»\n" +
+                    "Sargento Robles: «¿Otra vez tú, hijo?»\n" +
+                    "Mikel: «Mi hermana entró en la emisora. Está apuntada aquí, mire.»\n" +
+                    "Robles: «Tengo a tres testigos que firmaron que esa tarde no la vieron.»\n" +
                     "Mikel: «Pues mintieron.»\n\n" +
-                    "Robles: «Eso lo has podido escribir tú anoche. Tráeme algo que no se pueda escribir.»\n\n" +
-                    "Ya en la puerta: «Y ventila aquello. El humo de ese generador hace ver cosas.»"),
+                    "Robles: «Esto lo has podido escribir tú esta noche. Tráeme algo que no se pueda escribir.»\n\n" +
+                    "Ya en la puerta: «Y abre las ventanas. El humo de ese generador hace ver cosas raras.»"),
             },
 
             ["after2"] = new[]

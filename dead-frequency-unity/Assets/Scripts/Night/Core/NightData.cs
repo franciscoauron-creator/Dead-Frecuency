@@ -264,9 +264,9 @@ namespace DeadFrequency
             RadioOnly = true,
             Whispers = new Dictionary<string, string>
             {
-                { Estudio, "«…fila uno, vacía. Fila dos, vacía…»" },
+                { Estudio, "«…la fila uno, vacía. La dos, también…»" },
                 { Control, "«…quién me ha tocado los mandos…»" },
-                { PasilloOeste, "«…pasos. Qué alegría. Alguien se había levantado…»" },
+                { PasilloOeste, "«…oigo pasos. Qué alegría. Se ha levantado alguien…»" },
                 { EsquinaOeste, "«…prevenidos en oficina. Tres, dos…»" },
                 { PuertaIzq, "«¿Da usted su permiso?»" },
             },
