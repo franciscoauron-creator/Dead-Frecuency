@@ -8,9 +8,12 @@
 //    La descarga apaga siempre la cámara de esa sala y hace saltar el fusible de la luz (fran), haya acertado o no.
 // API para otros sistemas (p. ej. un personaje que apague cámaras): Current, IsDown, Drop, DownCount, Restarted, RandomFalls.
 // Solo ratón. Lo crea OfficeController.
+// En el paseo (escena Paseo) no hay OfficeController: el mismo cuadro se crea aquí solo como decorado (30-12-2026, fran), en el
+// mismo sitio que en la noche. Ahí no se puede usar, no hace ruido y Current sigue siendo null.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace DeadFrequency
 {
@@ -21,6 +24,47 @@ namespace DeadFrequency
         {
             if (Current != null) return;
             new GameObject("CamPanel").AddComponent<CamPanel>();
+        }
+
+        // ------------------------------------------------------------------ Paseo
+        bool decor;
+        Camera walkCam;
+        /// <summary>Solo pruebas: el cuadro de decorado del paseo (null si no hay) y su sitio.</summary>
+        internal static CamPanel Decorado { get; private set; }
+        internal Transform DebugRoot => root;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            SceneManager.sceneLoaded -= OnLoaded; SceneManager.sceneLoaded += OnLoaded;
+            EnsureWalk();
+            PanelPaseoTest.Boot();
+        }
+
+        static void OnLoaded(Scene s, LoadSceneMode m) => EnsureWalk();
+
+        static void EnsureWalk()
+        {
+            if (Decorado == null && SceneManager.GetActiveScene().name == Flow.WalkScene) new GameObject("CamPanel_paseo").AddComponent<CamPanel>();
+        }
+
+        void UpdateDecor()
+        {
+            if (!built)
+            {
+                // El mismo puesto que en la noche (OfficeController.SetupView).
+                Transform seat = StationFind.Find("OfficeCam"), mon = StationFind.Find("Monitor");
+                if (seat == null || mon == null) { Debug.LogWarning("[Office] Paseo sin oficina: no pongo el cuadro."); enabled = false; return; }
+                Vector3 toMon = StationFind.Flat(mon.position - seat.position), dir = StationFind.Flat(StationFind.BestAxis(seat, toMon, true));
+                Build(seat.position, (dir.sqrMagnitude < 0.05f ? toMon : dir).normalized);
+                bool power = Flow.CurrentNight >= FirstNight;   // como en la noche: antes de la 4 no tiene corriente
+                foreach (var u in units) { Emit(u.lamp, power ? new Color(0.12f, 0.8f, 0.22f) * 0.55f : Color.black); Emit(u.frame, Color.black); }
+                Emit(leverLamp, Color.black);
+                leverPivot.localRotation = Quaternion.Euler(32f, 0f, 0f);
+            }
+            if (walkCam == null) walkCam = Camera.main;
+            bool near = walkCam != null && (walkCam.transform.position - root.position).sqrMagnitude < 36f;
+            if (glow.enabled != near) glow.enabled = near;
         }
 
         // ------------------------------------------------------------------ Reglas
@@ -93,14 +137,21 @@ namespace DeadFrequency
 
         void Awake()
         {
+            decor = SceneManager.GetActiveScene().name == Flow.WalkScene;
+            foreach (var c in CctvMap.Cameras) units.Add(new Unit { id = c.id, room = c.room, name = c.name });
+            if (decor) { Decorado = this; return; }
             Current = this;
             src = StationFind.MakeSource(gameObject, 0f, false);
             hum = StationFind.MakeSource(gameObject, 0f, true);
             hum.clip = Night.Clip("loop/buzz"); hum.volume = 0f;
-            foreach (var c in CctvMap.Cameras) units.Add(new Unit { id = c.id, room = c.room, name = c.name });
         }
 
-        void OnDestroy() { if (Current == this) Current = null; AISystem.AvoidHide = null; }
+        void OnDestroy()
+        {
+            if (Decorado == this) Decorado = null;
+            if (Current == this) Current = null;
+            if (!decor) AISystem.AvoidHide = null;
+        }
 
         void Play(string clip, float vol, float pitch = 1f)
         {
@@ -111,10 +162,11 @@ namespace DeadFrequency
         // ------------------------------------------------------------------ Bucle
         void Update()
         {
+            if (decor) { UpdateDecor(); return; }
             if (office == null) office = Night.Office as OfficeController;
             if (radio == null) radio = Night.Radio as RadioController;
             if (office == null || office.ViewCamera == null) return;
-            if (!built) Build();
+            if (!built) Build(office.EyePos, office.BaseForward);
             // Noche 5: en el directo hace falta la CAM 1A; ahí no se esconde el Coro ni se cae sola.
             AISystem.AvoidHide = NightNo == 5 ? NightData.Estudio : null;
 
@@ -285,11 +337,11 @@ namespace DeadFrequency
             return r;
         }
 
-        void Build()
+        void Build(Vector3 eye, Vector3 forward)
         {
             built = true;
             // Pared de detrás: lo primero que hay a la espalda de la silla, a la altura de los ojos.
-            Vector3 eye = office.EyePos, back = -StationFind.Flat(office.BaseForward).normalized;
+            Vector3 back = -StationFind.Flat(forward).normalized;
             Vector3 at = eye + back * 1.95f; Vector3 n = -back;
             if (Physics.Raycast(eye, back, out var hit, 5f, ~0, QueryTriggerInteraction.Ignore)) { at = hit.point; n = StationFind.Flat(hit.normal).normalized; }
             if (n.sqrMagnitude < 0.5f) n = -back;

@@ -42,6 +42,7 @@ $runs = @(
   @{n='creditos'; a=@('-dfcreditos','{d}')},
   @{n='interludios'; a=@('-dfinterludios','{d}')},   # escenas entre noches de la historia nueva (29-12-2026)
   @{n='peliculas'; a=@('-dfconcarga','-dfpelis','{d}')},   # paseo sin linterna antes de la noche 1, diálogos de las películas y carga de fondo (30-12-2026)
+  @{n='panel_paseo'; a=@('-dfpanelpaseo','{d}')},   # el cuadro de cámaras de la oficina se ve también en el paseo, en su sitio (30-12-2026)
   @{n='pausa'; a=@('-dfpausa','{d}')},   # noche 3: pausar y volver, y el juego a tirones sin pantalla en negro (29-12-2026)
   @{n='intro'; a=@('-dfintro','{d}')},
   @{n='sotano'; a=@('-dfsotano','{d}')},
