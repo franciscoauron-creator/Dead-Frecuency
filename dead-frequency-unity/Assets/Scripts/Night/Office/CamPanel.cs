@@ -8,6 +8,8 @@
 //    La descarga apaga siempre la cámara de esa sala y hace saltar el fusible de la luz (fran), haya acertado o no.
 // API para otros sistemas (p. ej. un personaje que apague cámaras): Current, IsDown, Drop, DownCount, Restarted, RandomFalls.
 // Solo ratón. Lo crea OfficeController.
+// Aspecto (30-12-2026, fran): modelo propio, Resources/Props/Cuadro, hecho y horneado por herramientas/cuadro_camaras.py. Las
+// medidas de las casillas están en los dos sitios: si cambian aquí, hay que cambiarlas allí y volver a exportar.
 // En el paseo (escena Paseo) no hay OfficeController: el mismo cuadro se crea aquí solo como decorado (30-12-2026, fran), en el
 // mismo sitio que en la noche. Ahí no se puede usar, no hace ruido y Current sigue siendo null.
 using System;
@@ -61,6 +63,7 @@ namespace DeadFrequency
                 foreach (var u in units) { Emit(u.lamp, power ? new Color(0.12f, 0.8f, 0.22f) * 0.55f : Color.black); Emit(u.frame, Color.black); }
                 Emit(leverLamp, Color.black);
                 leverPivot.localRotation = Quaternion.Euler(32f, 0f, 0f);
+                needle.localRotation = Quaternion.Euler(0f, 0f, NeedleRest);
             }
             if (walkCam == null) walkCam = Camera.main;
             bool near = walkCam != null && (walkCam.transform.position - root.position).sqrMagnitude < 36f;
@@ -97,14 +100,14 @@ namespace DeadFrequency
 
         readonly List<Unit> units = new List<Unit>();
         Unit lever;                            // la palanca reutiliza Unit para el clic y el contorno
-        Transform leverPivot; Renderer leverLamp; Light glow;
+        Transform leverPivot, needle; Renderer leverLamp; Light glow;
         float leverT, charge = -1f, readyAt, nextFall = -1f, flash;
         bool built;
         OfficeController office; RadioController radio; HudController hud;
         AudioSource src, hum;
         Unit hovered;
         Transform root;
-        Material dark, metal, lampBase;
+        Material lampBase;
 
         public int NightNo => NightDirector.Instance != null && NightDirector.Instance.Config != null ? NightDirector.Instance.Config.NightNumber : 0;
         /// <summary>¿Tiene corriente? (desde la noche 4, jugando y sin apagón)</summary>
@@ -304,11 +307,24 @@ namespace DeadFrequency
         }
         public string DebugPick(Vector3 screen) { var u = Pick(screen); return u == null ? null : u == lever ? "palanca" : u.id; }
         public bool DebugBuilt => built;
+        /// <summary>Solo pruebas: lo más que se aparta un pulsador de su casilla (m). Si el modelo entra girado o a otra escala, se dispara.</summary>
+        public float DebugOffset()
+        {
+            float worst = 0f;
+            for (int i = 0; i < units.Count; i++)
+            {
+                if (units[i].body == null) return 9f;
+                Vector3 l = root.InverseTransformPoint(units[i].body.bounds.center); Vector2 c = Slot(i);
+                worst = Mathf.Max(worst, Vector2.Distance(new Vector2(l.x, l.y), new Vector2(c.x, c.y - 0.005f)));
+            }
+            return worst;
+        }
         /// <summary>Solo pruebas: pulsa por su nombre («1A», «palanca») sin ratón.</summary>
         public void DebugPress(string id) { var u = id == "palanca" ? lever : units.Find(x => x.id == id); if (u != null) Press(u); }
 
         // ------------------------------------------------------------------ Aspecto
-        const float W = 1.24f, H = 0.62f, DX = 0.175f, DY = 0.255f, LeverX = 0.465f;
+        const float Depth = 0.09f, NeedleRest = 58f;      // fondo del armario: del frente (z = 0) a la pared
+        const float H = 0.62f, DX = 0.175f, DY = 0.255f, LeverX = 0.465f;
         static Vector2 Slot(int i) => new Vector2(-0.495f + (i % 5) * DX, 0.115f - (i / 5) * DY);
 
         Material Mat(Color c, float metallic, float smooth)
@@ -321,20 +337,6 @@ namespace DeadFrequency
             if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metallic);
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth);
             return m;
-        }
-
-        Renderer Part(string name, PrimitiveType type, Vector3 pos, Vector3 size, Material m, Transform parent = null)
-        {
-            var g = GameObject.CreatePrimitive(type);
-            g.name = name;
-            Destroy(g.GetComponent<Collider>());
-            g.transform.SetParent(parent != null ? parent : root, false);
-            g.transform.localPosition = pos;
-            if (type == PrimitiveType.Cylinder) g.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            g.transform.localScale = size;
-            var r = g.GetComponent<Renderer>();
-            if (m != null) r.sharedMaterial = m;
-            return r;
         }
 
         void Build(Vector3 eye, Vector3 forward)
@@ -352,42 +354,53 @@ namespace DeadFrequency
             root = new GameObject("cuadro_camaras").transform;
             root.SetParent(transform, false);
             var q = Quaternion.LookRotation(-n);
-            root.SetPositionAndRotation(at + n * 0.05f + q * new Vector3(-0.16f, 0f, 0f), q);   // +Z = hacia la pared; +X = derecha de quien lo mira
+            root.SetPositionAndRotation(at + n * Depth + q * new Vector3(-0.16f, 0f, 0f), q);   // +Z = hacia la pared; +X = derecha de quien lo mira
             Debug.Log("[Office] Cuadro de cámaras en " + root.position.ToString("F2") + " (a " + Vector3.Distance(eye, root.position).ToString("F2") + " m, sobre " + (hit.collider != null ? hit.collider.name : "nada") + ")");
 
-            dark = Mat(new Color(0.15f, 0.17f, 0.155f), 0.2f, 0.35f);
-            metal = Mat(new Color(0.45f, 0.45f, 0.42f), 0.9f, 0.5f);
-            lampBase = Mat(new Color(0.05f, 0.05f, 0.05f), 0f, 0.7f);
-            var plate = Mat(new Color(0.30f, 0.36f, 0.31f), 0.2f, 0.4f);
-            var cream = Mat(new Color(0.72f, 0.69f, 0.58f), 0f, 0.4f);
-            var red = Mat(new Color(0.45f, 0.05f, 0.04f), 0.1f, 0.5f);
+            var pre = Resources.Load<GameObject>("Props/Cuadro/cuadro");
+            var mat = Resources.Load<Material>("Props/Cuadro/cuadro_mat");
+            if (pre == null || mat == null) Debug.LogError("[Office] falta el modelo del cuadro de cámaras (Resources/Props/Cuadro)");
+            Transform model = pre != null ? Instantiate(pre, root, false).transform : new GameObject("vacio").transform;
+            model.SetParent(root, false); model.localPosition = Vector3.zero; model.localRotation = Quaternion.Euler(0f, 180f, 0f);   // el FBX mira hacia +Z
+            foreach (var c in model.GetComponentsInChildren<Collider>(true)) Destroy(c);
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true)) r.sharedMaterial = mat;
+            lampBase = Mat(new Color(0.07f, 0.07f, 0.06f), 0f, 0.9f);
 
-            Part("cuadro_marco", PrimitiveType.Cube, new Vector3(0f, 0f, 0.025f), new Vector3(W + 0.05f, H + 0.05f, 0.05f), dark);
-            Part("cuadro_chapa", PrimitiveType.Cube, new Vector3(0f, 0f, 0f), new Vector3(W, H, 0.02f), plate);
-            foreach (float x in new[] { -1f, 1f }) foreach (float y in new[] { -1f, 1f })
-                Part("cuadro_tornillo", PrimitiveType.Cylinder, new Vector3(x * (W / 2f - 0.025f), y * (H / 2f - 0.025f), -0.012f), new Vector3(0.018f, 0.004f, 0.018f), metal);
-
-            for (int i = 0; i < units.Count; i++)
+            // Pieza que se mueve o se enciende: cuelga de un pivote con los ejes del cuadro, en el origen de la pieza.
+            Renderer Piece(string name, out Transform pivot)
             {
-                var u = units[i]; Vector2 c = Slot(i);
-                u.frame = Part("cuadro_hueco_" + u.id, PrimitiveType.Cube, new Vector3(c.x, c.y, -0.011f), new Vector3(DX - 0.02f, DY - 0.02f, 0.006f), new Material(dark));
-                u.lamp = Part("cuadro_piloto_" + u.id, PrimitiveType.Cylinder, new Vector3(c.x, c.y + 0.075f, -0.02f), new Vector3(0.032f, 0.008f, 0.032f), new Material(lampBase));
-                u.body = Part("cuadro_pulsador_" + u.id, PrimitiveType.Cube, new Vector3(c.x, c.y - 0.005f, -0.028f), new Vector3(0.07f, 0.07f, 0.03f), cream);
-                u.button = u.body.transform; u.home = u.button.localPosition;
-                Label(u.id, new Vector2(c.x, c.y - 0.082f), 0.056f);
-                u.outline = DFOutline.Add(new[] { u.body });
+                pivot = new GameObject("cuadro_" + name).transform; pivot.SetParent(root, false);
+                Transform t = StationFind.FindDeep(model, name);
+                if (t == null) { Debug.LogError("[Office] al cuadro de cámaras le falta la pieza " + name); return null; }
+                pivot.position = t.position; t.SetParent(pivot, true);
+                return t.GetComponent<Renderer>();
+            }
+            Renderer Glow(string name, Material m)
+            {
+                var r = Piece(name, out _);
+                if (r != null && m != null) r.sharedMaterial = new Material(m);
+                return r;
             }
 
+            foreach (var u in units)
+            {
+                u.frame = Glow("hueco_" + u.id, mat);
+                u.lamp = Glow("piloto_" + u.id, lampBase);
+                u.body = Piece("pulsador_" + u.id, out u.button); u.home = u.button.localPosition;
+                u.outline = DFOutline.Add(new[] { u.body });
+            }
             lever = new Unit { id = "palanca", name = "Sobretensión" };
-            Part("cuadro_palanca_base", PrimitiveType.Cube, new Vector3(LeverX, 0f, -0.012f), new Vector3(0.23f, H - 0.06f, 0.008f), new Material(dark));
-            Part("cuadro_palanca_ranura", PrimitiveType.Cube, new Vector3(LeverX, -0.01f, -0.018f), new Vector3(0.03f, 0.26f, 0.006f), metal);
-            leverLamp = Part("cuadro_palanca_piloto", PrimitiveType.Cylinder, new Vector3(LeverX, 0.19f, -0.022f), new Vector3(0.05f, 0.01f, 0.05f), new Material(lampBase));
-            leverPivot = new GameObject("cuadro_palanca").transform;
-            leverPivot.SetParent(root, false); leverPivot.localPosition = new Vector3(LeverX, -0.01f, -0.02f);
-            var arm = Part("cuadro_palanca_brazo", PrimitiveType.Cube, new Vector3(0f, 0f, -0.07f), new Vector3(0.018f, 0.018f, 0.14f), metal, leverPivot);
-            var grip = Part("cuadro_palanca_puno", PrimitiveType.Cube, new Vector3(0f, 0f, -0.15f), new Vector3(0.13f, 0.036f, 0.036f), red, leverPivot);
-            Label("SOBRETENSIÓN", new Vector2(LeverX, -0.235f), 0.034f);
-            lever.outline = DFOutline.Add(new[] { arm, grip });
+            leverLamp = Glow("piloto_palanca", lampBase);
+            lever.outline = DFOutline.Add(new[] { Piece("palanca", out leverPivot) });
+            Piece("aguja", out needle);
+            // Los tubos miden 1 m: se estiran hasta el techo y hasta el suelo.
+            foreach (string t in new[] { "tubo_arriba", "tubo_abajo" })
+            {
+                Piece(t, out Transform tube); Vector3 dir = t == "tubo_arriba" ? Vector3.up : Vector3.down; float len = 5f;
+                foreach (var h in Physics.RaycastAll(tube.position + n * 0.03f, dir, 5f, ~0, QueryTriggerInteraction.Ignore))
+                    if (h.distance < len && !(h.collider is CharacterController)) len = h.distance;
+                tube.localScale = new Vector3(1f, len < 5f ? len + 0.02f : 1f, 1f);
+            }
 
             var lg = new GameObject("cuadro_luz");
             lg.transform.SetParent(root, false); lg.transform.localPosition = new Vector3(0f, 0.32f, -0.75f);
@@ -411,7 +424,7 @@ namespace DeadFrequency
                     : u.down ? new Color(1f, 0.06f, 0.03f) * (Mathf.Repeat(t, 0.9f) < 0.5f ? 1f : 0.05f)
                     : new Color(0.12f, 0.8f, 0.22f) * 0.55f;
                 Emit(u.lamp, c * (1f - flash));
-                Emit(u.frame, u.room == Selected && live ? new Color(0.9f, 0.82f, 0.55f) * 0.22f : Color.black);
+                Emit(u.frame, u.room == Selected && live ? new Color(1f, 0.8f, 0.42f) * 0.7f : Color.black);
                 if (u.outline != null) u.outline.Set(canUse, canUse && u == hovered);
             }
             bool ready = live && Selected != null && t >= readyAt;
@@ -419,6 +432,9 @@ namespace DeadFrequency
             float to = charge >= 0f || t - lever.pressedAt < 0.2f ? 1f : 0f;
             leverT = Mathf.MoveTowards(leverT, to, Time.deltaTime * (to > leverT ? 6f : 2f));
             leverPivot.localRotation = Quaternion.Euler(Mathf.Lerp(32f, -32f, leverT), 0f, 0f);
+            // voltímetro: con corriente tiembla un poco; al cargar sube hasta la zona roja y cae tras la descarga
+            float volts = !live ? 0f : charge >= 0f ? 0.25f + 0.75f * charge / ChargeTime : 0.22f + 0.015f * Mathf.Sin(t * 9f) + flash * 0.7f;
+            needle.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(NeedleRest, -NeedleRest, volts));
             if (lever.outline != null) lever.outline.Set(canUse, canUse && lever == hovered);
         }
 
@@ -427,49 +443,6 @@ namespace DeadFrequency
         static void Emit(Renderer r, Color c)
         {
             if (r != null && r.sharedMaterial != null) r.sharedMaterial.SetColor("_EmissiveColor", c * DFLight.EmissionNits(1f));
-        }
-
-        // Rótulos: letras de 5x7 puntos sobre una textura pequeña por rótulo (sin fuentes ni recursos nuevos).
-        static readonly Dictionary<char, string> Glyph = new Dictionary<char, string>
-        {
-            { '1', "00100 01100 00100 00100 00100 00100 01110" }, { '2', "01110 10001 00001 00110 01000 10000 11111" },
-            { '3', "11110 00001 00001 01110 00001 00001 11110" }, { '4', "00010 00110 01010 10010 11111 00010 00010" },
-            { '5', "11111 10000 11110 00001 00001 10001 01110" }, { '6', "00110 01000 10000 11110 10001 10001 01110" },
-            { 'A', "01110 10001 10001 11111 10001 10001 10001" }, { 'B', "11110 10001 10001 11110 10001 10001 11110" },
-            { 'C', "01110 10001 10000 10000 10000 10001 01110" }, { 'S', "01111 10000 10000 01110 00001 00001 11110" },
-            { 'O', "01110 10001 10001 10001 10001 10001 01110" }, { 'R', "11110 10001 10001 11110 10100 10010 10001" },
-            { 'E', "11111 10000 10000 11110 10000 10000 11111" }, { 'T', "11111 00100 00100 00100 00100 00100 00100" },
-            { 'N', "10001 11001 10101 10011 10001 10001 10001" }, { 'I', "01110 00100 00100 00100 00100 00100 01110" },
-        };
-
-        /// <summary>Rótulo sobre una chapita crema: texto en una textura pequeña (la Ó lleva su tilde encima).</summary>
-        void Label(string text, Vector2 at, float height)
-        {
-            const int S = 6;                                  // píxeles por punto
-            int cw = 6, rows = 12, cols = text.Length * cw + 3;
-            var tex = new Texture2D(cols * S, rows * S, TextureFormat.RGBA32, true) { name = "rotulo_" + text, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 8 };
-            var px = new Color32[tex.width * tex.height];
-            var bg = new Color32(196, 188, 158, 255); var ink = new Color32(24, 22, 18, 255);
-            for (int i = 0; i < px.Length; i++) px[i] = bg;
-            void Dot(int x, int y)                            // y desde arriba
-            {
-                for (int a = 0; a < S; a++) for (int b = 0; b < S; b++) px[(tex.height - 1 - (y * S + b)) * tex.width + x * S + a] = ink;
-            }
-            for (int k = 0; k < text.Length; k++)
-            {
-                char ch = text[k]; int x0 = 2 + k * cw;
-                if (ch == 'Ó') { ch = 'O'; Dot(x0 + 3, 0); Dot(x0 + 2, 1); }
-                if (!Glyph.TryGetValue(ch, out string g)) continue;
-                for (int y = 0; y < 7; y++) for (int x = 0; x < 5; x++) if (g[y * 6 + x] == '1') Dot(x0 + x, y + 3);
-            }
-            tex.SetPixels32(px); tex.Apply(true);
-            var m = Mat(Color.white, 0f, 0.3f);
-            if (m == null) return;
-            m.SetTexture("_BaseColorMap", tex);
-            m.SetTextureScale("_BaseColorMap", Vector2.one); m.SetTextureOffset("_BaseColorMap", Vector2.zero);
-            float w = height * cols / rows;
-            var r = Part("cuadro_rotulo_" + text, PrimitiveType.Quad, new Vector3(at.x, at.y, -0.0165f), new Vector3(w, height, 1f), m);
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         void OnGUI()

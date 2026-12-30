@@ -37,7 +37,8 @@ namespace DeadFrequency
                 Check("noche " + night + ": hay cuadro en el paseo", ok);
                 if (!ok) continue;
                 Vector3 at = p.DebugRoot.position;
-                Check("en el mismo sitio que de noche " + at.ToString("F2"), Vector3.Distance(at, new Vector3(-0.16f, 1.15f, 1.45f)) < 0.03f);
+                Check("en el mismo sitio que de noche " + at.ToString("F2"), Vector3.Distance(at, new Vector3(-0.16f, 1.15f, 1.41f)) < 0.03f);
+                float off = p.DebugOffset(); Check("cada pulsador en su casilla (" + (off * 1000f).ToString("F1") + " mm)", off < 0.004f);
                 Check("es solo decorado", CamPanel.Current == null);
                 var w = FindAnyObjectByType<FirstPersonWalker>();
                 w.mouseSensitivity = 0f;

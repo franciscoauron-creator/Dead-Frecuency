@@ -18,7 +18,8 @@ sc = bpy.context.scene
 
 # ------------------------------------------------------------------ Materiales (solo para hornear)
 MATS = {}
-def material(n, color, metal=0.0, rough=0.5, color2=None, desgaste=0.0, bajo=(0.32, 0.31, 0.29), bulto=0.0, grano=90.0, sucio=0.5, rayas=False):
+def material(n, color, metal=0.0, rough=0.5, color2=None, desgaste=0.0, bajo=(0.32, 0.31, 0.29), bulto=0.0, grano=90.0, sucio=0.5, rayas=False, oxido=False, pica=0.60, mancha=None):
+    # oxido: lo que asoma bajo la pintura es herrumbre (mate, sin metal), con cerco y churretes. mancha: tono al que amarillea o se apaga
     m = bpy.data.materials.new(n); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); L = t.links.new
     def N(k, **v):
         o = t.nodes.new(k)
@@ -51,43 +52,52 @@ def material(n, color, metal=0.0, rough=0.5, color2=None, desgaste=0.0, bajo=(0.
         d = mate('ADD', s.outputs[0], s.outputs[2], False); d = mate('FRACT', mate('MULTIPLY', d, 24.0, False)); base = mezcla(mate('GREATER_THAN', d, 0.5), color, color2)
         c = base
     else: c = mezcla(tramo(ruido(7, 5), 0.35, 0.7), color, color2 or tuple(v * 0.8 for v in color))
+    if mancha: c = mezcla(mate('MULTIPLY', tramo(ruido(5.5, 6, 0.8), 0.36, 0.62), 0.85), c, mancha)
     # filos gastados: donde el canto redondeado se aparta de la cara, roto con ruido
     bev = N('ShaderNodeBevel', samples=8); bev.inputs[0].default_value = 0.004
     dot = N('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L(bev.outputs[0], dot.inputs[0]); L(N('ShaderNodeNewGeometry').outputs['True Normal'], dot.inputs[1])
     filo = tramo(mate('SUBTRACT', 1.0, dot.outputs['Value']), 0.015, 0.1)
-    pelado = mate('GREATER_THAN', mate('MULTIPLY', filo, tramo(ruido(38, 6), 0.42, 0.62)), 0.35)
-    picado = mate('GREATER_THAN', ruido(16, 9, 1.2), 0.655)
+    pelado = mate('GREATER_THAN', mate('MULTIPLY', filo, tramo(ruido(38, 6), 0.34, 0.56)), 0.25)
+    zona = mate('MULTIPLY', mate('SUBTRACT', ruido(3.2, 3), 0.5, False), 0.42, False)      # unas zonas están mucho peor que otras
+    campo = mate('ADD', ruido(21, 12, 0.35), zona, False); picado = mate('GREATER_THAN', campo, pica)
     des = mate('MULTIPLY', mate('MAXIMUM', pelado, picado), desgaste)
-    c = mezcla(des, c, bajo)
+    if oxido:
+        cerco = mate('MULTIPLY', tramo(campo, pica - 0.10, pica), 0.75); c = mezcla(cerco, c, (0.17, 0.085, 0.04))
+        oxi = mezcla(tramo(ruido(60, 6), 0.35, 0.65), bajo, (0.24, 0.095, 0.032)); c = mezcla(des, c, oxi)
+        cae = mate('MULTIPLY', tramo(ruido(30, 4, 0, (1, 1, 0.045)), 0.52, 0.72), tramo(ruido(4, 2), 0.4, 0.6)); c = mezcla(mate('MULTIPLY', cae, 0.7), c, (0.13, 0.055, 0.022))
+    else: c = mezcla(des, c, bajo)
     # mugre: en los rincones y en churretes hacia abajo
     ao = N('ShaderNodeAmbientOcclusion', samples=8); ao.inputs['Distance'].default_value = 0.035
     rincon = mate('SUBTRACT', 1.0, ao.outputs['AO'])
     churre = mate('MULTIPLY', tramo(ruido(26, 3, 0, (1, 1, 0.06)), 0.55, 0.8), 0.45)
     mug = mate('MULTIPLY', mate('MAXIMUM', mate('MULTIPLY', rincon, tramo(ruido(20, 5), 0.2, 0.6)), churre), sucio)
     c = mezcla(mug, c, (0.045, 0.034, 0.022))
-    me = mate('MULTIPLY', mezcla(des, (metal,) * 3, (0.75,) * 3), mate('SUBTRACT', 1.0, mug))
-    ro = mezcla(mug, mezcla(des, (rough,) * 3, (0.42,) * 3), (0.85,) * 3)
+    me = mate('MULTIPLY', mezcla(des, (metal,) * 3, (0.0 if oxido or metal == 0 and bulto == 0 else 0.75,) * 3), mate('SUBTRACT', 1.0, mug))
+    ro = mezcla(mug, mezcla(des, (rough,) * 3, (0.92 if oxido else 0.6,) * 3), (0.85,) * 3)
     ro = mate('ADD', ro, mate('MULTIPLY', mate('SUBTRACT', ruido(45, 5), 0.5, False), 0.18, False))
     bu = N('ShaderNodeBump'); bu.inputs['Distance'].default_value = 0.0012; bu.inputs['Strength'].default_value = 1.0
-    if bulto > 0: h = mate('SUBTRACT', mate('MULTIPLY', ruido(grano, 2), bulto), mate('MULTIPLY', des, 0.25), False)
-    else: h = mate('MULTIPLY', des, -0.25, False)
+    if bulto > 0: h = mate('SUBTRACT', mate('MULTIPLY', ruido(grano, 2), bulto), mate('MULTIPLY', des, 0.7), False)
+    else: h = mate('MULTIPLY', des, -0.45, False)
     L(h, bu.inputs['Height']); L(bev.outputs[0], bu.inputs['Normal'])
     pr = N('ShaderNodeBsdfPrincipled'); em = N('ShaderNodeEmission'); o = N('ShaderNodeOutputMaterial')
     L(c, pr.inputs['Base Color']); L(me, pr.inputs['Metallic']); L(ro, pr.inputs['Roughness']); L(bu.outputs[0], pr.inputs['Normal']); L(pr.outputs[0], o.inputs[0])
     im = N('ShaderNodeTexImage'); t.nodes.active = im
     MATS[n] = dict(m=m, im=im, em=em, pr=pr, out=o, sal=dict(base=c, metal=me, rough=ro), t=t)
     return m
-material('chapa', (0.23, 0.31, 0.27), 0.0, 0.42, (0.18, 0.25, 0.215), 1.0, (0.20, 0.12, 0.075), bulto=0.9, grano=170, sucio=0.8)
-material('caja', (0.17, 0.225, 0.195), 0.0, 0.5, (0.14, 0.19, 0.165), 1.0, (0.15, 0.065, 0.03), bulto=0.9, grano=170, sucio=0.9)
-material('baquelita', (0.022, 0.021, 0.02), 0.0, 0.33, (0.035, 0.032, 0.03), 0.0, sucio=0.35)
-material('acero', (0.42, 0.41, 0.39), 0.9, 0.36, (0.33, 0.32, 0.30), 0.3, (0.16, 0.08, 0.04), sucio=0.7)
-material('cromo', (0.62, 0.61, 0.58), 1.0, 0.2, (0.5, 0.49, 0.46), 0.0, sucio=0.5)
-material('crema', (0.60, 0.53, 0.37), 0.0, 0.38, (0.52, 0.45, 0.30), 0.0, sucio=0.6)
-material('placa', (0.62, 0.57, 0.43), 0.0, 0.45, (0.54, 0.49, 0.36), 0.0, sucio=0.45)
-material('laton', (0.50, 0.36, 0.16), 0.9, 0.4, (0.36, 0.25, 0.11), 0.0, sucio=0.7)
-material('tinta', (0.012, 0.011, 0.01), 0.0, 0.6, sucio=0.0)
-material('rojo', (0.38, 0.022, 0.016), 0.0, 0.28, (0.29, 0.016, 0.012), 0.6, (0.10, 0.012, 0.01), sucio=0.5)
-material('peligro', (0.62, 0.40, 0.035), 0.0, 0.5, (0.02, 0.019, 0.018), 0.9, sucio=0.5, rayas=True)
+OX = (0.085, 0.036, 0.018)
+material('chapa', (0.20, 0.25, 0.205), 0.0, 0.62, (0.15, 0.195, 0.16), 1.0, OX, bulto=0.9, grano=170, sucio=1.0, oxido=True, pica=0.605, mancha=(0.255, 0.255, 0.18))
+material('caja', (0.145, 0.185, 0.155), 0.0, 0.68, (0.11, 0.145, 0.12), 1.0, OX, bulto=0.9, grano=170, sucio=1.0, oxido=True, pica=0.58, mancha=(0.19, 0.19, 0.135))
+material('baquelita', (0.030, 0.027, 0.023), 0.0, 0.55, (0.055, 0.047, 0.037), 0.6, (0.085, 0.07, 0.05), sucio=0.8, pica=0.66)
+material('acero', (0.30, 0.28, 0.25), 0.85, 0.5, (0.20, 0.18, 0.155), 1.0, OX, sucio=1.0, oxido=True, pica=0.55)
+material('cromo', (0.45, 0.43, 0.38), 0.95, 0.36, (0.32, 0.29, 0.24), 1.0, OX, sucio=0.9, oxido=True, pica=0.59)
+material('crema', (0.47, 0.37, 0.20), 0.0, 0.5, (0.38, 0.28, 0.135), 0.7, (0.20, 0.135, 0.06), sucio=1.0, pica=0.66, mancha=(0.29, 0.185, 0.075))
+material('placa', (0.47, 0.40, 0.26), 0.0, 0.6, (0.38, 0.31, 0.18), 0.8, (0.19, 0.12, 0.055), sucio=0.9, pica=0.70, mancha=(0.33, 0.235, 0.115))
+material('laton', (0.29, 0.20, 0.085), 0.8, 0.55, (0.16, 0.115, 0.055), 1.0, (0.085, 0.125, 0.095), sucio=1.0, pica=0.60, mancha=(0.12, 0.095, 0.05))
+material('tinta', (0.018, 0.016, 0.013), 0.0, 0.7, (0.05, 0.043, 0.032), sucio=0.0)      # los números no se borran: hacen falta para jugar
+material('tinta_rota', (0.018, 0.016, 0.013), 0.0, 0.7, None, 0.8, (0.14, 0.10, 0.05), sucio=0.0, pica=0.60)
+material('negro', (0.010, 0.009, 0.008), 0.0, 0.8, sucio=0.0)
+material('rojo', (0.25, 0.026, 0.018), 0.0, 0.48, (0.17, 0.018, 0.013), 1.0, (0.06, 0.035, 0.025), sucio=0.9, pica=0.57, mancha=(0.20, 0.05, 0.03))
+material('peligro', (0.40, 0.255, 0.035), 0.0, 0.7, (0.035, 0.031, 0.026), 1.0, OX, sucio=1.0, rayas=True, oxido=True, pica=0.60)
 
 # ------------------------------------------------------------------ Piezas
 GRUPOS = {}
@@ -134,24 +144,25 @@ def texto(g, mat, s, x, y, alto, z, ancho=None):
     if me.polygons[0].normal.y > 0: me.flip_normals()
 def tornillo(g, x, y, r, z, mat='acero', giro=0.6):
     torno(g, mat, x, y, [(0, -r * 0.55), (r * 0.6, -r * 0.5), (r * 0.95, -r * 0.22), (r, 0)], 20, base=z)
-    caja(g, 'tinta', x, y, r * 1.5, r * 0.24, z - r * 0.6, z - r * 0.3, 0, giro=giro)
+    caja(g, 'negro', x, y, r * 1.5, r * 0.24, z - r * 0.6, z - r * 0.3, 0, giro=giro)
 
 F = 'fijo'
 # armario, con pletinas atornilladas a la pared: se ve que está sujeto
 caja(F, 'caja', 0, 0, W + 0.05, H + 0.05, 0.004, PARED, 0.007, 3)
-caja(F, 'tinta', 0, 0, W + 0.008, H + 0.008, 0.0, 0.006, 0)                 # rendija de la puerta
+caja(F, 'negro', 0, 0, W + 0.008, H + 0.008, 0.0, 0.006, 0)                 # rendija de la puerta
 caja(F, 'chapa', 0, 0, W, H, -0.010, 0.004, 0.0035, 3)
 for sx in (-1, 1):
     for sy in (-1, 1):
         x, y = sx * (W / 2 - 0.07), sy * (H / 2 + 0.045)
         caja(F, 'caja', x, y, 0.07, 0.06, PARED - 0.007, PARED, 0.002)
         torno(F, 'acero', x, y + sy * 0.006, [(0, -0.013), (0.0105, -0.013), (0.0125, -0.011), (0.0125, -0.003), (0.019, -0.003), (0.019, 0)], 6 if sx * sy > 0 else 24, base=PARED - 0.007)
-        tornillo(F, sx * (W / 2 - 0.02), sy * (H / 2 - 0.02), 0.0085, -0.010, giro=0.5 + sx * 0.9 + sy * 0.4)
+        if (sx, sy) == (-1, -1): torno(F, 'negro', sx * (W / 2 - 0.02), sy * (H / 2 - 0.02), [(0, -0.0004), (0.005, -0.0004), (0.005, 0)], 20, base=-0.010)   # este se perdió
+        else: tornillo(F, sx * (W / 2 - 0.02), sy * (H / 2 - 0.02), 0.0085, -0.010, giro=0.5 + sx * 0.9 + sy * 0.4)
 for y in (-0.2, 0.2): torno(F, 'acero', -(W / 2 + 0.017), y, [(0, -0.04), (0.0075, -0.04), (0.0075, -0.0135), (0.0065, -0.013), (0.0065, -0.0125), (0.0075, -0.012), (0.0075, 0.012), (0.0065, 0.0125), (0.0065, 0.013), (0.0075, 0.0135), (0.0075, 0.04), (0, 0.04)], 20, 'y', 0.001)
 # cabecera: placa de la emisora, rejilla y cerradura
-caja(F, 'laton', -0.375, 0.274, 0.40, 0.036, -0.0125, -0.009, 0.001); texto(F, 'tinta', 'RADIO KILOHERCIO · CIRCUITO CERRADO', -0.375, 0.274, 0.0125, -0.0127, 0.355)
+caja(F, 'laton', -0.375, 0.274, 0.40, 0.036, -0.0125, -0.009, 0.001); texto(F, 'tinta_rota', 'RADIO KILOHERCIO · CIRCUITO CERRADO', -0.375, 0.274, 0.0125, -0.0127, 0.355)
 for s in (-1, 1): tornillo(F, -0.375 + s * 0.19, 0.274, 0.004, -0.0125, 'laton', 1.1 * s)
-for k in range(9): caja(F, 'tinta', -0.06 + k * 0.026, 0.274, 0.012, 0.032, -0.0106, -0.008, 0); caja(F, 'chapa', -0.053 + k * 0.026, 0.274, 0.004, 0.034, -0.0145, -0.009, 0.0012)
+for k in range(9): caja(F, 'negro', -0.06 + k * 0.026, 0.274, 0.012, 0.032, -0.0106, -0.008, 0); k == 5 or caja(F, 'chapa', -0.053 + k * 0.026, 0.274, 0.004, 0.034, -0.0145, -0.009, 0.0012, giro={3: 0.13, 6: -0.2}.get(k, 0))
 torno(F, 'cromo', 0.27, 0.274, [(0, -0.004), (0.010, -0.004), (0.0125, -0.0025), (0.0125, 0)], 28, base=-0.010); caja(F, 'tinta', 0.27, 0.274, 0.0025, 0.012, -0.0145, -0.0138, 0)
 
 for i, n in enumerate(IDS):
@@ -162,12 +173,17 @@ for i, n in enumerate(IDS):
     torno(F, 'cromo', x, y + 0.075, [(0.0155, -0.004), (0.0165, -0.009), (0.0195, -0.009), (0.0225, -0.005), (0.0225, 0)], 32, base=-0.0125)
     torno('piloto_' + n, 'crema', x, y + 0.075, [(0, -0.0145), (0.005, -0.0140), (0.0095, -0.0122), (0.013, -0.0092), (0.0155, -0.005), (0.0157, 0)], 28, base=-0.0125, ang=60)
     marco(F, 'acero', x, y - 0.005, 0.086, 0.086, 0.006, -0.0215, -0.012, 0.0018)
-    caja(F, 'tinta', x, y - 0.005, 0.076, 0.076, -0.0135, -0.012, 0)
+    caja(F, 'negro', x, y - 0.005, 0.076, 0.076, -0.0135, -0.012, 0)
     b = 'pulsador_' + n
     caja(b, 'crema', x, y - 0.005, 0.070, 0.070, -0.042, -0.0135, 0.0055, 4)
     marco(b, 'crema', x, y - 0.005, 0.056, 0.056, 0.0022, -0.0432, -0.040, 0.0009)
+    g = {'1C': 0.035, '4B': -0.10, '5': 0.02}.get(n, 0.0); n0 = len(GRUPOS[F])                             # algún rótulo, torcido
     caja(F, 'placa', x, y - 0.0835, 0.092, 0.040, -0.0148, -0.012, 0.0012); texto(F, 'tinta', n, x, y - 0.0835, 0.026, -0.0151)
-    for s in (-1, 1): tornillo(F, x + s * 0.0385, y - 0.0835, 0.0032, -0.0148, 'acero', x * 7 + s)
+    for s in (-1, 1):
+        if n == '4B' and s > 0: torno(F, 'negro', x + s * 0.0385, y - 0.0835, [(0, -0.0003), (0.0022, -0.0003), (0.0022, 0)], 14, base=-0.0148)   # le falta un tornillo y cuelga del otro
+        else: tornillo(F, x + s * 0.0385, y - 0.0835, 0.0032, -0.0148, 'acero', x * 7 + s)
+    q = P(x - 0.0385, y - 0.0835, 0); giro = Matrix.Translation(q) @ Matrix.Rotation(-g, 4, 'Y') @ Matrix.Translation(-q)
+    for o in GRUPOS[F][n0:]: o.data.transform(giro)
 
 # sobretensión: voltímetro, piloto, palanca de cuchilla entre dos guías y franjas de peligro
 caja(F, 'baquelita', LX, -0.012, 0.232, H - 0.075, -0.013, -0.009, 0.0015); marco(F, 'acero', LX, -0.012, 0.240, H - 0.067, 0.0055, -0.0155, -0.009)
@@ -178,11 +194,11 @@ for k in range(11):
     a = math.radians(60 - 12 * k); r = VR - (0.012 if k % 5 == 0 else 0.0095); l = 0.0095 if k % 5 == 0 else 0.006
     caja(F, 'rojo' if k > 7 else 'tinta', VX - math.sin(a) * r, VY - 0.012 + math.cos(a) * r, 0.0020 if k % 5 == 0 else 0.0013, l, -0.0196, -0.0188, 0, giro=-a)
 texto(F, 'tinta', 'kV', VX, VY - 0.026, 0.0085, -0.0193)
-caja('aguja', 'tinta', VX, VY + 0.004, 0.0017, 0.034, -0.0212, -0.0204, 0); torno('aguja', 'tinta', VX, VY - 0.012, [(0, -0.0105), (0.0045, -0.0095), (0.005, -0.006)], 18, base=-0.013)
+caja('aguja', 'negro', VX, VY + 0.004, 0.0017, 0.034, -0.0212, -0.0204, 0); torno('aguja', 'negro', VX, VY - 0.012, [(0, -0.0105), (0.0045, -0.0095), (0.005, -0.006)], 18, base=-0.013)
 torno(F, 'cromo', LX + 0.071, VY, [(0.0175, -0.004), (0.0185, -0.010), (0.022, -0.010), (0.025, -0.005), (0.025, 0)], 32, base=-0.013)
 torno('piloto_palanca', 'crema', LX + 0.071, VY, [(0, -0.017), (0.006, -0.0163), (0.011, -0.0140), (0.015, -0.0105), (0.0175, -0.005), (0.0177, 0)], 28, base=-0.013, ang=60)
 marco(F, 'peligro', LX, -0.035, 0.196, 0.318, 0.022, -0.0148, -0.012, 0.0008)
-caja(F, 'acero', LX, -0.035, 0.066, 0.262, -0.0165, -0.012, 0.0015); caja(F, 'tinta', LX, -0.035, 0.026, 0.240, -0.0172, -0.0163, 0)
+caja(F, 'acero', LX, -0.035, 0.066, 0.262, -0.0165, -0.012, 0.0015); caja(F, 'negro', LX, -0.035, 0.026, 0.240, -0.0172, -0.0163, 0)
 for s in (-1, 1):
     caja(F, 'acero', LX + s * 0.0185, -0.010, 0.006, 0.060, -0.044, -0.014, 0.0015); torno(F, 'acero', LX + s * 0.021, -0.010, [(0, -0.004), (0.006, -0.004), (0.0075, -0.002), (0.0075, 0.002), (0, 0.002)], 6, 'x', -0.030)
     for y in (0.082, -0.152): tornillo(F, LX + s * 0.025, y, 0.0045, -0.0165, 'acero', y * 9 + s)
