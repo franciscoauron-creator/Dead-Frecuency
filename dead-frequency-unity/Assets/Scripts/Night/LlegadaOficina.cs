@@ -102,9 +102,8 @@ namespace DeadFrequency
         {
             if (gone || PauseMenu.Paused || walker == null || Event.current.type != EventType.Repaint) return;
             GuiKit.BeginVirtual();
-            // El objetivo sale al empezar y vuelve cada minuto a quien siga dando vueltas; los controles, hasta que ande un poco.
-            float c = Mathf.Repeat(t, 60f), a = sitT >= 0f ? 0f : Mathf.Clamp01(Mathf.Min((c - 1.5f) / 0.8f, (8.5f - c) / 0.8f));
-            if (a > 0f) GuiKit.Text("Ve a la oficina. La radio está encendida.", GuiKit.W * 0.31f, 610f, 22, new Color(0.93f, 0.92f, 0.86f, a), 1);
+            // El objetivo, siempre arriba a la izquierda (30-12, fran); los controles, abajo hasta que ande un poco.
+            if (sitT < 0f && t > 1.5f) Objetivo.Pintar("Ve a la oficina. La radio está encendida.");
             float b = sitT >= 0f || moved > 2.5f ? 0f : Mathf.Clamp01((t - 2.5f) / 0.8f);
             if (b > 0f) GuiKit.Text("W A S D · andar      Ratón · mirar      Mayús · correr", GuiKit.W * 0.31f, 644f, 15, new Color(0.75f, 0.74f, 0.68f, b * 0.9f), 1);
         }

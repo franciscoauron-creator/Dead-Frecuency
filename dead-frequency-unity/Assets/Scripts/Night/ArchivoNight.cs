@@ -1108,7 +1108,7 @@ namespace DeadFrequency
                 GuiKit.Wrapped(sub, cx - 420f, GuiKit.Bottom - 120f, 840f, 20, ink, 1f, 1);
             if (phase == Phase.Walk)
             {
-                GuiKit.Text("Objetivo: ve al archivo", GuiKit.Left + 24f, GuiKit.Top + 24f, 18, dim);
+                Objetivo.Pintar("Ve al archivo");
                 return;
             }
             if (phase != Phase.Static) return;

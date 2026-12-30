@@ -604,6 +604,7 @@ namespace DeadFrequency
                 if (phaseT > 2.5f) GuiKit.Text("Haz clic para " + (phase == Phase.Won ? "continuar" : "reintentar la noche"), cx, GuiKit.Bottom - 48f, 18, dim, 1);
                 return;
             }
+            if (phase == Phase.Walk) Objetivo.Pintar("Ve a la sala de control");
             if (Time.time < subUntil && !string.IsNullOrEmpty(sub)) GuiKit.Wrapped(sub, cx - 420f, GuiKit.Bottom - 120f, 840f, 20, ink, 1f, 1);
             if (phase != Phase.Static) return;
             int h = Mathf.FloorToInt(Hour);

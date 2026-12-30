@@ -179,6 +179,9 @@ public static class DFStationFixes
         m.SetColor("_BaseColor", new Color(tint.r, tint.g, tint.b, opacity));
         m.SetFloat("_AffectAlbedo", 1f);
         m.SetFloat("_AffectNormal", 0f);
+        // Solo el color (30-12-2026): el brillo y el metal los cambia en toda la caja, también donde la mancha es transparente, y se
+        // veía un cuadrado translúcido encima de los cuadros y las paredes.
+        m.SetFloat("_AffectMetal", 0f); m.SetFloat("_AffectSmoothness", 0f); m.SetFloat("_AffectAO", 0f);
         m.SetFloat("_DecalBlend", opacity);
         UnityEditor.Rendering.HighDefinition.HDShaderUtils.ResetMaterialKeywords(m);
         EditorUtility.SetDirty(m);

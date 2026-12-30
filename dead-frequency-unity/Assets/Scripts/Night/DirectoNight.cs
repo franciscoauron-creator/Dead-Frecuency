@@ -690,7 +690,7 @@ namespace DeadFrequency
                 return;
             }
             if (Time.time < subUntil && !string.IsNullOrEmpty(sub)) GuiKit.Wrapped(sub, cx - 420f, GuiKit.Bottom - 120f, 840f, 20, ink, 1f, 1);
-            if (phase == Phase.Walk) { GuiKit.Text("Objetivo: ve al Estudio A", GuiKit.Left + 24f, GuiKit.Top + 24f, 18, dim); return; }
+            if (phase == Phase.Walk) { Objetivo.Pintar("Ve al Estudio A"); return; }
             if (phase != Phase.Static) return;
 
             GuiKit.Text(ViewNames[view], cx, GuiKit.Top + 22f, 22, ink, 1, true);

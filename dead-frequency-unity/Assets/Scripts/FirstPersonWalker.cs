@@ -38,7 +38,7 @@ public class FirstPersonWalker : MonoBehaviour
     const float Skin = 0.025f, SkinLift = 0.08f - Skin;
     float eye, roll, landDip, landVel, baseFov, movingS;
     bool wasGrounded = true;
-    AudioSource steps;
+    AudioSource[] steps;                  // un altavoz por pie: con uno solo, el tono de cada paso cambiaba la cola del anterior
 
     /// <summary>Velocidad horizontal actual (m/s), para la mano de la linterna.</summary>
     public Vector3 Velocity => vel;
@@ -51,6 +51,8 @@ public class FirstPersonWalker : MonoBehaviour
     public Vector3 HeadBob { get; private set; }
     public Camera Cam => cam;
     public Light Flashlight => flashlight;
+    /// <summary>False en el paseo de antes de la noche 1 (MikelPaseo): ni luz ni mano, y la F no hace nada.</summary>
+    public bool HasFlashlight { get; private set; } = true;
 
     void Awake()
     {
@@ -95,10 +97,25 @@ public class FirstPersonWalker : MonoBehaviour
         spill = DeadFrequency.DFLight.Add(sp, LightType.Point, 0.62f);
         spill.range = 9f; spill.color = new Color(1f, 0.9f, 0.76f); spill.shadows = LightShadows.None;
         spillFull = spill.intensity;
-        steps = gameObject.AddComponent<AudioSource>();
-        steps.playOnAwake = false;
-        steps.spatialBlend = 0f;
+        steps = new AudioSource[2];
+        for (int i = 0; i < 2; i++)
+        {
+            steps[i] = gameObject.AddComponent<AudioSource>();
+            steps[i].playOnAwake = false; steps[i].spatialBlend = 0f; steps[i].panStereo = i == 0 ? -0.09f : 0.09f;
+        }
+        // ya cargadas: si no, la primera de cada una sonaba tarde
+        foreach (var c in Resources.LoadAll<AudioClip>("Audio/sfx/pasos")) c.LoadAudioData();
         DeadFrequency.FirstPersonHands.Attach(this);
+        if (DeadFrequency.MikelPaseo.SinLinterna(gameObject.scene))   // antes de la noche 1 todavía no la tiene
+        {
+            HasFlashlight = false;
+            flashlight.enabled = false;
+            // Los ojos hechos a la oscuridad: bultos y poco más, para no andar a ciegas. Sin niebla, que se vería una bola de luz.
+            spillFull *= 2.2f; spill.range = 16f; spill.color = new Color(0.95f, 0.95f, 1f);
+            spill.GetComponent<UnityEngine.Rendering.HighDefinition.HDAdditionalLightData>().affectsVolumetric = false;
+            var h = GetComponent<DeadFrequency.FirstPersonHands>();
+            if (h != null) h.Remove();
+        }
     }
 
     Light spill; float beamFull, spillFull, beamGain = 1f;
@@ -111,8 +128,8 @@ public class FirstPersonWalker : MonoBehaviour
         float want = Mathf.Lerp(0.1f, 1f, Mathf.Pow(Mathf.Clamp01(d / 3.6f), 1.6f));
         beamGain = Mathf.Lerp(beamGain, want, 1f - Mathf.Exp(-Time.deltaTime * 7f));
         flashlight.intensity = beamFull * beamGain;
-        spill.enabled = flashlight.isActiveAndEnabled;
-        spill.intensity = spillFull * Mathf.Lerp(0.55f, 1f, beamGain);
+        spill.enabled = !HasFlashlight || flashlight.isActiveAndEnabled;
+        spill.intensity = spillFull * (HasFlashlight ? Mathf.Lerp(0.55f, 1f, beamGain) : beamGain);   // sin linterna, que una pared cercana no parezca alumbrada
     }
 
     void OnEnable()
@@ -135,7 +152,7 @@ public class FirstPersonWalker : MonoBehaviour
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
         }
-        if (Input.GetKeyDown(KeyCode.F) || botToggle)
+        if (HasFlashlight && (Input.GetKeyDown(KeyCode.F) || botToggle))
         {
             botToggle = false;
             var hands = GetComponent<DeadFrequency.FirstPersonHands>();
@@ -175,7 +192,7 @@ public class FirstPersonWalker : MonoBehaviour
         vel = flat;
 
         bool grounded = cc.isGrounded;
-        if (grounded) { if (!wasGrounded && vy < -3f) { landVel = vy * 0.012f; PlayStep(1.2f); } vy = -1f; }
+        if (grounded) { if (!wasGrounded && vy < -3f) { landVel = vy * 0.012f; PlayStep(1.2f, true); } vy = -1f; }
         else vy -= gravity * dt;
         cc.Move(new Vector3(vel.x, vy, vel.z) * dt);
         wasGrounded = grounded;
@@ -189,8 +206,13 @@ public class FirstPersonWalker : MonoBehaviour
         float hs = new Vector2(vel.x, vel.z).magnitude;
         float moving = grounded ? Mathf.Clamp01(hs / walkSpeed) : 0f;
         stepPhase += hs * dt / stepLength * (grounded ? 1f : 0f);
-        int step = Mathf.FloorToInt(stepPhase);
-        if (step != lastStep) { lastStep = step; if (hs > 0.4f) PlayStep(run ? 1f : crouch ? 0.35f : 0.7f); }
+        // 30-12: suena a media fase, cuando la cabeza está más baja (el pie acaba de apoyar); antes sonaba arriba del todo.
+        int step = Mathf.FloorToInt(stepPhase + 0.5f);
+        sinceStep += dt;
+        if (step != lastStep) { lastStep = step; if (hs > 0.4f) PlayStep(run ? 1f : crouch ? 0.35f : Mathf.Lerp(0.5f, 0.7f, moving), run && hs > walkSpeed); }
+        // Al pararse, el otro pie se junta: un apoyo flojo.
+        if (hs > 0.9f) walked = true;
+        else if (walked && hs < 0.25f && grounded) { walked = false; if (sinceStep > 0.22f) PlayStep(crouch ? 0.14f : 0.26f); }
 
         // Cabeceo: dos subidas por zancada (|sin|) y un vaivén lateral por zancada; corriendo, más marcado.
         // 04-12 (fran: «que el movimiento de la cámara no sea tan bruto al caminar»): la curva |sin| hacía un pico seco
@@ -281,7 +303,8 @@ public class FirstPersonWalker : MonoBehaviour
         Application.Quit();
     }
 
-    int lastClip = -1;
+    int lastClip = -1, lastClip2 = -1, foot;
+    float sinceStep; bool walked;
 
     /// <summary>-dfrecorrido &lt;dir&gt; -dfperf: el mismo paseo en tiempo real, midiendo fps (media y peor 5 %) → fps.txt.</summary>
     System.Collections.IEnumerator PerfWalk(string outDir)
@@ -307,25 +330,37 @@ public class FirstPersonWalker : MonoBehaviour
         Application.Quit();
     }
 
-    /// <summary>Pisada de zapato real (sfx/pasos, CC-BY, ver ATRIBUCIONES.txt): madera si el suelo de debajo es de madera,
-    /// si no baldosa/hormigón. Nunca repite la misma muestra dos veces seguidas.</summary>
-    void PlayStep(float vol)
+    /// <summary>Pisada (sfx/pasos, hechas con herramientas/sonido/pasos.py): talón, pie que rueda y punta, según el suelo. Corriendo
+    /// hay otro juego de muestras, más juntas. No repite ninguna de las dos últimas y alterna el pie.</summary>
+    void PlayStep(float vol, bool running = false)
     {
+        sinceStep = 0f;
         string kind = "tile";
         if (Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, out RaycastHit h, 1f, ~0, QueryTriggerInteraction.Ignore))
         {
             var r = h.collider.GetComponent<Renderer>();
-            string m = r != null && r.sharedMaterial != null ? r.sharedMaterial.name.ToLowerInvariant() : "";
-            if (m.Contains("madera") || m.Contains("wood") || m.Contains("parquet") || m.Contains("tarima") || m.Contains("escenario")) kind = "wood";
+            kind = FloorKind(h.collider.name, r != null && r.sharedMaterial != null ? r.sharedMaterial.name : "");
         }
-        int i = Random.Range(0, 9);
-        if (i == lastClip) i = (i + 1) % 9;
-        lastClip = i;
-        AudioClip c = DeadFrequency.Night.Clip("sfx/pasos/" + kind + "_" + i);
-        if (c == null) c = DeadFrequency.Night.Clip("sfx/step_A_" + Random.Range(0, 3));
+        int n = running ? 6 : 9, i;
+        do i = Random.Range(0, n); while (i == lastClip || i == lastClip2);
+        lastClip2 = lastClip; lastClip = i;
+        string id = kind + (running ? "_r" : "_") + i;
+        AudioClip c = DeadFrequency.Night.Clip("sfx/pasos/" + id);
         if (c == null) return;
-        steps.pitch = Random.Range(0.94f, 1.05f);
-        steps.PlayOneShot(c, vol * 0.32f);   // bajos: lo pidió el usuario
-        if (bot) botSounds.Append(botFrame).Append(";sfx/pasos/").Append(kind).Append('_').Append(i).Append(';').Append((vol * 0.32f).ToString(System.Globalization.CultureInfo.InvariantCulture)).Append('\n');
+        foot ^= 1;
+        var s = steps[foot];
+        float v = vol * 0.32f * Random.Range(0.8f, 1.05f) * (foot == 0 ? 1f : 0.93f);   // bajos: lo pidió el usuario
+        s.pitch = Random.Range(0.95f, 1.05f);
+        s.PlayOneShot(c, v);
+        if (bot) botSounds.Append(botFrame).Append(";sfx/pasos/").Append(id).Append(';').Append(v.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append('\n');
+    }
+
+    /// <summary>A qué suena un suelo por el nombre de su material (o del objeto): "carpet", "wood" o "tile".</summary>
+    public static string FloorKind(string obj, string mat)
+    {
+        string m = (mat + " " + obj).ToLowerInvariant();
+        foreach (var k in new[] { "moqueta", "carpet", "alfombra", "rug", "felpudo" }) if (m.Contains(k)) return "carpet";
+        foreach (var k in new[] { "madera", "wood", "parquet", "tarima", "escenario" }) if (m.Contains(k)) return "wood";
+        return "tile";
     }
 }

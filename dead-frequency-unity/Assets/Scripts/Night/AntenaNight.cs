@@ -769,6 +769,7 @@ namespace DeadFrequency
                 if (phaseT > 2.5f) GuiKit.Text("Haz clic para " + (phase == Phase.Won ? "continuar" : "reintentar la noche"), cx, GuiKit.Bottom - 48f, 18, dim, 1);
                 return;
             }
+            if (phase == Phase.Walk) Objetivo.Pintar("Ve a la sala del transmisor");
             if (phase == Phase.Static && CurrentView == View.Ordenador && PC != null) PC.DrawScreen();
             if (Time.time < subUntil && !string.IsNullOrEmpty(sub))
             {
