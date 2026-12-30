@@ -112,7 +112,7 @@ namespace DeadFrequency
             // Aquí la cámara y él ya están en su sitio de este fotograma.
             if (actual != null && actual.go.activeSelf && (visto1 || Huyendo) && !AlgoALaVista(actual))
             {
-                if (Manual && Malla(actual, 37, 13) > 3) Esfumados++;
+                if (Malla(actual, 37, 13) > 3) Esfumados++;
                 perdido = true; actual.go.SetActive(false);
             }
             if (brillo == null)
@@ -200,13 +200,14 @@ namespace DeadFrequency
                     continue;
                 }
                 if (m.marcha.Moving) continue;
-                if (!SeVe(m, m.marcha.Now)) { UltimoFin = "tapado"; break; }   // (casi siempre ha desaparecido antes, en LateUpdate)
+                if (!SeVe(m, m.marcha.Now) && !AlgoALaVista(m)) { UltimoFin = "tapado"; break; }   // (casi siempre ha desaparecido antes, en LateUpdate)
                 // Muy seguido y sin salida: solo si hace rato que corre y ni siquiera lo tienes en pantalla.
-                if (Time.time - t0 > 12f && !EnPantalla(m)) { UltimoFin = "fuera de pantalla"; break; }
+                if (Time.time - t0 > 12f && !AlgoALaVista(m)) { UltimoFin = "fuera de pantalla"; break; }
                 yield return Ruta(m.marcha.Now, false);
                 if (ruta.Count > 0) Marcha.Correr(m.go, ruta, m.k); else yield return new WaitForSeconds(0.2f);
                 antes = m.marcha.Now; tramo = tramoT = 0f;
             }
+            if (!perdido && Malla(m, 37, 13) > 3) Esfumados++;   // lo mira la prueba
             m.go.SetActive(false);
             Huyendo = false; actual = null; Ocupado = false;
         }
