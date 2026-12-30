@@ -29,6 +29,7 @@ namespace DeadFrequency
             foreach (int night in new[] { 2, 4 })
             {
                 Flow.Save.currentNight = night;   // solo en memoria
+                DeformaTest.SinMenu();
                 yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(Flow.WalkScene);
                 yield return new WaitForSecondsRealtime(2f);
                 var p = CamPanel.Decorado;

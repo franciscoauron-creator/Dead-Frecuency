@@ -121,14 +121,24 @@ namespace DeadFrequency
             }
         }
 
+        /// <summary>Mientras carga el paseo sigue saliendo el menú: un clic o un Intro que llegue a la ventana daba a CONTINUAR y la prueba acababa en otra escena (30-12).</summary>
+        internal static void SinMenu() { foreach (var m in FindObjectsByType<MenuController>(FindObjectsSortMode.None)) m.enabled = false; }
+
         IEnumerator Start()
         {
             Application.runInBackground = true;
             Application.logMessageReceived += (m, s, t) => { if (t == LogType.Exception || t == LogType.Error) { errores++; log.AppendLine("error: " + m); } };
             Flow.Save.currentNight = 2;   // solo en memoria: sin acechadores de por medio
+            SinMenu();
             yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(Flow.WalkScene);
             yield return new WaitForSecondsRealtime(1f);
-            var w = FindAnyObjectByType<FirstPersonWalker>(); cam = w.Cam; w.enabled = false;
+            var w = FindAnyObjectByType<FirstPersonWalker>();
+            if (w == null)
+            {
+                Check("se queda en el paseo (está en " + UnityEngine.SceneManagement.SceneManager.GetActiveScene().name + ")", false);
+                File.WriteAllText(Path.Combine(dir, "estado.txt"), log.ToString()); Application.Quit(); yield break;
+            }
+            cam = w.Cam; w.enabled = false;
             foreach (var l in w.GetComponentsInChildren<Light>()) l.enabled = false;
             cam.transform.SetParent(null, true);
             foreach (Transform c in cam.transform) c.gameObject.SetActive(false);
