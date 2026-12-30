@@ -44,6 +44,10 @@ $runs = @(
   @{n='peliculas'; a=@('-dfconcarga','-dfpelis','{d}')},   # paseo sin linterna antes de la noche 1, diálogos de las películas y carga de fondo (30-12-2026)
   @{n='panel_paseo'; a=@('-dfpanelpaseo','{d}')},   # el cuadro de cámaras de la oficina se ve también en el paseo, en su sitio (30-12-2026)
   @{n='pausa'; a=@('-dfpausa','{d}')},   # noche 3: pausar y volver, y el juego a tirones sin pantalla en negro (29-12-2026)
+  @{n='deforma'; a=@('-dfdeforma','{d}')},   # Locutor, Kila y el Coro andando, ladeados y corriendo: mide la malla en cada fotograma (30-12-2026); necesita tarjeta gráfica
+  @{n='acecho_1'; a=@('-dfmitad','1','-dfacecho','{d}')},   # paseo desde la noche 3: se asoman por las esquinas, te miran y huyen corriendo (30-12-2026); valen con -Extra -batchmode,-nographics
+  @{n='acecho_2'; a=@('-dfmitad','2','-dfacecho','{d}')},   # la otra mitad del mapa
+  @{n='acecho_3'; a=@('-dfmitad','3','-dfacecho','{d}')},   # la noche 3 de verdad: sale uno solo camino del archivo
   @{n='intro'; a=@('-dfintro','{d}')},
   @{n='sotano'; a=@('-dfsotano','{d}')},
   @{n='oyente'; a=@('-dfoyente','{d}')},

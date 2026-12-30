@@ -1,0 +1,168 @@
+// Prueba -dfdeforma <carpeta> (30-12-2026, fran: «comprueba fotograma a fotograma si se deforma»). Pone a cada animatrónico delante
+// de la cámara con luz y le hace todo lo que hace en el juego: estar quieto, llegar andando, ladearse, correr con giros y marcharse.
+// En CADA fotograma lee de la tarjeta gráfica la malla ya movida por los huesos y mide cuánto se ha estirado cada arista respecto a la
+// pose de reposo. Escribe medidas.csv, estado.txt y un fotograma de cada tres. Necesita tarjeta gráfica.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using UnityEngine;
+
+namespace DeadFrequency
+{
+    public class DeformaTest : MonoBehaviour
+    {
+        string dir; readonly StringBuilder log = new StringBuilder(), csv = new StringBuilder("quien,tramo,fotograma,estiradas,max_cm\n"); int errores;
+
+        internal static void Boot()
+        {
+            var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-dfdeforma");
+            if (i < 0 || i + 1 >= a.Length || FindAnyObjectByType<DeformaTest>() != null) return;
+            var g = new GameObject("DeformaTest"); DontDestroyOnLoad(g);
+            var t = g.AddComponent<DeformaTest>(); t.dir = a[i + 1]; Directory.CreateDirectory(t.dir);
+        }
+
+        void Check(string n, bool b) { string l = (b ? "PASS  " : "FAIL  ") + n; log.AppendLine(l); Debug.Log("[Deforma] " + l); }
+
+        // ---- Medida
+        class Malla { public SkinnedMeshRenderer r; public int[] ea, eb; public float[] l0; }
+        readonly List<Malla> mallas = new List<Malla>();
+        int aristas; float escala;
+
+        static Vector3[] Vertices(SkinnedMeshRenderer r)
+        {
+            using (var b = r.GetVertexBuffer())
+            {
+                if (b == null) return null;
+                var f = new float[b.count * b.stride / 4]; b.GetData(f);
+                int s = b.stride / 4; var v = new Vector3[b.count];
+                for (int i = 0; i < v.Length; i++) v[i] = new Vector3(f[i * s], f[i * s + 1], f[i * s + 2]);
+                return v;
+            }
+        }
+
+        static int[] Indices(Mesh m)
+        {
+            m.indexBufferTarget |= GraphicsBuffer.Target.Raw;
+            using (var b = m.GetIndexBuffer())
+            {
+                var o = new int[b.count];
+                if (b.stride == 4) { b.GetData(o); return o; }
+                var u = new ushort[b.count]; b.GetData(u);
+                for (int i = 0; i < o.Length; i++) o[i] = u[i];
+                return o;
+            }
+        }
+
+        bool Reposo(GameObject go)
+        {
+            mallas.Clear(); aristas = 0;
+            foreach (var r in go.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                var v = Vertices(r); if (v == null) return false;
+                var ix = Indices(r.sharedMesh); var set = new HashSet<long>(); var A = new List<int>(); var B = new List<int>();
+                for (int i = 0; i + 2 < ix.Length; i += 3)
+                    for (int k = 0; k < 3; k++)
+                    {
+                        int p = ix[i + k], q = ix[i + (k + 1) % 3]; if (p > q) { int t = p; p = q; q = t; }
+                        if (p != q && set.Add(((long)p << 32) | (uint)q)) { A.Add(p); B.Add(q); }
+                    }
+                var m = new Malla { r = r, ea = A.ToArray(), eb = B.ToArray(), l0 = new float[A.Count] };
+                for (int i = 0; i < A.Count; i++) m.l0[i] = (v[A[i]] - v[B[i]]).magnitude;
+                aristas += A.Count; mallas.Add(m);
+                var bb = new Bounds(v[0], Vector3.zero); foreach (var p in v) bb.Encapsulate(p);
+                escala = r.bounds.size.y / Mathf.Max(bb.size.x, bb.size.y, bb.size.z);   // de unidades de la malla a metros
+            }
+            return aristas > 0;
+        }
+
+        void Mide(out int estiradas, out float maxCm)
+        {
+            estiradas = 0; maxCm = 0f;
+            foreach (var m in mallas)
+            {
+                var v = Vertices(m.r); if (v == null) { estiradas = -1; return; }
+                for (int i = 0; i < m.ea.Length; i++)
+                {
+                    float l = (v[m.ea[i]] - v[m.eb[i]]).magnitude, d = (l - m.l0[i]) * escala;
+                    if (d > maxCm) maxCm = d;
+                    if (d > 0.006f && l > m.l0[i] * 1.6f) estiradas++;
+                }
+            }
+            maxCm *= 100f;
+        }
+
+        // ---- Guion
+        Camera cam; Light luz; GameObject go; Marcha ma; string quien, tramo; int n, total; int peorE; float peorCm; string peorDonde = "";
+        Vector3 centro; bool lateral;
+
+        IEnumerator Graba(float secs, Func<bool> hasta = null)
+        {
+            for (float t = 0f; t < secs && (hasta == null || !hasta()); t += Time.deltaTime)
+            {
+                Vector3 p = ma.Now;
+                Vector3 lado = lateral ? new Vector3(1f, 0f, 0.25f) : new Vector3(0.5f, 0f, 1f);
+                cam.transform.position = p + lado.normalized * 2.7f + Vector3.up * 1.1f;
+                cam.transform.LookAt(p + Vector3.up * 0.9f);
+                luz.transform.SetPositionAndRotation(cam.transform.position + Vector3.up * 0.7f, cam.transform.rotation);
+                yield return new WaitForEndOfFrame();
+                Mide(out int e, out float cm);
+                csv.AppendLine($"{quien},{tramo},{n},{e},{cm.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}");
+                if (e < 0) Check(quien + ": se puede leer la malla", false);
+                if (e > peorE) { peorE = e; peorDonde = tramo + " " + n; }
+                peorCm = Mathf.Max(peorCm, cm);
+                if (n % 3 == 0)
+                {
+                    var tex = DFFpsLog.ShotTex(); File.WriteAllBytes(Path.Combine(dir, $"{quien}_{n:000}_{tramo}.jpg"), tex.EncodeToJPG(85)); Destroy(tex);
+                }
+                n++; total++;
+                yield return null;
+            }
+        }
+
+        IEnumerator Start()
+        {
+            Application.runInBackground = true;
+            Application.logMessageReceived += (m, s, t) => { if (t == LogType.Exception || t == LogType.Error) { errores++; log.AppendLine("error: " + m); } };
+            Flow.Save.currentNight = 2;   // solo en memoria: sin acechadores de por medio
+            yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(Flow.WalkScene);
+            yield return new WaitForSecondsRealtime(1f);
+            var w = FindAnyObjectByType<FirstPersonWalker>(); cam = w.Cam; w.enabled = false;
+            foreach (var l in w.GetComponentsInChildren<Light>()) l.enabled = false;
+            cam.transform.SetParent(null, true);
+            foreach (Transform c in cam.transform) c.gameObject.SetActive(false);
+            var lg = new GameObject("deforma_luz"); luz = DFLight.Add(lg, LightType.Spot, 6f); luz.spotAngle = 90f; luz.range = 12f;
+            centro = StationFind.Find("Spawn_vestibulo").position;
+            Time.captureFramerate = 30;
+            foreach (var pf in new[] { ArchivoNight.LocutorPrefab, DirectoNight.MascotaPrefab, ArchivoNight.CoroPrefab })
+            {
+                if (pf == null) { Check("modelo", false); continue; }
+                quien = pf.name; n = 0; peorE = 0; peorCm = 0f; peorDonde = "-";
+                Vector3 ini = centro + new Vector3(-2f, 0f, 0f);
+                go = ArchivoNight.Spawn(pf, ini, Quaternion.identity);
+                foreach (var r in go.GetComponentsInChildren<SkinnedMeshRenderer>()) { r.vertexBufferTarget |= GraphicsBuffer.Target.Raw; r.updateWhenOffscreen = true; }
+                if (quien.Contains("coro")) CoroSpringBones.Setup(go.transform.GetChild(0).gameObject);
+                cam.transform.position = ini + new Vector3(1f, 1.1f, 2.4f); cam.transform.LookAt(ini + Vector3.up * 0.9f);
+                yield return null; yield return null; yield return new WaitForEndOfFrame();
+                Check(quien + ": malla en reposo leída (" + (Reposo(go) ? aristas : 0) + " aristas)", aristas > 1000);
+                ma = Marcha.On(go);
+                float k = quien.Contains("coro") ? 4.2f : quien.Contains("mascota") ? 2f : 3.5f;
+                tramo = "quieto"; lateral = false; yield return Graba(1f);
+                tramo = "llega"; lateral = true; Marcha.LlegarDesde(go, ini + new Vector3(0f, 0f, -1.8f), 0f, 1f); yield return Graba(4f, () => !ma.Moving);
+                tramo = "ladeado"; lateral = false; Quaternion q0 = go.transform.rotation; go.transform.rotation = Quaternion.AngleAxis(11f, Vector3.forward) * q0; yield return Graba(0.6f); go.transform.rotation = q0;
+                tramo = "corre"; lateral = true;
+                Marcha.Correr(go, new List<Vector3> { ini + new Vector3(0f, 0f, -3f), ini + new Vector3(2.5f, 0f, -3f), ini + new Vector3(2.5f, 0f, 1f) }, k); yield return Graba(5f, () => !ma.Moving);
+                tramo = "se_va"; Marcha.IrseA(go, go.transform.position + new Vector3(-1.8f, 0f, 0.5f)); yield return Graba(4f, () => !go.activeSelf);
+                Check($"{quien}: ningún fotograma deformado de {n} (el peor, {peorE} aristas de {aristas} estiradas, +{peorCm:F1} cm, en {peorDonde})", peorE <= aristas / 1000 && peorCm < 6f && n > 100);
+                Destroy(go); yield return null;
+            }
+            Time.captureFramerate = 0;
+            Check("sin errores (" + errores + ")", errores == 0);
+            log.AppendLine("errores/excepciones en el log: " + errores);
+            File.WriteAllText(Path.Combine(dir, "medidas.csv"), csv.ToString());
+            File.WriteAllText(Path.Combine(dir, "estado.txt"), log.ToString());
+            Application.Quit();
+        }
+    }
+}

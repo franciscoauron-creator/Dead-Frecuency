@@ -2,8 +2,10 @@
 // noche fuera de la oficina no quiero que aparezcan de la nada, sino que se muevan»).
 // Va en el soporte del muñeco (ArchivoNight.Spawn o AnimatronicPresenter). El soporte se queda SIEMPRE en el sitio final, así
 // que las reglas de cada noche no cambian; lo que anda es el modelo, su hijo:
-//  · Locutor: paso tieso de presentador, con piernas, brazos y pies que no patinan. · Kila: carrerita bamboleándose, o a saltos
+//  · Locutor: paso tieso de presentador, con las piernas y pies que no patinan. · Kila: carrerita bamboleándose, o a saltos
 //  entre las butacas. · El Coro no tiene piernas bajo la túnica: se desliza con un vaivén.
+// 30-12 (fran: «los modelos se deforman»): los brazos ya no se mueven. En las dos mallas el brazo está pegado al cuerpo (el micro, la
+// radio) y al girarlo se estiraba todo. Los pesos se rehicieron con herramientas/pesos_locutor_kila.py; se mide con -dfdeforma.
 // Salen de un punto que no se ve desde donde está el jugador (detrás del marco o de una pared) y se van a otro igual.
 using UnityEngine;
 
@@ -21,8 +23,10 @@ namespace DeadFrequency
         Vector3 basePos; Quaternion baseRot;       // el modelo dentro del soporte, tal como viene
         Vector3 a, b; float len, gone, heading, headingV, phase, hop, speed;
         bool destroyAtEnd;
+        bool run; float runK;                      // 30-12: carrera por varios puntos (AcechoPaseo)
+        readonly System.Collections.Generic.Queue<Vector3> route = new System.Collections.Generic.Queue<Vector3>();
         Transform root, spine, head;
-        readonly Transform[] thigh = new Transform[2], shin = new Transform[2], foot = new Transform[2], arm = new Transform[2], fore = new Transform[2];
+        readonly Transform[] thigh = new Transform[2], shin = new Transform[2], foot = new Transform[2];
         Transform[] bones; Quaternion[] rest;
         float restFoot, legLen = 0.8f, seed;
         int lastStep;
@@ -76,12 +80,29 @@ namespace DeadFrequency
             Exits++;
         }
 
+        /// <summary>Echa a correr pasando por esos puntos. Al llegar al último NO se oculta: se queda allí (con el soporte ya en ese
+        /// sitio) y quien lo llama decide, para que nunca desaparezca a la vista.</summary>
+        public static void Correr(GameObject holder, System.Collections.Generic.IList<Vector3> points, float speedK)
+        {
+            if (holder == null || points == null || points.Count == 0 || !holder.activeInHierarchy) return;
+            var m = On(holder);
+            Vector3 from = m.Now;
+            m.route.Clear();
+            for (int i = 1; i < points.Count; i++) m.route.Enqueue(points[i]);
+            m.runK = speedK;
+            m.Go(State.SeVa, from, points[0], 0f, speedK, true);
+            Exits++;
+        }
+
+        /// <summary>Hacia dónde mira ahora mismo (grados).</summary>
+        public float Heading => state == State.Quieto ? transform.eulerAngles.y : heading;
+
         /// <summary>Lo deja quieto en su sitio sin más (sustos, reinicios).</summary>
         public static void Parar(GameObject holder)
         {
             var m = holder != null ? holder.GetComponent<Marcha>() : null;
             if (m == null) return;
-            m.state = State.Quieto; m.Restore();
+            m.state = State.Quieto; m.run = false; m.route.Clear(); m.Restore();
         }
 
         /// <summary>Punto cercano al que se llega andando y que no se ve desde 'eye'. Si no hay ninguno, el más alejado que quede libre.</summary>
@@ -131,9 +152,9 @@ namespace DeadFrequency
             for (int i = 0; i < 2; i++)
             {
                 string s = i == 0 ? ".L" : ".R";
-                thigh[i] = F("thigh" + s); shin[i] = F("shin" + s); foot[i] = F("foot" + s); arm[i] = F("arm" + s); fore[i] = F("forearm" + s);
+                thigh[i] = F("thigh" + s); shin[i] = F("shin" + s); foot[i] = F("foot" + s);
             }
-            bones = System.Array.FindAll(new[] { root, spine, head, thigh[0], thigh[1], shin[0], shin[1], foot[0], foot[1], arm[0], arm[1], fore[0], fore[1] }, t => t != null);
+            bones = System.Array.FindAll(new[] { root, spine, head, thigh[0], thigh[1], shin[0], shin[1], foot[0], foot[1] }, t => t != null);
             rest = System.Array.ConvertAll(bones, t => t.localRotation);
             if (Legs) { restFoot = FootY(); legLen = Mathf.Max(0.2f, thigh[0].position.y - foot[0].position.y); }
             else Debug.LogWarning("[Marcha] " + name + ": sin huesos de piernas, se desliza.");
@@ -142,8 +163,9 @@ namespace DeadFrequency
         bool Legs => thigh[0] != null && thigh[1] != null && shin[0] != null && shin[1] != null && foot[0] != null && foot[1] != null;
         float FootY() => Mathf.Min(foot[0].position.y, foot[1].position.y) - transform.position.y;
 
-        void Go(State s, Vector3 from, Vector3 to, float hopHeight, float speedK)
+        void Go(State s, Vector3 from, Vector3 to, float hopHeight, float speedK, bool running = false)
         {
+            run = running; if (!running) route.Clear();
             float was = heading; bool cont = state != State.Quieto;
             state = s; a = from; b = to; gone = 0f; hop = hopHeight; destroyAtEnd = false;
             len = Vector3.Distance(from, to);
@@ -160,6 +182,14 @@ namespace DeadFrequency
 
         void End()
         {
+            if (run && state == State.SeVa)
+            {
+                if (route.Count > 0) { Go(State.SeVa, b, route.Dequeue(), 0f, runK, true); return; }
+                run = false; state = State.Quieto;
+                transform.SetPositionAndRotation(b, Quaternion.Euler(0f, heading, 0f));
+                Restore();
+                return;
+            }
             bool leaving = state == State.SeVa;
             state = State.Quieto;
             Restore();
@@ -214,7 +244,7 @@ namespace DeadFrequency
             Debug.Log($"[MARCHA] {n} {name} {s} llegó en {Time.time - t0:F1} s");
         }
 
-        void OnDisable() { if (state != State.Quieto) { state = State.Quieto; Restore(); } }
+        void OnDisable() { if (state != State.Quieto) { state = State.Quieto; run = false; route.Clear(); Restore(); } }
 
         void LateUpdate()
         {
@@ -227,14 +257,14 @@ namespace DeadFrequency
         {
             dt = Mathf.Min(dt, 0.05f);   // un tirón del ordenador no lo hace saltar
             float left = len - gone, turn = Mathf.Abs(Mathf.DeltaAngle(heading, Yaw(b - a, heading)));
-            float v = speed * Mathf.Clamp(left / 0.45f, 0.3f, 1f);                 // frena al llegar
+            float v = speed * (run ? 1f : Mathf.Clamp(left / 0.45f, 0.3f, 1f));                 // frena al llegar
             if (state == State.SeVa) v *= Mathf.Clamp01(1.15f - turn / 110f);       // primero se gira, luego anda
             float ds = Mathf.Min(v * dt, left);
             gone += ds; Walked += ds; MaxJump = Mathf.Max(MaxJump, ds);
             left = len - gone;
             float want = Yaw(b - a, heading);
             if (state == State.Llega && left < 0.55f) want = transform.eulerAngles.y;   // los últimos pasos ya mirando a su sitio
-            heading = Mathf.SmoothDampAngle(heading, want, ref headingV, kind == Kind.Coro ? 0.28f : 0.17f, 900f, Mathf.Max(dt, 1e-4f));
+            heading = Mathf.SmoothDampAngle(heading, want, ref headingV, run ? 0.1f : kind == Kind.Coro ? 0.28f : 0.17f, 900f, Mathf.Max(dt, 1e-4f));
             Vector3 pos = Vector3.Lerp(a, b, gone / len);
             if (hop > 0f) pos.y += hop * Mathf.Abs(Mathf.Sin(Mathf.PI * gone / len * Mathf.Max(1f, Mathf.Round(len / 1.2f))));
             float amp = Mathf.Clamp01(v / speed);
@@ -244,18 +274,22 @@ namespace DeadFrequency
             if (kind == Kind.Coro)
             {
                 phase += ds * 4.2f;
-                lean = 7f * amp; roll = Mathf.Sin(phase) * 2.6f * amp; bob = Mathf.Sin(phase * 2f) * 0.012f * amp;
+                lean = (run ? 15f : 7f) * amp; roll = Mathf.Sin(phase) * 2.6f * amp; bob = Mathf.Sin(phase * 2f) * 0.012f * amp;
             }
             else
             {
-                float A = kind == Kind.Kila ? 34f : 25f;
+                float A = kind == Kind.Kila ? (run ? 26f : 22f) : run ? 36f : 25f;
                 float step = 2f * legLen * Mathf.Sin(A * Mathf.Deg2Rad);            // lo que avanza cada paso: así el pie no patina
+                // Corriendo, y Kila siempre (patas de 20 cm), hay un tramo en el aire entre pisada y pisada: la zancada es más larga que las piernas.
+                float air = run ? (kind == Kind.Kila ? 0.07f : 0.05f) : kind == Kind.Kila ? 0.03f : 0f;
+                if (air > 0f) step = Mathf.Max(step, kind == Kind.Kila ? (run ? 0.8f : 0.36f) : 1.05f);
                 phase += Mathf.PI * ds / Mathf.Max(0.1f, step);
-                lean = (kind == Kind.Kila ? 9f : 3f) * amp;
+                lean = (run ? 13f : kind == Kind.Kila ? 9f : 3f) * amp;
                 roll = Mathf.Sin(phase) * (kind == Kind.Kila ? 7f : 2.2f) * amp;
                 PlaceModel(pos, face * Quaternion.Euler(lean, 0f, roll), 0f);
                 Pose(A * amp, face);
                 if (Legs) bob = restFoot - (FootY() - (pos.y - transform.position.y));   // el pie más bajo, siempre en el suelo
+                bob += air * amp * Mathf.Sin(phase) * Mathf.Sin(phase);              // y en el aire con las piernas abiertas
                 int st = Mathf.FloorToInt(phase / Mathf.PI);
                 if (st != lastStep && dt > 0f)
                 {
@@ -281,13 +315,13 @@ namespace DeadFrequency
             for (int i = 0; i < 2; i++)
             {
                 float s = Mathf.Sin(phase + (i == 0 ? 0f : Mathf.PI)), c = Mathf.Cos(phase + (i == 0 ? 0f : Mathf.PI));
-                float knee = Mathf.Max(0f, c) * A * 1.5f + A * 0.12f;                // dobla la rodilla solo cuando la pierna va hacia delante
+                float knee = kind == Kind.Kila ? 0f : Mathf.Max(0f, c) * A * 1.5f + A * 0.12f;   // (Kila no tiene rodillas) dobla la rodilla solo cuando la pierna va hacia delante
                 Turn(thigh[i], -s * A - knee * 0.3f, right);
                 Turn(shin[i], knee, right);
-                Turn(foot[i], s * A - knee * 0.7f, right);                           // la suela, casi plana
-                Turn(arm[i], s * A * (kind == Kind.Kila ? 0.9f : 0.45f), right);     // brazo contrario a su pierna
-                Turn(fore[i], -Mathf.Max(0f, -s) * A * 0.35f, right);
+                Turn(foot[i], s * A * 0.55f - knee * 0.45f, right);                           // la suela, casi plana
             }
+            float twist = Mathf.Sin(phase) * (kind == Kind.Kila ? 3f : 6f) * A / 36f;
+            Turn(spine, twist, Vector3.up); Turn(head, -twist, Vector3.up);          // los hombros, al contrario que las piernas; la cabeza, al frente
             Turn(head, Mathf.Sin(phase * 2f) * 1.6f, right);
         }
 
