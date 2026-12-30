@@ -393,11 +393,11 @@ namespace DeadFrequency
             leverLamp = Glow("piloto_palanca", lampBase);
             lever.outline = DFOutline.Add(new[] { Piece("palanca", out leverPivot) });
             Piece("aguja", out needle);
-            // Los tubos miden 1 m: se estiran hasta el techo y hasta el suelo.
+            // Los tubos miden 1 m: se estiran hasta el techo y hasta el suelo (hacia abajo se mide más afuera: el friso sobresale).
             foreach (string t in new[] { "tubo_arriba", "tubo_abajo" })
             {
                 Piece(t, out Transform tube); Vector3 dir = t == "tubo_arriba" ? Vector3.up : Vector3.down; float len = 5f;
-                foreach (var h in Physics.RaycastAll(tube.position + n * 0.03f, dir, 5f, ~0, QueryTriggerInteraction.Ignore))
+                foreach (var h in Physics.RaycastAll(tube.position + n * (dir.y < 0f ? 0.1f : 0.03f), dir, 5f, ~0, QueryTriggerInteraction.Ignore))
                     if (h.distance < len && !(h.collider is CharacterController)) len = h.distance;
                 tube.localScale = new Vector3(1f, len < 5f ? len + 0.02f : 1f, 1f);
             }

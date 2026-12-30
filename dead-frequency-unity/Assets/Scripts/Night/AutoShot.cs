@@ -1117,6 +1117,8 @@ namespace DeadFrequency
             Input.VMouse(mid);
             yield return WaitGame(0.6f);
             yield return Shot("p1_cuadro");
+            float fov = office.ViewCamera.fieldOfView; office.ViewCamera.fieldOfView = 34f; Input.VMouse(new Vector3(Screen.width / 2f, Screen.height * 0.95f, 0f));   // de cerca y sin el rótulo del ratón: ¿se leen los números?
+            yield return WaitGame(0.6f); yield return Shot("p1_cuadro_cerca"); office.ViewCamera.fieldOfView = fov; Input.VMouse(mid); yield return WaitGame(0.3f);
             foreach (var c in CctvMap.Cameras)
             {
                 Vector3 sp = panel.DebugScreenPoint(c.id);
