@@ -25,4 +25,10 @@ else:       # las funciones de build_art, la estación guardada, lo de fuera y l
         if max(v.x for v in c) < vx - VW / 2 - .6 or min(v.y for v in c) > vy + VD / 2 + 6 or max(v.y for v in c) < vy - VD / 2 - .6 or (o.type == 'MESH' and max(v.x for v in c) > ex + .8 and o.name.startswith(('as_', 'wall_', 'ceil', 'floor'))): quita.append(o)
     print('fuera', len(quita), 'de', len(bpy.data.objects)); [bpy.data.objects.remove(o, do_unlink=True) for o in quita]
     exec(compile(open(AQUI + r'\intro_fachada_decorado.py', encoding='utf-8').read(), 'decorado', 'exec'))
-    exec(compile(open(AQUI + r'\intro_fachada_planos.py', encoding='utf-8').read(), 'planos', 'exec'))
+    planos = open(AQUI + r'\intro_fachada_planos.py', encoding='utf-8').read()
+    if 'noche4' in a:       # segundo plano del vídeo de la noche 4: misma fachada, otra cámara; fotogramas 133-264 de ese vídeo
+        for x, y in (("[('H', 65, 73), ('I', 73, 78), ('J', 78, 90)]", "[('H', 5.5, 11), ('I', 11, 16), ('J', 16, 28)]"),
+                     ("[(0, (ex + 12.6, vy - .5, 1.62)), (8, (ex + 6.2, vy + .1, 1.62))], [(0, (ex - 2, vy + 1.4, 4.6)), (3, (ex - 1, vy + .8, 3.3)), (8, (ex, vy, 2.3))], 22, f=8", "[(0, (ex + 14.8, vy - 1.3, 1.62)), (5.5, (ex + 11.9, vy - 1.0, 1.62))], [(0, (ex - 6, vy + 3.0, 6.6)), (2.2, (ex - 4, vy + 1.8, 4.6)), (5.5, (ex, vy + .1, 2.3))], 26, f=8"),
+                     ("'H', 0, 8), (cj", "'H', .4, 5.4), (cj")): assert planos.count(x) == 1, x; planos = planos.replace(x, y)
+    if 'cpu' in a: planos = planos.replace("if '-' in QUE: i, j", "r.engine = 'CYCLES'; scene.cycles.device = 'CPU'; scene.cycles.samples = 16; scene.cycles.max_bounces = 2; r.threads_mode = 'FIXED'; r.threads = 6; nbo.hide_render = True\nif '-' in QUE: i, j", 1)
+    exec(compile(planos, 'planos', 'exec'))

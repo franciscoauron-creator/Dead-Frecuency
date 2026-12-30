@@ -14,7 +14,7 @@ Todo el texto nuevo, en el orden en que se oye. Entre paréntesis, lo que se ve 
 
 «VIGILANTE NOCTURNO para finca en San Martín del Valle, hasta su derribo. Diez noches, de 00:00 a 06:00. 5.000 pesetas por noche, en mano. Escribir al Apartado de Correos 1030.»
 
-**Viñetas (Mikel)**
+**Vídeo (Mikel)**
 
 - «Mi madre ponía tres platos en la mesa. Éramos dos.»
 - «El periódico decía que el día 22 tiraban Kilohercio. Ella le dio la vuelta y siguió cenando.»
@@ -88,7 +88,7 @@ Mikel: «Un, dos, tres… al escondite inglés.»
 
 El del Locutor tiene letra de ingeniero. Los de Kila y el Coro, otra letra, apretada: «Costillas, veinticuatro. Un fémur, largo. Pelo castaño. Dos ojos que todavía sepan mirar».
 
-**Viñetas (Mikel)**
+**Vídeo (Mikel)**
 
 - «Mi hermana tarareaba esa canción fregando los platos.»
 - «Al escondite inglés siempre ganaba yo. Tardé años en saber que se dejaba.»
@@ -183,7 +183,7 @@ Locutor: «¡Atención, oyentes! “La Hora Kilohercio” vuelve pasado mañana,
 - «Entra, cógela y vete. No te quedes a ver el programa.»
 Detalle para quien se fije: esta cinta seguramente no es de R. Él ya sabía que el cajón estaba vacío, porque la cinta de Irene la tiene él. El juego no lo aclara.
 
-**Viñetas (Mikel)**
+**Vídeo (Mikel)**
 
 - «No había puesto. No había contrato. Había una llave que no existía.»
 - «Entrar, abrir un cajón y salir. Diez minutos.»
@@ -222,7 +222,7 @@ Detalle para quien se fije: esta cinta seguramente no es de R. Él ya sabía que
 - Mikel: «¿Mamá? Mamá, estoy bien. Se ha atascado la puerta. No vengáis, ¿vale? No me busquéis aquí.»
 - (El zumbido sigue. Al colgar se oye un clic, como el de una grabadora al pararse.)
 
-**Viñetas (Mikel)**
+**Vídeo (Mikel)**
 
 - «Empujé. Luego golpeé. Luego grité.»
 - «En la oficina había una caja con agua, latas, pilas y una manta. Alguien había hecho la compra para mí.»
@@ -272,7 +272,7 @@ Mikel: «Si grabó aquella noche, grabó también quién cerró las puertas.»
 - Madre: «Eso ya me lo dijisteis una vez.»
 - (Cuelga.)
 
-**Viñetas (Mikel)**
+**Vídeo (Mikel)**
 
 - «Eran mis palabras del día anterior. Las que le dije a un teléfono que no funcionaba.»
 - «“Estoy bien.” Con esas mismas palabras mi hermana dejó de existir.»
@@ -314,7 +314,7 @@ Alonso: «Esta me la sé yo. Seis… uno… dos. ¿He estado bien?»
 - R.: «Alonso te ha dado el suyo. No lo pierdas. Le ha costado diez años.»
 - R.: «Si alguien te ofrece llevarte hasta mí, di que no. Te lo digo en serio. No soy como me imaginas.»
 
-**Viñetas (Mikel)**
+**Vídeo (Mikel)**
 
 - «En mi libreta había un 612. Debajo, con mi letra pero más apretada, ponía 1590.»
 - «Yo no lo había escrito. Creo.»
@@ -356,7 +356,7 @@ Prieto: «El mío va flojo de tensión. Ocho… siete… tres. Ya está. Ya no m
 - R.: «Hasta aquel día quise creer que se había marchado. Le había comprado un anillo.»
 - (Mikel no contesta. R. tampoco cuelga.)
 
-**Viñetas (Mikel)**
+**Vídeo (Mikel)**
 
 - «Cuarto día dentro. La radio estaba en el 1610. Yo la había dejado en el 1590. ¿O no?»
 - «Había dicho su nombre. Diez años esperando a que alguien de allí dijera su nombre.»
@@ -389,7 +389,7 @@ Cubero: «Prevenidos. Uno… cuatro… cero… cuatro. Hemos terminado. Luz de s
 - R.: «Si sales, ve a ver a tu madre. Dile que ella sí entró. Que cantó muy bien aquella tarde.»
 - R.: «Son las seis y cuatro. Aquí R. Cierro.»
 
-**Viñetas (Mikel)**
+**Vídeo (Mikel)**
 
 - «Quise odiarle. Me salió a medias.»
 - «Cuando se cortó la voz siguió sonando algo, debajo del suelo. Como un fuelle.»
