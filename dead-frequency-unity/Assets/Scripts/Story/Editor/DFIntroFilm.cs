@@ -1,6 +1,6 @@
 // Plano J de la intro (entrada al vestíbulo), grabado en la propia escena del juego para que sea el mapa actual.
 // Unity -batchmode -quit -projectPath . -executeMethod DFIntroFilm.Grabar -dffilm <carpeta> [-dfcuadros 1873-2160 | 1880,1950] [-dfev 0.9]
-// La exposición y la luz indirecta son las del juego (DFBrightness) con el ExtraEV de la llegada, y al final solo quedan las de LlegadaOficina.Luces: el
+// La exposición y la luz indirecta son las del juego (DFBrightness) con el ExtraEV de la llegada, y las luces de película se van apagando antes del final: el
 // último fotograma tiene la luz con la que se empieza a andar. Si cambia el ExtraEV de LlegadaOficina.cs, hay que volver a grabar.
 // No guarda la escena. Los fotogramas siguen la numeración de la película: J empieza en el 1873 (segundo 78).
 using System.Collections.Generic;
@@ -48,7 +48,8 @@ public static class DFIntroFilm
         Light Luz(string n, Vector3 p, float i, Color c, float rango, Transform padre = null)
         { var g = new GameObject(n); if (padre != null) g.transform.SetParent(padre, false); g.transform.localPosition = p; var l = DFLight.Add(g, LightType.Point, i); l.color = c; l.range = rango; return l; }
         var calle = Luz("film_calle", new Vector3(DoorX - 1.5f, 2.9f, Cz), 0.7f, new Color(1f, 0.62f, 0.55f), 6f);
-        var ojos = LlegadaOficina.Luces(go.transform); float calleI = calle.intensity, ojosI = ojos.intensity;
+        var ojos = Luz("film_ojos", new Vector3(0.35f, 0.45f, -0.2f), 1.6f, new Color(1f, 0.93f, 0.84f), 16f, go.transform);
+        var letrero = Luz("film_letrero", new Vector3(-13.14f, 3.2f, 15.2f), 0.9f, new Color(1f, 0.78f, 0.5f), 6f); float calleI = calle.intensity, ojosI = ojos.intensity, letreroI = letrero.intensity;
         var globo = GameObject.Find("vestibulo_parpadeo"); var gl = globo != null ? globo.GetComponentInChildren<Light>() : null; float gi = gl != null ? gl.intensity : 0f;
         var rt = new RenderTexture(1280, 720, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); cam.targetTexture = rt; cam.aspect = 1280f / 720f;
         var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
@@ -63,7 +64,8 @@ public static class DFIntroFilm
             float anda = Mathf.Clamp01(Mathf.Min((t - 1.6f) * 2f, (7f - t) * 2f)), s = Mathf.Sin(t * 5.4f);
             Vector3 p = Curva(pos, t) + new Vector3(0f, 0.009f * Mathf.Abs(s), 0.006f * s) * anda + new Vector3(Mathf.Sin(t * 1.1f), Mathf.Sin(t * 1.4f + 1f), Mathf.Sin(t * 0.8f)) * 0.004f;
             go.transform.SetPositionAndRotation(p, Quaternion.LookRotation(Curva(mira, t) - p));
-            ojos.intensity = ojosI * Mathf.Lerp(0.08f, 1f, Suave(Mathf.Clamp01((t - 1.6f) / 2.2f)));   // de cerca quemaba la puerta
+            float queda = 1f - Suave(Mathf.Clamp01((t - 6.5f) / 5f)); letrero.intensity = letreroI * queda;   // al final, la luz del juego y nada más
+            ojos.intensity = queda * ojosI * Mathf.Lerp(0.08f, 1f, Suave(Mathf.Clamp01((t - 1.6f) / 2.2f)));   // de cerca quemaba la puerta
             calle.intensity = calleI * (1f - Suave(Mathf.Clamp01((t - 2.5f) / 3f)));   // la farola se queda fuera
             if (gl != null) gl.intensity = gi * (0.75f + 0.25f * Mathf.PerlinNoise(t * 3f, 0.3f)) * (Mathf.PerlinNoise(t * 9f, 7.7f) > 0.68f ? 0.35f : 1f);   // el globo que falla
             int pases = hechos == 0 || !seguido ? 12 : 3; for (int f = 0; f < pases; f++) cam.Render();
