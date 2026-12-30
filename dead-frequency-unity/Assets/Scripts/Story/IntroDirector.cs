@@ -70,7 +70,7 @@ namespace DeadFrequency
         StorySound _voice;
         StoryAudio _audio;
         InterludePlayer _pages;
-        bool _pagesDone;
+        bool _pagesDone, _preload;
 
         void Awake()
         {
@@ -140,7 +140,8 @@ namespace DeadFrequency
         {
             if (_finished) return;
             float dt = Mathf.Min(0.1f, Time.unscaledDeltaTime);
-            _t += dt; _time += dt; _shownT += dt;
+            _t += dt; _time += dt;
+            if (_shown != null) _shownT = _phase == Phase.Hold ? _shownT + dt : Mathf.Max(_shownT, _v - _shown.t);   // con el reloj de la película
             TestTick();
             UpdateSkip(dt);
             switch (_phase)
@@ -179,6 +180,7 @@ namespace DeadFrequency
             _stuck = now == _last ? _stuck + dt : 0f;
             _last = now;
             _v = Mathf.Max(_v, (float)now);
+            if (!_preload && _v > 0.6f) { _preload = true; Flow.PreloadAfterIntro(); }   // el vestíbulo, de fondo
             if (_errored || (_stuck > StallTimeout && _v < 1f)) { _audio.StopAll(0.3f); StartPages(0, 2); return; }
             RunCues();
             if (_stop < Stops.Length && _v >= Stops[_stop]) { _stop++; _vp.Pause(); SetPhase(Phase.Hold); return; }
@@ -270,16 +272,7 @@ namespace DeadFrequency
         void DrawLine()
         {
             if (_shown == null || _shownT > _shown.len) return;
-            float a = Mathf.Clamp01(Mathf.Min(_shownT / 0.25f, (_shown.len - _shownT) / 0.4f));
-            var rows = StoryGui.Wrap(_shown.text, 900f, 24);
-            float w = 0f;
-            foreach (var r in rows) w = Mathf.Max(w, StoryGui.Measure(r, 24));
-            float top = StoryGui.H - 54f - rows.Count * 32f;
-            StoryGui.Alpha = a;
-            StoryGui.Fill(new Rect(StoryGui.W / 2 - w / 2 - 20, top - (_shown.who != null ? 28 : 6), w + 40, rows.Count * 32f + (_shown.who != null ? 40 : 18)), new Color(0, 0, 0, 0.55f));
-            if (_shown.who != null) StoryGui.Text(_shown.who, StoryGui.W / 2, top - 6, 15, StoryGui.Hex("#d8b040"), 1, true);
-            for (int i = 0; i < rows.Count; i++) StoryGui.Text(rows[i], StoryGui.W / 2, top + 24 + i * 32, 24, StoryGui.Hex("#f2ead2"), 1);
-            StoryGui.Alpha = 1f;
+            Subtitulo.Draw(_shown.text, _shown.who, StoryAudio.Clip("Comic/Voz/" + _shown.voice), _shownT, _shown.len);
         }
 
         void DrawHint()

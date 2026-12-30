@@ -136,6 +136,8 @@ namespace DeadFrequency
             // Al cerrar, el apagado tarda y el mezclador repite su último bloque en bucle: silencio en cuanto se pide salir.
             Application.wantsToQuit += () => { MuteAll(); return true; };
             Application.quitting += MuteAll;
+            SceneManager.sceneLoaded += MikelPaseo.SceneLoaded;
+            PeliculasTest.Boot();
             // Sin VSync siempre: con un monitor virtual (p. ej. Meta Virtual Monitor) la sincronía puede colgarse de su
             // refresco y dejar el juego a ~7 fps aunque CPU y GPU vayan sobradas.
             QualitySettings.vSyncCount = 0;
@@ -161,7 +163,7 @@ namespace DeadFrequency
         }
 
         // ------------------------------------------------------------------ Navegación
-        public static void GoToMenu() { Active = true; Time.timeScale = 1f; SceneManager.LoadScene(MenuScene); }
+        public static void GoToMenu() { Active = true; Time.timeScale = 1f; LoadingScreen.DropPreload(); SceneManager.LoadScene(MenuScene); }
 
         public static void NewGame()
         {
@@ -197,6 +199,16 @@ namespace DeadFrequency
             Active = true; Time.timeScale = 1f;
             SceneManager.sceneLoaded -= ArrivalLoaded; SceneManager.sceneLoaded += ArrivalLoaded;
             LoadingScreen.Go(WalkScene, "");   // sin carátula: del negro de la película al vestíbulo
+        }
+
+        /// <summary>Lo llaman la intro y los vídeos al empezar (30-12, fran): la escena que viene después se carga de fondo mientras se ven.</summary>
+        public static void PreloadAfterIntro()
+        {
+            if (Active) LoadingScreen.Preload(IsWalkNight(CurrentNight) || Application.CanStreamedLevelBeLoaded(WalkScene) ? WalkScene : NightScene);
+        }
+        public static void PreloadAfterInterlude()
+        {
+            if (Active && _afterInterlude == (Action)StartNight) LoadingScreen.Preload(IsWalkNight(CurrentNight) ? WalkScene : NightScene);
         }
 
         static void ArrivalLoaded(Scene s, LoadSceneMode m)
@@ -240,6 +252,9 @@ namespace DeadFrequency
         public static void RetryNight() => StartNight();
 
         // ------------------------------------------------------------------ Progresión
+        /// <summary>Solo para pruebas: pone esa noche en memoria, sin guardar.</summary>
+        public static void TestNight(int n) { Boot(); Active = true; _save = new SaveData { currentNight = n, highestNight = n }; }
+
         public static void SelectNight(int n)
         {
             if (n < 1 || n > Save.highestNight) return;

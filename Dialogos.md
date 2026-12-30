@@ -26,6 +26,13 @@ Todo el texto nuevo, en el orden en que se oye. Entre paréntesis, lo que se ve 
 
 ## Noche 1 · Primer turno
 
+**En el vestíbulo, al acabar la intro** (sin linterna; suena la caja de música en la radio de la oficina)
+
+- (Vuelve la cabeza hacia la música.) Mikel: «Esa música. Yo esa canción la he oído antes.»
+- Mikel: «Esto está muy oscuro. Tenía que haber traído la linterna.»
+
+De qué conoce la canción se sabe después de la noche 2. En el paseo libre de antes de pasar la noche 1 solo dice la segunda frase. Desde la noche 2 ya lleva linterna.
+
 **Cinta vieja sobre la mesa. Etiqueta: «Para el turno de noche. Marzo del 82»**
 
 - R.: «Probando… Vale, parece que graba. Hola. Esta cinta es para quien haga el turno de noche.»

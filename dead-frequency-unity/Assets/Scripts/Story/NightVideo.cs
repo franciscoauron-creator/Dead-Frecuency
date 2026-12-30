@@ -229,14 +229,7 @@ namespace DeadFrequency
             }
             if (_shown != null && _shownT < _shown.len)
             {
-                var rows = StoryGui.Wrap(_shown.text, 900f, 24);
-                float w = 0f;
-                foreach (var r in rows) w = Mathf.Max(w, StoryGui.Measure(r, 24));
-                float top = StoryGui.H - 54f - rows.Count * 32f;
-                StoryGui.Alpha = Mathf.Clamp01(Mathf.Min(_shownT / 0.25f, (_shown.len - _shownT) / 0.4f));
-                StoryGui.Fill(new Rect(StoryGui.W / 2 - w / 2 - 20, top - 6, w + 40, rows.Count * 32f + 18), new Color(0, 0, 0, 0.55f));
-                for (int i = 0; i < rows.Count; i++) StoryGui.Text(rows[i], StoryGui.W / 2, top + 24 + i * 32, 24, StoryGui.Hex("#f2ead2"), 1);
-                StoryGui.Alpha = 1f;
+                Subtitulo.Draw(_shown.text, null, StoryAudio.Clip("Comic/Voz/" + _shown.voice), _shownT, _shown.len);
             }
             if (_skipHeld > 0.12f)
             {

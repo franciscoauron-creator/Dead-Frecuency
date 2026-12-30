@@ -169,6 +169,15 @@ namespace DeadFrequency
         Renderer[] flashParts;
         AudioSource clickSrc;
 
+        /// <summary>Todavía no tiene linterna: la mano no sale.</summary>
+        public void Remove()
+        {
+            wantUp = false; raise = 0f;
+            if (beam != null) beam.enabled = false;
+            if (spill != null) spill.enabled = false;
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+        }
+
         /// <summary>F: apagar (clic y bajar la mano) o encender (subirla; la luz se enciende al llegar arriba).</summary>
         public void Toggle()
         {

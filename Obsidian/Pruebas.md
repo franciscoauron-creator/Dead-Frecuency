@@ -46,6 +46,7 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | creditos | `-dfcreditos <carpeta>` | créditos del menú y del final (04-12) |
 | interludios | `-dfinterludios <carpeta>` | escenas entre noches (29-12). Desde el 30-12 ve enteros los 9 vídeos: llegan al final y dicen todas sus voces y ruidos; una captura cada 2 s |
 | pausa | `-dfpausa <carpeta>` | camino del archivo (noche 3): pausar y volver 4 veces, y el juego a 3 imágenes por segundo; la cámara no se va al infinito ni la pantalla se queda en negro (29-12) |
+| acecho_1, acecho_2, acecho_3 | `-dfmitad 1`, `2` o `3` con `-dfacecho <carpeta>` | acecho en el paseo: 7 sitios del mapa cada una de las dos primeras (se asoma, se le ve, huye, a veces perseguido; nunca desaparece a la vista); la 3 es la noche 3 de verdad. Valen sin tarjeta gráfica con `-Extra -batchmode,-nographics`, pero entonces no hay capturas (30-12) |
 | intro | `-dfintro <carpeta>` | película completa: 11 planos, 2 paradas con clic, 7 voces y 13 sonidos (29-12). Con `-dfintrofalla`, el camino sin vídeo |
 | sotano | `-dfsotano <carpeta>` | sótano con El Oyente: rig, patrulla, oído, investigar, escondites, memoria, conducto, esquinas; mide los fps al empezar (04-12) |
 | carga | `-dfcarga <carpeta>` | pantalla de carga VHS entrando al sótano, 3 capturas (04-12) |
@@ -76,6 +77,15 @@ Juega solo, con un ratón virtual, y anota lo que encuentra. No toca la partida 
 - `puertas`: los tres enemigos llegan y se van andando en la oficina, hueco negro sin luz y notas del corcho sin pisarse.
 - `n5_directo`: la noche 5 en 3D (Kila por las butacas y el Coro en sus puertas).
 - `run_tests.ps1 -Extra '-dfmarcha','{d}\marcha'` apunta cada recorrido de los enemigos, dice si empieza a la vista y saca fotos.
+
+## Mikel sin linterna, diálogos de las películas y carga de fondo (30-12, sin instalar)
+
+Prueba nueva `peliculas` (`-dfconcarga -dfpelis`; con `-dfsolopaseo`, solo el paseo): 9/9 en una copia aparte (`Build\WindowsVideos`). `interludios`: 33/33. Sin sonido y sin jugar a mano; capturas miradas.
+
+- **Paseo antes de la noche 1:** sin linterna (la F no hace nada) y con una luz muy débil para no andar a ciegas. Mikel vuelve la cabeza hacia la música y dice sus dos frases (`Story/MikelPaseo.cs`). Desde la noche 2, con linterna.
+- **Diálogos de las películas:** sin recuadro; cada palabra entra cuando se oye (`Story/Subtitulo.cs`).
+- **Carga de fondo:** la escena siguiente queda lista mientras se ve la película (`LoadingScreen.Preload`). Del final a la noche a la vista: unos 3,5 s; en los vídeos medidos, el peor fotograma fue de 33 ms.
+- **Falta:** las dos voces nuevas no estaban en la copia de pruebas (necesitan compilar con Unity), así que allí la prueba apunta 3 errores «Falta la voz». Con la versión compilada tienen que salir 0.
 
 ## Tercera versión instalada: vídeos entre noches (30-12, 04:12)
 En `Build\Windows`: la segunda más los nueve vídeos entre noches (commit 5ab23b5, compilación entera en `Build\WindowsV3`). 11 de 11 en verde, de una en una (`Pruebas_probador\bateria_v3`): mandos, noches 1 a 5, intro e `interludios` 33/33. Sin jugar a mano y sin oír el sonido. Versión anterior: `Build\WindowsV2`.

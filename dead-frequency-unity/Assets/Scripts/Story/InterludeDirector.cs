@@ -93,13 +93,19 @@ namespace DeadFrequency
             Application.Quit();
         }
 
-        bool _recording;
+        bool _recording, _preload;
+        float _t;
+        /// <summary>Para las pruebas.</summary>
+        public InterludePlayer Player => _player;
 
         void Update()
         {
             string dir = _standalone ? TestDir() : null;
             if (dir != null && !_recording) { _recording = true; StartCoroutine(RecordTest(dir)); }
             if (_finished || _player == null) return;
+            // La noche que viene se carga de fondo: en cuanto el vídeo está en marcha, o al segundo si no hay vídeo.
+            _t += Time.unscaledDeltaTime;
+            if (!_preload && !_standalone && (_player.Video != null ? _player.Video.Time_ > 0.4f : _t > 1f)) { _preload = true; Flow.PreloadAfterInterlude(); }
             _player.Update(_recording ? Time.deltaTime : Mathf.Min(0.1f, Time.unscaledDeltaTime));   // grabando: 1/30 s exacto por fotograma
         }
 

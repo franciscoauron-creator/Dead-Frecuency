@@ -39,11 +39,39 @@ namespace DeadFrequency
         public static void Go(string scene, string title)
         {
             if (Busy) return;
-            if ((TestMode && testDir == null) || !Application.CanStreamedLevelBeLoaded(scene)) { SceneManager.LoadScene(scene); return; }
+            AsyncOperation ready = null;
+            if (pre != null) { if (preScene == scene) { ready = pre; pre = null; Application.backgroundLoadingPriority = prePriority; } else DropPreload(); }
+            if ((TestMode && testDir == null) || !Application.CanStreamedLevelBeLoaded(scene)) { if (ready != null) ready.allowSceneActivation = true; else SceneManager.LoadScene(scene); return; }
             var go = new GameObject("PantallaCarga");
             DontDestroyOnLoad(go);
             var ls = go.AddComponent<LoadingScreen>();
-            ls.scene = scene; ls.title = title;
+            ls.scene = scene; ls.title = title; ls.op = ready;
+        }
+
+        // ---- Carga de fondo (30-12-2026, fran): mientras se ve una película, la escena de después se va cargando, despacio
+        // para que el vídeo no dé tirones, y se queda lista sin activarse hasta que Go() la pide.
+        static AsyncOperation pre;
+        static string preScene;
+        static ThreadPriority prePriority;
+        /// <summary>De 0 a 1; −1 si no hay nada cargándose de fondo.</summary>
+        public static float PreloadProgress => pre == null ? -1f : Mathf.Clamp01(pre.progress / 0.9f);
+
+        public static void Preload(string scene)
+        {
+            if (Busy || pre != null || !Application.CanStreamedLevelBeLoaded(scene)) return;
+            prePriority = Application.backgroundLoadingPriority;
+            Application.backgroundLoadingPriority = ThreadPriority.Low;
+            pre = SceneManager.LoadSceneAsync(scene);
+            if (pre == null) { Application.backgroundLoadingPriority = prePriority; return; }
+            pre.allowSceneActivation = false; preScene = scene;
+        }
+
+        /// <summary>Ya no hace falta. Unity no deja anular una carga: se la deja acabar para que no bloquee la siguiente.</summary>
+        public static void DropPreload()
+        {
+            if (pre == null) return;
+            Application.backgroundLoadingPriority = prePriority;
+            pre.allowSceneActivation = true; pre = null;
         }
 
         // ---- prueba: -dfcarga <carpeta> carga el sótano con la pantalla y hace capturas (carga_1 a los 1,5 s, carga_2 al activar)
@@ -81,6 +109,7 @@ namespace DeadFrequency
 
         bool Plain => title == "";
         string scene, title, line;
+        AsyncOperation op;   // la que ya venía cargándose de fondo
         float t, progress, alpha = 0f, shown;
         bool activated, fading;
         Texture2D noise, drip;
@@ -98,10 +127,12 @@ namespace DeadFrequency
             hum.clip = MakeHum(); hum.loop = true; hum.volume = Plain ? 0f : 0.18f; hum.spatialBlend = 0f; hum.ignoreListenerPause = true;
             hum.Play();
             // fundido a negro desde lo que hubiera
+            bool ready = op != null && op.progress >= 0.9f;
+            if (Plain && ready) alpha = 1f;   // la película ya acaba en negro
             while (alpha < 1f) { alpha = Mathf.Min(1f, alpha + Time.unscaledDeltaTime / 0.35f); yield return null; }
-            var op = SceneManager.LoadSceneAsync(scene);
-            op.allowSceneActivation = false;
-            while (op.progress < 0.9f || shown < (Plain ? 0.5f : MinShow))
+            if (op == null) { op = SceneManager.LoadSceneAsync(scene); op.allowSceneActivation = false; }
+            float min = Plain ? (ready ? 0f : 0.5f) : ready ? 1.5f : MinShow;   // con todo cargado, la carátula solo el tiempo de leer la noche
+            while (op.progress < 0.9f || shown < min)
             {
                 progress = Mathf.Max(progress, Mathf.Min(op.progress / 0.9f, shown / MinShow) * 0.9f);
                 yield return null;

@@ -189,3 +189,5 @@ comic/comic_noche8_1	Cuarto día dentro. La radio estaba en el dieciséis diez. 
 comic/comic_noche8_2	Había dicho su nombre. Diez años esperando a que alguien de allí dijera su nombre.	--voz M --tono 0.5 --ritmo 1.1
 comic/comic_noche9_1	Quise odiarle. Me salió a medias.	--voz M --tono 0.5 --ritmo 1.1
 comic/comic_noche9_2	Cuando se cortó la voz siguió sonando algo, debajo del suelo. Como un fuelle.	--voz M --tono 0.5 --ritmo 1.1
+voice/n1_mikel_musica	Esa música. Yo esa canción la he oído antes.	--voz M --tono 0.5 --ritmo 1.06 --frase 0.5
+voice/n1_mikel_oscuro	Esto está muy oscuro. Tenía que haber traído la linterna.	--voz M --tono 0.5 --ritmo 1.02 --frase 0.35
