@@ -1,7 +1,9 @@
 // Los animatrónicos acechan en el paseo (30-12-2026, fran: «que a partir de la noche tres puedas llegar a ver en el modo libre
 // cómo los animatrónicos te acechan en las esquinas antes de que salgan corriendo»).
-// De vez en cuando uno llega andando por detrás de una esquina que tienes a la vista, se ladea para asomarse y te mira. Cuando
+// De vez en cuando uno llega andando por el otro lado de una puerta que tienes a la vista, se asoma por el marco y te mira. Cuando
 // lo ves un momento, o te acercas, echa a correr hasta donde no lo veas. No ataca ni cambia ninguna regla: es solo ambiente.
+//  · SOLO en los marcos de las puertas (fran, 30-12: «que solo puedan aparecer en los marcos de las puertas»): los huecos se buscan
+//    solos en el mapa (BuscaMarcos) y, al huir, no cruza a tu lado: se le ve correr a través de la puerta.
 //  · Vale para el paseo libre y para el camino a pie de las noches 3, 6, 7, 8 y 9; al entrar en la sala de la noche se retira.
 //  · Locutor y Kila desde la noche 3; el Coro desde la 4 (en la 3 se le conoce en el archivo).
 //  · En cuanto lo pierdes de vista (se tapa, o miras a otro lado) desaparece al momento (fran, 30-12). A la vista, nunca: si le
@@ -37,7 +39,7 @@ namespace DeadFrequency
             if (FindAnyObjectByType<AcechoPaseo>() == null) new GameObject("AcechoPaseo").AddComponent<AcechoPaseo>();
         }
 
-        class Muneco { public GameObject go; public Marcha marcha; public CoroSpringBones ropa; public float alto, k; }
+        class Muneco { public GameObject go; public Marcha marcha; public CoroSpringBones ropa; public float alto, k, luz; }
         readonly List<Muneco> munecos = new List<Muneco>();
         FirstPersonWalker walker;
         Transform eye;
@@ -57,6 +59,10 @@ namespace DeadFrequency
         internal Vector3 ActualPos => actual != null ? actual.marcha.Now : Vector3.zero;
         internal int Cuantos => munecos.Count;
         internal int Celdas => reach.Count;
+        internal int Marcos => marcos.Count;
+        internal string MarcoActual => marco == null ? "-" : $"({marco.c.x:F1}, {marco.c.z:F1})";
+        internal bool EnElMarco => marco != null && EnMarco(marco, sitio, ojoAsomo);
+        internal static int Cruces;                        // fotogramas huyendo por el lado del jugador
         internal bool ActualALaVista => actual != null && EnPantalla(actual);
         Muneco actual;
 
@@ -72,6 +78,7 @@ namespace DeadFrequency
             if (Flow.CurrentNight >= PrimeraNocheCoro) yield return Prepara(ArchivoNight.CoroPrefab, 4.2f);
             if (munecos.Count == 0) { Debug.LogWarning("[Acecho] No hay modelos en la escena."); Destroy(gameObject); yield break; }
             yield return MideSuelo();
+            yield return BuscaMarcos();
             Listo = true;
             if (Manual) yield break;
             yield return new WaitForSeconds(Random.Range(FirstMin, FirstMax));
@@ -85,7 +92,7 @@ namespace DeadFrequency
         IEnumerator Prepara(GameObject prefab, float k)
         {
             if (prefab == null) yield break;
-            var m = new Muneco { k = k };
+            var m = new Muneco { k = k, luz = prefab == ArchivoNight.LocutorPrefab ? 2.4f : 1.3f };   // el Locutor es de metal oscuro: con la misma luz no se le ve
             m.go = ArchivoNight.Spawn(prefab, new Vector3(0f, -30f, 0f), Quaternion.identity);
             m.go.transform.SetParent(transform, true);
             if (prefab.name.ToLowerInvariant().Contains("coro")) m.ropa = CoroSpringBones.Setup(m.go.transform.GetChild(0).gameObject);
@@ -112,7 +119,7 @@ namespace DeadFrequency
             // Aquí la cámara y él ya están en su sitio de este fotograma.
             if (actual != null && actual.go.activeSelf && (visto1 || Huyendo) && !AlgoALaVista(actual))
             {
-                if (Malla(actual, 37, 13) > 3) Esfumados++;
+                if (Malla(actual, 53, 19) > 6) Esfumados++;
                 perdido = true; actual.go.SetActive(false);
             }
             if (brillo == null)
@@ -125,7 +132,7 @@ namespace DeadFrequency
             brilloK = Mathf.MoveTowards(brilloK, actual == null ? 0f : Asomado ? 1f : Huyendo ? 0.6f : 0f, Time.deltaTime * 1.6f);
             brillo.enabled = actual != null && !perdido && brilloK > 0.01f;
             if (!brillo.enabled) return;
-            brillo.intensity = brilloMax * brilloK;
+            brillo.intensity = brilloMax * brilloK * actual.luz;
             Vector3 p = actual.marcha.Now;
             brillo.transform.position = p + StationFind.Flat(eye.position - p).normalized * 0.8f + Vector3.up * actual.alto * 0.95f;   // delante, por el lado desde el que miras
         }
@@ -134,7 +141,7 @@ namespace DeadFrequency
         bool encontrado;
         Vector3 sitio, desde, haciaFuera;
 
-        /// <summary>Busca una esquina, se asoma, espera a que lo veas y huye. which: cuál (−1 = al azar, sin repetir el último).</summary>
+        /// <summary>Busca una puerta a la vista, se asoma por el marco, espera a que lo veas y huye. which: cuál (−1 = al azar, sin repetir el último).</summary>
         internal IEnumerator Uno(int which)
         {
             Ocupado = true; encontrado = false; UltimoFin = "";
@@ -167,7 +174,7 @@ namespace DeadFrequency
                     m.go.transform.rotation = Quaternion.AngleAxis(ladeo, eje) * recto;
                 }
                 if (EnPantalla(m)) { if (visto == 0f) Vistos++; visto += dt; visto1 |= visto > 0.2f; }   // un atisbo mientras llega no cuenta: sigue su camino
-                if (visto > reaccion || StationFind.Flat(eye.position - m.marcha.Now).magnitude < 3.2f) break;
+                if (visto > reaccion || ((visto > 0f || !m.marcha.Moving) && StationFind.Flat(eye.position - m.marcha.Now).magnitude < 3.2f)) break;
             }
             Asomado = false; Huyendo = true;
             // Se endereza en un instante y echa a correr. Si lo has visto, mejor por donde se le vea correr un trozo.
@@ -188,6 +195,7 @@ namespace DeadFrequency
                 yield return null;
                 if (perdido) continue;
                 Vector3 ahora = m.marcha.Now;
+                if (TuLado(ahora) && EnPantalla(m)) Cruces++;
                 tramo += StationFind.Flat(ahora - antes).magnitude; tramoT += Time.deltaTime; antes = ahora;
                 if (tramoT > 0.3f) { MaxVel = Mathf.Max(MaxVel, tramo / tramoT); tramo = tramoT = 0f; }   // media de 0,3 s: fotograma a fotograma baila
                 // Antes de llegar, comprueba que el escondite sigue sin verse desde donde estás AHORA; si no, otro.
@@ -207,7 +215,7 @@ namespace DeadFrequency
                 if (ruta.Count > 0) Marcha.Correr(m.go, ruta, m.k); else yield return new WaitForSeconds(0.2f);
                 antes = m.marcha.Now; tramo = tramoT = 0f;
             }
-            if (!perdido && Malla(m, 37, 13) > 3) Esfumados++;   // lo mira la prueba
+            if (!perdido && Malla(m, 53, 19) > 6) Esfumados++;   // lo mira la prueba
             m.go.SetActive(false);
             Huyendo = false; actual = null; Ocupado = false;
         }
@@ -261,10 +269,10 @@ namespace DeadFrequency
                     Vector3 q = p + up * m.alto * h + lado * k, v = cam.WorldToViewportPoint(q);
                     if (v.z > 0f && v.x > -0.03f && v.x < 1.03f && v.y > -0.03f && v.y < 1.03f && Ve(e, q)) return true;
                 }
-            return Malla(m, 24, 8) > 0;   // antes de darlo por perdido, la silueta entera punto a punto: que no se esfume asomando un hombro
+            return Malla(m, 24, 8) > 0 || Malla(m, 37, 13) > 3;   // antes de darlo por perdido, la silueta entera punto a punto: que no se esfume asomando un hombro
         }
 
-        /// <summary>Cuántos puntos de la silueta se ven. La prueba lo repite con una malla más fina y perdona 3 puntos de 1026 (un par de centímetros).</summary>
+        /// <summary>Cuántos puntos de la silueta se ven. La prueba lo repite con una malla más fina y perdona 6 puntos de 2106 (un par de centímetros).</summary>
         int Malla(Muneco m, int alto, int ancho)
         {
             Vector3 e = eye.position, p = m.marcha.Now, lado = Vector3.Cross(Vector3.up, StationFind.Flat(e - p).normalized);
@@ -273,7 +281,7 @@ namespace DeadFrequency
                 for (int k = -ancho; k <= ancho; k++)
                 {
                     Vector3 q = p + Vector3.up * m.alto * (0.03f + 0.94f * i / alto) + lado * (0.3f * k / ancho), v = cam.WorldToViewportPoint(q);
-                    if (v.z > 0f && v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f && Ve(e, q) && ++n > 3) return n;
+                    if (v.z > 0f && v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f && Ve(e, q) && ++n > 6) return n;
                 }
             return n;
         }
@@ -361,16 +369,105 @@ namespace DeadFrequency
             return vista[i];
         }
 
+        // ------------------------------------------------------------------ Los marcos de las puertas
+        /// <summary>Hueco de una puerta: centro a ras de suelo, hacia dónde se cruza (eje), medio ancho y altura del dintel.</summary>
+        class Marco { public Vector3 c, eje, lado; public float medio, alto; }
+        readonly List<Marco> marcos = new List<Marco>();
+        Marco marco; Vector3 ojoAsomo;                     // por el que se asoma ahora, y desde dónde mirabas
+
+        /// <summary>Distancia al primer obstáculo, sin contar al jugador.</summary>
+        float Libre(Vector3 p, Vector3 dir, float max)
+        {
+            int n = Physics.RaycastNonAlloc(p, dir, hits, max, ~0, QueryTriggerInteraction.Ignore); float d = max;
+            for (int i = 0; i < n; i++) if (hits[i].distance < d && !hits[i].collider.transform.IsChildOf(walker.transform)) d = hits[i].distance;
+            return d;
+        }
+
+        /// <summary>
+        /// Una puerta es un estrechamiento con dintel: arriba, algo más bajo que el techo de los dos lados; a izquierda y derecha, jambas
+        /// de abajo arriba; y al menos por un lado, medio metro más allá, se abre. Así valen todas sin depender de cómo se llame cada pieza.
+        /// </summary>
+        IEnumerator BuscaMarcos()
+        {
+            marcos.Clear(); int cuenta = 0;
+            foreach (int c in reach)
+                for (int e = 0; e < 2; e++)
+                {
+                    Vector3 eje = e == 0 ? Vector3.right : Vector3.forward, lado = e == 0 ? Vector3.forward : Vector3.right;
+                    for (int o = -1; o <= 1; o++)
+                    {
+                        if (++cuenta % 500 == 0) yield return null;
+                        Vector3 p = Pos(c) + eje * o * 0.1f;
+                        float h = 1.2f + Libre(p + Vector3.up * 1.2f, Vector3.up, 1.8f);
+                        if (h < 2.07f || h > 2.85f) continue;
+                        float iz = 9f, de = 9f, izMax = 0f, deMax = 0f;
+                        foreach (float y in new[] { 0.45f, 1f, 1.6f })
+                        {
+                            float a = Libre(p + Vector3.up * y, -lado, 2f), b = Libre(p + Vector3.up * y, lado, 2f);
+                            iz = Mathf.Min(iz, a); de = Mathf.Min(de, b); izMax = Mathf.Max(izMax, a); deMax = Mathf.Max(deMax, b);
+                        }
+                        if (iz + de < 0.8f || iz + de > 1.92f || izMax - iz > 0.15f || deMax - de > 0.15f) continue;
+                        // se cruza andando (un armario no) y el dintel es recto de jamba a jamba (una tubería o un aplique no)
+                        if (!Sigue(p, eje, lado) || !Sigue(p, -eje, lado)) continue;
+                        Vector3 pc = p + lado * (de - iz) * 0.5f; float cuarto = (iz + de) * 0.3f;
+                        if (Mathf.Abs(1.2f + Libre(pc + lado * cuarto + Vector3.up * 1.2f, Vector3.up, 1.8f) - h) > 0.08f
+                            || Mathf.Abs(1.2f + Libre(pc - lado * cuarto + Vector3.up * 1.2f, Vector3.up, 1.8f) - h) > 0.08f) continue;
+                        bool techo = true, abre = false;
+                        for (int s = -1; s <= 1; s += 2)
+                        {
+                            Vector3 q = p + eje * s * 0.65f;
+                            techo &= 1.2f + Libre(q + Vector3.up * 1.2f, Vector3.up, 3f) > h + 0.12f;
+                            float ancho = Libre(q + Vector3.up * 1f, -lado, 3f) + Libre(q + Vector3.up * 1f, lado, 3f);
+                            abre |= ancho > iz + de + 0.25f;
+                        }
+                        if (!techo || !abre) continue;
+                        Vector3 centro = p + lado * (de - iz) * 0.5f;
+                        var ya = marcos.Find(m => m.eje == eje && StationFind.Flat(m.c - centro).magnitude < 0.6f);
+                        if (ya == null) marcos.Add(new Marco { c = centro, eje = eje, lado = lado, medio = (iz + de) * 0.5f, alto = h });
+                        else ya.c = Vector3.Lerp(ya.c, centro, 0.3f);
+                    }
+                }
+            var sb = new System.Text.StringBuilder("[Acecho] marcos: " + marcos.Count);
+            foreach (var m in marcos) sb.Append($" · ({m.c.x:F1}, {m.c.z:F1}) {(m.eje == Vector3.right ? "x" : "z")} ancho {m.medio * 2f:F1} dintel {m.alto:F1}");
+            Debug.Log(sb.ToString());
+        }
+
+        /// <summary>¿Se puede seguir andando al otro lado, aunque sea esquivando un trasto?</summary>
+        bool Sigue(Vector3 p, Vector3 dir, Vector3 lado)
+        {
+            foreach (float d in new[] { 0.75f, 1.05f }) foreach (float k in new[] { 0f, -0.45f, 0.45f }) if (Anda(At(p + dir * d + lado * k))) return true;
+            return false;
+        }
+
+        /// <summary>¿Está p en el hueco o justo detrás, por el lado contrario al de 'ojo'?</summary>
+        static bool EnMarco(Marco m, Vector3 p, Vector3 ojo)
+        {
+            float s = Vector3.Dot(ojo - m.c, m.eje); if (Mathf.Abs(s) < 0.6f) return false;
+            float fuera = -Vector3.Dot(p - m.c, m.eje) * Mathf.Sign(s);
+            return fuera > -0.2f && fuera < 0.75f && Mathf.Abs(Vector3.Dot(p - m.c, m.lado)) < m.medio + 0.1f;
+        }
+
+        Marco MarcoDe(Vector3 p, Vector3 ojo) { foreach (var m in marcos) if (EnMarco(m, p, ojo)) return m; return null; }
+
+        /// <summary>El lado de la puerta en el que estás tú, cerca de ella: por ahí no huye.</summary>
+        bool TuLado(Vector3 p)
+        {
+            if (marco == null) return false;
+            float s = Vector3.Dot(eye.position - marco.c, marco.eje), v = Vector3.Dot(p - marco.c, marco.eje);
+            if (Mathf.Sign(s) != Mathf.Sign(Vector3.Dot(ojoAsomo - marco.c, marco.eje))) return false;   // la has cruzado: ya da igual
+            return v * Mathf.Sign(s) > 0.25f && StationFind.Flat(p - marco.c).magnitude < 2.5f;
+        }
+
         IEnumerator BuscaEsquina()
         {
             DesdeAqui();
             Vector3 frente = StationFind.Flat(eye.forward).normalized;
-            var cand = new List<(int c, int v, float s)>();
+            var cand = new List<(int c, int v, float s)>(); marco = null; ojoAsomo = ojo;
             rayos = 0;
             foreach (int c in reach)
             {
                 Vector3 d = StationFind.Flat(Pos(c) - ojo); float l = d.magnitude;
-                if (l < 4.3f || l > 10.5f) continue;
+                if (l < 4.3f || l > 12.5f || !CercaDeMarco(Pos(c))) continue;
                 float ang = Vector3.Angle(frente, d);
                 if (ang > 60f || Vista(c) != 1) { if (rayos > 260) { rayos = 0; yield return null; } continue; }
                 int best = -1; float bd = 9f;
@@ -393,6 +490,8 @@ namespace DeadFrequency
                 Vector3 q = b;
                 for (int k = 1; k <= 10; k++) { q = Vector3.Lerp(a, b, k / 10f); if (Ve(ojo, q + Vector3.up * 1.4f) && Ve(ojo, q + Vector3.up * 1f)) break; }
                 if (!Anda(At(q))) continue;
+                var mc = MarcoDe(q, ojo); if (mc == null) continue;
+                float suLado = -Mathf.Sign(Vector3.Dot(ojo - mc.c, mc.eje));
                 // de dónde viene: a un par de pasos, todo tapado y en línea recta
                 int from = -1; float bs = 0.8f;
                 int R = Mathf.CeilToInt(2.4f / Cell);
@@ -402,6 +501,7 @@ namespace DeadFrequency
                         int s = Idx(cand[n].c % NX + x, cand[n].c / NX + z);
                         if (!Anda(s)) continue;
                         float l = StationFind.Flat(Pos(s) - q).magnitude;
+                        if (Vector3.Dot(Pos(s) - mc.c, mc.eje) * suLado < 0f) continue;   // viene del otro lado de la puerta
                         if (l <= bs || l > 2.4f || Vista(s) != 1 || !Fondo(s) || !Recto(Pos(s), q)) continue;
                         int mid = At(Vector3.Lerp(Pos(s), a, 0.5f));
                         if (!Anda(mid) || Vista(mid) != 1) continue;
@@ -409,10 +509,12 @@ namespace DeadFrequency
                     }
                 yield return null;
                 if (from < 0) continue;
-                sitio = q; desde = Pos(from); haciaFuera = StationFind.Flat(b - a).normalized; encontrado = true;
+                sitio = q; desde = Pos(from); haciaFuera = StationFind.Flat(b - a).normalized; marco = mc; encontrado = true;
                 yield break;
             }
         }
+
+        bool CercaDeMarco(Vector3 p) { foreach (var m in marcos) if (StationFind.Flat(p - m.c).sqrMagnitude < 4f) return true; return false; }
 
         /// <summary>Tapada ella y las de alrededor: un paso tuyo no la descubre.</summary>
         bool Fondo(int i)
@@ -453,7 +555,7 @@ namespace DeadFrequency
                     int x = c % NX, z = c / NX, i = Idx(x + DX[k], z + DZ[k]);
                     if (!Anda(i) || coste[i] >= 0f) continue;
                     if (k >= 4 && (!Anda(Idx(x + DX[k], z)) || !Anda(Idx(x, z + DZ[k])))) continue;   // sin recortar esquinas
-                    if (StationFind.Flat(Pos(i) - ojo).magnitude < min) continue;
+                    if (StationFind.Flat(Pos(i) - ojo).magnitude < min || TuLado(Pos(i))) continue;
                     float step = k < 4 ? Cell : Cell * 1.414f;
                     coste[i] = coste[c] + step; visto[i] = visto[c] + (Vista(i) != 1 ? step : 0f); padre[i] = c;
                     q.Enqueue(i);

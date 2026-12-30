@@ -25,6 +25,7 @@ namespace DeadFrequency
 
         IEnumerator Carga(int night)
         {
+            DeformaTest.SinMenu();            // que un clic en el menú no se cuele
             Flow.Save.currentNight = night;   // solo en memoria
             yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(Flow.WalkScene);
             yield return new WaitForSecondsRealtime(1f);
@@ -53,11 +54,12 @@ namespace DeadFrequency
             Check("noche 4: los tres", ac != null && ac.Cuantos == 3);
             if (ac != null)
             {
+                Check("marcos de puertas encontrados (" + ac.Marcos + ")", ac.Marcos >= 8);
                 Check("suelo medido (" + ac.Celdas + " celdas)", ac.Celdas > 2500);
                 var w = FindAnyObjectByType<FirstPersonWalker>(); var cc = w.GetComponent<CharacterController>();
                 w.mouseSensitivity = 0f;
                 string[] sitios = { "vestibulo_s", "vestibulo", "vestibulo_n", "vestibulo_ne", "pasillo_e_s", "pasillo_e_n", "pasillo_o_n", "pasillo_o_c", "pasillo_o_s", "control_puerta", "estudio_e", "estudio_entrada", "estudio_butacas", "antena" };
-                int salen = 0, bien = 0, n = 0, num = 0, giros = 0, peorGiro = 0; bool pendiente = false;
+                int salen = 0, enMarco = 0, bien = 0, n = 0, num = 0, giros = 0, peorGiro = 0; bool pendiente = false;
                 foreach (string s in sitios)
                 {
                     if (mitad != 0 && num++ / 7 != mitad - 1) continue;
@@ -72,7 +74,7 @@ namespace DeadFrequency
                         ac.StartCoroutine(ac.Uno(who)); yield return null;
                         while (ac.Ocupado && AcechoPaseo.Asomados == antes) yield return null;
                         if (AcechoPaseo.Asomados == antes) continue;
-                        ok = true; salen++;
+                        ok = true; salen++; if (ac.EnElMarco) enMarco++; string mc = ac.MarcoActual;
                         string id = s + "_" + who + (sigue ? "_sigue" : gira ? "_gira" : "");
                         float t0 = Time.time, tr = -1f, dist = Vector3.Distance(w.transform.position, ac.ActualPos); int fotos = 0; bool foto = false;
                         while (ac.Ocupado && Time.time - t0 < 45f)
@@ -102,11 +104,13 @@ namespace DeadFrequency
                         }
                         pendiente = gira && !foto;   // no dio tiempo a mirar a otro lado: en el siguiente
                         if (AcechoPaseo.UltimoFin == "tapado" || AcechoPaseo.UltimoFin == "perdido de vista") bien++;
-                        log.AppendLine($"{id}: a {dist:F1} m, giro {k * 45}, visto={foto}, fin={AcechoPaseo.UltimoFin}, {Time.time - t0:F1} s");
+                        log.AppendLine($"{id}: a {dist:F1} m, giro {k * 45}, puerta {mc}, visto={foto}, fin={AcechoPaseo.UltimoFin}, {Time.time - t0:F1} s");
                     }
-                    if (!ok) log.AppendLine(s + ": ninguna esquina");
+                    if (!ok) log.AppendLine(s + ": ninguna puerta a la vista");
                 }
                 Check($"se asoman en casi todos los sitios ({salen} de {n})", salen >= n * 3 / 4);
+                Check($"siempre en el marco de una puerta ({enMarco} de {salen})", enMarco == salen);
+                Check($"huyen por el otro lado de la puerta ({AcechoPaseo.Cruces} fotogramas por el tuyo)", AcechoPaseo.Cruces == 0);
                 Check($"se les llega a ver ({AcechoPaseo.Vistos})", AcechoPaseo.Vistos >= salen * 2 / 3);
                 Check($"todos acaban fuera de la vista ({bien} de {salen}; echaron a correr {AcechoPaseo.Huidas})", bien == salen && AcechoPaseo.Huidas >= salen - giros - 2);
                 Check($"al mirar a otro lado desaparecen al momento ({giros} veces, {peorGiro} fotogramas como mucho)", giros > 0 && peorGiro <= 2);
@@ -123,7 +127,7 @@ namespace DeadFrequency
         IEnumerator Real()
         {
             AcechoPaseo.Manual = false;
-            Flow.Save.currentNight = 3; Flow.StartNight();   // solo en memoria
+            DeformaTest.SinMenu(); Flow.Save.currentNight = 3; Flow.StartNight();   // solo en memoria
             yield return Espera();
             var ac = FindAnyObjectByType<AcechoPaseo>(); var w = FindAnyObjectByType<FirstPersonWalker>();
             Check("noche 3 de verdad: preparado y con la noche en marcha", ac != null && FindAnyObjectByType<ArchivoNight>() != null);
