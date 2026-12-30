@@ -89,6 +89,9 @@ Prueba nueva `peliculas` (`-dfconcarga -dfpelis`; con `-dfsolopaseo`, solo el pa
 - **Carga de fondo:** la escena siguiente queda lista mientras se ve la película (`LoadingScreen.Preload`). Del final a la noche a la vista: unos 3,5 s; en los vídeos medidos, el peor fotograma fue de 33 ms.
 - **Falta:** las dos voces nuevas no estaban en la copia de pruebas (necesitan compilar con Unity), así que allí la prueba apunta 3 errores «Falta la voz». Con la versión compilada tienen que salir 0.
 
+## Luz de la entrada a la estación (30-12, 12:35, sin instalar)
+Película y paseo con la misma luz, comparados con capturas del último fotograma y del primer segundo andando. `peliculas` (solo el paseo) 6 de 6 en la compilación rápida, que aún lleva las luces viejas del mapa: falta verlo con las nuevas en la versión final. Nadie lo ha jugado a mano.
+
 ## Tercera versión instalada: vídeos entre noches (30-12, 04:12)
 En `Build\Windows`: la segunda más los nueve vídeos entre noches (commit 5ab23b5, compilación entera en `Build\WindowsV3`). 11 de 11 en verde, de una en una (`Pruebas_probador\bateria_v3`): mandos, noches 1 a 5, intro e `interludios` 33/33. Sin jugar a mano y sin oír el sonido. Versión anterior: `Build\WindowsV2`.
 
