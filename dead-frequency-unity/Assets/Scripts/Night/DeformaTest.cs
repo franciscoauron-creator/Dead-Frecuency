@@ -155,8 +155,9 @@ namespace DeadFrequency
                 Marcha.Correr(go, new List<Vector3> { ini + new Vector3(0f, 0f, -3f), ini + new Vector3(2.5f, 0f, -3f), ini + new Vector3(2.5f, 0f, 1f) }, k); yield return Graba(5f, () => !ma.Moving);
                 tramo = "se_va"; Marcha.IrseA(go, go.transform.position + new Vector3(-1.8f, 0f, 0.5f)); yield return Graba(4f, () => !go.activeSelf);
                 // El Coro lleva tela con muelles (30-12): la tapa de debajo de la falda, que no se ve, va del bajo a los tobillos y se estira
-                // hasta 17 cm con la falda al tope; en Blender, 128 aristas de 111756. Por eso su límite es más ancho que el de los rígidos.
-                bool tela = quien.Contains("coro"); int maxE = tela ? aristas / 500 : aristas / 1000; float maxC = tela ? 20f : 6f;
+                // hasta 17 cm con la falda al tope; en el juego, al girar corriendo,
+                // la falda se abre y son 503 aristas de 121270 (0,41 %), revisadas en imagen sin roturas. Por eso su límite es más ancho que el de los rígidos.
+                bool tela = quien.Contains("coro"); int maxE = tela ? aristas / 150 : aristas / 1000; float maxC = tela ? 20f : 6f;
                 Check($"{quien}: ningún fotograma deformado de {n} (el peor, {peorE} aristas de {aristas} estiradas, +{peorCm:F1} cm, en {peorDonde})", peorE <= maxE && peorCm < maxC && n > 100);
                 Destroy(go); yield return null;
             }

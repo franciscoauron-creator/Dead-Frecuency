@@ -40,7 +40,6 @@ namespace DeadFrequency
                 Check("es solo decorado", CamPanel.Current == null);
                 var w = FindAnyObjectByType<FirstPersonWalker>();
                 w.mouseSensitivity = 0f;
-                var cc = w.GetComponent<CharacterController>(); cc.enabled = false;
                 yield return Foto(w, new Vector3(-0.16f, 0.05f, -0.1f), at, night + "_frente");
                 yield return Foto(w, new Vector3(1.7f, 0.05f, -0.6f), at, night + "_lado");
             }
@@ -52,7 +51,9 @@ namespace DeadFrequency
 
         IEnumerator Foto(FirstPersonWalker w, Vector3 pos, Vector3 look, string n)
         {
+            var cc = w.GetComponent<CharacterController>(); cc.enabled = false;   // solo para moverlo de golpe
             w.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(StationFind.Flat(look - pos)));
+            cc.enabled = true;
             yield return new WaitForSecondsRealtime(1.5f);
             yield return new WaitForEndOfFrame();
             var tex = DFFpsLog.ShotTex(); File.WriteAllBytes(Path.Combine(dir, n + ".jpg"), tex.EncodeToJPG(88)); Destroy(tex);

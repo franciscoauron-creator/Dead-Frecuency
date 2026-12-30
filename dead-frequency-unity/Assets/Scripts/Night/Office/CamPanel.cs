@@ -343,7 +343,11 @@ namespace DeadFrequency
             // Pared de detrás: lo primero que hay a la espalda de la silla, a la altura de los ojos.
             Vector3 back = -StationFind.Flat(forward).normalized;
             Vector3 at = eye + back * 1.95f; Vector3 n = -back;
-            if (Physics.Raycast(eye, back, out var hit, 5f, ~0, QueryTriggerInteraction.Ignore)) { at = hit.point; n = StationFind.Flat(hit.normal).normalized; }
+            // En el paseo el jugador empieza justo detrás de la silla: su cuerpo no cuenta (el cuadro se quedaba pegado a él, en mitad de la oficina).
+            RaycastHit hit = default; float near = float.PositiveInfinity;
+            foreach (var h in Physics.RaycastAll(eye, back, 5f, ~0, QueryTriggerInteraction.Ignore))
+                if (h.distance < near && !(h.collider is CharacterController)) { near = h.distance; hit = h; }
+            if (hit.collider != null) { at = hit.point; n = StationFind.Flat(hit.normal).normalized; }
             if (n.sqrMagnitude < 0.5f) n = -back;
             root = new GameObject("cuadro_camaras").transform;
             root.SetParent(transform, false);
