@@ -80,6 +80,7 @@ public static class DeadFrequencyBuild
 
         DFStationFixes.Apply(station, walk: true);
         DeadFrequencyLook.ConfigureScene(station, cam);
+        DFLuces.Poner(station);   // menos lámparas encendidas con la misma iluminación (30-12-2026)
         OpenWalkDoors(station);
 
         // De pie en el suelo (el punto de salida caía sobre la silla/mesa: el jugador aparecía subido a 85 cm),
