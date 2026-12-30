@@ -77,7 +77,12 @@ Juega solo, con un ratón virtual, y anota lo que encuentra. No toca la partida 
 - `n5_directo`: la noche 5 en 3D (Kila por las butacas y el Coro en sus puertas).
 - `run_tests.ps1 -Extra '-dfmarcha','{d}\marcha'` apunta cada recorrido de los enemigos, dice si empieza a la vista y saca fotos.
 
-## Vídeos entre noches (30-12, sin instalar)
+## Tercera versión instalada: vídeos entre noches (30-12, 04:12)
+En `Build\Windows`: la segunda más los nueve vídeos entre noches (commit 5ab23b5, compilación entera en `Build\WindowsV3`). 11 de 11 en verde, de una en una (`Pruebas_probador\bateria_v3`): mandos, noches 1 a 5, intro e `interludios` 33/33. Sin jugar a mano y sin oír el sonido. Versión anterior: `Build\WindowsV2`.
+
+**Parones de 0,5 a 0,8 s cada 13,5 s: no son del juego.** El monitor MSI G24C4 E2 se desconecta y se reconecta solo cada 13,5 s, y cada vez Windows congela un instante todos los programas. Pasa también sin el juego abierto. No salían en ninguna prueba de las 02:00; se midió de madrugada, tras más de 3 h sin tocar el PC. Si vuelven a verse en las líneas `[FPS]`, mirar primero los monitores.
+
+## Vídeos entre noches (30-12, en la copia aparte)
 Los nueve, dentro del juego en una copia aparte (`Build\WindowsVideos`: versión instalada, scripts y vídeos nuevos): `interludios` 33/33. Los subtítulos siguen el reloj del vídeo aunque el juego dé un tirón. Sin sonido y sin jugar a mano. Se vieron parones de 0,7 s cada 13,5 s, pero salen igual en la noche 1 de la versión instalada, que no tiene vídeos: los causa otra cosa del PC, sin localizar.
 
 ## Segunda versión instalada (30-12, 02:22)
