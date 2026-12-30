@@ -29,8 +29,8 @@ class MadreMeshy(Madre):
         bpy.ops.object.mode_set(mode='OBJECT'); s.rest = {b.name: b.matrix_local.copy() for b in ad.bones}; s.quat = {}
         m = o.modifiers.new('Esq', 'ARMATURE'); m.object = s.arm; m.use_deform_preserve_volume = True; o.parent = s.r; s.arm.parent = s.r; s.partes = [o]; s.manos = {}; s.largos = []; s.ang = {}
     def puno(s, o, izquierda=False):      # remate de punto que tapa la junta de la muñeca aunque se doble
-        e = ell('m_puno', (.030, .036, .036), (-.006, 0, 0), s.mat_puno, parent=o); return e
-    def cuadro(s, f, t, pos, giro, incl=0, enc=0, cab=(0, 0, 0), hombro={}, manos={}, codo={}):
+        P, A = ejes_mano(o); e = ell('m_puno', (.032, .032, .032), tuple(P - A * LM_ * ESC), s.mat_puno, parent=o); g = e.vertex_groups.new(name='manga'); g.add(range(len(e.data.vertices)), 1, 'REPLACE'); m = e.modifiers.new('Muneca', 'ARMATURE'); m.object = bpy.data.objects[o['bisagra']]; return e
+    def cuadro(s, f, t, pos, giro, incl=0, enc=0, cab=(0, 0, 0), hombro={}, manos={}, codo={}, tope={}):
         p = V(pos[0], pos[1], pos[2] if len(pos) > 2 else 0); a_ = getattr(s, 'ant', None); v = 0 if a_ is None else (p - a_).length * FPS; s.ant = p; s.vel = getattr(s, 'vel', 0) * .75 + .25 * v if a_ is not None else v
         s.fase = getattr(s, 'fase', 0) + v / FPS / .42 * pi; am = min(1, s.vel / .55); ph = s.fase; resp = mt.sin(t * 1.75); J_ = s.J; si, cs = mt.sin(ph), mt.cos(ph)
         M = Matrix.Translation(p) @ Matrix.Rotation(radians(giro), 4, 'Z'); s.r.rotation_mode = 'XYZ'; clave(s.r, 'location', f, p); clave(s.r, 'rotation_euler', f, (0, 0, radians(giro))); s.M = M
@@ -43,11 +43,12 @@ class MadreMeshy(Madre):
             paso = d * cs * am; ade = d * -si * am; mus = D['Hips'] @ _T(s.P[K + 'UpLeg'], _E(-incl * .45 - 17 * paso - 9 * max(0, ade), 0, -5 * cs * am)); rod_ = mus @ _T(s.P[K + 'Leg'], _E(5 * am + 34 * max(0, ade), 0, 0)); D[K + 'UpLeg'] = mus; D[K + 'Leg'] = rod_; D[K + 'Foot'] = D[K + 'ToeBase'] = rod_ @ _T(s.P[K + 'Foot'], _E(12 * paso - 14 * max(0, ade), 0, 0))
             LB_, LA_ = s.L[d]; D[K + 'Shoulder'] = D['ch'] @ _T(s.P[K + 'Shoulder'], _E(0, -d * (hombro.get(k, 0) + .8 * resp), 0)); S = M @ (D[K + 'Shoulder'] @ s.S0[d]); Ry = M.to_3x3(); osc = -d * cs * am
             colg = S + Ry @ V(d * .060, -.040 + .085 * osc, -(LB_ + LA_) * .955 + .012 * abs(osc)); s.colg = (colg, Ry @ base_mano((d * .05, -.12 + .25 * osc, -1), (-d * 1, .25, 0))); W, R = manos[k](s) if k in manos else s.colg
+            PV = R @ ejes_mano(s.manos[k])[0]; W = W + PV; LA_ = LA_ + LM_ * ESC      # el brazo apunta a la muñeca de verdad, no al arranque de la manga
             u = W - S; L_ = u.length; mx = LB_ + LA_ - .003
             if L_ > mx: s.largos.append((f, k, round(L_ - mx, 3))); u = u * (mx / L_); L_ = mx
             u.normalize(); c = max(-1, min(1, (LB_ ** 2 + L_ ** 2 - LA_ ** 2) / (2 * LB_ * L_))); cd_ = codo.get(k, (.45, .75, -.55)); po = Ry @ V(d * cd_[0], cd_[1], cd_[2]); po = (po - u * po.dot(u)).normalized(); El = S + u * (LB_ * c) + po * (LB_ * mt.sqrt(max(0, 1 - c * c))); W = S + u * L_
-            Mi = M.inverted(); S_, E_, W_ = Mi @ S, Mi @ El, Mi @ W; r0 = D[K + 'Shoulder'].to_3x3(); r1 = (r0 @ s.U[d]).rotation_difference(E_ - S_).to_matrix() @ r0; r2 = (r1 @ s.U2[d]).rotation_difference(W_ - E_).to_matrix() @ r1
+            ua = (W - El).normalized(); R = topa(s.manos[k], R, ua, tope.get(k, 55)); PV = R @ ejes_mano(s.manos[k])[0]; Mi = M.inverted(); S_, E_, W_ = Mi @ S, Mi @ El, Mi @ W; r0 = D[K + 'Shoulder'].to_3x3(); r1 = (r0 @ s.U[d]).rotation_difference(E_ - S_).to_matrix() @ r0; r2 = (r1 @ s.U2[d]).rotation_difference(W_ - E_).to_matrix() @ r1
             D[K + 'Arm'] = Matrix.Translation(S_) @ r1.to_4x4() @ Matrix.Translation(-s.S0[d]); D[K + 'ForeArm'] = D[K + 'Hand'] = Matrix.Translation(E_) @ r2.to_4x4() @ Matrix.Translation(-s.E0[d])
-            if k in s.manos: pon_mano(s.manos[k], f, W, R, (0, 0, 0)); s.ang[(f, k)] = round(mt.degrees((W - El).angle(R @ V(1, 0, 0))))
+            if k in s.manos: pon_mano(s.manos[k], f, W - PV, R, (0, 0, 0)); dobla_manga(s.manos[k], f, R, ua); s.ang[(f, k)] = round(mt.degrees(ua.angle(R @ ejes_mano(s.manos[k])[1])))
         for n in s.rest: s._hueso(n, D[n], f)
         return D

@@ -21,9 +21,10 @@ for n in range(fr('A', 0), fr('A', 8) + 1):
     def coge(s):
         p, u = plato_en(s, t); grupo.location = p - PF + PF * 0; box_['p'] = p; g = p + u * ARR + V(0, 0, .0268); s_ = V(0, 0, 1) * .93 + u * .20 - u * .55 * .35; return mun(MD, 'plato', g, RFS(-u * .9 - V(0, 0, .42), s_))
     def aparta(s): g = PF + U_F * (ARR + .05) + V(.02, .0, .12); return mun(MD, 'suelta', g, RFS(-U_F * .6 - V(0, 0, .8), V(-.3, .1, .9)))
+    def recoge(s): return s.M @ V(-.17, -.17, .985), s.M.to_3x3() @ base_mano((.45, -.75, -.30), (.75, .45, -.2))      # la mano vuelve por encima de la mesa, no a través
     def apoya(s): return V(.70, .575, Z + .060), base_mano((-.25, -.95, -.30), (0, .25, -1))
     MA.cuadro(n, t, curva(A_POS, t), curva(A_GIRO, t).x, curva(A_INCL, t).x, curva(A_ENC, t).x, tuple(curva(A_CAB, t)), {'R': 3 * sm((t - 1.6) / 1) * (1 - sm((t - 3.2) / .8))},
-        {'R': lambda s: mezcla([(3.15, coge), (3.6, aparta), (4.7, COLG)], t, s), 'L': lambda s: mezcla([(1.7, COLG), (2.5, apoya), (3.35, apoya), (4.3, COLG)], t, s)})
+        {'R': lambda s: mezcla([(3.15, coge), (3.75, aparta), (4.6, recoge), (5.7, recoge), (6.6, COLG)], t, s), 'L': lambda s: mezcla([(1.7, COLG), (2.5, apoya), (3.35, apoya), (4.3, COLG)], t, s)}, tope={'R': 180 - 130 * sm((t - 3.12) / .45), 'L': 75})
     if t <= 3.15: clave(grupo, 'location', n, box_['p'] - PF)
     x = sm((t - 3.0) / .3); cierra(MD, n, suelta=x, puno=0)
 clave(grupo, 'location', fr('A', 3.2), (0, 0, 0))
@@ -38,12 +39,12 @@ P0 = MD.data.shape_keys.key_blocks
 for n in range(fr('B', 0), fr('B', 11.5) + 1):
     t = (n - fr('B', 0)) / FPS; pg = curva(B_PAG, t); c = curva(B_C, t).x; clave(per, 'location', n, (-.04, pg.x, Z + pg.y)); clave(per, 'rotation_euler', n, (radians(pg.z), 0, 0)); kc.value = c; kc.keyframe_insert('value', frame=n)
     Rp = Matrix.Rotation(radians(pg.z), 3, 'X'); canto = V(-.04, pg.x, Z + pg.y) + Rp @ V(.220, 0, .030 * c)
-    def hoja_(s): return mun(MD, 'plato', canto, RFS(V(-.94, 0, 0) + V(0, 0, -.34), Rp @ V(0, 0, 1)))
+    def hoja_(s): return mun(MD, 'plato', canto + V(.024, 0, .017) * (1 - sm((t - 7.6) / .4)), RFS(V(-.94, 0, 0) + V(0, 0, -.34), Matrix.Rotation(radians(min(pg.z, 125)), 3, 'X') @ V(0, 0, 1)))
     def espera(s): return V(.62, .10, Z + .16), RFS((-.9, 0, -.3), (0, -.2, 1))
     def roza(s): return mun(MD, 'plato', V(.25, .02, Z + .05), RFS((-.9, 0, -.42), (0, -.25, 1)))
     def alisa(s): return mun(MD, 'suelta', V(.24, -.04, Z + .055), RFS((-.9, -.1, -.35), (0, -.95, .3)))
-    MA.cuadro(n, t, (.60, .11, -.35), -88, 24 + 8 * sm((t - 6.4) / 1), 12, (10, 0, 0), {'R': 4}, {'R': lambda s: mezcla([(6.3, espera), (7.1, roza), (7.55, hoja_), (9.4, hoja_), (9.95, alisa), (11.1, espera)], t, s)})
-    cierra(MD, n, suelta=max(1 - sm((t - 7.0) / .5), sm((t - 9.35) / .3)), puno=0)
+    MA.cuadro(n, t, (.60, .11, -.35), -88, 24 + 8 * sm((t - 6.4) / 1), 12, (10, 0, 0), {'R': 4}, {'R': lambda s: mezcla([(6.3, espera), (7.1, roza), (7.55, hoja_), (9.7, hoja_), (10.2, alisa), (11.1, espera)], t, s)}, tope={'R': 90})
+    cierra(MD, n, suelta=max(.4 * (1 - sm((t - 7.2) / .35)), sm((t - 9.65) / .25)), puno=0)
 
 # ---- C · el anuncio y la carta: firma y pone la dirección mientras lo cuenta
 an = hoja('anuncio', .15, .105, imagen('i_an', 'anuncio.png'), 14, 10, .0003); an.location = (-.13, .05, Z + .004); an.rotation_euler = (0, 0, .09)
@@ -63,9 +64,9 @@ C_U = [(4.75, (.076, .372)), (6.15, (.150, .372)), (6.65, (.076, .299)), (9.55, 
 for n in range(fr('C', 0), fr('C', 10.5) + 1):
     t = (n - fr('C', 0)) / FPS; uv = curva(C_U, t) if t > 4.75 else V(.076, .372, 0)
     if t <= 4.75: uv = V(.076, .372, 0)
-    esc = 4.75 <= t <= 6.15 or 6.65 <= t <= 9.55; pt = en_carta(uv.x, uv.y); tr = V(.0009 * mt.sin(t * 34), .0016 * mt.sin(t * 27 + 1) + .0008 * mt.sin(t * 49), 0) if esc else V(0, 0, 0)
-    alto = .010 * (sm((t - 6.15) / .15) * (1 - sm((t - 6.5) / .15))) + .035 * (1 - sm((t - 4.2) / .5)) + .02 * sm((t - 9.6) / .6); lejos = 1 - sm((t - 2.6) / 2.0); pt = pt + tr + V(.17 * lejos + .05 * sm((t - 9.6) / .9), -.09 * lejos - .02 * sm((t - 9.6) / .9), alto)
-    inc = Matrix.Rotation(.05 * mt.sin(t * 13) * (1 if esc else 0), 3, 'Z') @ Matrix.Rotation(-.10 * lejos, 3, 'Z'); e_ = inc @ EJE
+    esc = sm((t - 4.75) / .35) * (1 - sm((t - 5.8) / .35)) + sm((t - 6.65) / .35) * (1 - sm((t - 9.2) / .35)); pt = en_carta(uv.x, uv.y); tr = V(.0009 * mt.sin(t * 34), .0016 * mt.sin(t * 27 + 1) + .0008 * mt.sin(t * 49), 0) * esc      # el temblor de escribir entra y sale poco a poco: de golpe, la manga daba un tirón
+    alto = .009 * mt.sin(pi * min(1, max(0, (t - 6.15) / .5))) ** 2 + .035 * (1 - sm((t - 4.2) / .5)) + .02 * sm((t - 9.6) / .6); lejos = 1 - sm((t - 2.6) / 2.0); pt = pt + tr + V(.17 * lejos + .05 * sm((t - 9.6) / .9), -.09 * lejos - .02 * sm((t - 9.6) / .9), alto)
+    inc = Matrix.Rotation(.05 * mt.sin(t * 13) * esc, 3, 'Z') @ Matrix.Rotation(-.10 * lejos, 3, 'Z'); e_ = inc @ EJE
     boli.rotation_mode = 'QUATERNION'; clave(boli, 'location', n, pt); clave(boli, 'rotation_quaternion', n, e_.to_track_quat('Z', 'Y')); pon_mano(mk, n, pt + e_ * .034, inc @ R_BOLI, mk['centros']['boli'])
     for vl, x in zip(VT, ((0 if t < 4.75 else uv.x if t < 6.2 else 1), (0 if t < 6.65 else uv.x if t < 9.55 else 1))): vl.outputs[0].default_value = x; vl.outputs[0].keyframe_insert('default_value', frame=n)
 camara('C', [(0, (-.11, -.24, 1.12)), (3.8, (-.10, -.20, 1.08)), (6.2, (.02, -.42, 1.10)), (10.5, (.05, -.47, 1.13))], [(0, (-.12, .04, Z)), (3.8, (-.11, .035, Z)), (6, (.04, -.10, Z)), (10.5, (.055, -.11, Z))], 50, f=5)
@@ -88,7 +89,7 @@ MA.corta(); cierra(MD, fr('D', 0), suelta=1, puno=0); MA.ant = None
 for n in range(fr('D', 0), fr('D', 11) + 1):
     t = (n - fr('D', 0)) / FPS; cierra(MI, n, puno=sm((t - 4.25) / .3)); cierra(MD, n, suelta=1, puno=0)
     MA.cuadro(n, t, curva(D_POS, t), curva(D_GIRO, t).x, 4 * sm((t - 3.9) / .5) * (1 - sm((t - 4.8) / .6)), curva(D_ENC, t).x, tuple(curva(D_CAB, t)), {'L': 8 * sm((t - 3.9) / .5) - 3 * sm((t - 5) / .6)},
-        {'L': lambda s: mezcla([(3.45, COLG), (4.2, cerca), (4.5, pared_), (4.68, pared_), (5.6, oreja), (9.1, oreja), (10.35, tiende)], t, s), 'R': lambda s: mezcla([(5.4, COLG), (6.6, regazo), (9.2, regazo), (10.3, COLG)], t, s)}, {'L': tuple(V(.45, .75, -.55).lerp(V(.40, -.05, -.92), sm((t - 3.4) / .7)).lerp(V(.72, -.42, -.55), sm((t - 4.7) / .7)).lerp(V(.45, .2, -.85), sm((t - 9.2) / .9)))})
+        {'L': lambda s: mezcla([(3.45, COLG), (4.2, cerca), (4.5, pared_), (4.68, pared_), (5.6, oreja), (9.1, oreja), (10.35, tiende)], t, s), 'R': lambda s: mezcla([(5.4, COLG), (6.6, regazo), (9.2, regazo), (10.3, COLG)], t, s)}, {'L': tuple(V(.45, .75, -.55).lerp(V(.40, -.05, -.92), sm((t - 3.4) / .7)).lerp(V(.72, -.42, -.55), sm((t - 4.7) / .7)).lerp(V(.45, .2, -.85), sm((t - 9.2) / .9)))}, {'L': 100})
     if t >= T_COGE - .01: H_ = Matrix.Translation(MI.location) @ MI.rotation_quaternion.to_matrix().to_4x4() @ G; clave(aur_m, 'location', n, H_.to_translation()); clave(aur_m, 'rotation_quaternion', n, H_.to_quaternion()); (INFORME.append(('auricular al descolgar', (H_.to_translation() - M_PARED.to_translation()).length)) if t < T_COGE + .05 else None)
 cable2 = muelle('cable_madre', (.90, Y1 - .08, TZ - .11), (1.0, 1.5, 1.42), .34)
 def ata_cable():      # el cable acaba siempre en la punta de abajo del auricular
@@ -110,7 +111,7 @@ for n in range(fr('E', 0), fr('E', 8) + 1):
     t = (n - fr('E', 0)) / FPS; tmb = (1 - sm((t - 4.5) / 2)); M_ = Matrix.Translation(V(.0022 * mt.sin(t * 1.3), .0015 * mt.sin(t * .9), .0028 * mt.sin(t * 1.75)) * tmb) @ M_E; clave(aur, 'location', n, M_.to_translation()); H_ = M_ @ GDI
     if t == 0:      # el cuerpo se coloca para que el antebrazo salga recto de la muñeca y el codo cuelgue
         F_ = (H_.to_3x3() @ V(1, 0, 0)); print('MANO E', H_.to_translation(), F_); El_ = H_.to_translation() - F_ * MA.L[-1][1]; Gz = Matrix.Rotation(radians(8), 3, 'Z'); S_ = El_ + V(.03, .05, .98).normalized() * MA.L[-1][0]; P_E = S_ - Gz @ MA.S0[-1]; po_ = Gz.transposed() @ (El_ - (S_ + H_.to_translation()) / 2); COD_E = (-po_.x, po_.y, po_.z); print('CUERPO E', P_E)
-    MA.cuadro(n, t, tuple(P_E), 8, 0, 0, (6, 0, 0), {}, {'R': lambda s: (H_.to_translation(), H_.to_3x3())}, {'R': COD_E}); cierra(MD, n, suelta=0, puno=1)
+    MA.cuadro(n, t, tuple(P_E), 8, 0, 0, (6, 0, 0), {}, {'R': lambda s: (H_.to_translation(), H_.to_3x3())}, {'R': COD_E}, {'R': 180}); cierra(MD, n, suelta=0, puno=1)
 cable3 = muelle('cable_mikel', tuple(M_E @ V(0, -.01, -.1)), (.93, 1.9, 1.3), .5, .009, 70)
 
 # ---- F · el buzón (decorado aparte, en x = 20)
@@ -144,7 +145,7 @@ G_PUERTA = lambda t: 100 * (1 - min(1, max(0, (t - 6.05) / 1.80)) ** 1.7)
 G_POS = [(0, (PX - .02, Y1 - .16)), (4.75, (PX - .02, Y1 - .16)), (6.05, (PX + .21, Y1 - 1.07)), (9, (PX + .19, Y1 - 1.09))]; G_CAB = [(0, (4, 0, 0)), (.7, (9, 6, 2)), (1.5, (2, 0, 0)), (3.0, (1, 2, 4)), (3.6, (3, 0, 3)), (4.5, (13, -4, 2)), (5.4, (8, -12, 0)), (6.2, (4, -10, 0)), (8, (4, 0, 0))]
 def junta(d): return lambda s: (s.M @ V(d * .055, -.175 - .012 * (d > 0), .985 + .012 * d), s.M.to_3x3() @ base_mano((-d * .80, -.30, -.42), (0, 1, .15)))
 def pomo(s):
-    R_ = Matrix.Rotation(radians(G_PUERTA(t)), 3, 'Z'); g = HJ + R_ @ V(-.875, .0, 1.03); F_ = g - s.M @ V(-.17, .03, 1.25); return mun(MD, 'suelta', g, RFS(F_, V(0, 0, 1)))
+    R_ = Matrix.Rotation(radians(G_PUERTA(t)), 3, 'Z'); g = HJ + R_ @ V(-.875, .0, 1.03); F_ = g - s.M @ V(-.17, .03, 1.25); return mun(MD, 'suelta', g, topa(MD, RFS(F_, V(0, 0, 1)), F_.normalized(), 25))
 MA.corta()
 for n in range(fr('G', 0), fr('G', 9) + 1):
     t = (n - fr('G', 0)) / FPS; clave(hojap, 'rotation_euler', n, (0, 0, radians(G_PUERTA(t)))); cierra(MD, n, suelta=1, puno=0); cierra(MI, n, puno=0)
@@ -162,6 +163,7 @@ for fc in _curvas(cen[0].data): [setattr(q, 'interpolation', 'CONSTANT') for q i
 # ---- qué se ve en cada plano (también las luces: las que no tocan llenaban la memoria de sombras)
 visible(de('f_luz', 'f_fria'), 'F'); visible([contra, cara], 'G'); visible([lz, lz2, lv] + de('l_techo'), 'ABCDEG'); visible([cen[0]], 'E'); bpy.data.objects['l_techo'].data.use_shadow = False
 visible(MA.partes + [MD, MI] + PUNOS, 'ABDEG'); visible([mk], 'C'); visible([mf], 'F'); visible(hijos(boli) + [an, ca, so], 'C'); visible([per], 'B')
+mf.hide_render = True; mf.keyframe_insert('hide_render', frame=fr('F', 0)); mf.hide_render = False; mf.keyframe_insert('hide_render', frame=fr('F', 3))      # quieta fuera de cuadro asomaba la manga
 visible(de('p_mikel', 'p_mikel_f', 'p_mikel_s', 'p_madre', 'p_madre_f', 'p_madre_s') + hijos(grupo) + de('cuchara_m', 'cuchara', 'vaso', 'servilleta'), 'ABDEG'); visible(VAHO, 'AB'); visible(de('pan', 'tabla'), 'ADEG')
 visible(hijos(aur) + [cable3], 'E')
 for o in hijos(aur_m) + [cable2]:

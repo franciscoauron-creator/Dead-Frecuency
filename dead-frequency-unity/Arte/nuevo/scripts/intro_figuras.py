@@ -53,8 +53,35 @@ def hacer_mano(nombre, posturas, izquierda=False, corte=None, mat=None, escala=1
     me.shade_smooth(); o.shape_key_add(name='base')
     for k in ks[1:]: sk = o.shape_key_add(name=k); sk.data.foreach_set('co', (posturas[k][0] * S).astype('f').ravel()); sk.value = 0
     if corte is not None:
-        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.x < corte * escala], context='VERTS'); bm.to_mesh(me); bm.free()
+        bm = bmesh.new(); bm.from_mesh(me); PA = V(PM.x, PM.y, PM.z * S[2] / escala) * escala; AA = V(AM.x, AM.y, AM.z * S[2] / escala); bmesh.ops.delete(bm, geom=[v for v in bm.verts if (v.co - PA).dot(AA) < -LM_ * escala], context='VERTS'); bm.to_mesh(me); bm.free()
+    if corte is not None: bisagra(o, escala, izquierda)
     o.rotation_mode = 'QUATERNION'; o['centros'] = {k: [float(x) for x in posturas[k][1] * S] for k in ks}; return o
+PM, AM = V(.0248, -.0168, -.0420), V(.715, -.210, .666).normalized()      # la manga de esa mano no sale recta: por dónde pasa la muñeca y hacia dónde va el brazo (medido en la malla)
+def ejes_mano(o): z = -1 if o['izq'] else 1; return V(PM.x, PM.y, PM.z * z) * o['esc'], V(AM.x, AM.y, AM.z * z)
+LM_ = .036       # manga que se queda la mano
+def bisagra(o, escala, izquierda):      # la manga gira con el antebrazo (hueso «manga») y la piel con la mano; se corta a escuadra y se ciñe
+    o['izq'], o['esc'] = int(izquierda), escala; P, A = ejes_mano(o); me = o.data; b = _mano_base(); n = len(me.vertices)
+    q = np.empty(n * 3, 'f'); me.shape_keys.key_blocks[0].data.foreach_get('co', q); q = q.reshape(-1, 3); s = (q - np.array(P)) @ np.array(A); r = q - np.array(P) - np.outer(s, A); d = np.linalg.norm(r, axis=1)
+    tela = np.ones(n, bool); im = next(x.image for x in b['lana'].node_tree.nodes if x.type == 'TEX_IMAGE' and 'base_color' in x.image.name); I = np.array(im.pixels[:], 'f').reshape(im.size[1], im.size[0], -1); uv = me.uv_layers.active.data
+    for l in me.loops:
+        u = uv[l.index].uv; c = I[min(im.size[1] - 1, int(u[1] % 1 * im.size[1])), min(im.size[0] - 1, int(u[0] % 1 * im.size[0]))]
+        if c[0] - c[2] > .035 and c[0] > .25: tela[l.vertex_index] = False
+    k = np.where(tela & (s < .03), np.minimum(1, (.031 + np.maximum(0, d - .029) * .3) / np.maximum(d, 1e-6)), 1)[:, None]; dif = r * (k - 1)
+    for kb in me.shape_keys.key_blocks:
+        c = np.empty(n * 3, 'f'); kb.data.foreach_get('co', c); kb.data.foreach_set('co', (c.reshape(-1, 3) + dif).astype('f').ravel())
+    ad = bpy.data.armatures.new(o.name + '_b'); a_ = link(bpy.data.objects.new(o.name + '_b', ad)); bpy.context.view_layer.objects.active = a_; bpy.ops.object.mode_set(mode='EDIT')
+    for h in ('manga', 'mano'): e = ad.edit_bones.new(h); e.head = P; e.tail = P + V(0, 0, .05)
+    bpy.ops.object.mode_set(mode='OBJECT'); a_.parent = o; a_.pose.bones['manga'].rotation_mode = 'QUATERNION'; g1, g2 = o.vertex_groups.new(name='manga'), o.vertex_groups.new(name='mano')
+    for i in range(n):
+        x = 0 if tela[i] and s[i] < .03 else min(1, max(0, (s[i] + .012) / .034)); x = x * x * (3 - 2 * x)
+        if x < 1: g1.add([i], 1 - x, 'REPLACE')
+        if x > 0: g2.add([i], x, 'REPLACE')
+    m = o.modifiers.new('Muneca', 'ARMATURE'); m.object = a_; m.use_deform_preserve_volume = True; o['bisagra'] = a_.name
+def topa(o, R, ua, g):      # la mano no se aparta del antebrazo más de g grados
+    v = R @ ejes_mano(o)[1]; a_ = v.angle(ua) - radians(g); return R if a_ <= 0 else Matrix.Rotation(a_, 3, v.cross(ua).normalized()) @ R
+def dobla_manga(o, f, R, u):  # u: hacia dónde va el antebrazo
+    a_ = bpy.data.objects[o['bisagra']]; b = a_.pose.bones['manga']; r = b.bone.matrix_local.to_3x3(); G = ejes_mano(o)[1].rotation_difference(R.transposed() @ u).to_matrix()
+    b.rotation_quaternion = (r.transposed() @ G @ r).to_quaternion(); b.keyframe_insert('rotation_quaternion', frame=f)
 def base_mano(f, n): return base(V(*f), V(*n))
 def cierra(o, frame, **v):                 # valores de las posturas en ese fotograma
     for k, x in v.items(): kb = o.data.shape_keys.key_blocks[k]; kb.value = x; kb.keyframe_insert('value', frame=frame)
