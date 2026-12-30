@@ -9,6 +9,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Material_0
     second: {fileID: 2100000, guid: 88a4ca82a8839f54f89c12cd6989a72f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: coro_espalda
+    second: {fileID: 2100000, guid: 0cb53dea32624911957768f1f91c98b3, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
