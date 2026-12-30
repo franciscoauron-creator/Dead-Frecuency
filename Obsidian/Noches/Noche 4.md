@@ -24,7 +24,7 @@ tags: [noche]
 - Para que no se junte todo, los fusibles se gastan menos: ×0,75 en las noches 4 y 5, ×0,7 en la 10. El Coro tarda 40 s en causar el apagón general.
 - Pruebas: `panel`, `coro_salas` y `n4_noche`.
 
-## El Operador (29-12-2026, todavía no está en `Build\Windows`)
+## El Operador (29-12-2026, instalado en `Build\Windows` el 30-12, 02:22)
 - El cámara que vino a filmar la gala de 1983 y sigue grabando. Modelo de fran, hecho con Meshy. Sale en todas las noches de oficina desde la 4: la 4, la [[Noche 5]] y la [[Noche 10]].
 - **Ahora las cámaras las tira él**, no se caen solas. Llega, filma unos segundos, se vuelve hacia la cámara, le parpadea el piloto rojo y la cámara se cae. No mata y no se le puede echar.
 - Si se reinicia la cámara con él todavía en la sala, se cae otra vez: hay que esperar a que se vaya.

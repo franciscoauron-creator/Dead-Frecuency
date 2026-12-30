@@ -77,8 +77,11 @@ Juega solo, con un ratón virtual, y anota lo que encuentra. No toca la partida 
 - `n5_directo`: la noche 5 en 3D (Kila por las butacas y el Coro en sus puertas).
 - `run_tests.ps1 -Extra '-dfmarcha','{d}\marcha'` apunta cada recorrido de los enemigos, dice si empieza a la vista y saca fotos.
 
+## Segunda versión instalada (30-12, 02:22)
+En `Build\Windows`: todo lo de la primera más cuadro de cámaras, Coro suelto, apagón y el Operador. Compilación entera de Unity del commit 1930c4f (`Build\WindowsV2`). Batería de una en una, sin sonido: 26 de 26 en verde (`Pruebas_probador\bateria_v2`), más los planes `intro`, `monitor` y `llegada`. Los nueve vídeos entre noches aún no existen: salen como PENDIENTE en `interludios` y la escena pasa de largo. La primera carga tras instalar tarda unos 9 s más. Sin jugar a mano. Primera versión guardada en `Build\WindowsTelon`; la de antes, en `Build\WindowsAnterior`.
+
 ## Primera versión nueva instalada (30-12, 01:33)
-En `Build\Windows`: parpadeo del Archivo corregido, película nueva de la intro y escenas entre noches sin viñetas (escenas de 909f682, scripts de a980eff, película de c178c80). Batería de una en una, sin sonido: 17 de 17 en verde (intro, mandos, noches 1 a 10 e interludios) en `Pruebas_probador\bateria_v1`, y planes `intro` 6/6, `monitor` 2/2 y `llegada` 4/4. Sin jugar a mano. La versión anterior está en `Build\WindowsAnterior`. Falta la segunda versión: reinicio de cámaras, Coro nuevo y Operador.
+En `Build\Windows`: parpadeo del Archivo corregido, película nueva de la intro y escenas entre noches sin viñetas (escenas de 909f682, scripts de a980eff, película de c178c80). Batería de una en una, sin sonido: 17 de 17 en verde (intro, mandos, noches 1 a 10 e interludios) en `Pruebas_probador\bateria_v1`, y planes `intro` 6/6, `monitor` 2/2 y `llegada` 4/4. Sin jugar a mano. La versión anterior está en `Build\WindowsAnterior`.
 
 ## Parpadeo de texturas (29-12, 21:00)
 En el Archivo (cámara 2), el canto del tabique junto al telón parpadeaba: pared y zócalo verde en el mismo plano. El zócalo se adelanta 4 mm (`DFSalas.TabiqueTelon`). Dos métodos de editor: `DFParpadeo.Archivo` lista las caras que se pisan en la sala (`Capturas\parpadeo_*.txt`) y `DFParpadeo.Vista` fotografía la sala con micromovimientos y marca lo que cambia (`Pruebas_probador\parpadeo`). No queda otra pareja visible en esa sala. Medido en el editor; sin jugar a mano. Instalado el 30-12 a la 01:33 (abajo).
