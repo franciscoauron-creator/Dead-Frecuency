@@ -186,6 +186,7 @@ namespace DeadFrequency
                 case "coro": yield return CoroPosesTest(); break;
                 case "panel": yield return PanelTest(); break;
                 case "corosalas": yield return CoroRoomsTest(); break;
+                case "oscuras": yield return DarkTest(); break;
                 case "menubg": yield return MenuBackground(); break;
                 case "coroscare_abierta": yield return CoroScareRecord(false); break;
                 case "coroscare_cerrada": yield return CoroScareRecord(true); break;
@@ -1265,6 +1266,33 @@ namespace DeadFrequency
                 yield return WaitGame(0.2f);
             }
             AISystem.DebugHide = null;
+        }
+
+        /// <summary>-dfmode oscuras: con todo el edificio a oscuras, el Locutor y Kila por las cámaras por las que pasan y el susto de
+        /// muerte. Las capturas se miran a ojo: que se intuya quién es.</summary>
+        IEnumerator DarkTest()
+        {
+            yield return WaitStarted();
+            Time.timeScale = 1f;
+            foreach (CharId c in new[] { CharId.Locutor, CharId.Mascota, CharId.Coro }) ai.SetSuspended(c, true);
+            power.Trip(Fuse.LightsCams);
+            yield return WaitGame(0.6f);
+            Check("todo a oscuras", OfficeDark.Dark > 0.99f);
+            yield return Press(KeyCode.Space);
+            foreach (var c in CctvMap.Cameras)
+                foreach (CharId who in new[] { CharId.Locutor, CharId.Mascota })
+                {
+                    if (GameObject.Find("Anchor_" + c.room + "_" + (who == CharId.Locutor ? "locutor" : "mascota")) == null) continue;
+                    AnimatronicPresenter.PhantomChar = who; AnimatronicPresenter.PhantomRoom = c.room;
+                    cctv.Select(c.id);
+                    yield return WaitGame(1.6f);
+                    yield return Shot("o_" + c.id + "_" + who);
+                }
+            AnimatronicPresenter.PhantomRoom = null;
+            yield return Press(KeyCode.Space);
+            ai.SetSuspended(CharId.Locutor, false);
+            yield return AttackTest();
+            Check("el susto ha sido a oscuras", power.IsFuseBlown(Fuse.LightsCams));
         }
 
         // ------------------------------------------------------------------ Modo noche (bot completo, cualquier noche)

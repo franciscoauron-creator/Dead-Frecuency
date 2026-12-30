@@ -245,6 +245,7 @@ namespace DeadFrequency
                     p.anchorName = null;
                 }
                 if (p.id == CharId.Coro) GlowCoro(p, visible && !atDoor && ai is AISystem s1 && s1.IsWandering(CharId.Coro));
+                else GlowDark(p, visible && !atDoor && OfficeDark.Dark > 0.5f);
                 if (visible && p.poser != null) PoseCoro(p.poser, atDoor, room, coroStage);
                 if (p.holder.gameObject.activeSelf != visible) p.holder.gameObject.SetActive(visible);
                 // La primera vez que la luz le pilla en la puerta está llegando: da los últimos pasos hasta el marco.
@@ -328,6 +329,23 @@ namespace DeadFrequency
 
         /// <summary>Suelto por la emisora hay que poder encontrarlo por las cámaras, y varias salas están a oscuras: lleva delante una
         /// luz pequeña que tiembla, como un fluorescente a medio encender.</summary>
+        // (GlowDark) El Locutor y Kila, solo durante el apagón: un resto de luz para que se les intuya por las cámaras.
+        readonly Dictionary<CharId, Light> darkGlow = new Dictionary<CharId, Light>();
+        void GlowDark(Puppet p, bool on)
+        {
+            if (!darkGlow.TryGetValue(p.id, out Light l))
+            {
+                if (!on) return;
+                var g = new GameObject("apagon_luz_" + p.key);
+                g.transform.SetParent(transform, false);
+                l = DFLight.Add(g, LightType.Point, 1.3f);
+                l.range = 3f; l.color = new Color(0.8f, 0.9f, 1f); l.shadows = LightShadows.None;
+                darkGlow[p.id] = l;
+            }
+            if (l.enabled != on) l.enabled = on;
+            if (on) l.transform.position = p.holder.position + p.holder.rotation * Quaternion.Inverse(Quaternion.Euler(0f, YawOffset(p.id), 0f)) * new Vector3(0.3f, 1.8f, 0.9f);
+        }
+
         Light coroGlow; float coroGlowK;
         void GlowCoro(Puppet p, bool on)
         {

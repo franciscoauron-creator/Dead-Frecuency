@@ -18,6 +18,7 @@ $runs = @(
   @{n='puertas'; a=@('-dfnight','4','-dfmode','puertas')},   # llegada y salida andando, hueco negro sin luz, notas del corcho (29-12-2026)
   @{n='panel'; a=@('-dfnight','4','-dfmode','panel')},   # cuadro de detrás: darse la vuelta con el ratón, reiniciar cámaras y sobretensión (29-12-2026)
   @{n='coro_salas'; a=@('-dfnight','4','-dfmode','corosalas')},   # el Coro se ve en las diez salas (29-12-2026)
+  @{n='oscuras'; a=@('-dfnight','4','-dfmode','oscuras')},   # a oscuras: el Locutor y Kila por las cámaras, y el susto de muerte (30-12-2026)
   @{n='operador_mapa'; a=@('-dfnight','4','-dfmitad','4','-dfoperador','{d}')},   # por dónde puede andar: sitios, caminos y plano; vale con -Extra -batchmode,-nographics (sin tarjeta gráfica)
   @{n='operador_n5'; a=@('-dfnight','5','-dfmitad','3','-dfoperador','{d}')},   # suelto en la noche 5: pasa por el Estudio A sin tirar la CAM 1A
   @{n='operador_huesos'; a=@('-dfnight','4','-dfmitad','5','-dfoperador','{d}')},   # graba su animación para verla en Blender (herramientas\operador_anim.py)

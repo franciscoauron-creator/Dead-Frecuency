@@ -29,7 +29,8 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | n3_archivo | `-dfarchivo` | las 4 vistas del archivo, los mandos de ratón y la sintonía del Locutor (margen ±35 kHz, señal y pitido; 08-12) |
 | n4_noche | `-dfnight 4 -dfmode noche` | la noche 4 con el bot |
 | panel | `-dfnight 4 -dfmode panel` | cuadro de detrás con clics de ratón: darse la vuelta, los diez pulsadores y la palanca, reinicio, acierto y fallo de la sobretensión, apagón y vuelta de la luz al reiniciar el fusible (29-12) |
-| coro_salas | `-dfnight 4 -dfmode corosalas` | el Coro se ve por la cámara en las diez salas, una captura de cada una (29-12) |
+| coro_salas | `-dfnight 4 -dfmode corosalas` | el Coro se ve por la cámara en las diez salas, con luz y a oscuras, una captura de cada una (29-12) |
+| oscuras | `-dfnight 4 -dfmode oscuras` | con el edificio a oscuras, capturas del Locutor y Kila por las cámaras y del susto de muerte; se miran a ojo (30-12) |
 | operador_mapa | `-dfnight 4 -dfmitad 4 -dfoperador <carpeta>` | el Operador tiene sitio en sus siete salas y se llega andando de cualquiera a cualquiera |
 | operador_1, operador_2 | `-dfmitad 1` y `2` | por la cámara de cada sala: se le ve, gira la cabeza, parpadea el piloto y cae la cámara. Reiniciarla con él dentro no sirve; cuando se ha ido, sí |
 | operador_suelto, operador_n5 | `-dfmitad 3`, noches 10 y 5 | una noche entera por su cuenta: desde la 1 AM está en alguna cámara (3 s seguidos fuera de la vista como mucho), solo aparece una vez y donde no se le ve, nunca sale en la 3B, la 4B ni la 6, no patina, no tira la 1A en la noche 5 y no mata |
@@ -93,7 +94,7 @@ Partidas enteras del bot, **de una en una** (con dos juegos a la vez pierde casi
 | 10, valores actuales | gana 5 de 6 | 1 a 5 |
 | 9 (probador, con la linterna) | gana 2 de 2 al primer intento | no sale el Operador |
 
-La 10 de antes del cuadro se ganaba 3 de 12. Noches 6, 7 y 8 con la linterna: ganadas por el probador, con 6,5 s o más de margen con el Coro. `panel` 47, `coro_salas` 21 y `n9_antena` 20, sin fallos. Nada jugado a mano.
+La 10 de antes del cuadro, medida a solas, se ganaba 3 de 6 (con un bot algo peor), así que ahora puede ser más fácil que antes. El bot sabe en qué sala está el Coro al pasar por su cámara: estas cifras no dicen si a una persona le cuesta encontrarlo a oscuras. Noches 6, 7 y 8 con la linterna: ganadas por el probador, con 6,5 s o más de margen con el Coro. `panel` 47, `coro_salas` 21 y `n9_antena` 20, sin fallos. Nada jugado a mano.
 
 ## Llegada andando y BAJAR MONITOR (29-12, noche)
 Dos planes nuevos del probador: `monitor` (abre y cierra las cámaras con clics de verdad; antes del arreglo, 0 de 6, y ahora 6 de 6) y `llegada` (del vestíbulo a la oficina andando; 4 de 4). La prueba `mandos` no veía el fallo del botón porque llamaba a su función sin pasar por el clic. Batería completa en `Build\WindowsRapido`: todo en verde menos `intro`, porque esa compilación no lleva la película. Sin jugar a mano. El plan `intro` juega la partida nueva entera (película con sus clics, vestíbulo, oficina y noche 1): 6 de 6, también con la pantalla de carga de verdad (`-dfconcarga`). Instalado en `Build\Windows` el 29-12 por la noche (solo la DLL).
