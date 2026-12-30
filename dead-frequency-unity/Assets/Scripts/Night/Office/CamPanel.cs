@@ -307,6 +307,8 @@ namespace DeadFrequency
         }
         public string DebugPick(Vector3 screen) { var u = Pick(screen); return u == null ? null : u == lever ? "palanca" : u.id; }
         public bool DebugBuilt => built;
+        /// <summary>Solo pruebas: altura a la que acaba el tubo de abajo (el suelo es 0).</summary>
+        public float DebugTubeEnd { get; private set; } = 9f;
         /// <summary>Solo pruebas: lo más que se aparta un pulsador de su casilla (m). Si el modelo entra girado o a otra escala, se dispara.</summary>
         public float DebugOffset()
         {
@@ -396,10 +398,13 @@ namespace DeadFrequency
             // Los tubos miden 1 m: se estiran hasta el techo y hasta el suelo (hacia abajo se mide más afuera: el friso sobresale).
             foreach (string t in new[] { "tubo_arriba", "tubo_abajo" })
             {
-                Piece(t, out Transform tube); Vector3 dir = t == "tubo_arriba" ? Vector3.up : Vector3.down; float len = 5f;
-                foreach (var h in Physics.RaycastAll(tube.position + n * (dir.y < 0f ? 0.1f : 0.03f), dir, 5f, ~0, QueryTriggerInteraction.Ignore))
+                var pipe = Piece(t, out Transform tube); if (pipe == null) continue;
+                Vector3 from = tube.position + root.right * root.InverseTransformPoint(pipe.bounds.center).x;   // el pivote está en el centro del cuadro; el tubo, a un lado (debajo del centro hay un radiador)
+                Vector3 dir = t == "tubo_arriba" ? Vector3.up : Vector3.down; float len = 5f;
+                foreach (var h in Physics.RaycastAll(from + n * (dir.y < 0f ? 0.1f : 0.03f), dir, 5f, ~0, QueryTriggerInteraction.Ignore))
                     if (h.distance < len && !(h.collider is CharacterController)) len = h.distance;
                 tube.localScale = new Vector3(1f, len < 5f ? len + 0.02f : 1f, 1f);
+                if (dir.y < 0f) DebugTubeEnd = tube.position.y - tube.localScale.y;
             }
 
             var lg = new GameObject("cuadro_luz");
