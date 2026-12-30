@@ -90,7 +90,7 @@ Prueba nueva `peliculas` (`-dfconcarga -dfpelis`; con `-dfsolopaseo`, solo el pa
 - **Falta:** las dos voces nuevas no estaban en la copia de pruebas (necesitan compilar con Unity), así que allí la prueba apunta 3 errores «Falta la voz». Con la versión compilada tienen que salir 0.
 
 ## Luz de la entrada a la estación (30-12, 12:35, instalado a las 15:18)
-Película y paseo con la misma luz, comparados con capturas del último fotograma y del primer segundo andando. `peliculas` (solo el paseo) 6 de 6 en la compilación rápida, que aún lleva las luces viejas del mapa: falta verlo con las nuevas en la versión final. Nadie lo ha jugado a mano.
+Película y paseo con la misma luz, comparados con capturas del último fotograma y del primer segundo andando. `peliculas` (solo el paseo) 6 de 6 en la compilación rápida, que aún lleva las luces viejas del mapa: con las nuevas, en la cuarta versión, 9 de 9. Nadie lo ha jugado a mano.
 
 ## Tercera versión instalada: vídeos entre noches (30-12, 04:12)
 En `Build\Windows`: la segunda más los nueve vídeos entre noches (commit 5ab23b5, compilación entera en `Build\WindowsV3`). 11 de 11 en verde, de una en una (`Pruebas_probador\bateria_v3`): mandos, noches 1 a 5, intro e `interludios` 33/33. Sin jugar a mano y sin oír el sonido. Versión anterior: `Build\WindowsV2`.
@@ -118,6 +118,7 @@ Partidas enteras del bot, **de una en una** (con dos juegos a la vez pierde casi
 | 5 | gana 6 de 6 | 0 a 9 |
 | 10, primeros valores | gana 0 de 4 (fusible de las puertas fundido antes de cada muerte) | 2 a 6 |
 | 10, valores actuales | gana 5 de 6 | 1 a 5 |
+| 10, 30-12 por la tarde | gana 3 de 4 en la cuarta versión; en la quinta, 5 de 8 (2 de 4 y 3 de 4), más una perdida suelta | sin contar |
 | 9 (probador, con la linterna) | gana 2 de 2 al primer intento | no sale el Operador |
 
 La 10 de antes del cuadro, medida a solas, se ganaba 3 de 6 (con un bot algo peor), así que ahora puede ser más fácil que antes. El bot sabe en qué sala está el Coro al pasar por su cámara: estas cifras no dicen si a una persona le cuesta encontrarlo a oscuras. Noches 6, 7 y 8 con la linterna: ganadas por el probador, con 6,5 s o más de margen con el Coro. `panel` 47, `coro_salas` 21 y `n9_antena` 20, sin fallos. Nada jugado a mano.
