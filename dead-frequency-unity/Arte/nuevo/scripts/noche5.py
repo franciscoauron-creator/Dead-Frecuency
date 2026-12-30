@@ -27,7 +27,10 @@ for x, y in ((.03, .11), (.115, .115)):
 for i, (x, y, z, c, t) in enumerate(((.045, .00, .006, (.45, .06, .04), 'TOMATE'), (.130, .015, .006, (.55, .38, .08), 'MAÍZ'), (.045, .00, .092, (.10, .25, .12), 'JUDÍAS'), (.130, .015, .092, (.45, .06, .04), 'TOMATE'))):
     cyl('lata', .036, .083, (x, y, z + .0415), acero, seg=44, bevel=.002); cyl('l_e', .0364, .066, (x, y, z + .0415), material('n_l%d' % i, c, .5, grime=.12, ao=False), seg=44); torus('l_a', .033, .0014, (x, y, z + .083), acero, seg=44); torus('l_a', .026, .0007, (x, y, z + .0832), acero, seg=44); text('l_t', t, (x, y - .0368, z + .036), .013, material('n_bl', (.8, .76, .66), .6, grime=0, ao=False), extrude=.0002)
 ZM = .152
-for i in range(4): e = empty('pila', (-.150 + i * .023, -.045, ZM + .018), (0, 0, .12)); cyl('p_n', .0095, .034, (0, .008, 0), oscuro, rot=(radians(90), 0, 0), seg=24, parent=e); cyl('p_c', .0095, .015, (0, -.0165, 0), laton, rot=(radians(90), 0, 0), seg=24, parent=e); cyl('p_p', .003, .003, (0, -.0255, 0), acero, rot=(radians(90), 0, 0), seg=16, parent=e)
+azul_ = material('n_pila', (.05, .16, .42), .35, grime=.05, ao=False, coat=.4); crema_ = material('n_pila2', (.80, .74, .56), .4, grime=.05, ao=False)
+for i in range(4):      # pilas del 14: funda azul con una banda clara, culote y borne de acero
+    e = empty('pila', (-.150 + i * .023, -.045, ZM + .017), (0, 0, .12))
+    for y0, y1, r, m in ((-.0245, .018, .0075, azul_), (-.004, .004, .0077, crema_), (.018, .0225, .0072, acero), (-.0262, -.0245, .0072, acero), (.0225, .0255, .003, acero)): cyl('p_n', r, y1 - y0, (0, (y0 + y1) / 2, 0), m, rot=(radians(90), 0, 0), seg=28, parent=e)
 box('p_caja', (.105, .072, .008), (-.116, -.045, ZM + .004), material('n_blis', (.62, .54, .36), .7, grime=.2, ao=False), rot=(0, 0, .12), bevel=.002)
 camara('B', [(0, (-.05, -.56, .82)), (3.4, (.0, -.38, .74)), (7, (-.05, -.30, .64))], [(0, (0, .0, .14)), (3.4, (.02, .03, .12)), (7, (-.05, -.0, .13))], 38, [(0, (0, 0, .2)), (3.4, (.06, .0, .16)), (7, (-.10, -.04, .17))], f=4)
 linterna('li', 'B', (-.08, -.46, 1.05), [(0, (.45, .4, .1)), (1.0, (.03, .02, .15)), (2.6, (.08, .06, .15)), (4.0, (.0, .0, .12)), (5.2, (-.10, -.03, .15)), (7, (-.09, -.03, .15))], 42, 32)

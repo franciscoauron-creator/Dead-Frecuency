@@ -78,7 +78,7 @@ Juega solo, con un ratón virtual, y anota lo que encuentra. No toca la partida 
 - `run_tests.ps1 -Extra '-dfmarcha','{d}\marcha'` apunta cada recorrido de los enemigos, dice si empieza a la vista y saca fotos.
 
 ## Vídeos entre noches (30-12, sin instalar)
-Los nueve, dentro del juego en una copia aparte (`Build\WindowsVideos`: versión instalada, scripts y vídeos nuevos): `interludios` 33/33, tres veces. Sin sonido y sin jugar a mano. Se vieron parones de 0,7 s cada 13,5 s, pero salen igual en la noche 1 de la versión instalada, que no tiene vídeos: los causa otra cosa del PC, sin localizar.
+Los nueve, dentro del juego en una copia aparte (`Build\WindowsVideos`: versión instalada, scripts y vídeos nuevos): `interludios` 33/33. Los subtítulos siguen el reloj del vídeo aunque el juego dé un tirón. Sin sonido y sin jugar a mano. Se vieron parones de 0,7 s cada 13,5 s, pero salen igual en la noche 1 de la versión instalada, que no tiene vídeos: los causa otra cosa del PC, sin localizar.
 
 ## Segunda versión instalada (30-12, 02:22)
 En `Build\Windows`: todo lo de la primera más cuadro de cámaras, Coro suelto, apagón y el Operador. Compilación entera de Unity del commit 1930c4f (`Build\WindowsV2`). Batería de una en una, sin sonido: 26 de 26 en verde (`Pruebas_probador\bateria_v2`), más los planes `intro`, `monitor` y `llegada`. Los nueve vídeos entre noches aún no existen: salen como PENDIENTE en `interludios` y la escena pasa de largo. La primera carga tras instalar tarda unos 9 s más. Sin jugar a mano. Primera versión guardada en `Build\WindowsTelon`; la de antes, en `Build\WindowsAnterior`.

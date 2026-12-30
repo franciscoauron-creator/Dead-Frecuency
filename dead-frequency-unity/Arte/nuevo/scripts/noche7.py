@@ -6,8 +6,9 @@ box('tapas', (LW + .006, LH + .006, .002), (0, 0, .001), oscuro, bevel=.0008); b
 h = hoja('pagina', LW, LH, imagen('n_lib', 'libreta_b.png', (.80, .77, .68)), 30, 20, .0002); h.location = (0, 0, Zp)
 for i in range(19): torus('esp', .0052, .0007, (-LW / 2 + .004, -LH / 2 + .009 + i * .0068, .007), acero, rot=(radians(90), 0, 0), seg=20)
 P_ = lambda x, y: V((x / 600 - .5) * LW, (.5 - y / 420) * LH, Zp + .001)
-MK = mat_mikel(); mk = hacer_mano('mano_mikel', {'toca': yema(postura((16, 24, 16), pulgar=False, giro_pulgar=((0, 1, 0), 14)))}, mat=MK); C_ = mk['centros']['toca']; R_T = base_mano((-.30, .88, -.22), (-.05, -.20, -.97))
-A_M = [(0, tuple(P_(62, 318) + V(0, 0, .002))), (3.0, tuple(P_(66, 320) + V(0, 0, .002))), (4.6, tuple(P_(330, 350) + V(0, 0, .006))), (6.4, tuple(P_(560, 480) + V(.05, -.10, .03))), (8, tuple(P_(560, 480) + V(.10, -.20, .03)))]
+P_IDX, P_PUL = (4, 0, 0), 0
+MK = mat_mikel(); mk = hacer_mano('mano_mikel', {'toca': yema(postura(P_IDX, pulgar=False, giro_pulgar=((0, 1, 0), P_PUL)))}, mat=MK); limpia_yema(mk); C_ = mk['centros']['toca']; R_T = base_mano((-.30, .88, -.22), (-.05, -.20, -.97))
+A_M = [(0, tuple(P_(78, 236) + V(0, 0, .002))), (3.0, tuple(P_(82, 238) + V(0, 0, .002))), (4.6, tuple(P_(340, 290) + V(0, 0, .006))), (6.4, tuple(P_(560, 480) + V(.05, -.10, .03))), (8, tuple(P_(560, 480) + V(.10, -.20, .03)))]
 for n in range(fr('A', 0), fr('A', 8)):
     t = (n - 1) / FPS; pon_mano(mk, n, curva(A_M, t) + V(.0004 * mt.sin(t * 5), .0004 * mt.sin(t * 4.1), 0), Matrix.Rotation(.02 * mt.sin(t * 1.4), 3, 'Z') @ R_T, C_)
 mb = hacer_mano('mano_boli', {'boli': PINZA(.0086)}, mat=MK); boli = empty('boli', (0, 0, 0)); rod('b_c', (0, 0, .012), (0, 0, .138), .0042, material('i_boli', (.02, .06, .3), .25, grime=0, ao=False, coat=.5), parent=boli); rod('b_p', (0, 0, 0), (0, 0, .014), .0008, laton, parent=boli, r2=.004)

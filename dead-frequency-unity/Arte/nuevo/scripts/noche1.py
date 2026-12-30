@@ -12,12 +12,7 @@ P_ = lambda x, y: V(x * .0005, .105 - y * .0005, Zp + LOMO(x / 600) + .0015)    
 FILA = lambda i: 82 + 4 + i * 41 + 33                          # bajo el nombre
 so = hoja('sobre', .20, .14, imagen('n_so', 'sobre_mikel.png', (.80, .74, .60)), 8, 6, .0003); so.location = (.40, -.20, .003); so.rotation_euler = (0, 0, -.35)
 mk = hacer_mano('mano_mikel', {'toca': yema(postura((-16, -27, -19), pulgar=False, giro_pulgar=((0, 1, 0), 14)))}, mat=mat_mikel()); C_ = mk['centros']['toca']
-# la textura tiene un punto negro en la yema: en la punta del dedo ningún color baja del tono de la piel
-pt_ = mk.data.materials[0].copy(); mk.data.materials.append(pt_); T_ = pt_.node_tree; b_ = next(n for n in T_.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Base Color']; ln_ = b_.links[0].from_socket
-mx_ = T_.nodes.new('ShaderNodeMixRGB'); mx_.blend_type = 'LIGHTEN'; mx_.inputs[0].default_value = 1; mx_.inputs[2].default_value = (.46, .25, .17, 1); T_.links.new(ln_, mx_.inputs[1]); T_.links.new(mx_.outputs[0], b_)
-P_T = b_.node; [T_.links.remove(l_) for k_ in ('Metallic', 'Roughness', 'Normal') for l_ in list(P_T.inputs[k_].links)]; P_T.inputs['Metallic'].default_value = 0; P_T.inputs['Roughness'].default_value = .6; di_ = _mano_base()['di']
-for f_ in mk.data.polygons:
-    if max(di_[v_] for v_ in f_.vertices) < .024: f_.material_index = 1
+limpia_yema(mk)
 R_T = base_mano((-.14, .93, -.36), (-.05, -.36, -.93))
 A_M = [(1.7, (.34, -.36, .13)), (2.9, tuple(P_(178, FILA(2)) + V(0, 0, .010))), (3.15, tuple(P_(176, FILA(2)))), (3.5, tuple(P_(172, FILA(2)))), (4.2, tuple(P_(136, FILA(3)))), (6, tuple(P_(133, FILA(3))))]
 B_M = [(0, tuple(P_(133, FILA(3)))), (.7, tuple(P_(133, FILA(3)))), (1.7, tuple(P_(412, FILA(3)))), (2.1, tuple(P_(414, FILA(3)))), (2.8, tuple(P_(566, FILA(3)))), (4, tuple(P_(569, FILA(3))))]

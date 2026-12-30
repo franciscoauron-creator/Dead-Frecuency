@@ -19,6 +19,12 @@ corre('intro_figuras.py')
 def mat_mikel(): p, a_, m = mano('mano_tmp'); mt_ = m.data.materials[0]; [bpy.data.objects.remove(o, do_unlink=True) for o in (m, a_, p)]; return mt_
 def RFS(f, s): s = V(*s).normalized(); f = V(*f); f = (f - s * f.dot(s)).normalized(); n = s.cross(f); return Matrix((f, n, s)).transposed()     # dedos hacia f y pulgar hacia s (mano derecha)
 def yema(p): r, _ = p; return r, r[np.argmin(_mano_base()['di'])]        # misma postura, centrada en la punta del índice
+def limpia_yema(o):      # la textura tiene un punto negro en la yema del índice: ahí ningún color baja del tono de la piel y no hay brillos ni relieve
+    m = o.data.materials[0].copy(); o.data.materials.append(m); T = m.node_tree; P = next(n for n in T.nodes if n.type == 'BSDF_PRINCIPLED'); c = P.inputs['Base Color']; x = T.nodes.new('ShaderNodeMixRGB')
+    x.blend_type = 'LIGHTEN'; x.inputs[0].default_value = 1; x.inputs[2].default_value = (.46, .25, .17, 1); T.links.new(c.links[0].from_socket, x.inputs[1]); T.links.new(x.outputs[0], c)
+    [T.links.remove(l) for k in ('Metallic', 'Roughness', 'Normal') for l in list(P.inputs[k].links)]; P.inputs['Metallic'].default_value = 0; P.inputs['Roughness'].default_value = .6; di = _mano_base()['di']
+    for f in o.data.polygons:
+        if max(di[v] for v in f.vertices) < .024: f.material_index = 1
 def linterna(nombre, k, origen, puntos, energia, ang=34, color=(1, .86, .66)):      # haz que recorre los puntos (segundo, punto) del plano k, con el pulso de una mano
     l = light(nombre, 'SPOT', (0, 0, 0), energia, color, size=.012, spot=ang, blend=.55); ult = None
     for n in range(fr(k, 0), fr(k, FIN[k] - INI[k])):

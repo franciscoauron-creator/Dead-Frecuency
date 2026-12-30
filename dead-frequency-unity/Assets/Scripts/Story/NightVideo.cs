@@ -184,7 +184,6 @@ namespace DeadFrequency
             _stuck = now == _last ? _stuck + dt : 0f;
             _last = now;
             _v = Mathf.Max(_v, (float)now);
-            _shownT += dt;
             while (_cue < _d.cues.Length && _v >= _d.cues[_cue].t) { var c = _d.cues[_cue++]; _audio?.Play(c.sfx, c.gain, c.pitch); }
             while (_line < _d.lines.Length && _v >= _d.lines[_line].t)
             {
@@ -192,6 +191,7 @@ namespace DeadFrequency
                 _voice?.Stop(0.15f);
                 _voice = _audio?.Play("Comic/Voz/" + _shown.voice, 1f, 1f, false, 0f, StoryBus.Voice);
             }
+            if (_shown != null) _shownT = _v - _shown.t;   // el subtítulo va con el reloj del vídeo, aunque el juego se pare
             for (int i = 0; i < _d.beds.Length; i++)
             {
                 var b = _d.beds[i];
