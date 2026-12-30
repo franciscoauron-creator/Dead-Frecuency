@@ -28,9 +28,12 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | n2_noche | `-dfnight 2 -dfmode noche` | la noche 2 entera con el bot |
 | n3_archivo | `-dfarchivo` | las 4 vistas del archivo, los mandos de ratón y la sintonía del Locutor (margen ±35 kHz, señal y pitido; 08-12) |
 | n4_noche | `-dfnight 4 -dfmode noche` | la noche 4 con el bot |
-| panel | `-dfnight 4 -dfmode panel` | cuadro de detrás con clics de ratón: darse la vuelta, los diez pulsadores y la palanca, reinicio, acierto y fallo de la sobretensión (29-12) |
+| panel | `-dfnight 4 -dfmode panel` | cuadro de detrás con clics de ratón: darse la vuelta, los diez pulsadores y la palanca, reinicio, acierto y fallo de la sobretensión, apagón y vuelta de la luz al reiniciar el fusible (29-12) |
 | coro_salas | `-dfnight 4 -dfmode corosalas` | el Coro se ve por la cámara en las diez salas, una captura de cada una (29-12) |
-| operador | `-dfnight 4 -dfoperador <carpeta>` | el Operador en sus nueve salas (se le ve, gira la cabeza, parpadea el piloto, cae la cámara) y sus reglas: reiniciarla con él dentro no sirve, cuando se ha ido sí; nunca entra en el generador; máximo dos cámaras caídas; no mata |
+| operador_mapa | `-dfnight 4 -dfmitad 4 -dfoperador <carpeta>` | el Operador tiene sitio en sus siete salas y se llega andando de cualquiera a cualquiera |
+| operador_1, operador_2 | `-dfmitad 1` y `2` | por la cámara de cada sala: se le ve, gira la cabeza, parpadea el piloto y cae la cámara. Reiniciarla con él dentro no sirve; cuando se ha ido, sí |
+| operador_suelto, operador_n5 | `-dfmitad 3`, noches 10 y 5 | una noche entera por su cuenta: desde la 1 AM está en alguna cámara (3 s seguidos fuera de la vista como mucho), solo aparece una vez y donde no se le ve, nunca sale en la 3B, la 4B ni la 6, no patina, no tira la 1A en la noche 5 y no mata |
+| operador_huesos | `-dfmitad 5` | graba su animación; `herramientas\operador_anim.py` la pinta en Blender |
 | n5_onair | `-dfmode onair` | el directo de la noche 5 |
 | n6_control | `-dfcontrol` | noche 6 en 3D: vistas, tracking del terminal, el Coro y la linterna, el Locutor (walkie) y Kila asomada en el PANEL (que se vea, que la linterna la eche solo desde esa vista) |
 | n8_cabina | `-dfcabina` | noche 8 en 3D: reproducir, tensión, empalme, Kila en las butacas, el Coro (MEDIA 873) |
@@ -40,7 +43,6 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | n10_jefe | `-dfnight 10 -dfmode jefe10 -dfsincalibrar` | DEAD FREQUENCY: 25 % inicial, purgas, tramos 30/50/75 %, finales y GAME OVER |
 | n10_noche | `-dfnight 10 -dfmode noche` | la noche 10 entera con el bot purgando |
 | creditos | `-dfcreditos <carpeta>` | créditos del menú y del final (04-12) |
-| historieta | `-dfhistorieta <carpeta>` | todas las viñetas de la historieta, una captura por viñeta (04-12) |
 | interludios | `-dfinterludios <carpeta>` | escenas entre noches de la historia nueva (29-12) |
 | pausa | `-dfpausa <carpeta>` | camino del archivo (noche 3): pausar y volver 4 veces, y el juego a 3 imágenes por segundo; la cámara no se va al infinito ni la pantalla se queda en negro (29-12) |
 | intro | `-dfintro <carpeta>` | película completa: 11 planos, 2 paradas con clic, 7 voces y 13 sonidos (29-12). Con `-dfintrofalla`, el camino sin vídeo |
@@ -79,6 +81,19 @@ En `Build\Windows`: parpadeo del Archivo corregido, película nueva de la intro 
 
 ## Parpadeo de texturas (29-12, 21:00)
 En el Archivo (cámara 2), el canto del tabique junto al telón parpadeaba: pared y zócalo verde en el mismo plano. El zócalo se adelanta 4 mm (`DFSalas.TabiqueTelon`). Dos métodos de editor: `DFParpadeo.Archivo` lista las caras que se pisan en la sala (`Capturas\parpadeo_*.txt`) y `DFParpadeo.Vista` fotografía la sala con micromovimientos y marca lo que cambia (`Pruebas_probador\parpadeo`). No queda otra pareja visible en esa sala. Medido en el editor; sin jugar a mano. Instalado el 30-12 a la 01:33 (abajo).
+
+## Dificultad con el cuadro, el Operador y los apagones (30-12, 01:00)
+Partidas enteras del bot, **de una en una** (con dos juegos a la vez pierde casi siempre). Se repiten con `run_tests.ps1 -Solo n10_noche -Veces 4 -Paralelo 1`.
+
+| Noche | Resultado | Cámaras tiradas por noche |
+|---|---|---|
+| 4 | gana 6 de 6 | 1 a 8 |
+| 5 | gana 6 de 6 | 0 a 9 |
+| 10, primeros valores | gana 0 de 4 (fusible de las puertas fundido antes de cada muerte) | 2 a 6 |
+| 10, valores actuales | gana 5 de 6 | 1 a 5 |
+| 9 (probador, con la linterna) | gana 2 de 2 al primer intento | no sale el Operador |
+
+La 10 de antes del cuadro se ganaba 3 de 12. Noches 6, 7 y 8 con la linterna: ganadas por el probador, con 6,5 s o más de margen con el Coro. `panel` 47, `coro_salas` 21 y `n9_antena` 20, sin fallos. Nada jugado a mano.
 
 ## Llegada andando y BAJAR MONITOR (29-12, noche)
 Dos planes nuevos del probador: `monitor` (abre y cierra las cámaras con clics de verdad; antes del arreglo, 0 de 6, y ahora 6 de 6) y `llegada` (del vestíbulo a la oficina andando; 4 de 4). La prueba `mandos` no veía el fallo del botón porque llamaba a su función sin pasar por el clic. Batería completa en `Build\WindowsRapido`: todo en verde menos `intro`, porque esa compilación no lleva la película. Sin jugar a mano. El plan `intro` juega la partida nueva entera (película con sus clics, vestíbulo, oficina y noche 1): 6 de 6, también con la pantalla de carga de verdad (`-dfconcarga`). Instalado en `Build\Windows` el 29-12 por la noche (solo la DLL).

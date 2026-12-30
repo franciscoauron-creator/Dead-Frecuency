@@ -229,7 +229,7 @@ namespace DeadFrequency
 
         void OnSabotage(CharId c, bool on)
         {
-            if (on && hud != null) hud.ShowToast("Algo golpea el generador (CAM 6)... y canta.", 5f);
+            if (on && hud != null) hud.ShowToast("Algo arranca los cables en alguna sala... y canta.", 5f);
         }
 
         /// <summary>Sonidos de la IA con los mismos paneos/volúmenes que AISystem.ts (SIDE_PAN = ±0,85).
@@ -245,7 +245,10 @@ namespace DeadFrequency
                 case "footsteps_near": AmbienceController.PlayFootsteps(pan, 0.55f, 2); break;
                 case "footsteps_leave": AmbienceController.PlayFootsteps(pan * 0.7f, 0.3f, 4); break;
                 case "footsteps_run": AmbienceController.PlayFootsteps(pan * 0.8f, 0.7f, 6); break;
-                case "clang": AmbienceController.PlayClang(-0.2f + Random.value * 0.4f); break;
+                case "clang":   // se oye por el lado de la sala donde está (la puerta izquierda da al ala oeste)
+                    string at = ai != null ? ai.RoomOf(c) : null;
+                    float lado = at == null ? 0f : at.EndsWith("oeste") || at == NightData.Control ? -0.6f : at.EndsWith("este") || at == NightData.Vestibulo || at == NightData.Antena ? 0.6f : 0f;
+                    AmbienceController.PlayClang(lado + Random.Range(-0.15f, 0.15f)); break;
             }
         }
     }

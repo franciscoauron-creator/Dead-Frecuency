@@ -52,10 +52,10 @@ namespace DeadFrequency
         public bool LightRepel;
         public float OpenWait, ClosedLimit;
 
-        /// <summary>Tras echarlo con la luz recorre SabotageRoute (DwellMin..DwellMax s por sala) y rompe el generador en BreakTime s.</summary>
+        /// <summary>Tras echarlo con la luz huye a una sala con cámara al azar, se esconde HideMin..HideMax s y luego destroza los
+        /// cables: apagón a los BreakTime s si nadie lo echa con una sobretensión (CamPanel).</summary>
         public bool Saboteur;
-        public string[] SabotageRoute;
-        public float DwellMin, DwellMax, BreakTime;
+        public float HideMin, HideMax, BreakTime;
 
         /// <summary>Susurros por la radio según la sala (pista de posición).</summary>
         public Dictionary<string, string> Whispers;
@@ -317,10 +317,9 @@ namespace DeadFrequency
             OpenWait = 4f,
             ClosedLimit = 7f,
             Saboteur = true,
-            SabotageRoute = new[] { PasilloOeste, Archivo, Generador },
-            DwellMin = 4f,
-            DwellMax = 6f,
-            BreakTime = 20f,
+            HideMin = 12f,     // tiempo para buscarlo por las cámaras y darse la vuelta (29-12-2026)
+            HideMax = 16f,
+            BreakTime = 40f,
             Whispers = new Dictionary<string, string>
             {
                 { Archivo, "«…¿quién ha apagado la luz? …Tú. …No, tú…»" },
@@ -399,6 +398,7 @@ namespace DeadFrequency
             {
                 NightNumber = 4,
                 Title = "Tres voces",
+                PowerDrainMultiplier = 0.75f,   // 29-12: con las cámaras que se caen, los fusibles aguantan más
                 Aggression = Aggr(6, 5, 3),
                 CommunicationEvents = new[] { "briefing_n3", "coro_n3", "anonimo_n4" },
             }),
@@ -406,6 +406,7 @@ namespace DeadFrequency
             {
                 NightNumber = 5,
                 Title = "EN DIRECTO",
+                PowerDrainMultiplier = 0.75f,
                 IsBoss = true,
                 Boss = NightConfig.BossOnAir,
                 IntroDuration = 7f,
@@ -453,7 +454,7 @@ namespace DeadFrequency
                 IsBoss = true,
                 Boss = NightConfig.BossDeadFrequency,
                 IntroDuration = 7f,
-                PowerDrainMultiplier = 1.15f,
+                PowerDrainMultiplier = 0.7f,   // 30-12: con el Operador y los apagones, a 0,9 el bot perdía siempre
                 Aggression = Aggr(11, 11, 10),
                 CommunicationEvents = new[] { "briefing_n10" },
             }),

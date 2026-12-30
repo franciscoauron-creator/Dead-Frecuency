@@ -130,7 +130,7 @@ namespace DeadFrequency
                     "Falta una caja en el archivo. Yo no la he movido. Prefiero pensar que has sido tú.",
                     "Te debo una explicación y no te la voy a dar. Es de cobardes, ya lo sé. Llevo ocho años practicando.",
                     "Detrás de la cortina hay tres que trabajaron conmigo. Alonso tenía la voz más bonita de León, y lo sabía.",
-                    "Prieto se entendía mejor con las máquinas que con nosotros. Cuando se enfadaba, bajaba al generador y allí se quedaba.",
+                    "Prieto se entendía mejor con las máquinas que con nosotros. Cuando se enfadaba se encerraba en cualquier sala, y había que cortarle la corriente para que saliera.",
                     "Y Cubero mandaba callar a todo el mundo. Cuando encendía la luz de sala se acababa la función, y andando.",
                     "Antes de salir les ponía la sintonía. Se les pasaban los nervios. No siempre, y cada vez menos.",
                     "Eran buena gente. Firmaron lo que no debían porque se lo pedí yo. Si te hablan, sé amable."),
@@ -146,7 +146,7 @@ namespace DeadFrequency
                     "Sexta noche. Sobreviviste al directo. Nadie lo había hecho desde el 83. Ahora los tres son más agresivos.",
                     "El Coro sale antes de su cabina, y Kila avanza en cuanto apartas la vista.",
                     "Reparte la atención: la cámara 2 para el Coro, las cámaras de las esquinas para Kila y la radio para el Locutor.",
-                    "Y no abuses de CALMAR: cada vez que lo usas funciona peor. Guárdalo para cuando lo necesites. Firmado: R."),
+                    "Y no te olvides del cuadro que tienes detrás: sin cámaras, estás ciego. Firmado: R."),
                 Tape("briefing_n7", "CINTA DE R. · NOCHE 7",
                     "Séptima noche. Escucha bien: hay otra voz en el dial que se parece mucho a la mía. Demasiado.",
                     "Si una voz por la radio te pide que abras una puerta, no es la mía. Yo nunca te lo pediría. Y la mía solo suena en 1590.",
@@ -157,7 +157,7 @@ namespace DeadFrequency
                     "Pero no te descuides: mientras escuchas, ellos siguen moviéndose. Firmado: R."),
                 Tape("briefing_n9", "CINTA DE R. · NOCHE 9",
                     "Novena noche. Casi lo tienes. Hoy no hay nada nuevo: solo ellos tres, más rápidos que nunca.",
-                    "Usa todo lo que sabes: la luz para el Coro y la sintonía si va al generador; la puerta para Kila; la radio para el Locutor; y los fusibles, siempre a punto.",
+                    "Usa todo lo que sabes: la luz para el Coro y la sobretensión si se esconde; la puerta para Kila; la radio para el Locutor; y los fusibles, siempre a punto.",
                     "Mañana es la última noche. Esta noche te llamaré, en 1590, para explicarte cómo acabar con esto. Firmado: R."),
 
                 new Transmission

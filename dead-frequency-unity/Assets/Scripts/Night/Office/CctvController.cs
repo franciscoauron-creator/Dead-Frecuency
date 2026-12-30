@@ -130,6 +130,9 @@ namespace DeadFrequency
             get { PowerSystem p = Night.Power as PowerSystem; return p != null && p.IsOutage; }
         }
 
+        /// <summary>29-12: la cámara que se mira está caída (CamPanel): solo estática hasta reiniciarla en el cuadro de detrás.</summary>
+        bool Fallen { get { return CamPanel.Current != null && CamPanel.Current.IsDown(CctvMap.Cameras[current].room); } }
+
         /// <summary>¿Se está mirando la CAM 6 (generador), donde está el cuadro de fusibles?</summary>
         public bool OnGeneratorCam { get { return office != null && office.CamerasUp && CctvMap.Cameras[current].room == "generador"; } }
 
@@ -149,8 +152,8 @@ namespace DeadFrequency
 
         float InterferenceLevel { get { return Mathf.Clamp01((interferenceUntil - Time.time) / 0.4f); } }
 
-        /// <summary>La imagen está cortada (ráfaga de interferencia o apagón total).</summary>
-        public bool NoSignal { get { return Time.time < interferenceUntil || Blown; } }
+        /// <summary>La imagen está cortada (ráfaga de interferencia, cámara caída o apagón total).</summary>
+        public bool NoSignal { get { return Time.time < interferenceUntil || Blown || Fallen; } }
 
         /// <summary>Sala observada (id web) o null si el monitor está bajado o sin señal.</summary>
         public string WatchedRoom
@@ -291,6 +294,15 @@ namespace DeadFrequency
         public static Vector3? GeneratorTarget;
         /// <summary>La cámara que pinta la imagen de las cámaras (para las pruebas).</summary>
         public Camera FeedCamera { get { return cam; } }
+
+        /// <summary>Desde dónde y hacia dónde mira de verdad la cámara de esa sala (ya recolocada).</summary>
+        public bool CamPose(string room, out Vector3 pos, out Quaternion rot)
+        {
+            int i = CctvMap.IndexOfRoom(room);
+            bool ok = i >= 0 && nodes != null && nodes[i] != null;
+            pos = ok ? camPos[i] : Vector3.zero; rot = ok ? camRot[i] : Quaternion.identity;
+            return ok;
+        }
 
         static Vector3 AnchorCenter(List<Transform> a) { Vector3 c = Vector3.zero; foreach (var t in a) c += t.position; return c / a.Count; }
 
@@ -466,7 +478,7 @@ namespace DeadFrequency
 
             // Siseo de estática según interferencia.
             float vol = 0f;
-            if (raise > 0f) vol = Blown ? 0.18f : 0.03f + 0.15f * InterferenceLevel;
+            if (raise > 0f) vol = Blown || Fallen ? 0.18f : 0.03f + 0.15f * InterferenceLevel;
             if (staticSource.clip != null)
             {
                 if (vol > 0f && !staticSource.isPlaying) staticSource.Play();
@@ -502,6 +514,7 @@ namespace DeadFrequency
         float NoiseAlpha()
         {
             if (Blown) return 0.95f;
+            if (Fallen) return 0.42f;   // sobre negro: que se lean el mapa y los fusibles
             bool signal = Time.time >= interferenceUntil && rt != null;
             return signal ? 0.07f : 0.35f + 0.6f * InterferenceLevel;
         }
@@ -518,9 +531,10 @@ namespace DeadFrequency
                 tvRT.Create();
                 tvMat.SetTexture("_EmissiveColorMap", tvRT);
             }
-            Graphics.Blit(rt, tvRT);
             RenderTexture prev = RenderTexture.active;
+            if (!Fallen) Graphics.Blit(rt, tvRT);
             RenderTexture.active = tvRT;
+            if (Fallen) GL.Clear(false, true, Color.black);
             GL.PushMatrix();
             GL.LoadPixelMatrix(0, tvRT.width, tvRT.height, 0);
             // Misma estática que la vista de cámaras. Color neutro de DrawTexture = 0,5 (alfa 0,5 = opaco), de ahí el ×0,5.
@@ -535,7 +549,7 @@ namespace DeadFrequency
             if (tvMat == null) return;
             // Sin corriente se apaga; con interferencia parpadea.
             float k = Blown ? 0f : (Time.time < interferenceUntil ? (Random.value > 0.5f ? 0.15f : 0.6f) : 1f);
-            tvMat.SetColor("_EmissiveColor", tvEmission * k);
+            tvMat.SetColor("_EmissiveColor", tvEmission * (k * Mathf.Lerp(1f, 6f, OfficeDark.Dark)));   // con las salas a oscuras la imagen es casi negra: que la pantalla se siga viendo encendida
         }
 
         /// <summary>Teclas hero del teclado de cámaras (kb_key0..9, kb_key_enter/clr/cam): se hunden al pulsar.</summary>
@@ -760,10 +774,11 @@ namespace DeadFrequency
 
             bool blown = Blown;
             float inter = InterferenceLevel;
-            bool signal = !blown && Time.time >= interferenceUntil && rt != null;
+            bool fallen = !blown && Fallen;
+            bool signal = !blown && !fallen && Time.time >= interferenceUntil && rt != null;
             float t = Time.time;
 
-            if (!blown && rt != null)
+            if (!blown && !fallen && rt != null)
             {
                 // Imagen con jitter horizontal y aberración cromática.
                 float jitter = (Random.value - 0.5f) * (2f + 18f * inter);
@@ -823,6 +838,8 @@ namespace DeadFrequency
             // Las cámaras nunca se cortan por un fusible (van por la línea del generador): solo el apagón total.
             if (blown)
                 CenterText(feed, "SIN SEÑAL\nSIN ENERGÍA");
+            else if (fallen)
+                CenterText(feed, "SIN SEÑAL");
             else if (!signal && inter > 0.5f)
                 CenterText(feed, "· · ·");
 
@@ -1137,6 +1154,9 @@ GUIStyle lowerStyle;
                 Outline(b, on ? OsdC : hot ? new Color(OsdC.r, OsdC.g, OsdC.b, 0.95f) : new Color(0.55f, 0.55f, 0.52f, 0.7f), hot ? 2f : 1f);
                 lab.normal.textColor = on ? new Color(0.05f, 0.05f, 0.04f, 1f) : hot ? OsdC : new Color(0.62f, 0.62f, 0.58f, 1f);
                 GUI.Label(b, CctvMap.Cameras[i].id, lab);
+                // Caída: la marca sale tachada (se reinicia en el cuadro de detrás).
+                if (CamPanel.Current != null && CamPanel.Current.IsDown(CctvMap.Cameras[i].room))
+                    Line(new Vector2(b.x, b.yMax), new Vector2(b.xMax, b.y), Mathf.Max(2f, 2.5f * s), new Color(0.75f, 0.16f, 0.12f, 1f));
                 // La CAM 6 avisa (punto rojo oscuro que parpadea) si hay algún fusible fundido o caliente.
                 if (CctvMap.Cameras[i].room == "generador" && fuseAlert && Mathf.FloorToInt(Time.time * 2f) % 2 == 0)
                 {

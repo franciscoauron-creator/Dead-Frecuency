@@ -145,7 +145,7 @@ Locutor: «¡Atención, oyentes! “La Hora Kilohercio” vuelve pasado mañana,
 - R.: «Falta una caja en el archivo. Yo no la he movido. Prefiero pensar que has sido tú.»
 - R.: «Te debo una explicación y no te la voy a dar. Es de cobardes, ya lo sé. Llevo ocho años practicando.»
 - R.: «Detrás de la cortina hay tres que trabajaron conmigo. Alonso tenía la voz más bonita de León, y lo sabía.»
-- R.: «Prieto se entendía mejor con las máquinas que con nosotros. Cuando se enfadaba, bajaba al generador y allí se quedaba.»
+- R.: «Prieto se entendía mejor con las máquinas que con nosotros. Cuando se enfadaba se encerraba en cualquier sala, y había que cortarle la corriente para que saliera.»
 - R.: «Y Cubero mandaba callar a todo el mundo. Cuando encendía la luz de sala se acababa la función, y andando.»
 - R.: «Antes de salir les ponía la sintonía. Se les pasaban los nervios. No siempre, y cada vez menos.»
 - R.: «Eran buena gente. Firmaron lo que no debían porque se lo pedí yo. Si te hablan, sé amable.»
@@ -304,7 +304,7 @@ Tras los tres pitidos, las dos empiezan igual: «¿Me recibes?»
 - Otra voz, registro: «La clave son cuatro ceros. Descansa, Mikel. Ya casi eres de la casa.»
 Al colgarle a la otra voz: «Vale. Pero la voz ya la tengo.»
 
-**El Coro, al calmarlo**
+**El Coro, al echarlo con la linterna**
 
 Alonso: «Esta me la sé yo. Seis… uno… dos. ¿He estado bien?»
 

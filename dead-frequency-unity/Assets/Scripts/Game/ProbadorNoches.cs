@@ -193,6 +193,23 @@ namespace DeadFrequency
             if (open >= 0) yield return Click(Mid("DocRow", open));   // todo leído: se cierra
         }
 
+        /// <summary>El Coro en la puerta (noches 6 a 9): mantener la linterna sobre él hasta que se vaya.</summary>
+        IEnumerator LightCoro(string atDoor)
+        {
+            var cam = Get<Camera>(night, "cam"); float t = Time.time, left = 0f;
+            while (Playing && Get<bool>(night, atDoor) && Time.time - t < 8f)
+            {
+                left = 12f - (Time.time - Get<float>(night, "coroSince"));
+                var coro = Get<GameObject>(night, "coro");
+                if (coro == null) { Find("NO SE VE", "el Coro no tiene muñeco", Vector3.zero, 0.3f); yield break; }
+                Vector3 chest = Marcha.On(coro).Now + Vector3.up * 1.3f;
+                if (OnScreen(cam, chest, out var px)) Input.VMouse(px); else Find("NO SE VE", "el Coro queda fuera de la pantalla", chest, 0.4f);
+                yield return null;
+            }
+            if (!Playing) yield break;
+            if (Get<bool>(night, atDoor)) Find("SIN RESPUESTA", "la linterna no echa al Coro", Vector3.zero, 0.3f); else Margin("el Coro", left);
+        }
+
         // ------------------------------------------------------------------ Noche 6 · sala de control
         IEnumerator Step6()
         {
@@ -205,8 +222,7 @@ namespace DeadFrequency
                 yield return ViewTo(1);
                 yield return PhotoOnce("coro");
                 coro = 12f - (Time.time - Get<float>(night, "coroSince"));
-                yield return Click(Mid("CalmBtn"));
-                if (Playing && Get<bool>(night, "coroAtDoor")) Find("BOTÓN SIN RESPUESTA", "CALMAR", Vector3.zero, 0.3f); else if (Playing) Margin("el Coro", coro);
+                yield return LightCoro("coroAtDoor");
                 yield break;
             }
             if (kila < 999f && kila < loc + 3f)
@@ -259,8 +275,7 @@ namespace DeadFrequency
                 yield return ViewTo(3);
                 yield return PhotoOnce("coro");
                 left = 12f - (Time.time - Get<float>(night, "coroSince"));
-                yield return Click(Mid("CalmBtn"));
-                if (Playing && Get<bool>(night, "coroAtDoor")) Find("BOTÓN SIN RESPUESTA", "CALMAR", Vector3.zero, 0.3f); else if (Playing) Margin("el Coro", left);
+                yield return LightCoro("coroAtDoor");
                 yield break;
             }
             int row = Get<int>(night, "KilaRow");
@@ -317,8 +332,7 @@ namespace DeadFrequency
                 if (View9 != "PuertaCerca") yield return View9To(1, "Puerta");
                 yield return PhotoOnce("coro");
                 left = 12f - (Time.time - Get<float>(night, "coroSince"));
-                yield return Click(Mid("CalmBtn"));
-                if (Playing && Get<bool>(night, "CoroAtDoor")) Find("BOTÓN SIN RESPUESTA", "CALMAR", Vector3.zero, 0.3f); else if (Playing) Margin("el Coro", left);
+                yield return LightCoro("CoroAtDoor");
                 yield break;
             }
             if (!Get<bool>(night, "HasWalkie"))
@@ -379,7 +393,6 @@ namespace DeadFrequency
         string Covered9(Vector2 m)
         {
             for (int i = 0; i < 3; i++) { if (Get<Rect>(night, "SwitchRect", i).Contains(m)) return "un interruptor"; if (Get<Rect>(night, "SliderRect", i).Contains(m)) return "un mando de fase"; }
-            if (Get<Rect>(night, "CalmBtn").Contains(m)) return "CALMAR";
             var pc = Get<TransmisorPC>(night, "PC");
             if (pc != null && pc.State == TransmisorPC.Call.Talking && TransmisorPC.PanelRect.Contains(m)) return "el panel de la llamada";
             return null;

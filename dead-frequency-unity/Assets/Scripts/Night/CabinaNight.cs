@@ -4,7 +4,7 @@
 // · Para que suene la cinta hay que MANTENER pulsado REPRODUCIR. La tensión sube mientras suena; si entra en rojo la
 //   cinta se parte y hay que empalmarla arrastrando un extremo hasta el otro. Mientras suena, el Coro se irrita y viene antes.
 // · Kila avanza una fila cada pocos segundos si no se mira a las butacas; mirándola un rato retrocede. En la primera fila, ataca.
-// · El Coro llega por la puerta del fondo: CALMAR (se gasta, como en la noche 6). Al calmarlo canta MEDIA 873.
+// · El Coro llega por la puerta del fondo: se le echa manteniendo la linterna sobre él (LinternaCoro). La primera vez que se va canta MEDIA 873.
 // · Se gana a las 6 AM. Escuchar la cara A entera deja la bandera n8_cara_a.
 // Solo ratón. Va sobre la escena del paseo (Flow.IsWalkNight incluye la 8).
 using System.Collections.Generic;
@@ -79,10 +79,10 @@ namespace DeadFrequency
         GameObject coro, locutor;
         bool coroAtDoor;
         float coroNext, coroSince;
-        int calmUses;
-        float lastCalm = -999f;
+        readonly LinternaCoro luz = new LinternaCoro();
+        bool testLamp;            // pruebas: como si el ratón estuviera sobre el Coro
         bool sangMedia;
-        const float CoroWindow = 12f, CalmRecovery = 40f;
+        const float CoroWindow = 12f;
 
         // Lo que se oye en la cara A según avanza (voces: voice/n8_cinta_<i>; las acotaciones no llevan voz).
         static readonly (float at, string text)[] TapeCues =
@@ -207,13 +207,6 @@ namespace DeadFrequency
             Sfx("sfx/cam_" + Random.Range(0, 3), 0.35f);
         }
 
-        float CalmEfficacy()
-        {
-            int back = Mathf.FloorToInt((Time.time - lastCalm) / CalmRecovery);
-            if (back > 0 && calmUses > 0) { calmUses = Mathf.Max(0, calmUses - back); lastCalm += back * CalmRecovery; }
-            return Mathf.Pow(0.6f, calmUses);
-        }
-
         void UpdateStatic()
         {
             float dt = Time.deltaTime;
@@ -262,6 +255,7 @@ namespace DeadFrequency
 
             // El Coro.
             if (!coroAtDoor && Time.time >= coroNext) CoroArrives();
+            if (coroAtDoor && luz.Tick(view == 3 && (shotDir != null ? testLamp : LinternaCoro.Aimed(ray, coro, targets[3] - Vector3.up * 1.4f)), dt, chantSrc)) CoroLeaves();
             if (coroAtDoor && Time.time - coroSince > CoroWindow) Die("EL CORO TE HA ENCONTRADO");
 
             if (clock >= 6f * HourSecs && phase == Phase.Static) Win();
@@ -318,18 +312,16 @@ namespace DeadFrequency
             Say("(Tres voces en la puerta del fondo del estudio.)", 4f);
         }
 
-        void Calm()
+        void CoroLeaves()
         {
-            if (!coroAtDoor || view != 3) { Sfx("sfx/click_2", 0.4f); return; }
-            float eff = CalmEfficacy();
-            calmUses++; lastCalm = Time.time;
+            float eff = luz.Eff;
             coroAtDoor = false;
             Marcha.Irse(coro, eye);
             chantSrc.Stop();
-            AmbienceController.PlayOneShot("jingle", 0.7f);
-            coroNext = Time.time + Random.Range(25f, 40f) * (0.45f + eff);
+            AmbienceController.PlayOneShot("coro_canto", 0.6f, 0.7f);
+            coroNext = Time.time + Random.Range(25f, 40f) * (0.45f + eff / 0.6f);
             if (!sangMedia) { sangMedia = true; Say("Prieto (voz media): «El mío va flojo de tensión. Ocho… siete… tres. Ya está. Ya no me pesa.»", 8f); StoryTalk.Voice(sfxSrc, "coro_873"); }
-            else Say(eff < 0.4f ? "(La sintonía apenas le hace efecto.)" : "(Las tres voces se alejan.)", 3f);
+            else Say(eff < 0.3f ? "(Cada vez les cuesta más apartarse de la luz.)" : "(Las tres voces se alejan.)", 3f);
         }
 
         void Die(string text)
@@ -357,7 +349,6 @@ namespace DeadFrequency
             ? new Rect(GuiKit.Left + 12f, GuiKit.H / 2f - 55f, 58f, 110f)
             : new Rect(GuiKit.Right - 70f, GuiKit.H / 2f - 55f, 58f, 110f);
         static Rect TabRect(int i) => new Rect(GuiKit.W / 2f - 2f * 182f + i * 182f + 2f, GuiKit.Top + 34f, 178f, 26f);
-        static Rect CalmBtn => new Rect(GuiKit.Left + 24f, GuiKit.Bottom - 72f, 190f, 46f);
         static Rect PlayBtn => new Rect(GuiKit.W / 2f - 110f, GuiKit.Bottom - 120f, 220f, 46f);
         static Rect TensionRect => new Rect(GuiKit.W / 2f - 200f, GuiKit.Bottom - 170f, 400f, 14f);
         static Rect SpliceRect => new Rect(GuiKit.W / 2f - 220f, GuiKit.H / 2f - 20f, 440f, 40f);
@@ -394,7 +385,6 @@ namespace DeadFrequency
             if (ArrowRect(-1).Contains(m)) { SetView(view - 1); return; }
             if (ArrowRect(1).Contains(m)) { SetView(view + 1); return; }
             for (int i = 0; i < 4; i++) if (TabRect(i).Contains(m)) { if (i != view) SetView(i); return; }
-            if (CalmBtn.Contains(m)) Calm();
         }
 
         static void DrawButton(Rect r, string label, int size, bool active = false)
@@ -428,11 +418,6 @@ namespace DeadFrequency
             for (int i = 0; i < 4; i++) DrawButton(TabRect(i), ViewNames[i], 13, i == view);
             DrawButton(ArrowRect(-1), "◀", 30);
             DrawButton(ArrowRect(1), "▶", 30);
-            DrawButton(CalmBtn, "CALMAR", 16, coroAtDoor);
-            float eff = CalmEfficacy();
-            var meter = new Rect(CalmBtn.xMax + 14f, CalmBtn.y + 8f, 90f, 30f);
-            GuiKit.Fill(meter, new Color(0f, 0f, 0f, 0.55f));
-            GuiKit.Fill(new Rect(meter.x + 3f, meter.y + 3f, (meter.width - 6f) * eff, meter.height - 6f), new Color(ink.r, ink.g, ink.b, 0.6f));
             if (view != 0) return;
             // Pletina: progreso de la cara A, tensión (rojo a partir del 80 %), REPRODUCIR y el empalme.
             var prog = new Rect(cx - 200f, GuiKit.Bottom - 196f, 400f, 6f);
@@ -515,8 +500,8 @@ namespace DeadFrequency
             yield return new WaitForSeconds(1.5f);
             DeadFrequency.DFFpsLog.Shot(System.IO.Path.Combine(shotDir, "cabina_coro.png"));
             yield return new WaitForSeconds(0.3f);
-            ClickAt(CalmBtn.center);
-            Check("CALMAR lo retira y canta MEDIA 873", !coroAtDoor && sangMedia);
+            testLamp = true; yield return new WaitForSeconds(1.8f); testLamp = false;
+            Check("la linterna sobre el Coro lo echa y canta MEDIA 873", !coroAtDoor && sangMedia);
             ClickAt(TabRect(1).center);
             KilaRow = 4; kilaNext = Time.time; yield return null; yield return null;
             Check("Kila en la primera fila: GAME OVER", phase == Phase.Dead);

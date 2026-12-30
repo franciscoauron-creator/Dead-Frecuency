@@ -23,7 +23,7 @@ La cinta del directo, en la cabina: según avanza se oyen el saludo, el señor d
 - Se juega en la **cabina del Estudio A** (escena del paseo, `CabinaNight`). Vistas fijas: PLETINA, ESCENARIO (el Locutor en su micro), BUTACAS y PUERTA del fondo.
 - **La cinta del 880**: suena solo mientras se mantiene pulsado REPRODUCIR. La TENSIÓN sube; en rojo la cinta se parte y hay que **empalmarla** arrastrando un extremo hasta el otro. Mientras suena, el Coro se irrita y viene antes. Escuchar la cara A entera (90 s) deja la bandera `n8_cara_a` y el aviso «Gracias, R. Desde ahora el programa es mío».
 - **Kila en las butacas**: dos ojos que avanzan una fila cada 6-10 s si no se mira a las butacas; mirándolos 2 s, retroceden. En la primera fila, GAME OVER.
-- **El Coro** en la puerta del fondo: CALMAR (se gasta). Al calmarlo canta **MEDIA 873**, que se guarda al ganar (`coro_media`) y aparece en la libreta.
+- **El Coro** en la puerta del fondo: se le echa manteniendo la linterna sobre él (cada vez aguanta más). Al echarlo canta **MEDIA 873**, que se guarda al ganar (`coro_media`) y aparece en la libreta.
 - Se gana a las 6 AM. Prueba: `n8_cabina` (10 comprobaciones).
 - Pendiente: el modelo de Kila (por ahora solo se ven sus ojos), el magnetófono modelado en la consola de la cabina, y la cinta y la llamada de esta noche (briefing_n8, cinta_n8 y fantasma_n8 eran de la radio de la oficina).
 

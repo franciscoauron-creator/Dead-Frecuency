@@ -90,7 +90,7 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 - [x] Con el estilo de los fusibles: trazo fino en blanco y negro sobre fondo oscuro. La planta es el contorno real de la estación, sacado de la geometría con `DFMinimapBake` (`Resources/UI/minimapa_planta.png` + `.txt`); vuelve a lanzarse si cambia el mapa. Las marcas de cámara están en su sitio real; la seleccionada en blanco, las demás en gris y más claras bajo el ratón. «TÚ» en la oficina, sin animatrónicos. La sala de grabación sale sin cámara. Prueba en `mandos` (clic en las 10 marcas). Capturas: `Capturas\oscuro\comparar\minimapa_antes.png` / `minimapa_despues.png`.
 
 ## Noches 6-10 (en curso, 02-12)
-- [x] (a) Desgaste visible de CALMAR: medidor de aguja «SINTONÍA» en la radio (×0,6 por uso; se recupera un uso cada 40 s de juego sin usarlo), y libreta de códigos: la tablilla de la mesa (mando «Libreta», con contorno). Cuando el Coro canta, el número queda apuntado solo. Pruebas en `mandos` (32 PASS).
+- [x] (a) *(CALMAR se retiró el 29-12, ver [[Noche 4]])* Desgaste visible de CALMAR: medidor de aguja «SINTONÍA» en la radio (×0,6 por uso; se recupera un uso cada 40 s de juego sin usarlo), y libreta de códigos: la tablilla de la mesa (mando «Libreta», con contorno). Cuando el Coro canta, el número queda apuntado solo. Pruebas en `mandos` (32 PASS).
 - [x] (b) [[Noche 10]] DEAD FREQUENCY y finales: jugable, `LastNight = 10`, pruebas `n10_jefe` y `n10_noche`. Falta la cinta de R. de la 10.
 - [x] (c) [[Noche 7]]: osciloscopio de la radio (R. en 1590 quieto, el impostor tiembla), y la otra voz también en las noches 8 y 9. Prueba `n7_impostor`.
 - [x] (c) [[Noche 6]] en 3D, sala de control (`ControlNight`, primera versión jugable; prueba `n6_control`). Ya tiene el brillo verde del terminal y un piloto rojo en la puerta. Falta: la pletina y el mando de tracking modelados en el terminal (Blender), la llamada de R. en 1590 (opción de preguntar por 1983) y el Locutor; la puerta vigilada sigue viéndose poco.
@@ -103,5 +103,5 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 - [ ] [[Plan noche 10]]: plan técnico de la noche 10 (DeadFrequencyBoss, PURGAR, corrupción por tramos) y de los finales (sin programar; espera a que acabe la tarea de textos del guion)
 
 ## Después
-- [ ] Noches 6-10 según la [propuesta](https://claude.ai/artifact/67Jngvq5NokNn321Sh83g4): desgaste visible de CALMAR y libreta de códigos; [[Noche 10]]; [[Noche 7]]; y las 3D ([[Noche 6]], [[Noche 8]], [[Noche 9]])
+- [ ] Noches 6-10 según la [propuesta](https://claude.ai/artifact/67Jngvq5NokNn321Sh83g4): libreta de códigos; [[Noche 10]]; [[Noche 7]]; y las 3D ([[Noche 6]], [[Noche 8]], [[Noche 9]])
 - [ ] Mapa 2 y enemigo nuevo

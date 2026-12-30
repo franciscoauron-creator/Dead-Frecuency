@@ -15,11 +15,11 @@ $protect = '^deadfrequency\.(save|libreta)\.v1_h'
 
 $juegos = @(
   @{id='n1';  t='Noche 1 · Oficina básica';            a=@('-dfnight','1');  d='Puertas, luces, cámaras, fusibles en CAM 6 y REPELER al Locutor por radio.'},
-  @{id='n2';  t='Noche 2 · Kila y la caja de música';  a=@('-dfnight','2');  d='Kila por cualquier puerta, CALMAR y REPELER, llamada en 1030.'},
+  @{id='n2';  t='Noche 2 · Kila y la caja de música';  a=@('-dfnight','2');  d='Kila por cualquier puerta, REPELER al Locutor, llamada en 1030.'},
   @{id='n3';  t='Noche 3 · El archivo (3D)';           a=@('-dfarchivo');    d='Cuatro vistas, linterna, walkie con el Locutor en la puerta, cintas y portafolios.'},
-  @{id='n4';  t='Noche 4 · Llega el Coro';             a=@('-dfnight','4');  d='El Coro: frenarlo con luz y calmarlo. Llamada en 610 y trampa en 1570.'},
+  @{id='n4';  t='Noche 4 · Llega el Coro';             a=@('-dfnight','4');  d='El Coro: frenarlo con luz, buscarlo por las cámaras y darle una sobretensión desde el cuadro de detrás (salta la luz: se reinicia en la CAM 6). Cámaras que se caen. Llamada en 610 y trampa en 1570.'},
   @{id='n5';  t='Noche 5 · ON AIR (códigos de 4 cifras)'; a=@('-dfnight','5'); d='El primer directo empieza a los ~24 s: sintoniza, CAM 1A y teclea el código.'},
-  @{id='n6';  t='Noche 6 · Terminal y tracking (3D)';  a=@('-dfcontrol');    d='Sala de control: descifrar los 4 bloques con el TRACKING y CALMAR al Coro en la puerta.'},
+  @{id='n6';  t='Noche 6 · Terminal y tracking (3D)';  a=@('-dfcontrol');    d='Sala de control: descifrar los 4 bloques con el TRACKING y la linterna sobre el Coro en la puerta.'},
   @{id='n7';  t='Noche 7 · Osciloscopio e instrucciones de R.'; a=@('-dfnight','7'); d='Primera llamada de «¿R.?» a los ~40 s: mirar la onda, seguir o no la instrucción. El Coro canta BAJA 612.'},
   @{id='n8';  t='Noche 8 · Magnetófono (3D)';          a=@('-dfcabina');     d='Cabina: REPRODUCIR, tensión, empalmar la cinta, Kila en las butacas, el Coro (MEDIA 873).'},
   @{id='n9';  t='Noche 9 · Transmisor de 3 fases (3D)'; a=@('-dfantena');    d='Calibrar BAJA/MEDIA/ALTA, walkie contra el Locutor, Kila en las válvulas, el Coro (ALTA 1404).'},

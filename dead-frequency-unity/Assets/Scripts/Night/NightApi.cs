@@ -46,8 +46,6 @@ namespace DeadFrequency
         bool AtDoor(CharId c, Side side);
         /// <summary>Lo llama Radio al pulsar REALIMENTAR sintonizado en la frecuencia del animatrónico. Devuelve si surtió efecto.</summary>
         bool Repel(CharId c);
-        /// <summary>Lo llama Radio al pulsar CALMAR.</summary>
-        bool Calm(CharId c);
         event Action<CharId, string, string> Moved;  // (quién, desde, hasta)
         event Action<CharId> Attack;                 // entra en la oficina -> susto y fin
     }

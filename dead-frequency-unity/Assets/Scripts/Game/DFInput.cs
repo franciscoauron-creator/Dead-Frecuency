@@ -16,9 +16,11 @@ namespace DeadFrequency
             get
             {
                 if (isVirtual < 0) isVirtual = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-dfprobador") >= 0 ? 1 : 0;
-                return isVirtual == 1;
+                return isVirtual == 1 || ForceVirtual;
             }
         }
+        /// <summary>Solo pruebas (AutoShot): clics virtuales sin ser el probador.</summary>
+        public static bool ForceVirtual;
 
         // ------------------------------------------------------------------ Estado virtual (lo mueve el probador)
         static Vector3 vPos;

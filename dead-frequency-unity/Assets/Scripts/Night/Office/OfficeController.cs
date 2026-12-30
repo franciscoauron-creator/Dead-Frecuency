@@ -143,6 +143,8 @@ namespace DeadFrequency
             SetupHall(Side.Right, "HallLight_right", "HallFill_right");
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+            if (GetComponent<OfficeDark>() == null) gameObject.AddComponent<OfficeDark>();   // sin fusible de la luz, oficina a oscuras
+            CamPanel.Ensure();   // cuadro de detrás: cámaras caídas y sobretensión (29-12-2026)
             ready = true;
         }
 
@@ -568,7 +570,7 @@ namespace DeadFrequency
 
         void UpdateView(float dt)
         {
-            if (!Locked && !tabletOpen && !AutoShot.Active && Application.isFocused && Screen.width > 0 && Screen.height > 0)
+            if (!Locked && !tabletOpen && (!AutoShot.Active || DebugMouseView) && (Application.isFocused || DebugMouseView) && Screen.width > 0 && Screen.height > 0)
             {
                 Vector3 m = Input.mousePosition;
                 float mx = m.x / Screen.width;
@@ -578,12 +580,35 @@ namespace DeadFrequency
                     float speed = 0f;
                     if (mx < edgeZone) speed = -Sq(1f - mx / edgeZone) * maxPanSpeed;
                     else if (mx > 1f - edgeZone) speed = Sq((mx - (1f - edgeZone)) / edgeZone) * maxPanSpeed;
-                    yaw = Mathf.Clamp(yaw + speed * dt, -maxYaw, maxYaw);
+                    Turn(speed * dt, mx < 0.05f || mx > 0.95f, dt);
                     targetPitch = -(my - 0.5f) * 2f * maxPitch;
                 }
             }
             pitch = Mathf.Lerp(pitch, targetPitch, 1f - Mathf.Exp(-pitchSmoothing * dt));
             ApplyView();
+        }
+
+        public Vector3 EyePos { get { return eyePos; } }
+        public Vector3 BaseForward { get { return Quaternion.Euler(0f, baseYaw, 0f) * Vector3.forward; } }
+        /// <summary>Solo pruebas (AutoShot): la vista sigue al ratón virtual.</summary>
+        public static bool DebugMouseView;
+
+        const float FullTurn = 180f, TurnHold = 0.3f;
+        float turnHeld;
+
+        /// <summary>29-12 (fran): se puede dar la vuelta del todo. La vista se para un momento en cada puerta (maxYaw), para no
+        /// pasarse al mirarla; si se sigue empujando contra el borde de la pantalla, continúa hasta la pared de detrás.</summary>
+        void Turn(float delta, bool pushing, float dt)
+        {
+            float a = Mathf.Abs(yaw);
+            float to = yaw + delta * (a > maxYaw ? 1.5f : 1f);
+            if (a <= maxYaw && Mathf.Abs(to) > maxYaw)
+            {
+                turnHeld = pushing ? turnHeld + dt : 0f;
+                if (turnHeld < TurnHold) to = Mathf.Sign(to) * maxYaw;
+            }
+            else turnHeld = 0f;
+            yaw = Mathf.Clamp(to, -FullTurn, FullTurn);
         }
 
         /// <summary>El susto del Coro mueve la cámara él mismo (girarse, caer al suelo...).</summary>
@@ -627,7 +652,7 @@ namespace DeadFrequency
         static float Sq(float v) { return v * v; }
 
         /// <summary>Solo pruebas (AutoShot): gira la vista (grados, negativo = izquierda).</summary>
-        public void DebugSetYaw(float degrees) { yaw = Mathf.Clamp(degrees, -maxYaw, maxYaw); ApplyView(); }
+        public void DebugSetYaw(float degrees) { yaw = Mathf.Clamp(degrees, -FullTurn, FullTurn); ApplyView(); }
 
         /// <summary>Clic de interruptor; usa su propia fuente porque cambia el pitch.</summary>
         void Click(float pitchMul)

@@ -1,6 +1,6 @@
 ﻿# Uso: run_tests.ps1                 -> batería completa (solo si fran la pide o el cambio es grande)
 #      run_tests.ps1 -Solo mandos,n8_cabina   -> solo las pruebas afectadas (norma del 03-12-2026). Siempre en silencio (-dfmute).
-param([string[]]$Solo, [string[]]$Extra, [string]$Exe, [string]$Root, [int]$Paralelo = 3)   # -Extra: argumentos más para el juego (p. ej. -force-d3d11)
+param([string[]]$Solo, [string[]]$Extra, [string]$Exe, [string]$Root, [int]$Paralelo = 3, [int]$Veces = 1)   # -Extra: argumentos más para el juego (p. ej. -force-d3d11)
 # -Paralelo: cuántas pruebas a la vez (29-12-2026). Lo que falle se repite a solas y se dan los dos resultados.
 # Los fps medidos con varias a la vez no valen: para medir tirones, -Paralelo 1.
 # La partida, la libreta y los ajustes de fran se copian antes y se restauran al acabar.
@@ -16,9 +16,18 @@ $runs = @(
   @{n='n1_ataque'; a=@('-dfmode','ataque')},
   @{n='n1_victoria'; a=@('-dfmode','victoria')},
   @{n='puertas'; a=@('-dfnight','4','-dfmode','puertas')},   # llegada y salida andando, hueco negro sin luz, notas del corcho (29-12-2026)
+  @{n='panel'; a=@('-dfnight','4','-dfmode','panel')},   # cuadro de detrás: darse la vuelta con el ratón, reiniciar cámaras y sobretensión (29-12-2026)
+  @{n='coro_salas'; a=@('-dfnight','4','-dfmode','corosalas')},   # el Coro se ve en las diez salas (29-12-2026)
+  @{n='operador_mapa'; a=@('-dfnight','4','-dfmitad','4','-dfoperador','{d}')},   # por dónde puede andar: sitios, caminos y plano; vale con -Extra -batchmode,-nographics (sin tarjeta gráfica)
+  @{n='operador_n5'; a=@('-dfnight','5','-dfmitad','3','-dfoperador','{d}')},   # suelto en la noche 5: pasa por el Estudio A sin tirar la CAM 1A
+  @{n='operador_huesos'; a=@('-dfnight','4','-dfmitad','5','-dfoperador','{d}')},   # graba su animación para verla en Blender (herramientas\operador_anim.py)
+  @{n='operador_1'; a=@('-dfnight','4','-dfmitad','1','-dfoperador','{d}')},   # el Operador en CAM 1A, 1B, 1C y 2, y sus reglas (29-12-2026)
+  @{n='operador_2'; a=@('-dfnight','4','-dfmitad','2','-dfoperador','{d}')},   # CAM 3A, 4A y 5
+  @{n='operador_suelto'; a=@('-dfnight','10','-dfmitad','3','-dfoperador','{d}')},   # suelto en la noche 10: recorrido, tope de cámaras caídas, no mata
   @{n='n2_noche'; a=@('-dfnight','2','-dfmode','noche')},
   @{n='n3_archivo'; a=@('-dfarchivo')},   # la noche 3 es el minijuego del archivo (no hay noche 3 de oficina)
   @{n='n4_noche'; a=@('-dfnight','4','-dfmode','noche')},
+  @{n='n5_noche'; a=@('-dfnight','5','-dfmode','noche')},
   @{n='n5_onair'; a=@('-dfmode','onair')},
   @{n='n5_directo'; a=@('-dfdirecto')},   # noche 5 en 3D: Kila por las butacas y el Coro en sus puertas (29-12-2026)
   @{n='n6_control'; a=@('-dfcontrol')},   # noche 6 en 3D: sala de control (02-12-2026)
@@ -40,6 +49,7 @@ $runs = @(
   @{n='muerte'; a=@('-dfmuerte','{d}')}   # pantalla de muerte de cada personaje: capturas y que nada se pise (05-12-2026)
 )
 if ($Solo) { $runs = $runs | Where-Object { $Solo -contains $_.n } }
+if ($Veces -gt 1) { $runs = @(foreach ($r in $runs) { foreach ($v in 1..$Veces) { @{n="$($r.n)_$v"; a=$r.a} } }) }   # para medir dificultad: la misma noche varias veces
 
 $prefsKey = 'Software\DefaultCompany\dead-frequency-unity'
 $protect = '^deadfrequency\.(save|libreta|settings)\.v1_h'

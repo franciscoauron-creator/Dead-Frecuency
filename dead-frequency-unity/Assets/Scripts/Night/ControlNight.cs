@@ -3,15 +3,15 @@
 // señales y la CABINA (el cristal de la sala de grabación). Va sobre la escena del paseo, como la noche 3 (ArchivoNight).
 // · Auditoría del terminal: cada bloque del expediente sale corrupto; arrastrando el mando de TRACKING hasta que la onda
 //   cuadra se lee. Mover el tracking hace ruido: el Coro viene antes.
-// · El Coro llega desde el archivo por la puerta. Con la linterna sobre él y el botón CALMAR (la sintonía del walkie) se
-//   retira; CALMAR se gasta (×0,6 por uso, se recupera despacio) y cuanto menos eficaz, antes vuelve.
+// · El Coro llega desde el archivo por la puerta. Se le echa manteniendo la linterna sobre él (29-12: ya no hay CALMAR);
+//   cada vez aguanta la luz un poco más y vuelve antes (LinternaCoro).
 // · Se gana al llegar a las 6 AM. Leer todos los bloques no es obligatorio (deja la bandera n6_auditoria).
 // · 04-12: el Locutor tras el cristal de la CABINA (walkie: ◀ ▶ o rueda; barra SEÑAL; mantener su frecuencia 1,5 s) y
-//   Kila bajo la consola del TERMINAL (linterna sobre sus ojos 1,2 s). Descifrar un bloque recarga CALMAR. Sala más clara.
+//   Kila bajo la consola del TERMINAL (linterna sobre sus ojos 1,2 s). Descifrar un bloque calla un rato al Coro. Sala más clara.
 // · 08-12 (fran: «en la noche 6 no se puede echar a Kila porque no se la ve»): Kila ya no son dos puntitos bajo el
 //   terminal; es su modelo, que se asoma por el rincón del extremo del PANEL de señales (vista PANEL), con los ojos
 //   brillando. Se la echa igual: linterna (el ratón) sobre ella 1,2 s con la vista PANEL.
-// Solo ratón: flechas y pestañas para las vistas, clic en los bloques, arrastre o rueda en el tracking, botón CALMAR, walkie.
+// Solo ratón: flechas y pestañas para las vistas, clic en los bloques, arrastre o rueda en el tracking, walkie.
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -87,13 +87,12 @@ namespace DeadFrequency
         GameObject coro;
         bool coroAtDoor;
         float coroNext, coroSince;
-        int calmUses;
-        float lastCalm = -999f;
-        const float CoroWindow = 12f, CalmRecovery = 40f;
+        readonly LinternaCoro luz = new LinternaCoro();
+        const float CoroWindow = 12f;
 
         // 04-12 (fran: «solo está el Coro; desde la 4 hay que enfrentarse a los tres» y «la cabina y el terminal son
         // inútiles»): el Locutor aparece tras el cristal de la CABINA (se le echa con su frecuencia en el walkie) y Kila se
-        // mete bajo la consola del TERMINAL (se la echa con la linterna sobre sus ojos). Descifrar un bloque recarga CALMAR.
+        // mete bajo la consola del TERMINAL (se la echa con la linterna sobre sus ojos). Descifrar un bloque calla un rato al Coro.
         GameObject locutor;
         Light onAir;
         public bool LocutorIn { get; private set; }
@@ -255,13 +254,6 @@ namespace DeadFrequency
             Sfx("sfx/cam_" + Random.Range(0, 3), 0.35f);
         }
 
-        float CalmEfficacy()
-        {
-            int back = Mathf.FloorToInt((Time.time - lastCalm) / CalmRecovery);
-            if (back > 0 && calmUses > 0) { calmUses = Mathf.Max(0, calmUses - back); lastCalm += back * CalmRecovery; }
-            return Mathf.Pow(0.6f, calmUses);
-        }
-
         void UpdateStatic()
         {
             clock += Time.deltaTime;
@@ -283,13 +275,14 @@ namespace DeadFrequency
                 if (lockedFor >= 1.5f)
                 {
                     decoded[openBlock] = true; Sfx("sfx/chime", 0.3f); trackTarget = Random.Range(0.15f, 0.85f); lockedFor = 0f;
-                    calmUses = 0;   // el terminal sirve: cada bloque descifrado recarga la sintonía del walkie (CALMAR)
-                    Say("(Bloque descifrado. El walkie capta la sintonía limpia: CALMAR vuelve a estar a tope.)", 4f);
+                    luz.Reset(); if (!coroAtDoor) coroNext += 12f;   // el terminal sirve: cada bloque descifrado calla un rato al Coro
+                    Say("(Bloque descifrado. En el archivo, las tres voces se callan de golpe.)", 4f);
                 }
             }
 
             // El Coro.
             if (!coroAtDoor && Time.time >= coroNext) CoroArrives();
+            if (coroAtDoor && luz.Tick(view == 1 && (shotDir != null ? testLamp : LinternaCoro.Aimed(ray, coro, targets[1] - Vector3.up * 1.4f)), Time.deltaTime, chantSrc)) CoroLeaves();
             if (coroAtDoor && Time.time - coroSince > CoroWindow) Die("EL CORO TE HA ENCONTRADO");
 
             // El Locutor, tras el cristal de la CABINA: se le echa manteniendo su frecuencia en el walkie 1,5 s.
@@ -512,18 +505,16 @@ namespace DeadFrequency
 
         const float KilaEyeFront = 0.12f;
 
-        /// <summary>CALMAR: con la vista en la puerta y el Coro en ella, lo devuelve a su cabina. Se gasta.</summary>
-        void Calm()
+        /// <summary>La linterna le ha dado el tiempo que hace falta (LinternaCoro): se va por el pasillo.</summary>
+        void CoroLeaves()
         {
-            if (!coroAtDoor || view != 1) { Sfx("sfx/click_2", 0.4f); return; }
-            float eff = CalmEfficacy();
-            calmUses++; lastCalm = Time.time;
+            float eff = luz.Eff;
             coroAtDoor = false;
             Marcha.Irse(coro, eye);
             chantSrc.Stop();
-            AmbienceController.PlayOneShot("jingle", 0.7f);
-            coroNext = Time.time + Random.Range(25f, 40f) * (0.45f + eff);
-            Say(eff < 0.4f ? "(La sintonía apenas le hace efecto. Se va... pero no tardará.)" : "(Suena la sintonía. Las tres voces se apagan y se alejan por el pasillo.)", 4f);
+            AmbienceController.PlayOneShot("coro_canto", 0.6f, 0.7f);
+            coroNext = Time.time + Random.Range(25f, 40f) * (0.45f + eff / 0.6f);
+            Say(eff < 0.3f ? "(Se tapan la cara los tres. Esta vez les ha costado apartarse de la luz.)" : "(Se tapan la cara los tres. Las voces se apagan y se alejan por el pasillo.)", 4f);
         }
 
         void Die(string text)
@@ -548,7 +539,6 @@ namespace DeadFrequency
             : new Rect(GuiKit.Right - 70f, GuiKit.H / 2f - 55f, 58f, 110f);
         static Rect TabRect(int i) => new Rect(GuiKit.W / 2f - 2f * 182f + i * 182f + 2f, GuiKit.Top + 34f, 178f, 26f);
         static Rect BlockRow(int i) => new Rect(GuiKit.Left + 24f, GuiKit.Top + 96f + i * 30f - 22f, 330f, 28f);
-        static Rect CalmBtn => new Rect(GuiKit.Left + 24f, GuiKit.Bottom - 72f, 190f, 46f);
         static Rect TrackRect => new Rect(GuiKit.W / 2f - 200f, GuiKit.Bottom - 150f, 400f, 26f);
         static Rect WalkieRect => new Rect(GuiKit.Right - 270f, GuiKit.Bottom - 132f, 246f, 108f);
         static Rect DialDown => new Rect(WalkieRect.x + 10f, WalkieRect.y + 68f, 108f, 32f);
@@ -559,7 +549,6 @@ namespace DeadFrequency
             if (ArrowRect(-1).Contains(m)) { SetView(view - 1); return; }
             if (ArrowRect(1).Contains(m)) { SetView(view + 1); return; }
             for (int i = 0; i < 4; i++) if (TabRect(i).Contains(m)) { if (i != view) SetView(i); return; }
-            if (CalmBtn.Contains(m)) { Calm(); return; }
             if (view == 0)
                 for (int i = 0; i < Blocks.Length; i++)
                     if (BlockRow(i).Contains(m)) { openBlock = openBlock == i ? -1 : i; lockedFor = 0f; Sfx("sfx/click_1", 0.4f); return; }
@@ -623,12 +612,6 @@ namespace DeadFrequency
             for (int i = 0; i < 4; i++) DrawButton(TabRect(i), ViewNames[i], 13, i == view);
             DrawButton(ArrowRect(-1), "◀", 30);
             DrawButton(ArrowRect(1), "▶", 30);
-            DrawButton(CalmBtn, "CALMAR", 16, coroAtDoor);
-            // Aguja de la sintonía del walkie (su desgaste), junto al botón.
-            float eff = CalmEfficacy();
-            var meter = new Rect(CalmBtn.xMax + 14f, CalmBtn.y + 8f, 90f, 30f);
-            GuiKit.Fill(meter, new Color(0f, 0f, 0f, 0.55f));
-            GuiKit.Fill(new Rect(meter.x + 3f, meter.y + 3f, (meter.width - 6f) * eff, meter.height - 6f), new Color(ink.r, ink.g, ink.b, 0.6f));
             DrawWalkie(ink, dim, red);
             talk.Draw();
             if (view == 0)
@@ -723,10 +706,14 @@ namespace DeadFrequency
             yield return new WaitForSeconds(2f);
             DeadFrequency.DFFpsLog.Shot(System.IO.Path.Combine(shotDir, "control_coro.png"));
             yield return new WaitForSeconds(0.3f);
-            float e0 = CalmEfficacy();
-            ClickAt(CalmBtn.center);
-            Check("CALMAR lo retira", !coroAtDoor);
-            Check("CALMAR se gasta (" + e0.ToString("0.00") + " → " + CalmEfficacy().ToString("0.00") + ")", CalmEfficacy() < e0 - 0.3f);
+            float n0 = luz.Need;
+            ClickAt(TabRect(0).center); testLamp = true; yield return new WaitForSeconds(1.8f);
+            Check("alumbrando desde otra vista, el Coro no se va", coroAtDoor);
+            ClickAt(TabRect(1).center); yield return new WaitForSeconds(0.6f);
+            Check("un destello corto no basta", coroAtDoor);
+            yield return new WaitForSeconds(1.3f); testLamp = false;
+            Check("la linterna sobre el Coro lo echa", !coroAtDoor);
+            Check("la próxima vez aguanta más la luz (" + n0.ToString("0.0") + " → " + luz.Need.ToString("0.0") + " s)", luz.Need > n0 + 0.3f);
             // el Locutor tras el cristal de la CABINA: se le echa con su frecuencia en el walkie
             coroNext = Time.time + 999f;
             ClickAt(TabRect(3).center);
@@ -766,9 +753,9 @@ namespace DeadFrequency
             locNext = kilaNext = Time.time + 999f;
             ClickAt(TabRect(1).center);
             coroNext = Time.time; yield return null; yield return null;
-            coroSince -= CoroWindow;   // sin calmarlo a tiempo
+            coroSince -= CoroWindow;   // sin alumbrarlo a tiempo
             yield return null; yield return null;
-            Check("si no se le calma a tiempo, GAME OVER", phase == Phase.Dead);
+            Check("si no se le echa a tiempo, GAME OVER", phase == Phase.Dead);
             var sb = new System.Text.StringBuilder();
             sb.AppendLine("modo=control (noche 6)");
             sb.AppendLine($"pruebas: {pass} PASS, {fail} FAIL");

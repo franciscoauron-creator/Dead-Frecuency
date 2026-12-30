@@ -14,6 +14,8 @@ tags: [noche]
 - **Locutor · Kila · Coro:** 6 · 6 · 5
 - **Energía:** ×1
 - **Frecuencias:** Frecuencia del directo en CAM 1A
+- **Cuadro de detrás y Coro suelto** (29-12): como en la [[Noche 4]], apagón incluido. El Coro no se esconde en la CAM 1A, que hace falta para el directo, y durante el directo no se cae ninguna cámara.
+- **El Operador** (29-12, todavía no está en `Build\Windows`): como en la [[Noche 4]]. Pasa por el Estudio A, pero nunca tira la CAM 1A.
 - **Resumen:** Domingo; ON AIR, CAM 1A, códigos de 4 cifras; encierro a las 06:04.
 
 ## Lo que dice el guion

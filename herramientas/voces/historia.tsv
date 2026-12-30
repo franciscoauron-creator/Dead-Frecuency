@@ -17,7 +17,7 @@ voice/briefing_n2_6	Hoy no te doy las buenas noches. Te doy ánimos.	--voz M --t
 voice/briefing_n3_0	Falta una caja en el archivo. Yo no la he movido. Prefiero pensar que has sido tú.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
 voice/briefing_n3_1	Te debo una explicación y no te la voy a dar. Es de cobardes, ya lo sé. Llevo ocho años practicando.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
 voice/briefing_n3_2	Detrás de la cortina hay tres que trabajaron conmigo. Alonso tenía la voz más bonita de León, y lo sabía.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
-voice/briefing_n3_3	Prieto se entendía mejor con las máquinas que con nosotros. Cuando se enfadaba, bajaba al generador y allí se quedaba.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/briefing_n3_3	Prieto se entendía mejor con las máquinas que con nosotros. Cuando se enfadaba se encerraba en cualquier sala, y había que cortarle la corriente para que saliera.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
 voice/briefing_n3_4	Y Cubero mandaba callar a todo el mundo. Cuando encendía la luz de sala se acababa la función, y andando.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
 voice/briefing_n3_5	Antes de salir les ponía la sintonía. Se les pasaban los nervios. No siempre, y cada vez menos.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
 voice/briefing_n3_6	Eran buena gente. Firmaron lo que no debían porque se lo pedí yo. Si te hablan, sé amable.	--voz M --tono -3 --ritmo 1.2 --radio 0.5

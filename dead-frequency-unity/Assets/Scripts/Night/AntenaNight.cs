@@ -5,14 +5,14 @@
 //   Con 3 antes de las 6 AM queda «calibrado»; si no, la noche 10 empieza con un 25 % de corrupción.
 // · El Locutor llega a la puerta: se le echa encontrando SU frecuencia en el walkie y manteniéndola 1,5 s. Con la puerta
 //   cerrada hay tiempo (25 s); abierta, muy poco (8 s). Pero la puerta no puede quedarse cerrada: si llega el Coro con
-//   ella cerrada, la revienta (queda rota un rato) y además hay que calmarlo.
-// · El Coro en la puerta abierta: CALMAR (se gasta). Al calmarlo canta ALTA 1404.
+//   ella cerrada, la revienta (queda rota un rato) y además hay que echarlo.
+// · El Coro en la puerta abierta: se le echa manteniendo la linterna sobre él (LinternaCoro). La primera vez que se va canta ALTA 1404.
 // · Kila: entra riendo desde la puerta y corre hasta un armario de válvulas; desajusta la aguja de una fase. Nunca mata.
 //   Se la echa cortando un momento esa fase con su interruptor (la fase pierde lo avanzado). Si se la deja mucho tiempo,
 //   roba el walkie y lo esconde por la sala: hay que encontrarlo y hacerle clic.
 // · 04-12: la puerta va en el hueco real de la sala; el Locutor se anuncia (pasos, golpes, voz) y el walkie tiene barra SEÑAL.
 // · 04-12: la NOCHE 7 («La otra voz») también va aquí (Mode7): mismas amenazas, sin calibración, y una tercera vista, el
-//   ORDENADOR, con las llamadas de R. por el walkie y los documentos (TransmisorPC). Al calmarlo, el Coro canta BAJA 612.
+//   ORDENADOR, con las llamadas de R. por el walkie y los documentos (TransmisorPC). Al echarlo, el Coro canta BAJA 612.
 // · 08-12 (fran, noche 7): el Locutor da más margen (llega más tarde, avisa 10 s antes, 40 s con la puerta cerrada y
 //   14 s abierta) y su frecuencia es más fácil de encontrar (redonda de 50 en 50, la barra SEÑAL la nota desde más lejos
 //   y basta con quedarse a ±30 kHz). La noche 9 no cambia.
@@ -134,10 +134,10 @@ namespace DeadFrequency
         float LocClosedT => Mode7 ? 40f : LocClosed;
         float LocOpenT => Mode7 ? 14f : LocOpen;
         bool Tuned => HasWalkie && Mathf.Abs(Walkie - LocutorFreq) <= TuneTol;
-        int calmUses;
-        float lastCalm = -999f;
+        readonly LinternaCoro luz = new LinternaCoro();
+        bool testLamp;            // pruebas: como si el ratón estuviera sobre el Coro
         bool sangAlta;
-        const float CoroWindow = 12f, CalmRecovery = 40f, LocClosed = 25f, LocOpen = 11f;   // 29-12: 8 → 11, porque ahora tarda unos 2 s en llegar andando a la puerta
+        const float CoroWindow = 12f, LocClosed = 25f, LocOpen = 13f;   // 29-12: 8 → 11, porque ahora tarda unos 2 s en llegar andando a la puerta; 11 → 13, por el tiempo que se lleva la linterna del Coro
         public int KilaPhase { get; private set; } = -1;   // fase que está desajustando (-1 = no está)
         float kilaNext, kilaSince;
         const float KilaStealAfter = 20f;
@@ -446,13 +446,6 @@ namespace DeadFrequency
             Sfx(v == View.PuertaCerca ? "sfx/step_A_0" : "sfx/cam_" + Random.Range(0, 3), 0.35f);
         }
 
-        float CalmEfficacy()
-        {
-            int back = Mathf.FloorToInt((Time.time - lastCalm) / CalmRecovery);
-            if (back > 0 && calmUses > 0) { calmUses = Mathf.Max(0, calmUses - back); lastCalm += back * CalmRecovery; }
-            return Mathf.Pow(0.6f, calmUses);
-        }
-
         float Drift(int i) => 0.15f + 0.7f * Mathf.PerlinNoise(seed[i], Time.time * (0.05f + 0.02f * i)) + kilaOffset[i];
         public float Needle(int i) => cut[i] ? -1f : Mathf.Clamp((Slider[i] - Drift(i)) * 2.5f, -1f, 1f);
         public bool Green(int i) => Mathf.Abs(Needle(i)) < 0.1f;
@@ -502,6 +495,8 @@ namespace DeadFrequency
 
             // El Coro en la puerta.
             if (!CoroAtDoor && Time.time >= coroNext) CoroArrives();
+            bool facingDoor = CurrentView == View.Puerta || CurrentView == View.PuertaCerca;
+            if (CoroAtDoor && luz.Tick(facingDoor && (shotDir != null ? testLamp : LinternaCoro.Aimed(ray, coro, doorPos - doorNormal * 0.3f)), dt, chantSrc)) CoroLeaves();
             if (CoroAtDoor && Time.time - coroSince > CoroWindow) Die("EL CORO TE HA ENCONTRADO");
 
             // El Locutor: se le echa con su frecuencia en el walkie.
@@ -643,19 +638,17 @@ namespace DeadFrequency
             Say("(El walkie le devuelve su propia voz. «Qué mala acústica...» Se va.)", 3f);
         }
 
-        void Calm()
+        void CoroLeaves()
         {
-            if (!CoroAtDoor || CurrentView == View.Transmisor) { Sfx("sfx/click_2", 0.4f); return; }
-            float eff = CalmEfficacy();
-            calmUses++; lastCalm = Time.time;
+            float eff = luz.Eff;
             CoroAtDoor = false;
             Marcha.Irse(coro, eye);
             chantSrc.Stop();
-            AmbienceController.PlayOneShot("jingle", 0.7f);
-            coroNext = Time.time + Random.Range(30f, 45f) * (0.45f + eff) * (Hour >= 4f ? 0.7f : 1f) * TimerK;
-            if (Mode7) { if (!sangBaja) { sangBaja = true; Say("Alonso (voz grave): «Esta me la sé yo. Seis… uno… dos. ¿He estado bien?»", 7f); StoryTalk.Voice(sfxSrc, "coro_612"); } else Say(eff < 0.4f ? "(La sintonía apenas le hace efecto.)" : "(Las tres voces se alejan por el pasillo.)", 3f); }
+            AmbienceController.PlayOneShot("coro_canto", 0.6f, 0.7f);
+            coroNext = Time.time + Random.Range(30f, 45f) * (0.45f + eff / 0.6f) * (Hour >= 4f ? 0.7f : 1f) * TimerK;
+            if (Mode7) { if (!sangBaja) { sangBaja = true; Say("Alonso (voz grave): «Esta me la sé yo. Seis… uno… dos. ¿He estado bien?»", 7f); StoryTalk.Voice(sfxSrc, "coro_612"); } else Say(eff < 0.3f ? "(Cada vez les cuesta más apartarse de la luz.)" : "(Las tres voces se alejan por el pasillo.)", 3f); }
             else if (!sangAlta) { sangAlta = true; StoryTalk.Voice(sfxSrc, "coro_1404"); Say("Cubero (voz aguda): «Prevenidos. Uno… cuatro… cero… cuatro. Hemos terminado. Luz de sala, por favor.»" + (Flow.Active && Flow.HasFlag("n7_doc2_real") ? " (Los tres tonos del registro que imprimiste.)" : ""), 7f); }
-            else Say(eff < 0.4f ? "(La sintonía apenas le hace efecto.)" : "(Las tres voces se alejan hacia el generador.)", 3f);
+            else Say(eff < 0.3f ? "(Cada vez les cuesta más apartarse de la luz.)" : "(Las tres voces se alejan hacia el generador.)", 3f);
         }
 
         /// <summary>Clic en la puerta (estando cerca): cerrar / abrir (rota no cierra).</summary>
@@ -713,7 +706,6 @@ namespace DeadFrequency
         int Tabs => Mode7 ? 3 : 2;
         static readonly string[] TabNames = { "TRANSMISOR", "PUERTA", "ORDENADOR" };
         static readonly View[] TabViews = { View.Transmisor, View.Puerta, View.Ordenador };
-        static Rect CalmBtn => new Rect(GuiKit.Left + 24f, GuiKit.Bottom - 72f, 190f, 46f);
         static Rect SliderRect(int i) => new Rect(GuiKit.W / 2f - 210f + i * 150f, GuiKit.Bottom - 300f, 120f, 200f);
         static Rect SwitchRect(int i) => new Rect(GuiKit.W / 2f - 210f + i * 150f + 30f, GuiKit.Bottom - 62f, 60f, 26f);
         static Rect WalkieRect => new Rect(GuiKit.Right - 270f, GuiKit.Bottom - 132f, 246f, 108f);
@@ -731,7 +723,7 @@ namespace DeadFrequency
             if (down && talk != null && talk.Click(m)) return;
             if (down && !Mode7 && CurrentView == View.Transmisor && ParteBtn.Contains(m)) { parteOpen = true; Sfx("sfx/click_0", 0.4f); return; }
             // Volver atrás: ratón en el borde de abajo estando junto a la puerta.
-            if (CurrentView == View.PuertaCerca && BackZone.Contains(m) && !WalkieRect.Contains(m) && !CalmBtn.Contains(m)) { SetView(View.Puerta); return; }
+            if (CurrentView == View.PuertaCerca && BackZone.Contains(m) && !WalkieRect.Contains(m)) { SetView(View.Puerta); return; }
             if (HasWalkie)
             {
                 if (held && DialDown.Contains(m)) Walkie = Mathf.Max(600f, Walkie - 120f * Time.deltaTime);
@@ -742,7 +734,6 @@ namespace DeadFrequency
             if (down)
             {
                 for (int i = 0; i < Tabs; i++) if (TabRect(i).Contains(m)) { SetView(TabViews[i]); return; }
-                if (CalmBtn.Contains(m)) { Calm(); return; }
                 if (CurrentView == View.Ordenador) { if (TransmisorPC.ScreenRect.Contains(m)) PC.ClickScreen(m); return; }
                 if (CurrentView == View.Transmisor)
                 {
@@ -795,7 +786,6 @@ namespace DeadFrequency
                 bool on = TabViews[i] == CurrentView || (i == 1 && CurrentView == View.PuertaCerca);
                 GuiKit.MinimalButton(TabRect(i), TabNames[i], 13, on || TabRect(i).Contains(GuiKit.Mouse));
             }
-            GuiKit.MinimalButton(CalmBtn, "CALMAR", 16, CalmBtn.Contains(GuiKit.Mouse));
             if (!Mode7) for (int i = 0; i < CalibrationsNeeded; i++)
                 GuiKit.Fill(new Rect(GuiKit.Left + 24f + i * 20f, GuiKit.Top + 30f, 14f, 14f), i < Calibrations ? green : new Color(1f, 1f, 1f, 0.15f));
             // Walkie: frecuencia y botones ◀ ▶ (mantener pulsado; la rueda afina de 10 en 10 mirando a la puerta).
@@ -956,11 +946,11 @@ namespace DeadFrequency
             yield return new WaitForSeconds(0.4f);
             Shot("n7_carpetas");
             yield return new WaitForSeconds(0.3f);
-            // 6) Amenazas de la noche 9: el Coro canta BAJA 612 al calmarlo; el Locutor se anuncia.
+            // 6) Amenazas de la noche 9: el Coro canta BAJA 612 al echarlo; el Locutor se anuncia.
             SetView(View.Puerta);
             coroNext = Time.time; yield return null; yield return null;
-            Calm();
-            Check("CALMAR al Coro: canta BAJA 612", !CoroAtDoor && sangBaja);
+            testLamp = true; yield return new WaitForSeconds(1.8f); testLamp = false;
+            Check("la linterna echa al Coro: canta BAJA 612", !CoroAtDoor && sangBaja);
             int cues0 = LocutorCues;
             locNext = Time.time + 2f; yield return new WaitForSeconds(2.4f);
             Check("el Locutor llega anunciándose (pasos)", LocutorAtDoor && LocutorCues > cues0);
@@ -1037,8 +1027,8 @@ namespace DeadFrequency
             Check("si llega el Coro con la puerta cerrada, la revienta", CoroAtDoor && !DoorClosed && DoorBroken);
             ToggleDoor();
             Check("la puerta rota no cierra", !DoorClosed);
-            Calm();
-            Check("CALMAR lo retira y canta ALTA 1404", !CoroAtDoor && sangAlta);
+            SetView(View.Puerta); testLamp = true; yield return new WaitForSeconds(1.8f); testLamp = false;
+            Check("la linterna lo echa y canta ALTA 1404", !CoroAtDoor && sangAlta);
             // Locutor con la puerta abierta: poco tiempo.
             locNext = Time.time; yield return null; yield return null;
             float t0 = Time.time;

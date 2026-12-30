@@ -28,9 +28,6 @@ namespace DeadFrequency
             /// <summary>Enfado acumulado esta noche (radio, respuestas).</summary>
             public float Anger;
             public readonly List<Vector2> Calms = new List<Vector2>(); // x = cantidad, y = hasta (tiempo de juego)
-            public int CalmUses;
-            /// <summary>Tiempo de juego del último CALMAR (o de la última recuperación de un uso).</summary>
-            public float LastCalmAt;
             /// <summary>Solo el Coro: 0..3.</summary>
             public int Stage;
             public bool Running;
@@ -44,7 +41,7 @@ namespace DeadFrequency
             public float DoorClosedFor;
             public float NextBang;
             public int DoorTimer = -1;
-            /// <summary>Coro echado con la luz: índice en su ruta al generador (-1 = no está vagando).</summary>
+            /// <summary>Coro echado con la luz: -1 = no anda suelto · 0 = escondido en una sala · 1 = destrozando los cables de esa sala.</summary>
             public int Wander = -1;
             public int SabotageTimer = -1;
             public bool Chanting;
@@ -128,7 +125,7 @@ namespace DeadFrequency
         public event Action<Side> ForceLightOff;
         /// <summary>El Coro ha roto la persiana: Office debe abrir la puerta de ese lado.</summary>
         public event Action<Side> ShutterBroken;
-        /// <summary>El Coro empieza (true) o deja (false) de destrozar el generador.</summary>
+        /// <summary>El Coro empieza (true) o deja (false) de destrozar los cables de la sala donde se ha metido.</summary>
         public event Action<CharId, bool> Sabotage;
         /// <summary>
         /// Pistas de sonido para Office/Radio: (quién, tipo, lado). Tipos: "knock", "footsteps_far", "footsteps_near",
@@ -264,40 +261,13 @@ namespace DeadFrequency
         }
 
         /// <summary>
-        /// CALMAR (la sintonía). Si el Coro va hacia el generador, lo manda a casa. Si no, resta 6 * 0.6^usos
-        /// de agresividad durante 30 s. Devuelve true si tuvo efecto (el cooldown lo gestiona Radio).
+        /// Sobretensión en una sala (panel de detrás del jugador, CamPanel): si el Coro anda suelto y está justo ahí, vuelve a su
+        /// cabina. Es la única forma de echarlo cuando huye de la puerta. Devuelve true si le ha dado.
         /// </summary>
-        public bool Calm(CharId c)
+        public bool Overload(string room)
         {
-            Animatronic a = Get(c);
-            if (a == null) return false;
-            if (SendHome(c)) return true;
-            RecoverCalm(a);
-            float amount = 6f * Mathf.Pow(0.6f, a.CalmUses);
-            Calm(c, amount, 30f);
-            return true;
-        }
-
-        /// <summary>Desgaste visible de CALMAR (02-12-2026, propuesta de las noches 6-10): cada uso deja la sintonía al ×0,6
-        /// de eficacia con ese animatrónico, y se recupera un uso por cada CalmRecovery s de juego sin ponérsela.</summary>
-        public const float CalmRecovery = 40f;
-
-        void RecoverCalm(Animatronic a)
-        {
-            if (a.CalmUses <= 0) return;
-            int back = Mathf.FloorToInt((_now - a.LastCalmAt) / CalmRecovery);
-            if (back <= 0) return;
-            a.CalmUses = Mathf.Max(0, a.CalmUses - back);
-            a.LastCalmAt += back * CalmRecovery;
-        }
-
-        /// <summary>Eficacia actual de CALMAR con ese animatrónico (1 = nueva; 0,6 tras un uso; 0,36 tras dos...).</summary>
-        public float CalmEfficacy(CharId c)
-        {
-            Animatronic a = Get(c);
-            if (a == null) return 1f;
-            RecoverCalm(a);
-            return Mathf.Pow(0.6f, a.CalmUses);
+            Animatronic a = Get(CharId.Coro);
+            return a != null && a.Room == room && SendHome(CharId.Coro);
         }
 
         // ------------------------------------------------------------------ Acciones externas (radio, guion, bosses)
@@ -307,34 +277,24 @@ namespace DeadFrequency
             return null;
         }
 
-        /// <summary>Veces que se le ha puesto la sintonía (para los textos de Radio: >= 3 "se está acostumbrando").</summary>
-        public int CalmUses(CharId c)
-        {
-            Animatronic a = Get(c);
-            if (a != null) RecoverCalm(a);
-            return a != null ? a.CalmUses : 0;
-        }
-
+        /// <summary>Efecto de algunas llamadas de radio: resta agresividad un rato.</summary>
         public void Calm(CharId c, float amount, float seconds)
         {
             Animatronic a = Get(c);
             if (a == null) return;
             a.Calms.Add(new Vector2(amount, _now + seconds));
-            RecoverCalm(a);
-            a.CalmUses++;
-            a.LastCalmAt = _now;
             if (a.Def.Behavior == AiBehavior.Charger && !a.Running && a.DoorTimer < 0 && a.Wander < 0)
                 a.Stage = Mathf.Max(0, a.Stage - 1);
         }
 
-        /// <summary>¿Está el Coro vagando hacia el generador (o destrozándolo)?</summary>
+        /// <summary>¿Anda el Coro suelto por la emisora (escondido o destrozando cables)?</summary>
         public bool IsWandering(CharId c)
         {
             Animatronic a = Get(c);
             return a != null && a.Wander >= 0;
         }
 
-        /// <summary>La sintonía lo devuelve a su sitio si estaba vagando. Devuelve true si estaba vagando.</summary>
+        /// <summary>Lo devuelve a su cabina si andaba suelto. Devuelve true si andaba suelto.</summary>
         public bool SendHome(CharId c)
         {
             Animatronic a = Get(c);
@@ -422,7 +382,7 @@ namespace DeadFrequency
 
         /// <summary>
         /// Fase de la cortina del archivo tal y como la pinta la CAM 2 de la web (CameraView.coroStage):
-        /// 0 cerrada · 1 asomada · 2 fuera · 3 cabina vacía (corriendo, en la puerta o camino del generador).
+        /// 0 cerrada · 1 asomada · 2 fuera · 3 cabina vacía (corriendo, en la puerta o suelto por la emisora).
         /// </summary>
         public int CoroVisualStage()
         {
@@ -618,7 +578,7 @@ namespace DeadFrequency
         // ------------------------------------------------------------------ Coro: carga desde el archivo
         private void ChargerOpportunity(Animatronic a)
         {
-            // Corriendo, esperando en la puerta o vagando hacia el generador: ya no depende de las tiradas.
+            // Corriendo, esperando en la puerta o suelto por la emisora: ya no depende de las tiradas.
             if (a.Running || a.DoorTimer >= 0 || a.Wander >= 0) return;
             // Mirarlo por la cámara ya NO lo detiene: sigue avanzando aunque lo vigiles (es más lento a cambio).
             if (!Roll(a)) return;
@@ -720,7 +680,7 @@ namespace DeadFrequency
             EmitCue(a, "gregorian_stop");
         }
 
-        /// <summary>La luz la espanta: se va corriendo... y, si es saboteadora, baja a por el generador.</summary>
+        /// <summary>La luz la espanta: se va corriendo... y, si es saboteadora, se mete en cualquier sala con cámara.</summary>
         /// <summary>29-12: la luz le pilla asomándose; se le ve un momento en la puerta antes de salir huyendo. Basta con haberla
         /// encendido: aunque la apagues, se va igual.</summary>
         private void CaughtByLight(Animatronic a)
@@ -752,41 +712,52 @@ namespace DeadFrequency
             MoveTo(a, 0);
         }
 
-        // ------------------------------------------------------------------ Coro: vaga hasta el generador
+        // ------------------------------------------------------------------ Coro: huye a cualquier sala (29-12-2026, fran)
+        private string _lastHide;
+        /// <summary>Solo pruebas: sala a la que huirá (null = al azar).</summary>
+        public static string DebugHide;
+        /// <summary>Sala donde esta noche no se esconde (la CAM 1A en la noche del directo). La pone CamPanel.</summary>
+        public static string AvoidHide;
+
+        /// <summary>Sale huyendo de la puerta a una sala con cámara al azar (no repite la última). Se queda callado un rato y
+        /// luego la emprende con los cables. Solo se va con una sobretensión en esa sala (Overload).</summary>
         private void StartWander(Animatronic a)
         {
             ClearTimer(a.AttackTimer);
-            a.AttackTimer = -1;
             a.Running = false;
             a.Stage = NightData.CoroMaxStage;
             a.Wander = 0;
             a.PathIndex = 0;
-            SetRoom(a, a.Def.SabotageRoute[0]);
-            ScheduleWanderStep(a);
+            string room = DebugHide;
+            if (room == null)
+                do room = NightData.Cameras[UnityEngine.Random.Range(0, NightData.Cameras.Length)].Room;
+                while (room == _lastHide || room == AvoidHide);
+            _lastHide = room;
+            SetRoom(a, room);
+            a.AttackTimer = SetTimeout(() => HideEnds(a), a.Def.HideMin + UnityEngine.Random.value * (a.Def.HideMax - a.Def.HideMin));
         }
 
-        private void ScheduleWanderStep(Animatronic a)
+        /// <summary>Solo pruebas: el Coro sale huyendo ya, como si la luz lo echara de la puerta.</summary>
+        public void DebugFlee()
         {
-            a.AttackTimer = SetTimeout(() => WanderStep(a), a.Def.DwellMin + UnityEngine.Random.value * (a.Def.DwellMax - a.Def.DwellMin));
+            Animatronic a = Get(CharId.Coro);
+            if (a != null && a.Wander < 0) StartWander(a);
         }
 
-        private void WanderStep(Animatronic a)
+        private void HideEnds(Animatronic a)
         {
             a.AttackTimer = -1;
             if (a.Wander < 0 || _stopped || !_playing) return;
             // Si un boss lo tiene ocupado, espera.
-            if (a.Suspended) { ScheduleWanderStep(a); return; }
-            string[] route = a.Def.SabotageRoute;
-            a.Wander = Mathf.Min(route.Length - 1, a.Wander + 1);
-            SetRoom(a, route[a.Wander]);
-            if (route[a.Wander] == NightData.Generador) StartSabotage(a);
-            else ScheduleWanderStep(a);
+            if (a.Suspended) { a.AttackTimer = SetTimeout(() => HideEnds(a), 2f); return; }
+            a.Wander = 1;
+            StartSabotage(a);
         }
 
-        /// <summary>Destroza el generador: los fusibles se queman más rápido y, si nadie lo calma a tiempo, apagón.</summary>
+        /// <summary>Destroza los cables de la sala donde está: los fusibles se queman más rápido y, si nadie lo echa a tiempo, apagón.</summary>
         private void StartSabotage(Animatronic a)
         {
-            float time = a.Def.BreakTime * Mathf.Max(0.6f, 1f - Aggression(a) * 0.015f);
+            float time = a.Def.BreakTime * Mathf.Max(0.75f, 1f - Aggression(a) * 0.015f);
             PowerSystem p = Night.Power as PowerSystem;
             if (p != null) p.SetSabotage(true);
             if (Sabotage != null) Sabotage(a.Def.Id, true);
@@ -817,7 +788,7 @@ namespace DeadFrequency
         }
 
         // ------------------------------------------------------------------ Movimiento
-        /// <summary>Cambia de sala fuera de su ruta normal (el Coro vagando).</summary>
+        /// <summary>Cambia de sala fuera de su ruta normal (el Coro suelto).</summary>
         private void SetRoom(Animatronic a, string room)
         {
             string from = a.Room;

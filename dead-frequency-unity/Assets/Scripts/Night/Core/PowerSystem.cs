@@ -314,6 +314,16 @@ namespace DeadFrequency
         /// <summary>El generador revienta: apagón inmediato.</summary>
         public void BreakGenerator() { DoBlackout(); }
 
+        /// <summary>El fusible salta de golpe (la sobretensión del cuadro de detrás, 29-12-2026). Si se estaba reiniciando, se pierde
+        /// lo que llevaba. Se vuelve a subir en la CAM 6 como cualquier fusible fundido.</summary>
+        public void Trip(Fuse fuse)
+        {
+            if (_outage || !_running) return;
+            FuseState f = _fuses[(int)fuse];
+            f.ResetUntil = 0f;
+            Blow(f);
+        }
+
         /// <summary>Debug: fija el desgaste (0..100).</summary>
         public void DebugSetWear(Fuse fuse, float wear100)
         {

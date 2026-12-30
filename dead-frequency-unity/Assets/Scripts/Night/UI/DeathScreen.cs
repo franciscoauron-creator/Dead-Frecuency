@@ -75,11 +75,11 @@ namespace DeadFrequency
                     if (ctx == "noche6") return new[] { "Se esconde bajo la consola del TERMINAL: oirás su risa.", "Mira al TERMINAL y mantén la linterna sobre sus ojos hasta que se vaya.", "Si la dejas mucho rato, ataca." };
                     if (ctx == "noche8") return new[] { "Salta de fila en fila en las BUTACAS cuando no la miras.", "Mírala un rato y retrocede. Si llega a la primera fila, ataca." };
                     if (ctx == "noche9" || ctx == "noche7") return new[] { "Se mete en un armario y desajusta una fase.", "Corta esa fase con su interruptor (OFF) y se irá.", "Si tardas, te roba el walkie: búscalo por la sala." };
-                    return new[] { "Puede venir por cualquiera de las dos puertas.", "Enciende la luz para verla y CIERRA la puerta mientras esté ahí.", "CALMAR y REALIMENTAR en la radio también sirven, pero con ella gastan más energía." };
+                    return new[] { "Puede venir por cualquiera de las dos puertas.", "Enciende la luz para verla y CIERRA la puerta mientras esté ahí.", "REALIMENTAR en la radio también la aleja, pero con ella gasta más energía." };
                 case "coro":
                     if (ctx == "noche3") return new[] { "Detrás de la cortina hay tres cabezas: una tiene los ojos blancos.", "Mantén la linterna quieta sobre la de ojos blancos para calmarlo.", "La cabeza equivocada lo enfada." };
-                    if (ctx == "noche6" || ctx == "noche8" || ctx == "noche9" || ctx == "noche7") return new[] { "Llega cantando a la puerta.", "Mira la puerta y pulsa CALMAR (la sintonía del walkie) antes de que acabe la canción.", "CALMAR se gasta con el uso: no lo malgastes." };
-                    return new[] { "Vigila la CAM 2 (Archivo). Cuando llegue a la puerta izquierda, enciéndele la luz.", "Luego irá al generador (CAM 6): sintonízalo en la radio y pulsa CALMAR.", "No le cierres la puerta mucho rato: rompe la persiana." };
+                    if (ctx == "noche6" || ctx == "noche8" || ctx == "noche9" || ctx == "noche7") return new[] { "Llega cantando a la puerta.", "Mira la puerta y mantén la linterna sobre él antes de que acabe la canción.", "Cada vez aguanta un poco más la luz: no la apartes." };
+                    return new[] { "Vigila la CAM 2 (Archivo). Cuando llegue a la puerta izquierda, enciéndele la luz.", "Huirá a otra sala: búscalo por las cámaras, date la vuelta, marca esa cámara en el cuadro y tira de SOBRETENSIÓN.", "No le cierres la puerta mucho rato: rompe la persiana." };
                 case "oyente":
                     return new[] { "No te ve: te oye. Anda despacio y no hagas ruido.", "Cuando se pare a escuchar, quédate quieto.", "En los escondites revisa dentro agachándose: no te escondas donde acaba de oír algo." };
                 case "energia":
@@ -110,7 +110,7 @@ namespace DeadFrequency
                 case "coro":
                     if (ctx == "noche3") return "De las tres cabezas, solo una me miraba.";
                     if (ctx == "pelea") return null;
-                    if (ctx == "noche6" || ctx == "noche7" || ctx == "noche8" || ctx == "noche9") return "Antes de salir les ponían la sintonía. Se les pasaban los nervios.";
+                    if (ctx == "noche6" || ctx == "noche7" || ctx == "noche8" || ctx == "noche9") return "Cubero les daba la luz en la cara y se callaban los tres.";
                     return "Cubero encendía la luz de sala y se acababa la función.";
                 case "oyente": return ctx == "pelea" ? null : "No me vio. Me oyó.";
                 case "energia": return "El generador es de segunda mano. Se lo pedí todo a la vez.";

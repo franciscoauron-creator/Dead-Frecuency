@@ -203,8 +203,15 @@ namespace DeadFrequency
                 if (dbg) { anchorName = DebugCoroAnchor; atDoor = DebugCoroDoor; room = DebugCoroRoom; coroStage = DebugCoroStage; }
                 if (p.id == CharId.Coro) UpdateCurtain(coroStage);
 
+                // La marca del generador es de antes de recolocar esa sala y quedó dentro del grupo electrógeno: se busca un sitio a la vista.
+                if (p.id == CharId.Coro && room == NightData.Generador && !atDoor && !dbg && !searched.Contains(room) && anchors.TryGetValue("Anchor_generador_coro", out Transform old))
+                {
+                    anchors.Remove("Anchor_generador_coro");
+                    if (CoroSpot(room) == null) anchors["Anchor_generador_coro"] = old;
+                }
+
                 Transform anchor = null;
-                if (anchorName != null) anchors.TryGetValue(anchorName, out anchor);
+                if (anchorName != null && !anchors.TryGetValue(anchorName, out anchor) && p.id == CharId.Coro && !atDoor && room != null) anchor = CoroSpot(room);
 
                 bool visible = anchor != null && !p.suppressed && p.prefab != null && coroStage != 0;
                 // Pasillo a oscuras: en la puerta no se ve nada hasta encender la luz.
@@ -237,6 +244,7 @@ namespace DeadFrequency
                 {
                     p.anchorName = null;
                 }
+                if (p.id == CharId.Coro) GlowCoro(p, visible && !atDoor && ai is AISystem s1 && s1.IsWandering(CharId.Coro));
                 if (visible && p.poser != null) PoseCoro(p.poser, atDoor, room, coroStage);
                 if (p.holder.gameObject.activeSelf != visible) p.holder.gameObject.SetActive(visible);
                 // La primera vez que la luz le pilla en la puerta está llegando: da los últimos pasos hasta el marco.
@@ -257,6 +265,89 @@ namespace DeadFrequency
             float s = Mathf.Sign(at.x - (officeEye != null ? officeEye.position.x : 0f));
             return new Vector3(s * 4.6f, at.y, 0.1f);
         }
+
+        // ------------------------------------------------------------------ El Coro en cualquier sala (29-12-2026)
+        // Solo tenía sitio en el archivo, el pasillo oeste y el generador. Al huir puede meterse en cualquiera de las diez, así
+        // que en las demás se le busca uno: suelo libre delante de la cámara, dentro del cuadro y sin pisar a los otros dos.
+        CctvController cctvRef;
+        readonly HashSet<string> searched = new HashSet<string>();
+
+        Transform CoroSpot(string room)
+        {
+            string name = "Anchor_" + room + "_coro";
+            if (anchors.TryGetValue(name, out Transform done)) return done;
+            if (cctvRef == null) cctvRef = FindAnyObjectByType<CctvController>();
+            if (cctvRef == null || !cctvRef.CamPose(room, out Vector3 cam, out Quaternion rot) || !searched.Add(room)) return null;
+            float halfV = Mathf.Tan(cctvRef.fieldOfView * 0.5f * Mathf.Deg2Rad), halfH = halfV * 1.6f;
+            Transform other = null;
+            foreach (string k in new[] { "locutor", "mascota" }) if (other == null) anchors.TryGetValue("Anchor_" + room + "_" + k, out other);
+            Vector3 f = StationFind.Flat(rot * Vector3.forward).normalized;
+            const int mask = ~0; var q = QueryTriggerInteraction.Ignore;
+            // En la CAM 6 el grupo electrógeno, con piezas sin colisión, tapa el centro y la derecha: el sitio a la vista es el suelo de la izquierda.
+            float side = room == NightData.Generador ? -24f : 0f;
+            // Donde no hay marca de otro personaje que diga a qué altura está el suelo, el suelo es lo más bajo que se alcanza.
+            float floor = float.PositiveInfinity;
+            for (float d = 1f; d <= 7f; d += 0.4f)
+                for (int a = -36; a <= 36; a += 6)
+                {
+                    Vector3 p = cam + Quaternion.Euler(0f, a, 0f) * f * d;
+                    if (Physics.Raycast(new Vector3(p.x, cam.y - 0.1f, p.z), Vector3.down, out RaycastHit h, 6f, mask, q)) floor = Mathf.Min(floor, h.point.y);
+                }
+            Vector3 best = Vector3.zero; float bestScore = float.NegativeInfinity;
+            for (float d = 1.8f; d <= 7f; d += 0.4f)
+                for (int a = -36; a <= 36; a += 6)
+                {
+                    Vector3 p = cam + Quaternion.Euler(0f, a, 0f) * f * d;
+                    if (!Physics.Raycast(new Vector3(p.x, cam.y - 0.1f, p.z), Vector3.down, out RaycastHit h, 6f, mask, q) || h.normal.y < 0.9f) continue;
+                    p.y = h.point.y;
+                    if (Mathf.Abs(p.y - (other != null ? other.position.y : floor)) > 0.35f) continue;   // encima de una mesa, no
+                    if (Physics.CheckCapsule(p + Vector3.up * 0.55f, p + Vector3.up * 1.6f, 0.38f, mask, q)) continue;
+                    Vector3 head = p + Vector3.up * 1.7f, chest = p + Vector3.up * 1.1f;
+                    if (Physics.Linecast(cam, head, mask, q) || Physics.Linecast(cam, chest, mask, q)) continue;
+                    Vector3 lh = Quaternion.Inverse(rot) * (head - cam), lc = Quaternion.Inverse(rot) * (chest - cam);
+                    if (lh.z < 0.5f || Mathf.Abs(lh.y / lh.z) > halfV * 0.9f || Mathf.Abs(lc.y / lc.z) > halfV * 0.9f || Mathf.Abs(lh.x / lh.z) > halfH * 0.75f) continue;
+                    float near = 9f;
+                    foreach (string k in new[] { "locutor", "mascota" })
+                        if (anchors.TryGetValue("Anchor_" + room + "_" + k, out Transform o)) near = Mathf.Min(near, StationFind.Flat(o.position - p).magnitude);
+                    if (near < 0.8f) continue;
+                    float score = -Mathf.Abs(d - 3.4f) - Mathf.Abs(a - side) * (side != 0f ? 0.12f : 0.02f) + Mathf.Min(near, 1.5f) * 0.4f;
+                    if (score > bestScore) { bestScore = score; best = p; }
+                }
+            if (float.IsNegativeInfinity(bestScore))
+            {
+                Debug.LogWarning("[Presenter] El Coro no tiene sitio libre en " + room + (other != null ? ": usa el de otro" : ""));
+                if (other == null) return null;
+                best = other.position;
+            }
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            go.transform.SetPositionAndRotation(best, Quaternion.LookRotation(StationFind.Flat(cam - best).normalized));
+            Debug.Log("[Presenter] Sitio del Coro en " + room + ": " + best.ToString("F2") + ", a " + StationFind.Flat(cam - best).magnitude.ToString("F1") + " m de la cámara");
+            return anchors[name] = go.transform;
+        }
+
+        /// <summary>Suelto por la emisora hay que poder encontrarlo por las cámaras, y varias salas están a oscuras: lleva delante una
+        /// luz pequeña que tiembla, como un fluorescente a medio encender.</summary>
+        Light coroGlow; float coroGlowK;
+        void GlowCoro(Puppet p, bool on)
+        {
+            if (coroGlow == null)
+            {
+                if (!on) return;
+                var g = new GameObject("coro_suelto_luz");
+                g.transform.SetParent(transform, false);
+                coroGlow = DFLight.Add(g, LightType.Point, CoroGlow);
+                coroGlow.range = 3.2f; coroGlow.color = new Color(0.78f, 0.9f, 1f); coroGlow.shadows = LightShadows.None;
+                coroGlowK = coroGlow.intensity;
+            }
+            if (coroGlow.enabled != on) coroGlow.enabled = on;
+            if (!on) return;
+            coroGlow.transform.position = p.holder.position + p.holder.rotation * Quaternion.Inverse(Quaternion.Euler(0f, YawOffset(p.id), 0f)) * new Vector3(0.35f, 2f, 1.1f);
+            float n = Mathf.PerlinNoise(Time.time * 5f, 3.3f);
+            // Con el edificio a oscuras es casi lo único que lo delata: algo más viva y sin apagarse del todo.
+            coroGlow.intensity = coroGlowK * Mathf.Lerp(1f, 1.7f, OfficeDark.Dark) * (n < 0.28f ? Mathf.Lerp(0.25f, 0.5f, OfficeDark.Dark) : 0.8f + 0.3f * n);
+        }
+        const float CoroGlow = 1.1f;
 
         // ------------------------------------------------------------------ Telón del archivo
         // Los paños cuelgan de pivotes en su extremo exterior (Curtain_archivo_left/right): escalar en X los abre o cierra.
@@ -326,6 +417,12 @@ namespace DeadFrequency
             {
                 Transform target = atDoor ? officeEye : StationFind.Find("CCTV_" + room);
                 if (target != null) look = StationFind.Flat(target.position - pos);
+                // La CAM 6 se recoloca al empezar y su marca se quedó donde estaba: sin esto daban la espalda a la cámara.
+                if (!atDoor && room == NightData.Generador)
+                {
+                    if (cctvRef == null) cctvRef = FindAnyObjectByType<CctvController>();
+                    if (cctvRef != null && cctvRef.CamPose(room, out Vector3 cam, out _)) look = StationFind.Flat(cam - pos);
+                }
             }
             if (look.sqrMagnitude < 1e-4f) look = StationFind.Flat(anchor.forward);
             if (look.sqrMagnitude < 1e-4f) look = Vector3.forward;

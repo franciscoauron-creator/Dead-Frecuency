@@ -42,7 +42,7 @@ Lo que pasó (el jugador nunca lo recibe todo junto):
 
 R. no contrató a Mikel, no sabe cómo se llama, evita preguntas y desanima. La otra voz sabe su nombre, contesta y anima. En la noche 9 R. dice «Mikel» por primera vez.
 
-Comportamiento de los tres: no cambia. Locutor por la izquierda, solo REALIMENTAR. Kila por cualquier puerta, se congela si la miras y solo la para la puerta cerrada. El Coro sale del archivo, se ahuyenta con luz y luego se le CALMA en el generador.
+Comportamiento de los tres: no cambia. Locutor por la izquierda, solo REALIMENTAR. Kila por cualquier puerta, se congela si la miras y solo la para la puerta cerrada. El Coro sale del archivo, se ahuyenta con luz y huye a cualquier sala; hay que encontrarlo por las cámaras y darle una sobretensión desde el cuadro de detrás (29-12-2026; antes, CALMAR). En las noches 6 a 9, sin cámaras, se le echa con la linterna.
 
 ## 4. 13/11/1983 (registro de la noche 6)
 
@@ -59,7 +59,7 @@ Cada noche: viñetas o hallazgo · cinta sobre la mesa · turno 00:00-06:00 con 
 | 3 | El archivo | minijuego 3D | — | Cuatro vistas fijas, linterna, walkie y documentos |
 | 4 | Tres voces | 6 · 5 · 3 | ×1 | Entra el Coro; llamada en 610 y trampa en 1570 |
 | 5 | EN DIRECTO (jefe) | 6 · 6 · 5 | ×1 | Domingo; ON AIR, CAM 1A, códigos de 4 cifras; encierro a las 06:04 |
-| 6 | Retransmisión | 8 · 7 · 6 | ×1,15 | CALMAR pierde eficacia; terminal del control y PARA_QUIEN_QUEDE.TXT |
+| 6 | Retransmisión | 8 · 7 · 6 | ×1,15 | El Coro aguanta más la linterna cada vez; terminal del control y PARA_QUIEN_QUEDE.TXT |
 | 7 | La otra voz | 10 · 9 · 8 | ×1,2 | Trampa en 1580; Coro canta BAJA: 612 |
 | 8 | La cinta | 12 · 11 · 10 | ×1,25 | Emisión del 83 en 880; Coro canta MEDIA: 873; bobina cara B |
 | 9 | Cierre de emisión | 14 · 13 · 12 | ×1,3 | El parte de Prieto enseña a PURGAR; Coro canta ALTA: 1404; aviso de asalto conjunto |
@@ -95,6 +95,6 @@ La voz de Mikel con la que llaman a su madre sale de lo que él dice en la noche
 - Pantalla de muerte: la primera vez con cada enemigo, una pista con palabras de Mikel; la segunda, clara.
 - Fusibles: la primera vez que se funde uno, la pantalla salta sola a la CAM 6.
 
-## 9. Viñetas que se animan
+## 9. Vídeos (sustituyen a las viñetas, 29-12-2026)
 
 Los tres platos · el teléfono · el libro de visitas · Kila más cerca al parpadear · la puerta de la noche 5 · su propia voz en la noche 6 · el teléfono del final «El fémur».
