@@ -59,7 +59,8 @@ if ($Solo) { $runs = $runs | Where-Object { $Solo -contains $_.n } }
 if ($Veces -gt 1) { $runs = @(foreach ($r in $runs) { foreach ($v in 1..$Veces) { @{n="$($r.n)_$v"; a=$r.a} } }) }   # para medir dificultad: la misma noche varias veces
 
 $prefsKey = 'Software\DefaultCompany\dead-frequency-unity'
-$protect = '^deadfrequency\.(save|libreta|settings)\.v1_h'
+$protect = '^(deadfrequency\.(save|libreta|settings)\.v1|Screenmanager .*|UnitySelectMonitor)_h'   # y el tamaño de ventana de fran
+. (Join-Path $PSScriptRoot 'ventanas.ps1'); $rep = Get-Reparto $Paralelo
 function Save-Partida {
   $copia = @{}
   $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($prefsKey)
@@ -77,10 +78,10 @@ function Start-Prueba($r) {
   New-Item -ItemType Directory -Force $d | Out-Null
   Remove-Item "$d\estado.txt" -ErrorAction SilentlyContinue
   $shot = if ($r.a -contains '{d}') { @() } else { @('-dfshot',"`"$d`"") }   # las pruebas con carpeta propia no usan -dfshot (arrancaría la noche)
-  $argv = @('-screen-fullscreen','0','-screen-width','1280','-screen-height','720','-dfmute') + $shot + @('-logFile',"`"$d\player.log`"") + @($Extra | Where-Object { $_ } | ForEach-Object { if ($_ -like "*{d}*") { "`"" + $_.Replace("{d}", $d) + "`"" } else { $_ } }) + ($r.a | ForEach-Object { if ($_ -eq '{d}') { "`"$d`"" } else { $_ } })
+  $argv = @('-screen-fullscreen','0','-screen-width',"$($rep.ancho)",'-screen-height',"$($rep.alto)",'-dfmute') + $shot + @('-logFile',"`"$d\player.log`"") + @($Extra | Where-Object { $_ } | ForEach-Object { if ($_ -like "*{d}*") { "`"" + $_.Replace("{d}", $d) + "`"" } else { $_ } }) + ($r.a | ForEach-Object { if ($_ -eq '{d}') { "`"$d`"" } else { $_ } })
   $p = Start-Process -FilePath $exe -ArgumentList $argv -PassThru
   $null = $p.Handle
-  return @{ r = $r; d = $d; p = $p; t = Get-Date }
+  return @{ r = $r; d = $d; p = $p; t = Get-Date; h = (Get-HuecoLibre $vivas) }
 }
 function Read-Prueba($e, [string]$nota) {   # escribe el resultado y devuelve si fue bien
   $res = @(Get-Content "$($e.d)\estado.txt" -Encoding UTF8 -ErrorAction SilentlyContinue)
@@ -93,6 +94,7 @@ function Read-Prueba($e, [string]$nota) {   # escribe el resultado y devuelve si
 }
 function Wait-Prueba($e) {   # $true si acabó; pasados 7 minutos cierra solo ese proceso (lo abrió este script)
   if ($e.p.HasExited) { return $true }
+  Set-Hueco $rep $e
   if (((Get-Date) - $e.t).TotalSeconds -gt 420) { $e.p.Kill(); Write-Host "$($e.r.n): TIMEOUT"; return $true }
   return $false
 }

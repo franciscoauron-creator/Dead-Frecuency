@@ -1,5 +1,5 @@
 ---
-actualizado: 2026-12-29
+actualizado: 2026-12-30
 tags: [pruebas]
 ---
 # Pruebas
@@ -16,7 +16,7 @@ El log queda en `dead-frequency-unity\Logs\hdrp\<tag>_DeadFrequencyBuild.BuildWi
 ```powershell
 & 'D:\Juego de cloud\herramientas\run_tests.ps1'
 ```
-Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt`, `player.log` y sus capturas en `dead-frequency-unity\Pruebas_integracion\<prueba>\`. El límite es de 7 minutos por prueba.
+Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt`, `player.log` y sus capturas en `dead-frequency-unity\Pruebas_integracion\<prueba>\`. El límite es de 7 minutos por prueba. Con `-Paralelo 3` (lo normal) cada ventana se coloca en su hueco de la pantalla principal, sin taparse (`herramientas\ventanas.ps1`, 30-12, lo pidió fran); tres es el tope por la memoria de la gráfica. No pasar dos lanzadores a la vez: se pisarían la copia de la partida.
 
 | Prueba | Argumentos | Qué mira |
 |---|---|---|
@@ -80,7 +80,7 @@ Juega solo, con un ratón virtual, y anota lo que encuentra. No toca la partida 
 - `n5_directo`: la noche 5 en 3D (Kila por las butacas y el Coro en sus puertas).
 - `run_tests.ps1 -Extra '-dfmarcha','{d}\marcha'` apunta cada recorrido de los enemigos, dice si empieza a la vista y saca fotos.
 
-## Mikel sin linterna, diálogos de las películas y carga de fondo (30-12, sin instalar)
+## Mikel sin linterna, diálogos de las películas y carga de fondo (30-12, instalado a las 15:18)
 
 Prueba nueva `peliculas` (`-dfconcarga -dfpelis`; con `-dfsolopaseo`, solo el paseo): 9/9 en una copia aparte (`Build\WindowsVideos`). `interludios`: 33/33. Sin sonido y sin jugar a mano; capturas miradas.
 
@@ -89,7 +89,7 @@ Prueba nueva `peliculas` (`-dfconcarga -dfpelis`; con `-dfsolopaseo`, solo el pa
 - **Carga de fondo:** la escena siguiente queda lista mientras se ve la película (`LoadingScreen.Preload`). Del final a la noche a la vista: unos 3,5 s; en los vídeos medidos, el peor fotograma fue de 33 ms.
 - **Falta:** las dos voces nuevas no estaban en la copia de pruebas (necesitan compilar con Unity), así que allí la prueba apunta 3 errores «Falta la voz». Con la versión compilada tienen que salir 0.
 
-## Luz de la entrada a la estación (30-12, 12:35, sin instalar)
+## Luz de la entrada a la estación (30-12, 12:35, instalado a las 15:18)
 Película y paseo con la misma luz, comparados con capturas del último fotograma y del primer segundo andando. `peliculas` (solo el paseo) 6 de 6 en la compilación rápida, que aún lleva las luces viejas del mapa: falta verlo con las nuevas en la versión final. Nadie lo ha jugado a mano.
 
 ## Tercera versión instalada: vídeos entre noches (30-12, 04:12)
