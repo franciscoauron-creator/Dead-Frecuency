@@ -612,7 +612,7 @@ namespace DeadFrequency
             else Say("(Tres voces en la puerta. Vienen a por el generador... y a por ti.)", 4f);
             if (ArchivoNight.CoroPrefab != null && coro == null)
                 coro = ArchivoNight.Spawn(ArchivoNight.CoroPrefab, doorPos - doorNormal * 0.3f, Quaternion.LookRotation(doorNormal));
-            Marcha.Llegar(coro, eye);
+            CoroCamino.Llegar(coro, eye);
             chantSrc.volume = 0.5f * GameSettings.Music; chantSrc.Play();
         }
 
@@ -642,7 +642,7 @@ namespace DeadFrequency
         {
             float eff = luz.Eff;
             CoroAtDoor = false;
-            Marcha.Irse(coro, eye);
+            CoroCamino.Irse(coro, eye);
             chantSrc.Stop();
             AmbienceController.PlayOneShot("coro_canto", 0.6f, 0.7f);
             coroNext = Time.time + Random.Range(30f, 45f) * (0.45f + eff / 0.6f) * (Hour >= 4f ? 0.7f : 1f) * TimerK;

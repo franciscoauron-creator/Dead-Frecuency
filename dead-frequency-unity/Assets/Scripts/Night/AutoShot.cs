@@ -186,6 +186,7 @@ namespace DeadFrequency
                 case "coro": yield return CoroPosesTest(); break;
                 case "panel": yield return PanelTest(); break;
                 case "corosalas": yield return CoroRoomsTest(); break;
+                case "coroentra": yield return CoroWalkTest(); break;
                 case "oscuras": yield return DarkTest(); break;
                 case "menubg": yield return MenuBackground(); break;
                 case "coroscare_abierta": yield return CoroScareRecord(false); break;
@@ -1255,7 +1256,10 @@ namespace DeadFrequency
                 AISystem.DebugHide = c.room;
                 ai.DebugFlee();
                 cctv.Select(c.id);
-                yield return WaitGame(2f);
+                yield return WaitGame(0.5f);
+                var pres = FindAnyObjectByType<AnimatronicPresenter>();
+                for (float t0 = Time.time; pres.CoroAndando && Time.time - t0 < 9f;) yield return null;
+                yield return WaitGame(0.5f);
                 var holder = GameObject.Find("Anim_coro");
                 bool shown = holder != null && holder.activeInHierarchy;
                 Vector3 vp = shown ? cctv.FeedCamera.WorldToViewportPoint(holder.transform.position + Vector3.up * 1.5f) : Vector3.zero;
@@ -1268,6 +1272,76 @@ namespace DeadFrequency
                 yield return WaitGame(0.2f);
             }
             AISystem.DebugHide = null;
+        }
+
+        /// <summary>-dfmode coroentra (noche 4): mirando cada cámara, el Coro llega, se va y sale del telón. Fotograma a fotograma: no se
+        /// enciende, se apaga ni salta estando a la vista.</summary>
+        IEnumerator CoroWalkTest()
+        {
+            yield return WaitStarted();
+            Time.timeScale = 1f;
+            foreach (CharId c in new[] { CharId.Locutor, CharId.Mascota }) ai.SetSuspended(c, true);
+            ai.SetSuspended(CharId.Coro, true);
+            if (CamPanel.Current != null) CamPanel.Current.RandomFalls = false;
+            var pres = FindAnyObjectByType<AnimatronicPresenter>();
+            Transform h = pres.CoroSoporte; string fallo = ""; float mayor = 0f; int vistos = 0, tapados = 0; bool vigila = true;
+            bool Ve(Vector3 p) => CoroCamino.SeVe(new CoroCamino.Ojo { pos = cctv.FeedCamera.transform.position, rot = cctv.FeedCamera.transform.rotation, fov = cctv.FeedCamera.fieldOfView, aspecto = cctv.FeedCamera.aspect }, p);
+            IEnumerator Vigia()
+            {
+                bool on = h.gameObject.activeSelf; Vector3 pos = h.position; string sala = cctv.Current.room;
+                while (vigila)
+                {
+                    yield return new WaitForEndOfFrame();
+                    bool on2 = h.gameObject.activeSelf; Vector3 pos2 = h.position;
+                    bool telon = cctv.Current.room == NightData.Archivo && ai.Stage(CharId.Coro) <= 1;      // tras el telón (es de tela: no tapa los rayos)
+                    if (sala == cctv.Current.room && !telon)
+                    {
+                        bool a = on && Ve(pos), b = on2 && Ve(pos2);
+                        if (b) vistos++;
+                        float salto = on && on2 ? Vector3.Distance(pos, pos2) : 0f;
+                        if (a && b) mayor = Mathf.Max(mayor, salto);
+                        string f = a && !on2 ? "se apaga a la vista" : b && !on ? "aparece a la vista" : (a || b) && salto > Mathf.Max(0.08f, 3.2f * Time.deltaTime) ? "salta " + salto.ToString("F2") + " m" : null;
+                        if (f != null) { if (cctv.NoSignal) tapados++; else fallo += f + " en " + pos2.ToString("F1") + "; "; }
+                    }
+                    on = on2; pos = pos2; sala = cctv.Current.room;
+                }
+            }
+            StartCoroutine(Vigia());
+            IEnumerator Quieto() { yield return WaitGame(0.3f); for (float t0 = Time.time; pres.CoroAndando && Time.time - t0 < 9f;) yield return null; }
+            var sin = new System.Collections.Generic.List<string>();
+            yield return Press(KeyCode.Space);
+            foreach (var c in CctvMap.Cameras)
+            {
+                fallo = ""; mayor = 0f; vistos = tapados = 0;
+                cctv.Select(c.id); yield return WaitGame(1f);
+                if (!pres.HayCamino(c.room)) sin.Add(c.id);
+                AISystem.DebugHide = c.room; ai.DebugFlee();
+                yield return WaitGame(0.9f); yield return Shot("entra_" + c.id);
+                yield return Quieto(); yield return Shot("quieto_" + c.id);
+                AISystem.DebugHide = c.room == NightData.Vestibulo ? NightData.Estudio : NightData.Vestibulo;
+                ai.Overload(c.room); if (c.room == NightData.Archivo) ai.DebugFlee();     // del archivo, a otra sala
+                yield return WaitGame(0.55f); yield return Shot("sale_" + c.id);
+                yield return Quieto();
+                Check("CAM " + c.id + " (" + c.room + "): entra y sale sin aparecer de golpe (" + vistos + " fotogramas a la vista, paso mayor " + (mayor * 100f).ToString("F1") + " cm" + (tapados > 0 ? ", " + tapados + " con estática" : "") + ") " + fallo, vistos > 20 && fallo == "");
+                if (ai.IsWandering(CharId.Coro)) ai.Overload(ai.RoomOf(CharId.Coro));
+                yield return WaitGame(0.3f);
+            }
+            Check("hay por dónde entrar en las diez salas (sin camino: " + (sin.Count == 0 ? "ninguna" : string.Join(", ", sin)) + ")", sin.Count == 0);
+            // El telón del archivo: cerrado, asomado, fuera, y se va corriendo.
+            fallo = ""; mayor = 0f; vistos = tapados = 0;
+            cctv.Select("2"); yield return WaitGame(1f);
+            var coro = ai.Get(CharId.Coro);
+            coro.Stage = 1; yield return WaitGame(0.4f); yield return Shot("telon_1a"); yield return Quieto(); yield return Shot("telon_1b");
+            coro.Stage = 2; yield return WaitGame(0.35f); yield return Shot("telon_2a"); yield return Quieto(); yield return Shot("telon_2b");
+            AISystem.DebugHide = NightData.PasilloOeste; ai.DebugFlee();
+            yield return WaitGame(0.6f); yield return Shot("telon_3"); yield return Quieto();
+            Check("el telón: se asoma, sale y se va sin saltos (" + vistos + " fotogramas a la vista) " + fallo, vistos > 20 && fallo == "");
+            // Con el monitor bajado se ve en la tele de la mesa.
+            fallo = ""; vistos = 0; cctv.Select("3A"); yield return WaitGame(0.2f);
+            yield return Press(KeyCode.Space); yield return WaitGame(1f);
+            ai.Overload(NightData.PasilloOeste); yield return WaitGame(0.6f); yield return Shot("tele"); yield return Quieto();
+            Check("en la tele de la mesa también se va andando (" + vistos + " fotogramas) " + fallo, vistos > 20 && fallo == "");
+            vigila = false; AISystem.DebugHide = null;
         }
 
         /// <summary>-dfmode oscuras: con todo el edificio a oscuras, el Locutor y Kila por las cámaras por las que pasan y el susto de

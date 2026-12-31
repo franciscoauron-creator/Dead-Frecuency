@@ -634,11 +634,18 @@ namespace DeadFrequency
             if (subscribedAI != null) subscribedAI.Moved += OnMoved;
         }
 
+        AnimatronicPresenter presenter;
         void OnMoved(CharId c, string from, string to)
         {
             // Si algo se mueve en la sala que miras, la imagen se corta un instante.
             if (office == null || !office.CamerasUp) return;
             string room = CctvMap.Cameras[current].room;
+            // El Coro entra y sale a la vista (31-12); la estática solo le tapa donde no hay por dónde.
+            if (c == CharId.Coro && (from == room || to == room))
+            {
+                if (presenter == null) presenter = FindAnyObjectByType<AnimatronicPresenter>();
+                if (presenter != null && presenter.HayCamino(room)) return;
+            }
             if (from == room || to == room) Interfere(0.9f);
         }
 

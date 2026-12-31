@@ -579,7 +579,7 @@ namespace DeadFrequency
                 coroHome = CoroDoors[coroDoor];
                 coro.transform.position = coroHome;
                 coroBaseRot = Quaternion.LookRotation(StationFind.Flat(Eye - coroHome));
-                ShowCoro(true); Marcha.LlegarDesde(coro, coroHome + CoroBack(coroDoor)); PoseCoro(); bodyYaw = bodyYawT; bodyLean = bodyLeanT; AnimateCoro(); MakeEyes();
+                ShowCoro(true); CoroCamino.Llegar(coro, Eye, coroHome + CoroBack(coroDoor)); PoseCoro(); bodyYaw = bodyYawT; bodyLean = bodyLeanT; AnimateCoro(); MakeEyes();
                 StationFind.PlayOneShot(sfxSrc, curtainClip, 0.9f);
                 Sfx("sfx/door_open", 0.6f);
                 Say("(Se abre la puerta " + (coroDoor == 0 ? "izquierda" : "derecha") + " del fondo, la del archivo.) " + CoroLines[Random.Range(0, CoroLines.Length)], 5f);
@@ -603,7 +603,7 @@ namespace DeadFrequency
         {
             coroOpenedAt = -1f;
             coroNext = Time.time + Random.Range(30f, 45f);
-            Marcha.IrseA(coro, coroHome + CoroBack(coroDoor));   // vuelve por donde ha venido
+            CoroCamino.Irse(coro, Eye, coroHome + CoroBack(coroDoor));   // vuelve por donde ha venido
             if (eyes != null) foreach (var e in eyes) Destroy(e);
             StationFind.PlayOneShot(sfxSrc, curtainClip, 0.7f);
             chantSrc.volume = 0.5f * GameSettings.Music; chantSrc.Play();
