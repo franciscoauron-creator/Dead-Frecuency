@@ -25,7 +25,7 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 10F | Hoja que sale de la impresora (noche 7) | sfx/impresora_hoja | 1 | Aplazado el 31-12: fran va a rediseñar la noche 7 (se queda el sonido viejo) | |
 | 10G | Volver atrás en el menú y pasar página en la historia | Menu/Sfx/toggle_0..1, Story/Sfx/toggle_0..1 | 2 | Cambiado el 31-12 (sin oír en el juego) | [«Computer Mouse Click 02», Universfield, Pixabay](https://pixabay.com/sound-effects/film-special-effects-computer-mouse-click-02-383961/); el mismo clic para las dos cosas |
 | 11 | Aviso de llamada de R. | sfx/incoming | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Philippines EAS Alarm», JeremayJimenez, Pixabay](https://pixabay.com/sound-effects/film-special-effects-philippines-eas-alarm-philippines-427006/); un solo pitido de 0,6 s |
-| 12 | Pitido de acople (micrófono) | sfx/feedback | 1 | Pendiente | |
+| 12 | Pitido de acople (micrófono) | sfx/feedback | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Microphone feedback», freesound_community, Pixabay](https://pixabay.com/sound-effects/film-special-effects-microphone-feedback-67484/); el acople del segundo 39,5 |
 | 13 | Fusible que salta | sfx/fuse_pop | 1 | Pendiente | |
 | 14 | Fusible rearmado | sfx/fuse_on | 1 | Pendiente | |
 | 15 | Apagón | sfx/powerdown | 1 | Pendiente | |

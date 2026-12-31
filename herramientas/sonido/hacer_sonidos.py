@@ -84,7 +84,8 @@ for i in range(4):                             # glitch: eran chasquidos de 10-3
 guarda('Audio/loop/coro_gregoriano', nivel(bucle(lee('Audio/loop/coro_gregoriano.wav'), .6), -14))
 guarda('Audio/loop/musicbox', norm(fin(lee('Audio/loop/musicbox.wav'), .004, .03), -2))
 guarda('Audio/intro/street_rain', norm(bucle(lee('Audio/intro/street_rain.mp3'), 1.2), -4))
-guarda('Audio/sfx/feedback', nivel(fin(lee('Audio/sfx/feedback.mp3'), .01, .15), -13))
+# 31-12: feedback.wav es ahora «Microphone feedback» de Pixabay (ver Obsidian «Cambio de sonidos»); no regenerarlo
+# guarda('Audio/sfx/feedback', nivel(fin(lee('Audio/sfx/feedback.mp3'), .01, .15), -13))
 guarda('Audio/sfx/stinger_mascota', norm(fin(lee('Audio/sfx/stinger_mascota.wav'), .001, .5), -1))
 for i in range(9):
     b = fin(lee(f'Audio/sfx/pasos/tile_{i}.ogg'), .001, .045)          # venían cortados y recortados por arriba
