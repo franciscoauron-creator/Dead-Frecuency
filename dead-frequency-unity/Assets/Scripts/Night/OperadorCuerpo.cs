@@ -13,7 +13,12 @@ namespace DeadFrequency
     public class OperadorCuerpo : MonoBehaviour
     {
         const string Ruta = "Props/Operador/operador";
-        const float Velocidad = 0.78f;            // m/s
+        const float Velocidad = 0.785f;           // m/s
+        // 31-12 (fran: «los pasos son muy rápidos»): a la vista da pasos más lentos y más largos (uno cada 0,56-0,75 s; antes, cada
+        // 0,35-0,45) y tarda lo mismo en llegar. Donde nadie lo ve sigue con el paso de antes.
+        float Umbral => mirable ? 0.2f : 0.12f;                      // cuánto se queda atrás un pie antes de levantarse
+        float Adelanto => mirable ? 0.4f : 0.2f;                     // cuánto por delante apoya (s)
+        float Dura(bool cojea) => mirable ? (cojea ? 0.72f : 0.55f) : (cojea ? 0.42f : 0.32f);
         const float DeLado = 38f;                 // cuánto se vuelve el cuerpo respecto a hacia dónde anda
         const float Agachado = 0.045f;            // baja la cadera para que las piernas tengan juego
 
@@ -189,20 +194,20 @@ namespace DeadFrequency
                 {
                     p.t = Mathf.Min(1f, p.t + dt / p.dura); alguno = true;
                     if (!p.sono && (1f - p.t) * p.dura <= (p.cojea ? 0.17f : 0f)) { p.sono = true; Paso?.Invoke(p.cojea); }   // la que arrastra roza 0,17 s antes de apoyar
-                    if (p.t < 0.75f) { p.b = Pisar(p, (1f - p.t) * p.dura + 0.2f); p.yb = rumbo; }      // corrige el sitio mientras está en el aire
+                    if (p.t < 0.75f) { p.b = Pisar(p, (1f - p.t) * p.dura + Adelanto); p.yb = rumbo; }      // corrige el sitio mientras está en el aire
                     float k = S(p.cojea ? Mathf.Pow(p.t, 0.8f) : p.t);
                     p.pos = Vector3.Lerp(p.a, p.b, k) + Vector3.up * Mathf.Sin(Mathf.PI * p.t) * (p.cojea ? 0.028f : 0.085f) * Mathf.Clamp01(0.35f + StationFind.Flat(p.b - p.a).magnitude * 1.8f);
                     p.yaw = Mathf.LerpAngle(p.ya, p.yb, k);
                     if (p.t >= 1f) { p.pos = p.b; Pasos++; caidaV -= p.cojea ? 0.34f : 0.2f; }
                     continue;
                 }
-                float e = StationFind.Flat(Pisar(p, 0f) - p.pos).magnitude / (v > 0.12f ? 0.12f : 0.075f) + Mathf.Abs(Mathf.DeltaAngle(p.yaw, rumbo)) / (v > 0.12f ? 45f : 24f);
+                float e = StationFind.Flat(Pisar(p, 0f) - p.pos).magnitude / (v > 0.12f ? Umbral : 0.075f) + Mathf.Abs(Mathf.DeltaAngle(p.yaw, rumbo)) / (v > 0.12f ? 45f : 24f);
                 if (i == turno) e *= 1.25f;                                                        // alterna
                 if (e > peor) { peor = e; cual = i; }
             }
             if (!alguno && cual >= 0 && peor > 1f)
             {
-                var p = P[cual]; p.a = p.pos; p.ya = p.yaw; p.t = 0f; p.sono = false; p.dura = (p.cojea ? 0.42f : 0.32f) * (v > 0.12f ? 1f : 1.3f) * Mathf.Clamp(Velocidad / Mathf.Max(v, 0.01f), 0.5f, 1f); p.b = Pisar(p, p.dura + 0.2f); p.yb = rumbo; turno = 1 - cual;
+                var p = P[cual]; p.a = p.pos; p.ya = p.yaw; p.t = 0f; p.sono = false; p.dura = Dura(p.cojea) * (v > 0.12f || mirable ? 1f : 1.3f) * Mathf.Clamp(Velocidad / Mathf.Max(v, 0.01f), 0.5f, 1f); p.b = Pisar(p, p.dura + Adelanto); p.yb = rumbo; turno = 1 - cual;
             }
             // el peso va al pie que apoya
             Vector3 apoyo = alguno ? (P[0].t < 1f ? P[1].pos : P[0].pos) : (P[0].pos + P[1].pos) / 2f;
