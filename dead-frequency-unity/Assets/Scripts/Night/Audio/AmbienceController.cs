@@ -137,7 +137,7 @@ namespace DeadFrequency
             switch (Random.Range(0, 4))
             {
                 case 0: PlayFootsteps(pan, 0.18f, 2); break;                                      // alguien cerca... y nadie
-                case 1: PlayOneShot("sfx/metal_hit_" + Random.Range(0, 3), 0.18f, 0.55f, pan); break;   // golpe en otra sala
+                case 1: PlayOneShot("sfx/metal_hit_" + Random.Range(0, 3), 0.18f, 0.92f + Random.value * 0.14f, pan); break;   // golpe en otra sala
                 case 2: PlayOneShot("glitch", 0.25f, 0.6f, pan); break;                             // la radio susurra
                 default: PlayOneShot("sfx/caja_lejos", 0.12f, 0.5f + Random.value * 0.1f, pan); break;   // la caja de Kila, lejos
             }
