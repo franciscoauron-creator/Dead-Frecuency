@@ -550,7 +550,7 @@ namespace DeadFrequency
                 radioWasOpen = false;
                 AmbienceController.PlayKeyClick();   // el único sonido de tecla: al abrir las cámaras (03-12-2026)
             }
-            AudioClip c = Night.Clip(open ? "sfx/toggle_0" : "sfx/toggle_1");
+            AudioClip c = Night.Clip(open ? "sfx/monitor_sube" : "sfx/monitor_baja");
             if (c != null) StationFind.PlayOneShot(uiSource, c, 0.8f);
             else Click(open ? 0.7f : 0.6f);
             if (cctv != null) cctv.OnTabletChanged(open);

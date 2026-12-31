@@ -275,7 +275,7 @@ namespace DeadFrequency
             DFBrightness.Blackout = dark ? 1f : 0f;
             var off = dark ? new MaterialPropertyBlock() : null; off?.SetColor("_EmissiveColor", Color.black);
             foreach (Renderer s in shades) if (s != null) s.SetPropertyBlock(off);
-            if (!silent) StationFind.PlayOneShot(switchSrc, Night.Clip(on ? "sfx/light_on" : "sfx/toggle_1"), on ? 1f : 0.6f);
+            if (!silent) StationFind.PlayOneShot(switchSrc, Night.Clip(on ? "sfx/light_on" : "sfx/sala_luz_apaga"), on ? 1f : 0.6f);
         }
 
         static Light Spot(string n, float i, float ang, float inner, float range, Color c)
@@ -419,7 +419,7 @@ namespace DeadFrequency
         {
             tapeOn = true;
             if (!talk.Done) talk.Stop();
-            Sfx("sfx/toggle_0", 0.7f);
+            Sfx("sfx/cinta_pone", 0.7f);
             tapeSrc.Play();
             cueFree = Time.time + 0.8f;
         }
@@ -631,7 +631,7 @@ namespace DeadFrequency
                 yield return null;
             }
             // Cara B
-            bangVol = 0f; Sfx("sfx/toggle_1", 0.5f);
+            bangVol = 0f; Sfx("sfx/cinta_para", 0.5f);
             Say("(Los golpes se paran. Los aplausos siguen.)", 3.6f);
             KilaLeaves();
             yield return new WaitForSeconds(4f);

@@ -667,12 +667,12 @@ namespace DeadFrequency
         {
             cut[i] = true; greenFor = 0f;
             Slider[i] = Mathf.Clamp01(Slider[i] + (Random.value < 0.5f ? -0.3f : 0.3f));
-            Sfx("sfx/toggle_0", 0.6f);
+            Sfx("sfx/fase_corta", 0.6f);
             Invoke(nameof(Restore), 0.8f);
             if (KilaPhase == i) { kilaOffset[i] = 0f; KilaLeaves(); }
         }
 
-        void Restore() { for (int i = 0; i < 3; i++) cut[i] = false; Sfx("sfx/toggle_1", 0.4f); }
+        void Restore() { for (int i = 0; i < 3; i++) cut[i] = false; Sfx("sfx/fase_vuelve", 0.4f); }
 
         void Die(string text)
         {

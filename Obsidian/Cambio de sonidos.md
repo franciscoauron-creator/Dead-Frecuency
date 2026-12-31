@@ -17,7 +17,13 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 7 | Interferencias de cámara y radio | sfx/glitch_0..3 | 4 | Cambiado el 31-12 (sin oír en el juego) | [«Glitch transition SFX», khemrajdotin, Pixabay](https://pixabay.com/sound-effects/film-special-effects-glitch-transition-sfx-182152/); cuatro recortes |
 | 8 | Estática de la radio, el menú, los vídeos y las noches 3, 5, 7, 8 y 9 (bucle; la de las cámaras ya va en el 6) | loop/static · Menu/Sfx/static · Story/Sfx/static | 1 | Cambiado el 31-12 (sin oír en el juego) | [«AM radio static», freesound_community, Pixabay](https://pixabay.com/sound-effects/am-radio-static-60183); `herramientas/sonido/estatica_radio.py` |
 | 9 | Teclas: al abrir las cámaras, botones del menú y ordenador de la noche 7 | sfx/click_0..4 · Menu/Sfx · Story/Sfx | 5 | Cambiado el 31-12 (sin oír en el juego) | [«mouse button click», sarthakraj_308, Pixabay](https://pixabay.com/sound-effects/film-special-effects-mouse-button-click-308449/); cinco clics |
-| 10 | Interruptor: monitor al subir y bajar, palanca y botones del panel de atrás, casete y fases de la noche 7 | sfx/toggle_0..1 · Menu/Sfx · Story/Sfx | 2 | Pendiente | |
+| 10A | Subir y bajar el monitor | sfx/monitor_sube, monitor_baja | 2 | Pendiente (separado el 31-12, de momento con el sonido viejo) | |
+| 10B | Panel de cámaras de la espalda: palanca, botones, cámara que cae y cámara que vuelve | sfx/panel_palanca, panel_boton, panel_cae, panel_vuelve | 4 | Pendiente (separado el 31-12, de momento con el sonido viejo) | |
+| 10C | Poner y parar la cinta (noche 8) | sfx/cinta_pone, cinta_para | 2 | Pendiente (separado el 31-12, de momento con el sonido viejo) | |
+| 10D | Cortar y volver a dar una fase (noche 7) | sfx/fase_corta, fase_vuelve | 2 | Pendiente (separado el 31-12, de momento con el sonido viejo) | |
+| 10E | Sacar y guardar el walkie (noches 3 y 5) | sfx/walkie_saca, walkie_guarda | 2 | Pendiente (separado el 31-12, de momento con el sonido viejo) | |
+| 10F | Hoja que sale de la impresora (noche 7) | sfx/impresora_hoja | 1 | Pendiente (separado el 31-12, de momento con el sonido viejo) | |
+| 10G | Volver atrás en el menú y pasar página en la historia | Menu/Sfx/toggle_0..1, Story/Sfx/toggle_0..1 | 2 | Pendiente (separado el 31-12, de momento con el sonido viejo) | |
 | 11 | Aviso de llamada de R. | sfx/incoming | 1 | Pendiente | |
 | 12 | Pitido de acople (micrófono) | sfx/feedback | 1 | Pendiente | |
 | 13 | Fusible que salta | sfx/fuse_pop | 1 | Pendiente | |
@@ -25,7 +31,7 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 15 | Apagón | sfx/powerdown | 1 | Pendiente | |
 | 16 | Campanilla de acierto y de las 6:00 | sfx/chime | 1 | Pendiente | |
 | 17 | Sintonía corta (combate) | sfx/jingle | 1 | No hace falta: se quita la pelea (31-12) | |
-| 67 | Encendido de las luces de la noche 8 y parpadeo de la luz del pasillo que se enciende sola, y chasquido de los fluorescentes que parpadean | sfx/light_on, sfx/fluorescente_tic | 2 | Pendiente | |
+| 67 | Encendido y apagado de las luces de la noche 8 y parpadeo de la luz del pasillo que se enciende sola, y chasquido de los fluorescentes que parpadean | sfx/light_on, sfx/fluorescente_tic, sfx/sala_luz_apaga | 3 | Pendiente | |
 | 68 | Girarte en las noches 3, 5, 7 y 9 | sfx/cam_0..2 | 3 | Pendiente | |
 
 ## Enemigos y sustos

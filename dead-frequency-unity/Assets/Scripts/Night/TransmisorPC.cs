@@ -387,7 +387,7 @@ namespace DeadFrequency
             Doc d = printingNode.doc;
             printed[d.task] = true; printedReal[d.task] = d.real;
             Paper = d;
-            sfx("sfx/toggle_1", 0.6f);
+            sfx("sfx/impresora_hoja", 0.6f);
             if (d.task == Task)
             {
                 Task++;

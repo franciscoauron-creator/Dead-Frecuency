@@ -134,7 +134,7 @@ namespace DeadFrequency
             if (u == null || u.down) return;
             u.down = true; u.restarting = false; u.progress = 0f;
             Falls++;
-            Play("sfx/toggle_0", 0.7f, 0.7f);
+            Play("sfx/panel_cae", 0.7f, 0.7f);
             AmbienceController.PlayOneShot("glitch_2", 0.45f, 0.8f);
         }
 
@@ -208,7 +208,7 @@ namespace DeadFrequency
                 u.progress += dt / RestartTime;
                 if (u.progress < 1f) continue;
                 u.down = u.restarting = false; u.progress = 0f;
-                Play("sfx/toggle_1", 0.8f);
+                Play("sfx/panel_vuelve", 0.8f);
                 if (Restarted != null) Restarted(u.room);
             }
             bool on = (any && facing) || charge >= 0f;
@@ -259,11 +259,11 @@ namespace DeadFrequency
             u.pressedAt = Time.time;
             if (u == lever)
             {
-                Play("sfx/toggle_0", 0.8f, 0.8f);
+                Play("sfx/panel_palanca", 0.8f, 0.8f);
                 if (Live && charge < 0f && Selected != null && Time.time >= readyAt) charge = 0f;
                 return;
             }
-            Play("sfx/toggle_1", 0.6f, 1.1f);
+            Play("sfx/panel_boton", 0.6f, 1.1f);
             if (!Live || charge >= 0f) return;   // sin corriente, o con la descarga ya en marcha: la sala no cambia
             Selected = u.room;
             if (u.down) u.restarting = true;

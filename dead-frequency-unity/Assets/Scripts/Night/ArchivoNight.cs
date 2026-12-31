@@ -566,7 +566,7 @@ namespace DeadFrequency
             return false;
         }
 
-        void ToggleWalkie() { walkie = !walkie; Sfx("sfx/toggle_" + (walkie ? 0 : 1), 0.5f); }
+        void ToggleWalkie() { walkie = !walkie; Sfx(walkie ? "sfx/walkie_saca" : "sfx/walkie_guarda", 0.5f); }
 
         void ReadClicks()
         {

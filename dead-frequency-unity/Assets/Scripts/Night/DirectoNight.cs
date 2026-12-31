@@ -310,7 +310,7 @@ namespace DeadFrequency
             if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow)) SetView(view - 1);
             if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow)) SetView(view + 1);
             if (view != ViewDesk) for (int i = 0; i < Views; i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i)) SetView(i);
-            if (Input.GetKeyDown(KeyCode.Tab)) { walkie = !walkie; Sfx("sfx/toggle_" + (walkie ? 0 : 1), 0.5f); }
+            if (Input.GetKeyDown(KeyCode.Tab)) { walkie = !walkie; Sfx(walkie ? "sfx/walkie_saca" : "sfx/walkie_guarda", 0.5f); }
             UpdateLamp();
             UpdateShow();
             UpdateKila();
