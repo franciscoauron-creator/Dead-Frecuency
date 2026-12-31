@@ -24,5 +24,5 @@ Audio/voice/code_*.wav y las voces de la historia del 29-12-2026 (Audio/voice, A
 31-12-2026: monitor_baja.mp3 — «TV Shutdown» de DRAGON-STUDIO (https://pixabay.com/sound-effects/film-special-effects-tv-shutdown-386167/), licencia de contenido de Pixabay (no obliga a citar), recortado.
 31-12-2026: panel_palanca, panel_boton, panel_cae, panel_vuelve y panel_suelta.mp3 — «Switch» de SoundReality (https://pixabay.com/sound-effects/film-special-effects-switch-150130/), licencia de contenido de Pixabay (no obliga a citar), dos recortes.
 31-12-2026: cinta_pone.mp3 y cinta_para.mp3 — «Tape Player Sounds» de freesound_community (https://pixabay.com/sound-effects/film-special-effects-tape-player-sounds-90780/), licencia de contenido de Pixabay (no obliga a citar), recortes.
-31-12-2026: walkie_saca.mp3 y walkie_guarda.mp3 — «nextel-walkie-talkie.mp3», dado por fran; ORIGEN Y LICENCIA SIN CONFIRMAR (aclararlo antes de publicar).
+31-12-2026: walkie_saca.mp3 y walkie_guarda.mp3 — «nextel-walkie-talkie.mp3», de Pixabay según fran, ficha sin localizar; LICENCIA SIN CONFIRMAR (aclararlo antes de publicar).
 31-12-2026: toggle_0..1.mp3 de Menu/Sfx y Story/Sfx — «Computer Mouse Click 02» de Universfield (https://pixabay.com/sound-effects/film-special-effects-computer-mouse-click-02-383961/), licencia de contenido de Pixabay (no obliga a citar), recortado.
