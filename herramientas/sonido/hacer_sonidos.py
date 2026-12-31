@@ -56,7 +56,7 @@ def estatica(s=12):
         k = int(R.uniform(.001, .012) * SR); pon(x, R.standard_normal(k) * np.exp(-np.linspace(0, 6, k)), R.uniform(0, s), R.uniform(.5, 2.4))
     f = 900 + 500 * (lento(n, .5) - .5); x += np.sin(2 * np.pi * np.cumsum(f) / SR) * lento(n, .8) ** 4 * .10   # silbido de batido
     return x
-guarda('Audio/loop/static', nivel(estatica(), -21))
+# guarda('Audio/loop/static', nivel(estatica(), -21))   # 31-12: la hace estatica_radio.py; esto la pisaría
 
 def ambiente(s=48):
     n = int(s * SR); t = np.arange(n) / SR
