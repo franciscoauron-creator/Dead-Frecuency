@@ -117,6 +117,7 @@ namespace DeadFrequency
 
         readonly Data _d;
         readonly StoryAudio _audio;
+        StorySound _timbre;
         readonly StorySound[] _bedS;
         GameObject _go;
         VideoPlayer _vp;
@@ -184,7 +185,7 @@ namespace DeadFrequency
             _stuck = now == _last ? _stuck + dt : 0f;
             _last = now;
             _v = Mathf.Max(_v, (float)now);
-            while (_cue < _d.cues.Length && _v >= _d.cues[_cue].t) { var c = _d.cues[_cue++]; _audio?.Play(c.sfx, c.gain, c.pitch); }
+            while (_cue < _d.cues.Length && _v >= _d.cues[_cue].t) { var c = _d.cues[_cue++]; _timbre = StoryAudio.Timbre(_timbre, c.sfx, _audio?.Play(c.sfx, c.gain, c.pitch)); }
             while (_line < _d.lines.Length && _v >= _d.lines[_line].t)
             {
                 _shown = _d.lines[_line++]; _shownT = 0f;

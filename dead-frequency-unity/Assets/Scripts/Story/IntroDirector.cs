@@ -69,6 +69,7 @@ namespace DeadFrequency
         float _shownT;
         StorySound _voice;
         StoryAudio _audio;
+        StorySound _timbre;
         InterludePlayer _pages;
         bool _pagesDone, _preload;
 
@@ -189,7 +190,7 @@ namespace DeadFrequency
 
         void RunCues()
         {
-            while (_cue < Cues.Length && _v >= Cues[_cue].t) { _audio.Play(Cues[_cue].sfx, Cues[_cue].gain); _cue++; }
+            while (_cue < Cues.Length && _v >= Cues[_cue].t) { _timbre = StoryAudio.Timbre(_timbre, Cues[_cue].sfx, _audio.Play(Cues[_cue].sfx, Cues[_cue].gain)); _cue++; }
             while (_line < Lines.Length && _v >= Lines[_line].t)
             {
                 _shown = Lines[_line++]; _shownT = 0f;
