@@ -39,7 +39,7 @@ namespace DeadFrequency
             new Cue(30.4f, "Sfx/intro_timbre", 0.75f), new Cue(32.1f, "Sfx/intro_timbre", 0.6f), new Cue(34.55f, "Sfx/intro_descolgar", 0.8f),
             new Cue(49.8f, "Sfx/intro_buzon", 0.7f), new Cue(54.2f, "Sfx/intro_llavero", 0.7f),
             new Cue(62.0f, "Sfx/intro_puerta_madre", 0.7f),   // trae su propio portazo, a los 1,85 s: cae al cerrarse la hoja (63,85)
-            new Cue(75.2f, "Sfx/intro_llave", 0.9f), new Cue(78.5f, "Sfx/door_creak", 1f),
+            new Cue(74.65f, "Sfx/intro_llave", 0.9f), new Cue(78.5f, "Sfx/door_creak", 1f),
         };
 
         class Bed { public float from, to, gain, fadeIn, fadeOut; public string sfx; public StorySound s; public bool done; }

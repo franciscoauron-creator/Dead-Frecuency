@@ -87,7 +87,7 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 48A | Puerta de la madre al cerrarse, con su golpe (intro 62,0) | Story/Sfx/intro_puerta_madre | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Door Closing 2», SoundReality, Pixabay](https://pixabay.com/sound-effects/door-closing-2-455060/) (el golpe, que cae en 63,85) y [«chirrido de puerta», JasperDido, Pixabay](https://pixabay.com/sound-effects/household-chirrido-de-puerta-335976/) (el chirrido, segundos 9,1 a 10,9) |
 | 48B | Puerta de la emisora al abrirse, dos hojas (intro 78,5; unos 2,4 s) | Story/Sfx/door_creak | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Opening Door», DRAGON-STUDIO, Pixabay](https://pixabay.com/sound-effects/film-special-effects-opening-door-450444/); más lento (2,5 s) y un poco más grave |
 | 49 | Golpes en la puerta que no abre (vídeo de antes de la noche 5; ya no suena en la intro) | Story/Sfx/intro_portazo | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Cerrar puerta», freesound_community, Pixabay](https://pixabay.com/sound-effects/household-cerrar-puerta-81438/); solo el golpe, con más graves y un poco de eco |
-| 50 | Llave en la cerradura | Story/Sfx/intro_llave | 1 | Pendiente | |
+| 50 | Llave en la cerradura | Story/Sfx/intro_llave | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Locked Door (1)», Yodguard, Pixabay](https://pixabay.com/sound-effects/film-special-effects-locked-door-1-540169/); repartido: la llave entra (74,7 a 75,2) y el cerrojo cede (76,6) |
 | 51 | Lluvia en la calle (bucle) | Story/Sfx/street_rain | 1 | Pendiente | |
 
 ## Sótano y El Oyente
