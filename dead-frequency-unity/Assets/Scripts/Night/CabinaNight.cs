@@ -424,7 +424,7 @@ namespace DeadFrequency
             cueFree = Time.time + 1.6f;       // y la voz, con el motor ya en marcha
         }
 
-        const float TapeBrake = 1.8f;   // lo que dura sfx/cinta_para
+        const float TapeBrake = 2.8f;   // lo que dura sfx/cinta_para
 
         /// <summary>El motor de la cinta se frena poco a poco, oído por los altavoces de la sala; el soplo baja con él.</summary>
         IEnumerator StopTape()
@@ -434,7 +434,7 @@ namespace DeadFrequency
             for (float t = 0f; t < TapeBrake; t += Time.deltaTime)
             {
                 float k = Mathf.SmoothStep(1f, 0f, t / TapeBrake);
-                tapeSrc.volume = vol * k; tapeSrc.pitch = Mathf.Lerp(0.15f, 1f, k);
+                tapeSrc.volume = vol * k; tapeSrc.pitch = Mathf.Lerp(0.35f, 1f, k);
                 yield return null;
             }
             tapeSrc.Stop(); tapeSrc.volume = vol; tapeSrc.pitch = 1f;
@@ -652,7 +652,7 @@ namespace DeadFrequency
             KilaLeaves();
             yield return StopTape();
             StationFind.PlayOneShot(roomSrc, Night.Clip("sfx/cinta_pone"), 0.7f); tapeSrc.PlayDelayed(0.6f);
-            yield return new WaitForSeconds(2.2f);
+            yield return new WaitForSeconds(1.7f);
             string loc = "Locutor (cinta): «Gracias, R. Desde ahora el programa es mío. No se ha marchado nadie.»";
             float s = StoryTalk.Seconds(loc, StoryTalk.Voice(roomSrc, "n8_cinta_6"));
             Say(loc, s);
