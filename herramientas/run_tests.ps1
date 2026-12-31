@@ -1,5 +1,5 @@
 ﻿# Uso: run_tests.ps1                 -> batería completa (solo si fran la pide o el cambio es grande)
-#      run_tests.ps1 -Solo mandos,n8_cabina   -> solo las pruebas afectadas (norma del 03-12-2026). Siempre en silencio (-dfmute).
+#      run_tests.ps1 -Solo mandos,n8_cabina   -> solo las pruebas afectadas (norma del 03-12-2026). Si es la única ventana del juego va con sonido; si hay varias, en silencio (fran, 31-12-2026).
 param([string[]]$Solo, [string[]]$Extra, [string]$Exe, [string]$Root, [int]$Paralelo = 3, [int]$Veces = 1)   # -Extra: argumentos más para el juego (p. ej. -force-d3d11)
 # -Paralelo: cuántas pruebas a la vez (29-12-2026). Lo que falle se repite a solas y se dan los dos resultados.
 # Los fps medidos con varias a la vez no valen: para medir tirones, -Paralelo 1.
@@ -36,7 +36,8 @@ $runs = @(
   @{n='n5_onair'; a=@('-dfmode','onair')},
   @{n='n5_directo'; a=@('-dfdirecto')},   # noche 5 en 3D: Kila por las butacas y el Coro en sus puertas (29-12-2026)
   @{n='n6_control'; a=@('-dfcontrol')},   # noche 6 en 3D: sala de control (02-12-2026)
-  @{n='n8_cabina'; a=@('-dfcabina')},   # noche 8 en 3D: cabina del Estudio A (02-12-2026)
+  @{n='n8_sala'; a=@('-dfsala','-dfsombramedia'); max=1500},   # noche 8: la sala de control, el ordenador, el Locutor, Kila y el Coro; una noche entera (31-12-2026)
+  @{n='n8_sala_muere'; a=@('-dfsala','-dfmuere'); max=2000},   # lo mismo y además las muertes por el Locutor y por el Coro
   @{n='n9_antena'; a=@('-dfantena')},   # noche 9 en 3D: transmisor y calibración de fases (02-12-2026)
   @{n='n7_transmisor'; a=@('-dfn7')},   # noche 7 nueva (04-12-2026): transmisor + ordenador + llamadas de R.
   @{n='n7_instrucciones'; a=@('-dfmode','r7')},   # (noche 7 antigua de oficina, ya fuera de la historia) instrucciones de R. o del imitador
@@ -84,7 +85,9 @@ function Start-Prueba($r) {
   New-Item -ItemType Directory -Force $d | Out-Null
   Remove-Item "$d\estado.txt" -ErrorAction SilentlyContinue
   $shot = if ($r.a -contains '{d}') { @() } else { @('-dfshot',"`"$d`"") }   # las pruebas con carpeta propia no usan -dfshot (arrancaría la noche)
-  $argv = @('-screen-fullscreen','0','-screen-width',"$($rep.ancho)",'-screen-height',"$($rep.alto)",'-dfmute') + $shot + @('-logFile',"`"$d\player.log`"") + @($Extra | Where-Object { $_ } | ForEach-Object { if ($_ -like "*{d}*") { "`"" + $_.Replace("{d}", $d) + "`"" } else { $_ } }) + ($r.a | ForEach-Object { if ($_ -eq '{d}') { "`"$d`"" } else { $_ } })
+  $sola = ($Paralelo -le 1 -or $runs.Count -le 1) -and -not (Get-Process DeadFrequencyUnity -ErrorAction SilentlyContinue | Where-Object { -not $_.HasExited })
+  $voz = if ($sola) { @('-dfsonido','-dfmute') } else { @('-dfmute') }   # -dfsonido va primero: manda sobre -dfmute
+  $argv = @('-screen-fullscreen','0','-screen-width',"$($rep.ancho)",'-screen-height',"$($rep.alto)") + $voz + $shot + @('-logFile',"`"$d\player.log`"") + @($Extra | Where-Object { $_ } | ForEach-Object { if ($_ -like "*{d}*") { "`"" + $_.Replace("{d}", $d) + "`"" } else { $_ } }) + ($r.a | ForEach-Object { if ($_ -eq '{d}') { "`"$d`"" } else { $_ } })
   $p = Start-Process -FilePath $exe -ArgumentList $argv -PassThru
   $null = $p.Handle
   return @{ r = $r; d = $d; p = $p; t = Get-Date; h = (Get-HuecoLibre $vivas) }
@@ -101,7 +104,7 @@ function Read-Prueba($e, [string]$nota) {   # escribe el resultado y devuelve si
 function Wait-Prueba($e) {   # $true si acabó; pasados 7 minutos cierra solo ese proceso (lo abrió este script)
   if ($e.p.HasExited) { return $true }
   Set-Hueco $rep $e
-  if (((Get-Date) - $e.t).TotalSeconds -gt 420) { $e.p.Kill(); Write-Host "$($e.r.n): TIMEOUT"; return $true }
+  if (((Get-Date) - $e.t).TotalSeconds -gt $(if ($e.r.max) { $e.r.max } else { 420 })) { $e.p.Kill(); Write-Host "$($e.r.n): TIMEOUT"; return $true }
   return $false
 }
 

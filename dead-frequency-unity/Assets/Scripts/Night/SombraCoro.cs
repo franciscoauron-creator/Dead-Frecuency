@@ -3,7 +3,7 @@
 // · Noches de oficina 2, 4 y 5: hay una sombra de tres cabezas en una de las cámaras. Solo está mientras el fusible de la luz está
 //   fundido (por desgaste o por una sobretensión). Se marca su sala en el cuadro de detrás y se tira de la palanca con ella allí.
 // · Cada una da un número más adelante, si se gana la noche: el Coro lo canta de fondo, sin aparecer. Todo está en la tabla Voces.
-//     noche 2 → coro_sombra_baja  → 612 en la 7 (AntenaNight)      noche 4 → coro_sombra_media → 873 en la 8 (CabinaNight)
+//     noche 2 → coro_sombra_baja  → 612 en la 7 (AntenaNight)      noche 4 → coro_sombra_media → 873 en la 8 (SalaControlNight)
 //     noche 5 → coro_sombra_alta  → 1404 en la 9 (AntenaNight)
 // · Si se falla la sala, se va a otra (nunca de la cámara que se está viendo). Nunca está en la CAM 6 (allí se arregla el fusible) ni,
 //   en la 5, en la 1A (hace falta para el directo).

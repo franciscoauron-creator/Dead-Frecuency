@@ -41,7 +41,7 @@ namespace DeadFrequency
             yield return null; yield return null;   // las noches en 3D se crean al cargar la escena
             walker = FindAnyObjectByType<FirstPersonWalker>();
             libre = walker != null && FindAnyObjectByType<LlegadaOficina>() == null && FindAnyObjectByType<ArchivoNight>() == null && FindAnyObjectByType<ControlNight>() == null
-                    && FindAnyObjectByType<CabinaNight>() == null && FindAnyObjectByType<AntenaNight>() == null && FindAnyObjectByType<DirectoNight>() == null;
+                    && FindAnyObjectByType<SalaControlNight>() == null && FindAnyObjectByType<AntenaNight>() == null && FindAnyObjectByType<DirectoNight>() == null;
         }
 
         void OnGUI()

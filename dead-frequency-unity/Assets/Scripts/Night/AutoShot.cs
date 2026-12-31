@@ -84,7 +84,7 @@ namespace DeadFrequency
             string d = null, m = null;
             bool night = false;
             if (System.Array.IndexOf(args, "-dfdirecto") >= 0) return;   // la noche 5 en 3D hace sus propias pruebas
-            if (System.Array.IndexOf(args, "-dfarchivo") >= 0 || System.Array.IndexOf(args, "-dfcontrol") >= 0 || System.Array.IndexOf(args, "-dfcabina") >= 0 || System.Array.IndexOf(args, "-dfantena") >= 0 || System.Array.IndexOf(args, "-dfn7") >= 0) return;   // las noches 3D (3, 6, 7, 8, 9) hacen sus propias pruebas (IndexOf: el argumento suele ir el último y el bucle no lo ve)
+            if (System.Array.IndexOf(args, "-dfarchivo") >= 0 || System.Array.IndexOf(args, "-dfcontrol") >= 0 || System.Array.IndexOf(args, "-dfcabina") >= 0 || System.Array.IndexOf(args, "-dfsala") >= 0 || System.Array.IndexOf(args, "-dfantena") >= 0 || System.Array.IndexOf(args, "-dfn7") >= 0) return;   // las noches 3D (3, 6, 7, 8, 9) hacen sus propias pruebas (IndexOf: el argumento suele ir el último y el bucle no lo ve)
             for (int i = 0; i < args.Length - 1; i++)
             {
                 if (args[i] == "-dfshot") d = args[i + 1];

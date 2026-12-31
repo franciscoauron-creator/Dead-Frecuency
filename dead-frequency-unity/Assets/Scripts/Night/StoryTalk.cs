@@ -1,5 +1,5 @@
 // Charla por el walkie en las noches 3D (29-12-2026, historia nueva; textos en Dialogos.md): frases que pasan solas y, al
-// final, respuestas que se eligen con clic. La usan ControlNight (6), CabinaNight (8) y AntenaNight (9).
+// final, respuestas que se eligen con clic. La usan ControlNight (6), SalaControlNight (8) y AntenaNight (9).
 // Espera mientras haya una amenaza encima (busy): R. nunca tapa un aviso. Voces: Resources/Audio/voice/<id>_<línea> y
 // <id>_c<opción>_<línea>; sin audio, la frase dura lo que se tarda en leerla.
 using System;

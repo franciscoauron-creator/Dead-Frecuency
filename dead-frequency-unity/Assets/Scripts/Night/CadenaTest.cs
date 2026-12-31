@@ -48,14 +48,6 @@ namespace DeadFrequency
             Application.Quit();
         }
 
-        /// <summary>Clic en la marca de la noche 8: la vista sigue al ratón, así que se apunta dos veces antes de pulsar.</summary>
-        IEnumerator Marca(CabinaNight n)
-        {
-            Input.VMouse(n.MarkRect().center); yield return null; yield return null;
-            Input.VMouse(n.MarkRect().center); yield return null;
-            Input.VButton(0, true); yield return null; yield return null; Input.VButton(0, false); yield return null;
-        }
-
         IEnumerator Juega()
         {
             // ---- Noche 4: cazar la sombra con el ratón
@@ -98,30 +90,17 @@ namespace DeadFrequency
             // ---- Noche 8 con esa misma partida
             OfficeController.DebugMouseView = false;
             Flow.Save.currentNight = Flow.Save.highestNight = 8; Flow.StartNight();
-            CabinaNight n = null;
-            yield return Until(() => { n = FindAnyObjectByType<CabinaNight>(); return n != null && FindAnyObjectByType<FirstPersonWalker>() != null && !LoadingScreen.Busy; }, 90f);
-            var w8 = FindAnyObjectByType<FirstPersonWalker>();
-            if (n != null && w8 != null)
-            {   // el paseo hasta el Estudio A ya lo prueba el probador: aquí se empieza en la puerta de la cabina
-                yield return new WaitForSeconds(0.5f);
-                var cc = w8.GetComponent<CharacterController>();
-                cc.enabled = false; w8.transform.position = new Vector3(-5.2f, 0.05f, 32.35f); cc.enabled = true;
-                yield return Until(() => n.phase == CabinaNight.Phase.Static, 20f);
-            }
-            Check("se abre la noche 8 y Mikel llega a la cabina", n != null && n.phase == CabinaNight.Phase.Static); if (n == null) yield break;
-            yield return new WaitForSeconds(0.8f);
-            yield return Marca(n); yield return new WaitForSeconds(1.2f);
-            Time.timeScale = 2f; bool canta = false; float real = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - real < 200f && n != null && n.phase == CabinaNight.Phase.Static)
-            {
-                canta |= n.singing;
-                bool sale = n.stop < 2 && !n.walking;
-                if (sale || n.CanAct && !n.Signalled && n.kilaT > 0.25f) { yield return Marca(n); if (sale) yield return new WaitForSeconds(0.6f); }
-                yield return null;
-            }
-            Time.timeScale = 1f;
-            Check("en la 8 el Coro canta el 873", canta && n != null && n.sangMedia);
-            Check($"la 8 se gana y queda coro_media (parada {n?.stop}, fallos {n?.fails}, {n?.phase})", n != null && n.phase == CabinaNight.Phase.Won && Flow.HasFlag("coro_media"));
+            SalaControlNight n = null;
+            yield return Until(() => { n = FindAnyObjectByType<SalaControlNight>(); return n != null && n.walker != null && !LoadingScreen.Busy; }, 90f);
+            Check("se abre la noche 8", n != null && n.walker != null); if (n == null) yield break;
+            yield return new WaitForSeconds(0.5f);
+            var cc = n.walker.GetComponent<CharacterController>();   // el paseo hasta el Estudio A ya lo prueba el probador
+            cc.enabled = false; n.walker.transform.SetPositionAndRotation(new Vector3(-5.6f, 0.05f, 31.4f), Quaternion.identity); cc.enabled = true;
+            var bot = new SalaBot(n); yield return bot.Entra(); float t8 = Time.time;
+            while (n.phase == SalaControlNight.Phase.Sala && Time.time - t8 < 1500f) { yield return bot.Paso(); yield return null; }
+            yield return Until(() => n.phase == SalaControlNight.Phase.Won, 40f);
+            Check("en la 8 el Coro canta el 873", n.sangMedia);
+            Check($"la 8 se gana y queda coro_media ({n.phase} {n.deathText})", n.phase == SalaControlNight.Phase.Won && Flow.HasFlag("coro_media"));
 
             // ---- Finales, por el mismo camino que al ganar la noche 10
             Flow.SetFlag("coro_baja"); Flow.SetFlag("coro_alta");

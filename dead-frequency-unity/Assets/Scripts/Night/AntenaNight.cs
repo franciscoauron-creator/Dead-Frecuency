@@ -458,7 +458,7 @@ namespace DeadFrequency
             cam.transform.rotation = Quaternion.Slerp(cam.transform.rotation, camTarget, dt * 8f);
             Ray ray = shotDir != null ? new Ray(cam.transform.position, camTarget * Vector3.forward) : cam.ScreenPointToRay(Input.mousePosition);
             Vector3 from = cam.transform.position - cam.transform.right * 0.15f - Vector3.up * 0.1f;
-            lamp.transform.SetPositionAndRotation(from, Quaternion.LookRotation(CabinaNight.LampHit(ray, 30f) - from));
+            lamp.transform.SetPositionAndRotation(from, Quaternion.LookRotation(SalaControlNight.LampHit(ray, 30f) - from));
 
             ReadInput(ray);
             if (PC != null) PC.Tick(dt);

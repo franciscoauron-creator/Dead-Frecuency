@@ -18,7 +18,7 @@ namespace DeadFrequency
         readonly HashSet<string> photographed = new HashSet<string>();
 
         string Phase => night == null ? "?" : Str(night, "phase");
-        bool Playing => night != null && Phase == "Static";
+        bool Playing => night != null && (Phase == "Static" || Phase == "Sala" || Phase == "Final");
         void Margin(string who, float left) { if (!margins.TryGetValue(who, out var l)) margins[who] = l = new List<float>(); l.Add(left); }
         IEnumerator PhotoOnce(string name) { if (photographed.Add(name)) yield return Photo(name); }
 
@@ -26,7 +26,7 @@ namespace DeadFrequency
         {
             if (n == 3) return FindAnyObjectByType<ArchivoNight>();
             if (n == 6) return FindAnyObjectByType<ControlNight>();
-            if (n == 8) return FindAnyObjectByType<CabinaNight>();
+            if (n == 8) return FindAnyObjectByType<SalaControlNight>();
             return FindAnyObjectByType<AntenaNight>();
         }
 
@@ -75,7 +75,7 @@ namespace DeadFrequency
                 if (min < 2f) Find("MUY JUSTO", kv.Key + ": sobran " + min.ToString("F1") + " s", Vector3.zero, 0.001f);
             }
             if (n == 9) checks.AppendLine("calibraciones: " + Raw(night, "Calibrations"));
-            if (n == 8) checks.AppendLine($"veces que se acercó Kila: {Get<int>(night, "fails")}");
+            if (n == 8) checks.AppendLine($"cosas encontradas: {Get<int>(night, "Hallazgos")}");
             if (n == 7) Check("los tres expedientes impresos", Get<TransmisorPC>(night, "PC").PrintedCount == 3);
             if (n == 6) Check("los cuatro bloques descifrados", System.Array.TrueForAll(Get<bool[]>(night, "decoded"), b => b));
             checks.AppendLine("banderas de la historia: " + string.Join(", ", Flow.Save.flags));
@@ -98,7 +98,7 @@ namespace DeadFrequency
             Vector3 start = walker.transform.position;
             BuildGrid(start);
             Vector3 goal = n == 3 ? (Get<Vector3>(night, "RoomMin") + Get<Vector3>(night, "RoomMax")) * 0.5f : Get<Vector3>(night, n == 6 ? "room" : "eye");
-            goal.y = start.y;
+            goal.y = start.y; if (n == 8) goal.z -= 1f;   // delante de la puerta; entrar es cosa de SalaBot
             if (Phase == "Walk")
             {
                 yield return Photo("empieza_andando");
@@ -111,6 +111,7 @@ namespace DeadFrequency
                     if (PathTo(walker.transform.position, goal + off * 1.2f, 1.2f) != null) yield return WalkTo(NearestReach(goal + off * 1.2f), true);
                 }
                 Time.timeScale = 1f; abortWalk = null;
+                if (n == 8) yield return new SalaBot((SalaControlNight)night).Entra();
                 Check($"se llega andando a la sala ({walked:F0} m, {stuckCount} atascos)", Phase != "Walk");
             }
             float t = Time.time;
@@ -264,17 +265,15 @@ namespace DeadFrequency
             if (dec[b]) yield return PhotoOnce("bloque" + b);
         }
 
-        // ------------------------------------------------------------------ Noche 8 · el escondite inglés de Kila
+        // ------------------------------------------------------------------ Noche 8 · la sala de control
         IEnumerator Step8()
         {
-            // quieto salvo mientras Kila cuenta (o suena su cajita); entonces, un clic en la marca
-            if (!Get<bool>(night, "CanAct") || (Get<int>(night, "stop") >= 2 && (Get<bool>(night, "Signalled") || Get<float>(night, "kilaT") < 0.4f))) yield break;
-            Input.VMouse(Get<Rect>(night, "MarkRect").center); yield return null; yield return null;
-            if (!Playing) yield break;
-            bool tape = Get<bool>(night, "tapeOn"); Input.VMouse(Get<Rect>(night, "MarkRect").center); yield return ClickHere();
-            if (Playing && tape == Get<bool>(night, "tapeOn") && Get<bool>(night, "CanAct") && !Get<bool>(night, "walking")) Find("BOTÓN SIN RESPUESTA", "marca del paso " + Get<int>(night, "stop"), Vector3.right * Get<int>(night, "stop"), 0.3f);
-            yield return PhotoOnce("paso" + Get<int>(night, "stop"));
+            var n8 = night as SalaControlNight; if (n8 == null) yield break;
+            if (bot8 == null || bot8.Item1 != n8) bot8 = System.Tuple.Create(n8, new SalaBot(n8));
+            if (n8.phase == SalaControlNight.Phase.Walk) yield return bot8.Item2.Entra(); else yield return bot8.Item2.Paso();
+            yield return PhotoOnce("hora" + n8.Hallazgos);
         }
+        System.Tuple<SalaControlNight, SalaBot> bot8;
 
         // ------------------------------------------------------------------ Noches 7 y 9 · el transmisor
         bool doorTried;

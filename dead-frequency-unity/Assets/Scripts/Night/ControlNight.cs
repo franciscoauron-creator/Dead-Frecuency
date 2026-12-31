@@ -262,7 +262,7 @@ namespace DeadFrequency
             // Linterna: al punto bajo el ratón (en las capturas, al centro de la vista).
             Ray ray = shotDir != null ? new Ray(eye, targets[view] - eye) : cam.ScreenPointToRay(Input.mousePosition);
             Vector3 from = eye - cam.transform.right * 0.15f - Vector3.up * 0.1f;
-            Vector3 at = CabinaNight.LampHit(ray, 30f);
+            Vector3 at = SalaControlNight.LampHit(ray, 30f);
             lamp.transform.SetPositionAndRotation(from, Quaternion.LookRotation(at - from));
 
             ReadInput();
