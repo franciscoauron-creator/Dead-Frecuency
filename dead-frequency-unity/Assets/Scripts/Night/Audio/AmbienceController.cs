@@ -58,7 +58,7 @@ namespace DeadFrequency
             { "jingle", new[] { "sfx/jingle" } },
             { "chime", new[] { "sfx/chime" } },
             { "coro_canto", new[] { "sfx/coro_canto" } },
-            { "fuse_pop", new[] { "sfx/fuse_pop" } },
+            { "fuse_pop", new[] { "sfx/fuse_pop", "sfx/fuse_pop_1" } },
             { "fuse_on", new[] { "sfx/fuse_on" } },
         };
 
