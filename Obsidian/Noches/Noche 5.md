@@ -23,3 +23,6 @@ Cinta de tres frases. El Locutor explica las reglas del concurso (código de cua
 
 ---
 Fuente: [[GUION_GENERAL_definitivo]] · Anterior: [[Noche 4]] · Siguiente: [[Noche 6]] · [[00 Índice]]
+
+## La sombra del Coro (31-12-2026, sin probar)
+Con el fusible de la luz fundido hay una sombra de tres cabezas en una de las cámaras, difícil de ver. Si se sobrecarga su sala desde el cuadro de detrás, se deshace. Al ganar la noche, eso da el 1404 (Cubero) en la [[Noche 9]], que se oye de fondo. No está nunca en la CAM 1A, que hace falta para el directo.
