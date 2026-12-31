@@ -1,0 +1,146 @@
+[
+ {
+  "plano": "H",
+  "nombre": "calle",
+  "inicio": 0,
+  "dura": 6,
+  "carpeta": "h",
+  "desde": 0
+ },
+ {
+  "plano": "A",
+  "nombre": "mesa",
+  "inicio": 6,
+  "dura": 8,
+  "carpeta": "c",
+  "desde": 0
+ },
+ {
+  "plano": "C",
+  "nombre": "carta",
+  "inicio": 14,
+  "dura": 14,
+  "carpeta": "c",
+  "desde": 66
+ },
+ {
+  "plano": "O",
+  "nombre": "correos",
+  "inicio": 28,
+  "dura": 7,
+  "carpeta": "o",
+  "desde": 0
+ },
+ {
+  "plano": "K",
+  "nombre": "cenas",
+  "inicio": 35,
+  "dura": 10,
+  "carpeta": "c",
+  "desde": 80
+ },
+ {
+  "plano": "P",
+  "nombre": "bar",
+  "inicio": 45,
+  "dura": 8,
+  "carpeta": "p",
+  "desde": 0
+ },
+ {
+  "plano": "T",
+  "nombre": "telefono",
+  "inicio": 53,
+  "dura": 7,
+  "carpeta": "c",
+  "desde": 90
+ },
+ {
+  "plano": "N",
+  "nombre": "antena",
+  "inicio": 60,
+  "dura": 7,
+  "carpeta": "n",
+  "desde": 0
+ },
+ {
+  "plano": "V",
+  "nombre": "buzon_vacio",
+  "inicio": 67,
+  "dura": 4,
+  "carpeta": "c",
+  "desde": 97
+ },
+ {
+  "plano": "B",
+  "nombre": "periodico",
+  "inicio": 71,
+  "dura": 11.5,
+  "carpeta": "c",
+  "desde": 8
+ },
+ {
+  "plano": "D",
+  "nombre": "suena",
+  "inicio": 82.5,
+  "dura": 11,
+  "carpeta": "c",
+  "desde": 30
+ },
+ {
+  "plano": "E",
+  "nombre": "llamada",
+  "inicio": 93.5,
+  "dura": 8,
+  "carpeta": "c",
+  "desde": 41
+ },
+ {
+  "plano": "F",
+  "nombre": "llave",
+  "inicio": 101.5,
+  "dura": 7,
+  "carpeta": "c",
+  "desde": 49
+ },
+ {
+  "plano": "G",
+  "nombre": "puerta",
+  "inicio": 108.5,
+  "dura": 9,
+  "carpeta": "c",
+  "desde": 56
+ },
+ {
+  "plano": "R",
+  "nombre": "carretera",
+  "inicio": 117.5,
+  "dura": 7,
+  "carpeta": "r",
+  "desde": 0
+ },
+ {
+  "plano": "X",
+  "nombre": "fachada",
+  "inicio": 124.5,
+  "dura": 8,
+  "carpeta": "f",
+  "desde": 0
+ },
+ {
+  "plano": "I",
+  "nombre": "cerradura",
+  "inicio": 132.5,
+  "dura": 5,
+  "carpeta": "f",
+  "desde": 8
+ },
+ {
+  "plano": "J",
+  "nombre": "entrada",
+  "inicio": 137.5,
+  "dura": 12,
+  "carpeta": "30dic",
+  "desde": 78
+ }
+]
