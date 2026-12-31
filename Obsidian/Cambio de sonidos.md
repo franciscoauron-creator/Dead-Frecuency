@@ -27,7 +27,7 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 11 | Aviso de llamada de R. | sfx/incoming | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Philippines EAS Alarm», JeremayJimenez, Pixabay](https://pixabay.com/sound-effects/film-special-effects-philippines-eas-alarm-philippines-427006/); un solo pitido de 0,6 s |
 | 12 | Pitido de acople (micrófono) | sfx/feedback | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Microphone feedback», freesound_community, Pixabay](https://pixabay.com/sound-effects/film-special-effects-microphone-feedback-67484/); el acople del segundo 39,5 |
 | 13 | Fusible que salta | sfx/fuse_pop, fuse_pop_1 | 2 | Cambiado el 31-12 (sin oír en el juego) | [«Welding Torch Multiple», u_xg7ssi08yr, Pixabay](https://pixabay.com/sound-effects/technology-welding-torch-multiple-411745/); los chispazos del segundo 20,7 y del 29,4, que se alternan al azar |
-| 14 | Fusible rearmado | sfx/fuse_on | 1 | Pendiente | |
+| 14 | Fusible rearmado | sfx/fuse_on | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Luz fluorescente (corto)», freesound_community, Pixabay](https://pixabay.com/sound-effects/film-special-effects-luz-fluorescente-corto-81455/); los 2 primeros segundos |
 | 15 | Apagón | sfx/powerdown | 1 | Pendiente | |
 | 16 | Campanilla de acierto y de las 6:00 | sfx/chime | 1 | Pendiente | |
 | 17 | Sintonía corta (combate) | sfx/jingle | 1 | No hace falta: se quita la pelea (31-12) | |
