@@ -78,7 +78,7 @@ z = np.tanh(z * 1.4) * (.9 + .1 * lento(n, 9)) + ruido(n, .2, 2500, 8000) * .035
 for i in range(4):                             # glitch: eran chasquidos de 10-30 ms, casi inaudibles
     s = R.uniform(.12, .26); u = T(s); q = np.floor(u * R.uniform(60, 130)); g = R.standard_normal(200)[q.astype(int) % 200]
     x = np.sign(np.sin(2 * np.pi * (300 + 900 * np.abs(g)) * u)) * (np.abs(g) > .5) * .35 + ruido(len(u), .2, 400, 9000) * .3 * (g > 0)
-    guarda(f'Audio/sfx/glitch_{i}', norm(fin(filtro(np.round(x * 10) / 10, 150, 8000), .001, .02), -3.5))
+    # 31-12: ahora son recortes de un archivo que dio fran: guarda(f'Audio/sfx/glitch_{i}', norm(fin(filtro(np.round(x * 10) / 10, 150, 8000), .001, .02), -3.5))
 
 # ---------------------------------------------------------------- 2 · arreglos de los que ya había
 guarda('Audio/loop/coro_gregoriano', nivel(bucle(lee('Audio/loop/coro_gregoriano.wav'), .6), -14))
