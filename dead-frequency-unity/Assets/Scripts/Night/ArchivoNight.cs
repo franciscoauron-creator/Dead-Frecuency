@@ -618,7 +618,7 @@ namespace DeadFrequency
                     AudioClip v = Night.Clip("cintas/" + Docs[open].id + "_" + tapeSpoken);
                     if (v != null) StationFind.PlayOneShot(lineSrc, v, Mathf.Clamp01(1.1f * GameSettings.Voices));
                 }
-                if (openFor >= Docs[open].secs && done.Add(open)) Sfx("sfx/chime", 0.25f);
+                if (openFor >= Docs[open].secs && done.Add(open)) Sfx("sfx/acierto", 0.25f);
                 if (Docs[open].kind >= 2 && openFor >= Docs[open].secs + 0.5f) CloseDoc();
             }
 

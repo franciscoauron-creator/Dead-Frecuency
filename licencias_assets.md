@@ -31,6 +31,7 @@ Revisión del 03-12-2026, hecha sobre `dead-frequency-unity\Assets` (solo lo que
 | Fusible que salta (`fuse_pop`, `fuse_pop_1`, 31-12-2026) | [«Welding Torch Multiple» de u_xg7ssi08yr, Pixabay](https://pixabay.com/sound-effects/technology-welding-torch-multiple-411745/), dos recortes | Licencia de contenido de Pixabay | No (opcional) | Ninguno |
 | Fusible rearmado (`fuse_on`, 31-12-2026) | [«Luz fluorescente (corto)» de freesound_community, Pixabay](https://pixabay.com/sound-effects/film-special-effects-luz-fluorescente-corto-81455/), recortado | Licencia de contenido de Pixabay | No (opcional) | Ninguno |
 | Apagón (`powerdown`, 31-12-2026) | [«065382_Machine Shutdown» de freesound_community, Pixabay](https://pixabay.com/sound-effects/technology-065382-machine-shutdown-87410/), con más graves | Licencia de contenido de Pixabay | No (opcional) | Ninguno |
+| Campanas de acierto y de las 6:00 (`acierto`, `chime`, 31-12-2026) | [«Clock Strike» de freesound_community, Pixabay](https://pixabay.com/sound-effects/household-clock-strike-53739/), dos recortes | Licencia de contenido de Pixabay | No (opcional) | Ninguno |
 | Resto de efectos (clics, interruptores, impactos…) | Kenney: «Impact Sounds», «RPG Audio», «Interface Sounds» (según `dead-frequency-web\CREDITOS.txt`) | CC0 | No (opcional) | Ninguno |
 | `sfx\body_thud.wav` y ruidos sintetizados | Generados por script | Propios | No | Ninguno |
 | Música del menú «Menu Arpeggio» y canción oculta «Colores Plasmados» | Del autor del juego | Propias | No | Ninguno |

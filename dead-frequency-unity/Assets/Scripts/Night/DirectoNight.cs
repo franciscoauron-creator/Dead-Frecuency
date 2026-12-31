@@ -393,7 +393,7 @@ namespace DeadFrequency
                     heardT = 0f;
                     int d = code[heard] - '0';
                     heard++;
-                    StationFind.PlayOneShot(sfxSrc, Night.Clip("sfx/chime"), 0.35f);
+                    StationFind.PlayOneShot(sfxSrc, Night.Clip("sfx/acierto"), 0.35f);
                     sfxSrc.pitch = 0.8f + d * 0.06f;
                     Say("Voz de máquina (walkie): «" + string.Join("... ", System.Array.ConvertAll(code.Substring(0, heard).ToCharArray(), c => DigitWords[c - '0'])) + "...»", 6f);
                 }

@@ -321,7 +321,7 @@ namespace DeadFrequency
         public bool TryPassword(string guess)
         {
             if (open == null || open.doc == null || open.unlocked) return false;
-            if (guess == open.doc.password) { open.unlocked = true; pwMsg = null; sfx("sfx/chime", 0.4f); SetupPuzzle(open); return true; }
+            if (guess == open.doc.password) { open.unlocked = true; pwMsg = null; sfx("sfx/acierto", 0.4f); SetupPuzzle(open); return true; }
             pwMsg = "CONTRASEÑA INCORRECTA"; pwMsgT = now; pw = ""; sfx("sfx/click_4", 0.5f);
             return false;
         }
@@ -372,7 +372,7 @@ namespace DeadFrequency
             if (Array.TrueForAll(lights, b => b)) Repaired();
         }
 
-        void Repaired() { open.repaired = true; sfx("sfx/chime", 0.45f); }
+        void Repaired() { open.repaired = true; sfx("sfx/acierto", 0.45f); }
 
         void StartPrint()
         {

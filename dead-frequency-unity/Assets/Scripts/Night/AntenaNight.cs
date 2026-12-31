@@ -471,7 +471,7 @@ namespace DeadFrequency
             {
                 greenFor = 0f; Calibrations++;
                 for (int i = 0; i < 3; i++) seed[i] = Random.value * 100f;
-                Sfx("sfx/chime", 0.5f);
+                Sfx("sfx/acierto", 0.5f);
                 Say(Calibrations >= CalibrationsNeeded ? "(Las tres fases en verde. El transmisor zumba limpio.)" : "(Fases en verde. Las agujas vuelven a irse.)", 4f);
             }
             for (int i = 0; i < 3; i++)

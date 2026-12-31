@@ -274,7 +274,7 @@ namespace DeadFrequency
                 if (Mathf.Abs(tracking - trackTarget) < 0.04f) lockedFor += Time.deltaTime; else lockedFor = 0f;
                 if (lockedFor >= 1.5f)
                 {
-                    decoded[openBlock] = true; Sfx("sfx/chime", 0.3f); trackTarget = Random.Range(0.15f, 0.85f); lockedFor = 0f;
+                    decoded[openBlock] = true; Sfx("sfx/acierto", 0.3f); trackTarget = Random.Range(0.15f, 0.85f); lockedFor = 0f;
                     luz.Reset(); if (!coroAtDoor) coroNext += 12f;   // el terminal sirve: cada bloque descifrado calla un rato al Coro
                     Say("(Bloque descifrado. En el archivo, las tres voces se callan de golpe.)", 4f);
                 }
