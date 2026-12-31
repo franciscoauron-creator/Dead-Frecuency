@@ -886,6 +886,9 @@ namespace DeadFrequency
             }
         }
 
+        /// <summary>Bandera que se guardará si se sobrevive a la noche (la sombra del Coro, SombraCoro).</summary>
+        public void Pendiente(string f) => pendingFlags.Add(f);
+
         /// <summary>Guarda en la partida los flags ganados esta noche (solo al sobrevivir, como la web).</summary>
         public void CommitFlags()
         {

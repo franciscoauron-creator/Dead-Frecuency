@@ -27,13 +27,14 @@ fran: «quiero cambiar las noches de minijuego […] que sea diferente a las noc
 - **Fallos**: el primero la trae a 3,7 m, el segundo a 2 m y con el tercero alcanza a Mikel (GAME OVER). Viene andando, con golpe de sonido, y no hay ningún texto que explique la regla. Dejar pasar 16 s de cuenta sin avanzar también es un fallo (mientras se gira o mira no suma). Si está cerca y Mikel avanza, ella se aparta andando por delante.
 - **Desde la mitad** ya no cuenta: solo suena su cajita de música, que se para justo antes de girarse, con ritmo irregular.
 - **La cinta** avanza con los pasos: saludo, risas, fila cuatro, «¡Que cortes!», aplausos iguales y golpes, y «Eso no son aplausos». La cara A entera deja `n8_cara_a`.
-- **Las puertas**: paran los golpes, Kila se va andando por el vestíbulo, suena la cara B («Gracias, R. Desde ahora el programa es mío…»), queda una respiración, se oye venir al Coro dentro del archivo, sale andando por la puerta y Prieto canta **873** (`coro_media`). El Coro no ataca y el Locutor solo está en la cinta. La noche espera si la libreta está abierta.
+- **Las puertas**: paran los golpes, Kila se va andando por el vestíbulo, suena la cara B («Gracias, R. Desde ahora el programa es mío…»), y queda una sola respiración. Nadie sale de ninguna puerta.
+- **El Coro no se ve nunca** (fran, 31-12: «no quiero que por la cara el coro aparezca, te diga los números y se vaya; quiero que tengas que cumplir alguna condición»). Si en la noche 4 se cazó su sombra (bandera `coro_sombra_media`), en la segunda mitad **Prieto canta 873 de fondo**, desde la oscuridad del escenario. Mientras canta, Mikel se queda escuchando y la cajita de Kila sigue: se para un rato después, así que la señal no se tapa. La frase queda escrita y, con la libreta abierta (T), la cuenta de Kila espera. Al ganar queda `coro_media`. Sin la sombra, la noche se termina igual, sin número. La condición se lee en un solo sitio: `CabinaNight.SombraCazada`.
 - **La hora** va con el recorrido: 12 AM en la cabina, 5 AM en las puertas y 6 AM al terminar.
 - **Fuera**: tensión, empalme, ojos en las butacas y el Coro en la puerta.
 - **Voces nuevas** (Piper, sin ElevenLabs): `n8_kila_un`, `n8_kila_dos`, `n8_kila_tres` y `n8_cinta_6`. `n8_respiracion` está sintetizada. Nadie las ha oído todavía.
-- **Código**: `Scripts/Night/CabinaNight.cs`(el movimiento de Kila está en un solo sitio: `KilaWalk`, `KilaMoving`, `Face` y `BeginTurn`); prueba en `CabinaTest.cs` (`n8_cabina`). Medidas de la sala: `Editor/DFEstudioPlano.cs`.
+- **Código**: `Scripts/Night/CabinaNight.cs` (el movimiento de Kila está en un solo sitio: `KilaWalk`, `KilaMoving`, `Face` y `BeginTurn`); prueba en `CabinaTest.cs` (`n8_cabina`). Medidas de la sala: `Editor/DFEstudioPlano.cs`.
 - **Dónde está**: `Build\WindowsN8`. No está instalada en `Build\Windows`. **Sin jugar a mano.**
-- **Pendiente**: no hay magnetófono modelado en la consola ni hojas en el hueco de las puertas; la cara B se cuenta otra vez en el interludio de después.
+- **Pendiente**: la sombra de la noche 4 la hace otro hilo; hasta que se junte con esta versión, en la campaña no se consigue el 873. Además, no hay magnetófono modelado en la consola ni hojas en el hueco de las puertas; la cara B se cuenta otra vez en el interludio de después.
 
 ## Estudio A para esta noche (04-12-2026, Blender)
 - Butacas más separadas (filas cada 1,15 m y pasillo central de 1,6 m), puerta nueva en la cabina (pared oeste, al sur) y humedades: goteras con charco, chorretones, moho y pintura abombada. Detalle en [[Pendientes]].

@@ -225,6 +225,8 @@ namespace DeadFrequency
                 p.leaving = false;
                 // 31-12: si se va de la sala que está en pantalla, se le ve salir; mientras, sigue puesto allí.
                 if (p.id == CharId.Coro && !dbg && Saliendo(p, room, anchorName, atDoor && office != null && office.LightOn(side) && !office.CamerasUp)) { GlowCoro(p, p.holder.gameObject.activeSelf && p.room != NightData.Archivo && p.room != NightData.PasilloOeste); continue; }
+                // 3B y 4B: no se le ve llegar ni irse. Si se está mirando esa cámara, el cambio espera a que se deje de mirar.
+                if (p.id == CharId.Coro && !dbg && Espera(p, room, anchorName, atDoor)) { GlowCoro(p, p.holder.gameObject.activeSelf && !atDoor); continue; }
                 if (!atDoor || p.anchorName != anchorName) p.doorShown = false;
 
                 if (visible)
@@ -276,7 +278,7 @@ namespace DeadFrequency
         public bool CoroAndando => pasos != null;
         public Transform CoroSoporte => puppets[(int)CharId.Coro] != null ? puppets[(int)CharId.Coro].holder : null;
         public string CoroSala => puppets[(int)CharId.Coro] != null ? puppets[(int)CharId.Coro].room : null;
-        public bool HayCamino(string room) => room != null && Camino(MarcaDe(room), room) != null;
+        public bool HayCamino(string room) => room != null && (Pegada(room) || Camino(MarcaDe(room), room) != null);
 
         string MarcaDe(string room) => room == NightData.Archivo && anchors.ContainsKey("Anchor_archivo_coro_out") ? "Anchor_archivo_coro_out" : "Anchor_" + room + "_coro";
 
@@ -294,7 +296,7 @@ namespace DeadFrequency
             if (room == NightData.Generador) SitioGenerador();
             Transform a = anchors.TryGetValue(marca, out Transform t) ? t : CoroSpot(room);
             if (a == null) return null;
-            c = CoroCamino.Busca(OjoDe(room, cctvRef.sweepDegrees + 3f), a.position, 7f, true);
+            c = CoroCamino.Busca(OjoDe(room, cctvRef.sweepDegrees + 3f), a.position, 7f, true) ?? CoroCamino.Rodea(OjoDe(room, cctvRef.sweepDegrees + 3f), a.position, 14f);
             caminos[marca] = c;
             string s = ""; if (c != null) foreach (Vector3 p in c) s += " " + p.ToString("F2");
             Debug.Log("[Coro] camino en " + room + ": " + (c != null ? s : "NO HAY, se tapa con estática"));
@@ -306,7 +308,7 @@ namespace DeadFrequency
         {
             yield return new WaitForSeconds(1f);
             if (coroModel == null) yield break;
-            foreach (var c in CctvMap.Cameras) { Camino(MarcaDe(c.room), c.room); yield return null; }
+            foreach (var c in CctvMap.Cameras) { if (Pegada(c.room)) continue; Camino(MarcaDe(c.room), c.room); yield return null; }
         }
 
         /// <summary>¿Es la sala que pinta ahora la cámara? Con el monitor bajado también cuenta: se ve en la tele de la mesa.</summary>
@@ -317,10 +319,28 @@ namespace DeadFrequency
             return cctvRef != null && cctvRef.Current.room == room && !(CamPanel.Current != null && CamPanel.Current.IsDown(room));
         }
 
+        /// <summary>Las cámaras pegadas a la oficina (fran, 31-12): ahí el Coro no entra ni sale andando.</summary>
+        static bool Pegada(string room) => room == NightData.EsquinaOeste || room == NightData.EsquinaEste;
+
+        /// <summary>¿Se está mirando de verdad esa imagen? (monitor subido, o la tele de la mesa delante, y con señal)</summary>
+        bool Mirando(string room) => EnImagen(room) && !cctvRef.NoSignal && Night.Office is OfficeController o && (o.CamerasUp || Mathf.Abs(o.Yaw) < 60f);
+
+        bool Espera(Puppet p, string room, string anchorName, bool atDoor)
+        {
+            if (p.anchorName == anchorName && p.holder.gameObject.activeSelf || p.suppressed) return false;
+            bool sigue = Pegada(p.room) && p.holder.gameObject.activeSelf && room != p.room && room != "oficina" && Mirando(p.room);
+            bool aun = Pegada(room) && !atDoor && p.room != room && Mirando(room);
+            if (sigue) return true;                                  // se queda donde está
+            if (!aun) return false;
+            if (p.holder.gameObject.activeSelf) p.holder.gameObject.SetActive(false);   // ya no está en la de antes; aquí aún no se le ve
+            p.anchorName = null; p.room = null; pasos = null;
+            return true;
+        }
+
         /// <summary>Lleva la salida. True mientras siga a la vista en la sala de la que se va.</summary>
         bool Saliendo(Puppet p, string room, string anchorName, bool enPuertaConLuz)
         {
-            bool sigue = p.room != null && room != p.room && room != "oficina" && !enPuertaConLuz && !p.suppressed && p.holder.gameObject.activeSelf && EnImagen(p.room);
+            bool sigue = p.room != null && room != p.room && !Pegada(p.room) && room != "oficina" && !enPuertaConLuz && !p.suppressed && p.holder.gameObject.activeSelf && EnImagen(p.room);
             if (!sigue) { if (sale) { sale = false; pasos = null; } return false; }
             if (!sale)
             {
@@ -339,6 +359,7 @@ namespace DeadFrequency
 
         void Entra(Puppet p, string room, int coroStage, bool puesto, Vector3 antes)
         {
+            if (Pegada(room)) return;
             Vector3 sitio = p.holder.position; List<Vector3> r;
             if (puesto) r = new List<Vector3> { antes, sitio };                                                    // sale de entre el telón
             else if (coroStage == 1) r = new List<Vector3> { sitio - p.holder.forward * 0.9f, sitio };             // se acerca por detrás del telón

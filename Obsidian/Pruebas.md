@@ -38,7 +38,7 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | operador_huesos | `-dfmitad 5` | graba su animación; `herramientas\operador_anim.py` la pinta en Blender |
 | n5_onair | `-dfmode onair` | el directo de la noche 5 |
 | n6_control | `-dfcontrol` | noche 6 en 3D: vistas, tracking del terminal, el Coro y la linterna, el Locutor (walkie) y Kila asomada en el PANEL (que se vea, que la linterna la eche solo desde esa vista) |
-| n8_cabina | `-dfcabina` | noche 8 en 3D, el escondite inglés de Kila (31-12): poner la cinta y bajar, temblor que no cuenta, los tres fallos (mover, quedarse parado, pulsar) y GAME OVER; luego la gana tras dos fallos sin que Kila y Mikel se toquen, cara A, el Coro llega andando, 873, libreta (T), banderas y paso a la noche 9 |
+| n8_cabina | `-dfcabina` | noche 8 en 3D, el escondite inglés de Kila (31-12): poner la cinta y bajar, temblor que no cuenta, los tres fallos (mover, quedarse parado, pulsar) y GAME OVER; luego la gana tras dos fallos sin que Kila y Mikel se toquen, libreta (T), sin Coro ni 873, y paso a la noche 9; y otra vez con `coro_sombra_media`: Prieto canta de fondo sin tapar la cajita y queda `coro_media` |
 | n9_antena | `-dfantena` | noche 9 en 3D: calibración de fases, el Coro (ALTA 1404), el Locutor a las 4 AM, Kila en la escalera |
 | n7_transmisor | `-dfn7` | noche 7 (transmisor): llamadas de R. y del falso R. tras 3 pitidos sin sintonizar, preguntas, ordenador, contraseñas, rompecabezas, impresión; el Coro (BAJA 612); el Locutor con más margen que en la 9 (frecuencia de 50 en 50, ±30 kHz, 14 s con la puerta abierta) (08-12) |
 | n7_impostor | `-dfmode impostor` | noche 7: osciloscopio (R. quieto, impostor tiembla), llamadas de la otra voz en 7, 8 y 9, «Tú no eres R.» |

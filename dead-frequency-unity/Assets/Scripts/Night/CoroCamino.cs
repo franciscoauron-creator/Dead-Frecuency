@@ -83,6 +83,44 @@ namespace DeadFrequency
             return camino;
         }
 
+        /// <summary>Lo mismo rodeando lo que haga falta: se abre en rejilla desde el sitio hasta el punto escondido más cercano.</summary>
+        public static List<Vector3> Rodea(Ojo o, Vector3 sitio, float max)
+        {
+            const float G = 0.4f; var de = new Dictionary<Vector2Int, Vector2Int>(); var lejos = new Dictionary<Vector2Int, float> { [Vector2Int.zero] = 0f };
+            var abiertos = new List<Vector2Int> { Vector2Int.zero }; var hechos = new HashSet<Vector2Int>();
+            Vector3 P(Vector2Int c) => sitio + new Vector3(c.x * G, 0f, c.y * G);
+            while (abiertos.Count > 0 && hechos.Count < 1400)
+            {
+                int m = 0; for (int i = 1; i < abiertos.Count; i++) if (lejos[abiertos[i]] < lejos[abiertos[m]]) m = i;
+                Vector2Int c = abiertos[m]; abiertos.RemoveAt(m);
+                if (!hechos.Add(c)) continue;
+                if (c != Vector2Int.zero && !SeVe(o, P(c)))
+                {
+                    var r = new List<Vector3>(); for (Vector2Int k = c; ; k = de[k]) { r.Add(P(k)); if (k == Vector2Int.zero) break; }
+                    r.Reverse();
+                    for (int i = 0; i < r.Count - 2; i++)            // se quitan los codos que sobran
+                        for (int j = r.Count - 1; j > i + 1; j--)
+                        {
+                            Vector3 d = r[j] - r[i]; float l = d.magnitude;
+                            if (Recorre(r[i], d / l, l) >= l - Paso - 0.01f && !Physics.CheckCapsule(r[j] + Vector3.up * 0.55f, r[j] + Vector3.up * 1.6f, 0.2f)) { r.RemoveRange(i + 1, j - i - 1); break; }
+                        }
+                    return r;
+                }
+                for (int x = -1; x <= 1; x++)
+                    for (int y = -1; y <= 1; y++)
+                    {
+                        var n = new Vector2Int(c.x + x, c.y + y); float l = G * (x != 0 && y != 0 ? 1.4142f : 1f), t = lejos[c] + l;
+                        if ((x == 0 && y == 0) || hechos.Contains(n) || t > max || (lejos.TryGetValue(n, out float ya) && ya <= t)) continue;
+                        if (StationFind.Flat(P(n) - o.pos).magnitude < 0.8f || Recorre(P(c), (P(n) - P(c)) / l, l) < l * 0.5f || Choca(P(c), P(n))) continue;
+                        lejos[n] = t; de[n] = c; abiertos.Add(n);
+                    }
+            }
+            Debug.Log("[Coro] sin salida desde " + sitio.ToString("F2") + ": " + hechos.Count + " puntos mirados");
+            return null;
+        }
+
+        static bool Choca(Vector3 a, Vector3 b) => Physics.CapsuleCast(a + Vector3.up * 0.55f, a + Vector3.up * 1.6f, 0.24f, (b - a).normalized, (b - a).magnitude, ~0, QueryTriggerInteraction.Ignore);
+
         /// <summary>Prueba 24 direcciones en línea recta; devuelve los puntos intermedios por si hace falta doblar una esquina.</summary>
         static List<Vector3> Rayo(Ojo o, Vector3 desde, float max, out float mejor, out Vector3 fin)
         {
