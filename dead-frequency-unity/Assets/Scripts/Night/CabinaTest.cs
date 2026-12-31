@@ -81,6 +81,15 @@ namespace DeadFrequency
             yield return new WaitForSeconds(0.9f);
             Vector3 chest = n.KilaPos + Vector3.up * 0.8f;
             Check("Kila está al fondo, a la vista y de espaldas", n.kilaDo == CabinaNight.Juego.Cuenta && Facing() < -0.8f && Seen(chest) && Clear(chest));
+            // La misma vista sin la penumbra de la sala y con ella. -dfluz: solo fotos con varias intensidades, y salir.
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-dfluz") >= 0)
+            {
+                Input.VMouse(Home);
+                foreach (float v in new[] { 0f, 4f, 12f, 30f, 80f, 200f }) { n.SetPenumbra(v); yield return new WaitForSeconds(0.6f); Shot("luz_" + v.ToString("000")); yield return null; yield return null; }
+                File.WriteAllText(Path.Combine(dir, "estado.txt"), "PASS  fotos de la penumbra"); Application.Quit(); yield break;
+            }
+            n.sala.enabled = false; yield return new WaitForSeconds(0.4f); Shot("2_sin_penumbra"); yield return null; yield return null;
+            n.sala.enabled = true; yield return new WaitForSeconds(0.4f);
             Shot("2_de_espaldas"); yield return null; yield return null;
             yield return Until(() => n.CanAct && !n.Signalled, 15f); Input.VMouse(n.MarkRect().center); yield return new WaitForSeconds(0.6f); Shot("2b_marca"); yield return null; yield return null;
 

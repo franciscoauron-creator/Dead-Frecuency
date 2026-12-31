@@ -51,6 +51,9 @@ namespace DeadFrequency
         float phaseT;
         FirstPersonWalker walker;
         internal Camera cam;
+        /// <summary>Penumbra de la sala SOLO en esta noche (31-12): lo justo para adivinar las filas. 0 = como estaba. No toca las luces del mapa.</summary>
+        const float Penumbra = 50f;
+        internal Light sala;
         Light lamp, kilaLight; float kilaLux0;
         Vector3 eye, camFrom;
         Quaternion camFromRot;
@@ -218,6 +221,10 @@ namespace DeadFrequency
             vg.transform.position = new Vector3(-5.57f, 1.23f, 31.62f);
             Light vl = DFLight.Add(vg, LightType.Point, 0.8f);
             vl.color = new Color(1f, 0.6f, 0.3f); vl.range = 2.5f; vl.shadows = LightShadows.None;
+            sala = DFLight.Add(new GameObject("cabina_penumbra"), LightType.Point, 1f);
+            sala.transform.SetParent(transform, false); sala.transform.position = new Vector3(0.6f, 3.9f, 26.6f);   // alta, sobre las butacas
+            sala.color = new Color(0.55f, 0.66f, 0.95f); sala.range = 11f; sala.shadows = LightShadows.None;
+            salaUnit = sala.intensity; SetPenumbra(Penumbra);
             DFBrightness.ExtraEV = -0.4f;
 
             // Kila ya está allí, de cara a la puerta del fondo. No juega hasta que Mikel sale al pasillo.
@@ -234,6 +241,9 @@ namespace DeadFrequency
             }
             else Debug.LogError("[Cabina] falta el modelo de Kila");
         }
+
+        float salaUnit;
+        internal void SetPenumbra(float v) { sala.intensity = salaUnit * v; sala.enabled = v > 0f; }
 
         static Light Spot(string n, float i, float ang, float inner, float range, Color c)
         {
