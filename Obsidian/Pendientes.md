@@ -7,6 +7,7 @@ tags: [pendientes]
 Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 
 ## En curso
+- [ ] **Ajustar los vídeos** (los de entre noches y la intro): lo pidió fran el 31-12 tras ver los golpes de la noche 5. Que diga qué quiere cambiar antes de empezar. El sonido 49 se queda como está
 - [ ] **Tanda del 29-12 (ajuste de todo el juego)**: con pruebas automáticas, **sin jugar a mano**
   - [x] probador automático, marcha de El Oyente, linterna, desgaste y sonidos (detalles en [[Estado del proyecto]])
   - [x] aseos, sala de control y vestíbulo arreglados (fran dijo que sí el 29-12)
