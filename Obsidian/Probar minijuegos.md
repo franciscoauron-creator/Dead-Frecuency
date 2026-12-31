@@ -1,5 +1,5 @@
 ---
-actualizado: 2026-12-03
+actualizado: 2026-12-31
 tags: [pruebas]
 ---
 # Probar minijuegos a mano
@@ -7,7 +7,7 @@ tags: [pruebas]
 Vuelve al [[00 Índice]] · [[Pruebas]] · [[Estado del proyecto]]
 
 ## Cómo se abre
-Doble clic en **`D:\Juego de cloud\Probar minijuegos.lnk`**. Sale una ventana con un botón por minijuego; cada botón abre el juego compilado (`Build\Windows`) **directamente en ese minijuego, con sonido**, sin pasar por el menú ni por las noches anteriores.
+Doble clic en **`D:\Juego de cloud\Probar minijuegos.lnk`**. Sale una ventana con un botón por minijuego; cada botón abre el juego compilado (`Build\Windows`) **directamente en ese minijuego, con sonido**, sin pasar por el menú ni por las noches anteriores. La noche 8 abre `Build\WindowsN8` hasta que esa versión se instale (31-12).
 
 - **Proteger mi partida guardada** (marcada por defecto): antes de abrir el juego copia la partida y la libreta del Coro, y al cerrarlo las deja como estaban. Probar no te sube de noche, no te da banderas y no te apunta códigos.
 - **En ventana**: 1600 × 900 en vez de pantalla completa.

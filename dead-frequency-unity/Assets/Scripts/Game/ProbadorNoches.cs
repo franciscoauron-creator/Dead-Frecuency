@@ -271,8 +271,8 @@ namespace DeadFrequency
             if (!Get<bool>(night, "CanAct") || (Get<int>(night, "stop") >= 2 && (Get<bool>(night, "Signalled") || Get<float>(night, "kilaT") < 0.4f))) yield break;
             Input.VMouse(Get<Rect>(night, "MarkRect").center); yield return null; yield return null;
             if (!Playing) yield break;
-            Input.VMouse(Get<Rect>(night, "MarkRect").center); yield return ClickHere();
-            if (Playing && Get<bool>(night, "CanAct") && !Get<bool>(night, "walking")) Find("BOTÓN SIN RESPUESTA", "marca del paso " + Get<int>(night, "stop"), Vector3.right * Get<int>(night, "stop"), 0.3f);
+            bool tape = Get<bool>(night, "tapeOn"); Input.VMouse(Get<Rect>(night, "MarkRect").center); yield return ClickHere();
+            if (Playing && tape == Get<bool>(night, "tapeOn") && Get<bool>(night, "CanAct") && !Get<bool>(night, "walking")) Find("BOTÓN SIN RESPUESTA", "marca del paso " + Get<int>(night, "stop"), Vector3.right * Get<int>(night, "stop"), 0.3f);
             yield return PhotoOnce("paso" + Get<int>(night, "stop"));
         }
 
