@@ -456,8 +456,19 @@ namespace DeadFrequency
         public void PressLight(Side pressed)
         {
             Side side = Map(pressed);
+            LightButtonSound(side, true);
             ToggleLightTo(side, !halls[(int)side].on);
         }
+
+        /// <summary>El botón de la luz al hundirse y, aparte, al soltarlo (31-12, sonidos de fran). Suena lo pulse para encender o
+        /// para apagar; si la luz se apaga sola, no.</summary>
+        void LightButtonSound(Side side, bool down)
+        {
+            StationFind.PlayOneShot(halls[(int)side].src, Night.Clip(down ? "sfx/light_press" : "sfx/light_release"), 0.7f);
+        }
+
+        /// <summary>El jugador suelta el botón de la luz que tenía pulsado.</summary>
+        public void ReleaseLight(Side pressed) { LightButtonSound(Map(pressed), false); }
 
         void ToggleLightTo(Side side, bool on)
         {
@@ -479,9 +490,6 @@ namespace DeadFrequency
             h.on = on;
             if (h.lights != null) foreach (Light l in h.lights) if (l != null) l.enabled = on;
             if (h.dark != null) h.dark.SetActive(!on);
-            AudioClip c = on ? Night.Clip("sfx/light_on") : null;
-            if (c != null) StationFind.PlayOneShot(h.src, c, 0.7f);
-            else Click(on ? 1.2f : 0.9f);
             if (h.buzz != null)
             {
                 if (on && h.buzz.clip != null) h.buzz.Play();

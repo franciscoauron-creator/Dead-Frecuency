@@ -14,3 +14,4 @@ Audio/voice/code_*.wav y las voces de la historia del 29-12-2026 (Audio/voice, A
   y Cooke (datashare.ed.ac.uk/handle/10283/574), CC BY 3.0. https://creativecommons.org/licenses/by/3.0/
 30-12-2026: pasos/tile_*, wood_* y carpet_* rehechos con herramientas/sonido/pasos.py: talón, roce y punta a partir de esas mismas grabaciones CC-BY, más ruido propio.
 31-12-2026: door_close.mp3 (principio) y door_open.mp3 (desde el segundo 3) — «Closing large metal door-001» de AudioPapkin (Pixabay), licencia de contenido de Pixabay (no obliga a citar), recortado y a menos volumen. https://pixabay.com/sound-effects/film-special-effects-closing-large-metal-door-001-326819/
+31-12-2026: light_press.wav y light_release.wav — «Click 004» de SoundReality (Pixabay), licencia de contenido de Pixabay (no obliga a citar), partido en dos. https://pixabay.com/ru/sound-effects/%D0%BA%D0%B8%D0%BD%D0%BE-%D0%B8-%D1%81%D0%BF%D0%B5%D1%86%D1%8D%D1%84%D1%84%D0%B5%D0%BA%D1%82%D1%8B-click-004-610995/

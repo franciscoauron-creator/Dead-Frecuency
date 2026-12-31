@@ -10,13 +10,13 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 |---|---|---|---|---|---|
 | 1 | Puerta de la oficina al cerrarse | sfx/door_close | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Closing large metal door-001», AudioPapkin, Pixabay](https://pixabay.com/sound-effects/film-special-effects-closing-large-metal-door-001-326819/); solo el principio (1,4 s) |
 | 2 | Puerta de la oficina al abrirse | sfx/door_open | 1 | Cambiado el 31-12 (sin oír en el juego) | [El mismo archivo del 1](https://pixabay.com/sound-effects/film-special-effects-closing-large-metal-door-001-326819/), desde el segundo 3 |
-| 3 | Interruptor de la luz del pasillo | sfx/light_on | 1 | Pendiente | |
+| 3 | Botón de la luz del pasillo: un clic al pulsar y otro al soltar | sfx/light_press, sfx/light_release (nuevos) | 2 | Cambiado el 31-12 (código sin compilar ni probar en el juego) | [«Click 004», SoundReality, Pixabay](https://pixabay.com/ru/sound-effects/%D0%BA%D0%B8%D0%BD%D0%BE-%D0%B8-%D1%81%D0%BF%D0%B5%D1%86%D1%8D%D1%84%D1%84%D0%B5%D0%BA%D1%82%D1%8B-click-004-610995/); primer clic y segundo clic |
 | 4 | Zumbido de la luz del pasillo (bucle) | loop/buzz | 1 | Pendiente | |
 | 5 | Ambiente de fondo de la oficina (bucle) | loop/ambience · Story/Sfx/ambience | 1 | Pendiente | |
 | 6 | Cambio de cámara | sfx/cam_0..2 | 3 | Pendiente | |
 | 7 | Interferencias de cámara y radio | sfx/glitch_0..3 | 4 | Pendiente | |
 | 8 | Estática (cámaras, radio y menú; bucle) | loop/static · Menu/Sfx/static · Story/Sfx/static | 1 | Pendiente | |
-| 9 | Botones (clic) | sfx/click_0..4 · Menu/Sfx · Story/Sfx | 5 | Pendiente | |
+| 9 | Teclas al abrir las cámaras y botones del menú | sfx/click_0..4 · Menu/Sfx · Story/Sfx | 5 | Pendiente | |
 | 10 | Palancas e interruptores pequeños | sfx/toggle_0..1 · Menu/Sfx · Story/Sfx | 2 | Pendiente | |
 | 11 | Aviso de llamada de R. | sfx/incoming | 1 | Pendiente | |
 | 12 | Pitido de acople (micrófono) | sfx/feedback | 1 | Pendiente | |
@@ -25,6 +25,7 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 15 | Apagón | sfx/powerdown | 1 | Pendiente | |
 | 16 | Campanilla de acierto y de las 6:00 | sfx/chime | 1 | Pendiente | |
 | 17 | Sintonía corta (combate) | sfx/jingle | 1 | Pendiente | |
+| 67 | Encendido de las luces de la noche 8 y parpadeo de la luz del pasillo que se enciende sola | sfx/light_on | 1 | Pendiente | |
 
 ## Enemigos y sustos
 
