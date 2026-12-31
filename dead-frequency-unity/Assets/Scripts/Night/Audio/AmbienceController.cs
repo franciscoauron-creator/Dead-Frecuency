@@ -158,7 +158,7 @@ namespace DeadFrequency
             int k = Random.value < 0.25f ? 0 : Random.Range(1, 3);
             if (k == lastThunder) k = k == 1 ? 2 : 1;
             lastThunder = k;
-            PlayOneShot("sfx/trueno_" + k, Random.Range(0.4f, 0.6f), Random.Range(0.88f, 1.06f), Random.Range(-0.5f, 0.5f));
+            PlayOneShot("sfx/trueno_" + k, Random.Range(0.2f, 0.3f), Random.Range(0.88f, 1.06f), Random.Range(-0.5f, 0.5f));
         }
 
         void Update()

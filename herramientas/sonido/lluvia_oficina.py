@@ -20,7 +20,7 @@ ll, tr = lee(sys.argv[1]), lee(sys.argv[2]); out = sys.argv[3]
 c = int(1.5 * SR); a = ll[int(.7 * SR):int(21.7 * SR)]; L = len(a) - c; x = np.zeros((2 * L, 2))
 e = np.ones(len(a)); e[:c] = np.sin(np.linspace(0, np.pi / 2, c)); e[-c:] = np.cos(np.linspace(0, np.pi / 2, c))
 for k, s in enumerate((a, a[:, ::-1])): np.add.at(x, (np.arange(len(a)) + k * L) % (2 * L), s * e[:, None])
-lluvia = nivel(filtro(x, 70, 520) + .035 * filtro(x, 900, 3500), -25); guarda(out + '/loop/ambience.wav', lluvia)
+lluvia = nivel(filtro(x, 70, 520) + .035 * filtro(x, 900, 3500), -31); guarda(out + '/loop/ambience.wav', lluvia)
 
 # Truenos: el cercano (golpe y cola), el rumor largo de antes del golpe y la cola sola, como si cayera más lejos
 def corta(i, f, alto, a, b, pico): y = fin(filtro(tr[int(i * SR):int(f * SR)], 35, alto), a, b).mean(1, keepdims=True); return y * pico / np.abs(y).max()
@@ -28,6 +28,6 @@ T = [corta(14.6, 33, 900, .5, 5, .80), corta(2.5, 15.6, 500, 2.5, 3, .45), corta
 for i, y in enumerate(T): guarda(out + f'/sfx/trueno_{i}.wav', y)
 if len(sys.argv) > 4:                            # muestra de 100 s a los volúmenes del juego
     m = np.tile(lluvia, (3, 1))[:100 * SR] * .55
-    for s, k, v, pan in ((12, 1, .6, -.4), (42, 0, .6, .3), (76, 2, .6, -.2)):
+    for s, k, v, pan in ((12, 1, .3, -.4), (42, 0, .3, .3), (76, 2, .3, -.2)):
         n = int(s * SR); y = T[k] * v; m[n:n + len(y)] += y * np.array([[1 - max(pan, 0), 1 + min(pan, 0)]])
     guarda(sys.argv[4], fin(m, 1, 2) * 1.5)
