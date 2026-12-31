@@ -190,7 +190,7 @@ namespace DeadFrequency
                 var cc = walker.GetComponent<CharacterController>();
                 cc.enabled = false; walker.transform.position = new Vector3(eye.x, 0.05f, eye.z); cc.enabled = true;
             }
-            CabinaTest.Boot();
+            if (!CabinaVideo.Boot()) CabinaTest.Boot();
         }
 
         static AudioClip Clip(string id, string other) { AudioClip c = Resources.Load<AudioClip>("Audio/" + id); return c != null ? c : Night.Clip(other); }
@@ -680,6 +680,10 @@ namespace DeadFrequency
         }
 
         // ------------------------------------------------------------------ Las puertas: cara B y Kila se va
+        /// <summary>Solo para el vídeo de referencia (CabinaVideo): Mikel ya en las puertas y con la discusión terminada.</summary>
+        internal void SaltarAlFinal() { stop = Last; pos = StopPos(stop); walking = false; tapeCue = Emision.Length; cueFree = 0f; Luces(false, true); }
+        internal bool TapePlaying => tapeSrc.isPlaying;
+
         IEnumerator Final()   // el Coro no aparece: nadie sale de ninguna puerta
         {
             finalOn = true; kilaDo = Juego.Nada;

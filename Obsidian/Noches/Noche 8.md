@@ -36,6 +36,7 @@ fran: «quiero cambiar las noches de minijuego […] que sea diferente a las noc
 - **Dónde está**: `Build\WindowsN8`. No está instalada en `Build\Windows`. **Sin jugar a mano.**
 - **Luz**: a oscuras mientras Kila cuenta (solo su silueta, la linterna y los carteles de SALIDA); al girarse se encienden todas las del estudio, y al volverse se apagan (`CabinaNight.Luces`). La linterna sigue al ratón.
 - **Animación nueva de Kila** (1.3): `Marcha.Clavar` la deja sin respirar ni mover la cabeza desde que se gira hacia Mikel hasta que se vuelve (`CabinaNight.BeginTurn`).
+- **Vídeo de referencia de la cinta** (fran, para buscar el sonido): clic en 2,0 s, corte a las puertas en 5,4 s y parada en 6,9 s; dura 8,9 s. Hoy no se mueve nada en la consola, al ponerla suena un interruptor corto y al pararla, nada. Se graba con `CabinaVideo.cs` (`-dfcabinavideo`) y `herramientas\noche8_cinta_video.py`. ![[noche8_cinta.mp4]]
 - **Pendiente**: la sombra de la noche 4 la hace otro hilo; hasta que se junte con esta versión, en la campaña no se consigue el 873. Además, no hay magnetófono modelado en la consola ni hojas en el hueco de las puertas.
 
 ## Estudio A para esta noche (04-12-2026, Blender)
