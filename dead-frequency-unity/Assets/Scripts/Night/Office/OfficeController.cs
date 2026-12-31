@@ -551,6 +551,7 @@ namespace DeadFrequency
                 AmbienceController.PlayKeyClick();   // el único sonido de tecla: al abrir las cámaras (03-12-2026)
             }
             AudioClip c = Night.Clip(open ? "sfx/monitor_sube" : "sfx/monitor_baja");
+            if (uiSource != null) uiSource.Stop();   // si se sube y baja deprisa, el sonido anterior se corta
             if (c != null) StationFind.PlayOneShot(uiSource, c, 0.8f);
             else Click(open ? 0.7f : 0.6f);
             if (cctv != null) cctv.OnTabletChanged(open);
@@ -560,6 +561,7 @@ namespace DeadFrequency
         public void ForceCloseTablet()
         {
             SetTablet(false);
+            if (uiSource != null) uiSource.Stop();   // el apagado del monitor no debe pisar el susto ni el apagón
             TabletRaise = 0f;
         }
 
