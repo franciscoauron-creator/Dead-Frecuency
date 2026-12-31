@@ -15,7 +15,7 @@ El log queda en `dead-frequency-unity\Logs\hdrp\<tag>_DeadFrequencyBuild.BuildWi
 ## Versión 1.3 (31-12, 21:00)
 Compilada con `compilar_publica.ps1` (sin DLSS) en `D:\Juego de cloud - v1.3\dead-frequency-unity\Build\WindowsPublica`; resultados en `Pruebas_integracion\v1.3` de esa copia. **Todo automático y sin sonido; nada jugado a mano.**
 
-- Batería completa (48 pruebas), en verde: mandos 40, menú 6, intro 3, créditos, interludios 33, películas 9, muerte 71, noches 1 a 9, `n10_jefe` 15, sombra 22/21/21, `coroentra` 20, `panel` 50, `oscuras` 7, `n8_cabina` 48, `oyente` 11, `deforma` 9 y `cadena` 13.
+- Batería completa: 48 de 50 pruebas en verde (`coroentra`, al repetirla a solas); las otras dos, `n10_noche` y `sotano`, abajo. mandos 40, menú 6, intro 3, créditos, interludios 33, películas 9, muerte 71, noches 1 a 9, `n10_jefe` 15, sombra 22/21/21, `coroentra` 20, `panel` 50, `oscuras` 7, `n8_cabina` 48, `oyente` 11, `deforma` 9 y `cadena` 13.
 - `n10_noche` (el bot juega la 10 entera): gana 2 de 4 a solas con la versión final; antes de corregir el error perdió 2 de 2 (una con otros dos juegos a la vez). En versiones anteriores ganaba 5 de 8.
 - `sotano`: 16 de 17, 15 de 17 y 17 de 17. Falla algo distinto cada vez (cables 125° con tope 120°; te atrapa antes de revisar un escondite). Solo se abre con `-dfpruebas`.
 - Fallo corregido: excepción en `AnimatronicPresenter.Desliza` cuando al Coro le cambiaban de sala a media salida. No ha vuelto a salir.
