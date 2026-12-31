@@ -420,9 +420,12 @@ namespace DeadFrequency
             tapeOn = true;
             if (!talk.Done) talk.Stop();
             Sfx("sfx/cinta_pone", 0.7f);
-            tapeSrc.Play();
-            cueFree = Time.time + 0.8f;
+            tapeSrc.PlayDelayed(0.6f);        // el soplo entra al bajar la tecla
+            cueFree = Time.time + 1.6f;       // y la voz, con el motor ya en marcha
         }
+
+        /// <summary>La tecla de parar, oída por los altavoces de la sala.</summary>
+        void StopTape() { tapeSrc.Stop(); StationFind.PlayOneShot(roomSrc, Night.Clip("sfx/cinta_para"), 0.8f); }
 
         void UpdateTape(float dt)
         {
@@ -631,15 +634,18 @@ namespace DeadFrequency
                 yield return null;
             }
             // Cara B
-            bangVol = 0f; Sfx("sfx/cinta_para", 0.5f);
+            bangVol = 0f; StopTape();
             Say("(Los golpes se paran. Los aplausos siguen.)", 3.6f);
             KilaLeaves();
-            yield return new WaitForSeconds(4f);
+            yield return new WaitForSeconds(1.2f);
+            StationFind.PlayOneShot(roomSrc, Night.Clip("sfx/cinta_pone"), 0.7f); tapeSrc.PlayDelayed(0.6f);
+            yield return new WaitForSeconds(2.8f);
             string loc = "Locutor (cinta): «Gracias, R. Desde ahora el programa es mío. No se ha marchado nadie.»";
             float s = StoryTalk.Seconds(loc, StoryTalk.Voice(roomSrc, "n8_cinta_6"));
             Say(loc, s);
             yield return new WaitForSeconds(s + 0.4f);
-            clapVol = 0f; tapeSrc.Stop();
+            clapVol = 0f; StopTape();
+            yield return new WaitForSeconds(0.9f);   // que se oiga la tecla antes de la respiración
             Say("(Queda una respiración. Una sola. Cerca del micrófono.)", 6f);
             StationFind.PlayOneShot(roomSrc, Night.Clip("voice/n8_respiracion"), 0.8f);
             yield return new WaitForSeconds(6.6f);

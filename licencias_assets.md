@@ -23,6 +23,7 @@ Revisión del 03-12-2026, hecha sobre `dead-frequency-unity\Assets` (solo lo que
 | Subir el monitor (`monitor_sube`, 31-12-2026) | [«CRT computer monitor startup» de freesound_community, Pixabay](https://pixabay.com/sound-effects/film-special-effects-crt-computer-monitor-startup-100657/), recortado | Licencia de contenido de Pixabay | No (opcional) | Ninguno |
 | Bajar el monitor (`monitor_baja`, 31-12-2026) | [«TV Shutdown» de DRAGON-STUDIO, Pixabay](https://pixabay.com/sound-effects/film-special-effects-tv-shutdown-386167/), recortado | Licencia de contenido de Pixabay | No (opcional) | Ninguno |
 | Panel de cámaras de la espalda (`panel_*`, 31-12-2026) | [«Switch» de SoundReality, Pixabay](https://pixabay.com/sound-effects/film-special-effects-switch-150130/), dos recortes | Licencia de contenido de Pixabay | No (opcional) | Ninguno |
+| Poner y parar la cinta de la noche 8 (`cinta_pone`, `cinta_para`, 31-12-2026) | [«Tape Player Sounds» de freesound_community, Pixabay](https://pixabay.com/sound-effects/film-special-effects-tape-player-sounds-90780/), recortes | Licencia de contenido de Pixabay | No (opcional) | Ninguno |
 | Resto de efectos (clics, interruptores, impactos…) | Kenney: «Impact Sounds», «RPG Audio», «Interface Sounds» (según `dead-frequency-web\CREDITOS.txt`) | CC0 | No (opcional) | Ninguno |
 | `sfx\body_thud.wav` y ruidos sintetizados | Generados por script | Propios | No | Ninguno |
 | Música del menú «Menu Arpeggio» y canción oculta «Colores Plasmados» | Del autor del juego | Propias | No | Ninguno |
