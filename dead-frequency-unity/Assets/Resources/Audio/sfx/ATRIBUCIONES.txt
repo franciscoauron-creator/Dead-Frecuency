@@ -41,3 +41,4 @@ Audio/voice/code_*.wav y las voces de la historia del 29-12-2026 (Audio/voice, A
 31-12-2026: sting.mp3 — «Metal Boom» de SoundReality (https://pixabay.com/sound-effects/film-special-effects-metal-boom-651345/), licencia de contenido de Pixabay (no obliga a citar), recortado.
 31-12-2026: stinger_locutor.wav — «Male Screaming Audio HD» de Virtual_Vibes (https://pixabay.com/sound-effects/people-male-screaming-audio-hd-379384/), licencia de contenido de Pixabay (no obliga a citar), distorsionado.
 31-12-2026: stinger_mascota.wav — «Terror scream: grito terror» de freesound_community (https://pixabay.com/sound-effects/horror-terror-scream-grito-terror-101302/), licencia de contenido de Pixabay (no obliga a citar), distorsionado.
+31-12-2026: stinger_coro.wav — «Crowd Shouting» de freesound_community (https://pixabay.com/sound-effects/people-crowd-shouting-6325/), licencia de contenido de Pixabay (no obliga a citar), distorsionado.

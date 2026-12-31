@@ -46,8 +46,8 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 22 | Golpe de tensión al ver a alguien | sfx/sting | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Metal Boom», SoundReality, Pixabay](https://pixabay.com/sound-effects/film-special-effects-metal-boom-651345/), primeros 4,6 s, final difuminado |
 | 23 | Susto del Locutor | sfx/stinger_locutor | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Male Screaming Audio HD», Virtual_Vibes, Pixabay](https://pixabay.com/sound-effects/people-male-screaming-audio-hd-379384/); segundo grito, pasado por un altavoz reventado (`herramientas/sonido/susto_locutor.py`). Subido mucho a petición de fran; lo demás se calla 1,8 s (`Susto.cs`) |
 | 24 | Susto de Kila | sfx/stinger_mascota | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Terror scream: grito terror», freesound_community, Pixabay](https://pixabay.com/sound-effects/horror-terror-scream-grito-terror-101302/); más agudo y como de juguete roto, con caja de música propia al final (`herramientas/sonido/susto_kila.py`). Subido mucho a petición de fran; lo demás se calla 1,8 s (`Susto.cs`) |
-| 25 | Susto del Coro | sfx/stinger_coro | 1 | Pendiente | |
-| 26 | Grito de reserva | sfx/scream | 1 | Pendiente | |
+| 25 | Susto del Coro | sfx/stinger_coro | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Crowd Shouting», freesound_community, Pixabay](https://pixabay.com/sound-effects/people-crowd-shouting-6325/); tres capas afinadas en un acorde disonante, con eco (`herramientas/sonido/susto_coro.py`). Al mismo nivel que el 23 y el 24 |
+| ~~26~~ | ~~Grito de reserva~~ | sfx/scream | 1 | No hace falta: solo suena en el combate, que se quita | |
 | 27 | Canto corto del Coro | sfx/coro_canto | 1 | Pendiente | |
 | 28 | Canto gregoriano del Coro (bucle) | loop/coro_gregoriano | 1 | Pendiente | |
 | 29 | Caja de música de Kila (bucle) | loop/musicbox | 1 | Pendiente | |
