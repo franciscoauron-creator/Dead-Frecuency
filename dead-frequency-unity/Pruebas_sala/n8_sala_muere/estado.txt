@@ -1,5 +1,0 @@
-modo=sala (noche 8, sala de control)
-pruebas: 0 PASS, 1 FAIL
-TERMINADA
-FAIL  un clic abre la puerta, Mikel entra andando y se cierra detrás
-errores/excepciones en el log: 0
