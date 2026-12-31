@@ -28,7 +28,7 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 12 | Pitido de acople (micrófono) | sfx/feedback | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Microphone feedback», freesound_community, Pixabay](https://pixabay.com/sound-effects/film-special-effects-microphone-feedback-67484/); el acople del segundo 39,5 |
 | 13 | Fusible que salta | sfx/fuse_pop, fuse_pop_1 | 2 | Cambiado el 31-12 (sin oír en el juego) | [«Welding Torch Multiple», u_xg7ssi08yr, Pixabay](https://pixabay.com/sound-effects/technology-welding-torch-multiple-411745/); los chispazos del segundo 20,7 y del 29,4, que se alternan al azar |
 | 14 | Fusible rearmado | sfx/fuse_on | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Luz fluorescente (corto)», freesound_community, Pixabay](https://pixabay.com/sound-effects/film-special-effects-luz-fluorescente-corto-81455/); 5 segundos, con el zumbido desvaneciéndose (la cola se corta si se rearma otro) |
-| 15 | Apagón | sfx/powerdown | 1 | Pendiente | |
+| 15 | Apagón | sfx/powerdown | 1 | Cambiado el 31-12 (sin oír en el juego) | [«065382_Machine Shutdown», freesound_community, Pixabay](https://pixabay.com/sound-effects/technology-065382-machine-shutdown-87410/); con más graves. Ojo: el original trae los dos canales en contrafase, usar solo uno |
 | 16 | Campanilla de acierto y de las 6:00 | sfx/chime | 1 | Pendiente | |
 | 17 | Sintonía corta (combate) | sfx/jingle | 1 | No hace falta: se quita la pelea (31-12) | |
 | 67 | Encendido y apagado de las luces de la noche 8 y parpadeo de la luz del pasillo que se enciende sola, y chasquido de los fluorescentes que parpadean | sfx/light_on, sfx/fluorescente_tic, sfx/sala_luz_apaga | 3 | Pendiente | |
