@@ -96,7 +96,7 @@ namespace DeadFrequency
             // Inercia: al arrancar se echa adelante, al frenar se le va el cuerpo.
             float a = nueva ? 0f : (v - vel) / dt; vel = Mathf.MoveTowards(vel, v, dt * 14f); if (nueva) vel = v;
             float empuje = salta ? (hop > 1f ? 9f : Mathf.Lerp(7f, -7f, hop)) : Mathf.Lerp(2.5f, 12f, R) * Vw + Mathf.Clamp(a * 0.9f, -8f, 6f);
-            Muelle(ref lean, ref leanV, empuje, 13f, 0.55f, dt);
+            Muelle(ref lean, ref leanV, empuje, 13f, 0.55f, dt); lean = Mathf.Clamp(lean, -14f, 17f);
 
             if (hopX >= 0f && hopX <= 1f && (hop < 0f || hop > 1f)) aplastaV += 1.1f;          // cae
             hopX = hop;
@@ -135,7 +135,7 @@ namespace DeadFrequency
             for (int i = 0; i < bones.Length; i++) bones[i].localRotation = rest[i];
             float e = aplasta - respira * 0.003f * quieta;
             model.localScale = Vector3.Scale(baseScale, Vector3.one * (1f + e * 0.45f) - alto * (e * 1.45f));
-            Quaternion q = rot * Quaternion.Euler(lean * 0.6f, cadera, -vence * c);
+            Quaternion q = rot * Quaternion.Euler(lean * 0.75f, cadera, -vence * c);
             Vector3 p = pos + right * lado;
             Coloca(p, q);
 
@@ -144,20 +144,20 @@ namespace DeadFrequency
             for (int i = 0; i < 2; i++)
             {
                 float si = i == 0 ? s : -s, zancada = si * Abre * Vw;
-                float t = Mathf.Clamp(-zancada - lean * 0.3f + pata, -31f, 31f);   // más abierta, la ingle se estira
+                float t = Mathf.Clamp(-zancada - lean * 0.3f + pata, -28f, 28f);   // más abierta, la ingle se estira
                 Marcha.Turn(thigh[i], t, right); Marcha.Turn(thigh[i], -pesoAng, fwd);
-                Marcha.Turn(foot[i], -t * 0.5f - lean * 0.6f, right); Marcha.Turn(foot[i], pesoAng + vence * c * 0.8f, fwd);
+                Marcha.Turn(foot[i], Mathf.Clamp(-t * 0.5f - lean * 0.75f, -18f, 18f), right); Marcha.Turn(foot[i], pesoAng + vence * c * 0.8f, fwd);
             }
             float baja = restFoot - Suelo(pos, up);        // la más baja, siempre en el suelo
             Coloca(p + up * (baja + aire), q);
 
             // Pecho y cabeza: cada uno llega un poco más tarde que el de abajo
             float sp = ph - 0.5f, hp = ph - 0.95f;
-            Marcha.Turn(spine, lean * 0.45f + 1.8f * W * Mathf.Cos(2f * ph - 0.7f) + respira * 1.1f * quieta + aplasta * 60f, right);
+            Marcha.Turn(spine, Mathf.Clamp(lean * 0.3f + 1.8f * W * Mathf.Cos(2f * ph - 0.7f) + respira * 1.1f * quieta + aplasta * 60f, -9f, 9f), right);   // más doblada, la barriga se estira
             Marcha.Turn(spine, 0.5f * vence * Mathf.Cos(sp) - 2.2f * carga1, fwd);
             float giroP = -1.45f * Gira * Mathf.Sin(sp) * Vw;
             Marcha.Turn(spine, giroP, up);
-            Marcha.Turn(head, -lean * 0.75f + 2.4f * W * Mathf.Cos(2f * ph - 1.7f) + mP, right);
+            Marcha.Turn(head, Mathf.Clamp(-lean * 0.55f + 2.4f * W * Mathf.Cos(2f * ph - 1.7f) + mP, -6f, 9f), right);   // más atrás, el cuello se estira
             Marcha.Turn(head, 0.4f * vence * Mathf.Cos(hp) + 1.4f * carga1 + mT * (1f - 0.6f * W), fwd);
             Marcha.Turn(head, -(cadera + giroP) * 0.8f + mY * (1f - 0.6f * W) + Mathf.Clamp(om * 0.035f, -9f, 9f), up);   // al girar, la cabeza va por delante
         }
