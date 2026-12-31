@@ -31,6 +31,7 @@ namespace DeadFrequency
         Transform[] bones; Quaternion[] rest;
         float restFoot, legLen = 0.8f, seed;
         int lastStep;
+        const int PasosKila = 33; static int pasoKila;   // las pisadas de la grabación entera, en su orden; siguen donde se quedaron
         AudioSource src;
 
         public bool Moving => state != State.Quieto;
@@ -308,7 +309,7 @@ namespace DeadFrequency
                 if (st != lastStep && dt > 0f)
                 {
                     lastStep = st;
-                    var c = Night.Clip(kind == Kind.Kila ? "sfx/kila_paso_" + (st & 3) : "sfx/step_A_" + Mathf.Abs(st) % 3);
+                    var c = Night.Clip(kind == Kind.Kila ? "sfx/kila_paso_" + pasoKila++ % PasosKila : "sfx/step_A_" + Mathf.Abs(st) % 3);
                     if (c != null) StationFind.PlayOneShot(src, c, kind == Kind.Kila ? 0.32f : 0.5f);
                 }
             }
