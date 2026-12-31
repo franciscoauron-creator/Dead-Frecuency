@@ -1,0 +1,106 @@
+# Cambio de sonidos
+
+fran da un sonido nuevo para cada uno, de uno en uno y en este orden. Rutas dentro de `Assets\Resources\Audio` salvo que se diga otra. «Variantes» son los archivos que el juego alterna para que no suene repetido; basta con un sonido nuevo.
+
+Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados»).
+
+## Oficina y noches
+
+| Nº | Sonido | Archivos | Variantes | Estado | Origen del nuevo |
+|---|---|---|---|---|---|
+| 1 | Puerta de la oficina al cerrarse | sfx/door_close | 1 | Pendiente | |
+| 2 | Puerta de la oficina al abrirse | sfx/door_open | 1 | Pendiente | |
+| 3 | Interruptor de la luz del pasillo | sfx/light_on | 1 | Pendiente | |
+| 4 | Zumbido de la luz del pasillo (bucle) | loop/buzz | 1 | Pendiente | |
+| 5 | Ambiente de fondo de la oficina (bucle) | loop/ambience · Story/Sfx/ambience | 1 | Pendiente | |
+| 6 | Cambio de cámara | sfx/cam_0..2 | 3 | Pendiente | |
+| 7 | Interferencias de cámara y radio | sfx/glitch_0..3 | 4 | Pendiente | |
+| 8 | Estática (cámaras, radio y menú; bucle) | loop/static · Menu/Sfx/static · Story/Sfx/static | 1 | Pendiente | |
+| 9 | Botones (clic) | sfx/click_0..4 · Menu/Sfx · Story/Sfx | 5 | Pendiente | |
+| 10 | Palancas e interruptores pequeños | sfx/toggle_0..1 · Menu/Sfx · Story/Sfx | 2 | Pendiente | |
+| 11 | Aviso de llamada de R. | sfx/incoming | 1 | Pendiente | |
+| 12 | Pitido de acople (micrófono) | sfx/feedback | 1 | Pendiente | |
+| 13 | Fusible que salta | sfx/fuse_pop | 1 | Pendiente | |
+| 14 | Fusible rearmado | sfx/fuse_on | 1 | Pendiente | |
+| 15 | Apagón | sfx/powerdown | 1 | Pendiente | |
+| 16 | Campanilla de acierto y de las 6:00 | sfx/chime | 1 | Pendiente | |
+| 17 | Sintonía corta (combate) | sfx/jingle | 1 | Pendiente | |
+
+## Enemigos y sustos
+
+| Nº | Sonido | Archivos | Variantes | Estado | Origen del nuevo |
+|---|---|---|---|---|---|
+| 18 | Pasos de los enemigos por el pasillo | sfx/step_A_0..2 · Story/Sfx | 3 | Pendiente | |
+| 19 | Golpes fuertes en la puerta | sfx/bang_0..2 | 3 | Pendiente | |
+| 20 | Toques en la puerta y pasos de Kila | sfx/knock_0..1 | 2 | Pendiente | |
+| 21 | Golpe metálico lejano | sfx/metal_hit_0..2 | 3 | Pendiente | |
+| 22 | Golpe de tensión al ver a alguien | sfx/sting | 1 | Pendiente | |
+| 23 | Susto del Locutor | sfx/stinger_locutor | 1 | Pendiente | |
+| 24 | Susto de Kila | sfx/stinger_mascota | 1 | Pendiente | |
+| 25 | Susto del Coro | sfx/stinger_coro | 1 | Pendiente | |
+| 26 | Grito de reserva | sfx/scream | 1 | Pendiente | |
+| 27 | Canto corto del Coro | sfx/coro_canto | 1 | Pendiente | |
+| 28 | Canto gregoriano del Coro (bucle) | loop/coro_gregoriano | 1 | Pendiente | |
+| 29 | Caja de música de Kila (bucle) | loop/musicbox | 1 | Pendiente | |
+| 30 | Puñetazos del combate | sfx/punch_0..4 | 5 | Pendiente | |
+
+## El Operador
+
+| Nº | Sonido | Archivos | Variantes | Estado | Origen del nuevo |
+|---|---|---|---|---|---|
+| 31 | Motor de la cámara de cine (bucle) | operador/rollo | 1 | Pendiente | |
+| 32 | Enfoque del objetivo | operador/enfoque | 1 | Pendiente | |
+| 33 | Corte de la cámara | operador/corte | 1 | Pendiente | |
+| 34 | Pasos del Operador | operador/paso_d_0..2 | 3 | Pendiente | |
+
+## Tus pasos
+
+| Nº | Sonido | Archivos | Variantes | Estado | Origen del nuevo |
+|---|---|---|---|---|---|
+| 35 | Pasos en baldosa (andar y parar/girar) | sfx/pasos/tile_0..8, tile_r0..5 | 15 | Pendiente | |
+| 36 | Pasos en madera | sfx/pasos/wood_0..8, wood_r0..5 | 15 | Pendiente | |
+| 37 | Pasos en moqueta | sfx/pasos/carpet_0..8, carpet_r0..5 | 15 | Pendiente | |
+
+## Intro y vídeos
+
+| Nº | Sonido | Archivos | Variantes | Estado | Origen del nuevo |
+|---|---|---|---|---|---|
+| 38 | Cocina de fondo (bucle) | Story/Sfx/intro_cocina | 1 | Pendiente | |
+| 39 | Plato en la mesa | Story/Sfx/intro_plato | 1 | Pendiente | |
+| 40 | Coger el periódico | Story/Sfx/paper_pickup | 1 | Pendiente | |
+| 41 | Pasar la página | Story/Sfx/paper_turn | 1 | Pendiente | |
+| 42 | Bolígrafo escribiendo | Story/Sfx/intro_boli | 1 | Pendiente | |
+| 43 | Timbre del teléfono | Story/Sfx/intro_timbre | 1 | Pendiente | |
+| 44 | Descolgar el teléfono | Story/Sfx/intro_descolgar | 1 | Pendiente | |
+| 45 | Ruido de la línea telefónica (bucle) | Story/Sfx/intro_linea | 1 | Pendiente | |
+| 46 | Buzón | Story/Sfx/intro_buzon | 1 | Pendiente | |
+| 47 | Llavero | Story/Sfx/intro_llavero | 1 | Pendiente | |
+| 48 | Puerta que chirría | Story/Sfx/door_creak | 1 | Pendiente | |
+| 49 | Portazo | Story/Sfx/intro_portazo | 1 | Pendiente | |
+| 50 | Llave en la cerradura | Story/Sfx/intro_llave | 1 | Pendiente | |
+| 51 | Lluvia en la calle (bucle) | Story/Sfx/street_rain | 1 | Pendiente | |
+
+## Sótano y El Oyente
+
+| Nº | Sonido | Archivos | Variantes | Estado | Origen del nuevo |
+|---|---|---|---|---|---|
+| 52 | Ambiente del sótano (bucle) | sotano/ambiente | 1 | Pendiente | |
+| 53 | Pasos de El Oyente | sotano/paso_0..4 | 5 | Pendiente | |
+| 54 | Nudillos de El Oyente | sotano/nudillos_0..3 | 4 | Pendiente | |
+| 55 | Tropiezo | sotano/tropiezo_0..1 | 2 | Pendiente | |
+| 56 | Pisar cristales | sotano/cristales_0..2 | 3 | Pendiente | |
+| 57 | Gotas de agua | sotano/gota_0..3 | 4 | Pendiente | |
+| 58 | Radio del sótano (bucle) | sotano/radio | 1 | Pendiente | |
+| 59 | Grito de El Oyente | sotano/grito | 1 | Pendiente | |
+
+## Hechos por código (no tienen archivo; al cambiarlos hay que tocar el código)
+
+| Nº | Sonido | Archivos | Variantes | Estado | Origen del nuevo |
+|---|---|---|---|---|---|
+| 60 | Cinta policial al romperse | PoliceTape.cs | 1 | Pendiente | |
+| 61 | Zumbido de la pantalla de carga | LoadingScreen.cs | 1 | Pendiente | |
+| 62 | Pitido del walkie (noche 3) | ArchivoNight.cs | 1 | Pendiente | |
+| 63 | Cortina (noche 3) | ArchivoNight.cs | 1 | Pendiente | |
+| 64 | Aplausos (noches 5 y 8) | DirectoNight.cs, CabinaNight.cs | 2 | Pendiente | |
+| 65 | Goteo (noche 8) | N8Drips.cs | 1 | Pendiente | |
+| 66 | Música del combate | BattleMusic.cs | 1 | Pendiente | |
