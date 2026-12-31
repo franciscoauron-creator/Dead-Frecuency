@@ -42,6 +42,7 @@ Revisión del 03-12-2026, hecha sobre `dead-frequency-unity\Assets` (solo lo que
 | Susto del Locutor (`stinger_locutor`, 31-12-2026) | [«Male Screaming Audio HD», Virtual_Vibes, Pixabay](https://pixabay.com/sound-effects/people-male-screaming-audio-hd-379384/), distorsionado | Licencia de contenido de Pixabay | No (opcional) | Ninguno |
 | Susto de Kila (`stinger_mascota`, 31-12-2026) | [«Terror scream: grito terror», freesound_community, Pixabay](https://pixabay.com/sound-effects/horror-terror-scream-grito-terror-101302/), distorsionado | Licencia de contenido de Pixabay | No (opcional) | Ninguno |
 | Susto del Coro (`stinger_coro`, 31-12-2026) | [«Crowd Shouting», freesound_community, Pixabay](https://pixabay.com/sound-effects/people-crowd-shouting-6325/), distorsionado | Licencia de contenido de Pixabay | No (opcional) | Ninguno |
+| Cantos del Coro (`coro_canto`, `coro_gregoriano`) | Propios: voces sintetizadas por código (`dead-frequency-web\audio\build_audio.py`) | Propio | No | Ninguno |
 | Resto de efectos (clics, interruptores, impactos…) | Kenney: «Impact Sounds», «RPG Audio», «Interface Sounds» (según `dead-frequency-web\CREDITOS.txt`) | CC0 | No (opcional) | Ninguno |
 | `sfx\body_thud.wav` y ruidos sintetizados | Generados por script | Propios | No | Ninguno |
 | Música del menú «Menu Arpeggio» y canción oculta «Colores Plasmados» | Del autor del juego | Propias | No | Ninguno |

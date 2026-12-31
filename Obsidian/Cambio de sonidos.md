@@ -48,8 +48,8 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 24 | Susto de Kila | sfx/stinger_mascota | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Terror scream: grito terror», freesound_community, Pixabay](https://pixabay.com/sound-effects/horror-terror-scream-grito-terror-101302/); más agudo y como de juguete roto, con caja de música propia al final (`herramientas/sonido/susto_kila.py`). Subido mucho a petición de fran; lo demás se calla 1,8 s (`Susto.cs`) |
 | 25 | Susto del Coro | sfx/stinger_coro | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Crowd Shouting», freesound_community, Pixabay](https://pixabay.com/sound-effects/people-crowd-shouting-6325/); tres capas afinadas en un acorde disonante, con eco (`herramientas/sonido/susto_coro.py`). Al mismo nivel que el 23 y el 24 |
 | ~~26~~ | ~~Grito de reserva~~ | sfx/scream | 1 | No hace falta: solo suena en el combate, que se quita | |
-| 27 | Canto corto del Coro | sfx/coro_canto | 1 | Pendiente | |
-| 28 | Canto gregoriano del Coro (bucle) | loop/coro_gregoriano | 1 | Pendiente | |
+| 27 | Canto corto del Coro | sfx/coro_canto | 1 | Se queda el actual, por decisión de fran (31-12) | Propio: voces sintetizadas por código (`dead-frequency-web/audio/build_audio.py`), sin material de terceros |
+| 28 | Canto gregoriano del Coro (bucle) | loop/coro_gregoriano | 1 | Se queda el actual, por decisión de fran (31-12) | Propio: voces sintetizadas por código (`dead-frequency-web/audio/build_audio.py`), sin material de terceros |
 | 29 | Caja de música de Kila (bucle) | loop/musicbox | 1 | Pendiente | |
 | 30 | Puñetazos del combate | sfx/punch_0..4 | 5 | No hace falta: se quita la pelea (31-12) | |
 
