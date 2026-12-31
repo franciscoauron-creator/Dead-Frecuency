@@ -34,7 +34,7 @@ fran: «quiero cambiar las noches de minijuego […] que sea diferente a las noc
 - **Voces nuevas** (Piper, sin ElevenLabs): `n8_kila_un`, `n8_kila_dos`, `n8_kila_tres` y `n8_cinta_6`. `n8_respiracion` está sintetizada. Nadie las ha oído todavía.
 - **Código**: `Scripts/Night/CabinaNight.cs` (el movimiento de Kila está en un solo sitio: `KilaWalk`, `KilaMoving`, `Face` y `BeginTurn`); prueba en `CabinaTest.cs` (`n8_cabina`). Medidas de la sala: `Editor/DFEstudioPlano.cs`.
 - **Dónde está**: `Build\WindowsN8`. No está instalada en `Build\Windows`. **Sin jugar a mano.**
-- **Luz**: penumbra propia de la noche para adivinar las filas y la distancia (`CabinaNight.Penumbra`, 50; 0 la quita).
+- **Luz**: a oscuras mientras Kila cuenta (solo su silueta, la linterna y los carteles de SALIDA); al girarse se encienden todas las del estudio, y al volverse se apagan (`CabinaNight.Luces`). La linterna sigue al ratón.
 - **Al juntar la animación nueva de Kila** (rama `claude/project-thread-3z8f2x`): llamar a `Marcha.Clavar(kila, true)` al empezar `Gira` y `Marcha.Clavar(kila, false)` al empezar `Vuelve`, para que no respire mientras mira; y repetir `n8_cabina`.
 - **Pendiente**: la sombra de la noche 4 la hace otro hilo; hasta que se junte con esta versión, en la campaña no se consigue el 873. Además, no hay magnetófono modelado en la consola ni hojas en el hueco de las puertas; la cara B se cuenta otra vez en el interludio de después.
 

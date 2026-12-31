@@ -1,6 +1,7 @@
 ﻿// Noche 8 · La cinta: el escondite inglés de Kila (31-12-2026, fran: «un miedo distinto por noche»).
 // Mikel pone la cinta del directo del 83 en la cabina del Estudio A y baja por el pasillo lateral, junto a las filas, hasta las
 // puertas del auditorio, de donde vienen los golpes. Solo ratón: un clic en la marca del suelo (DFOutline) = un paso.
+// · Las luces (31-12, fran): mientras no mira, la sala está apagada; al girarse se encienden todas de golpe, y al volverse se apagan (Luces).
 // · Kila, al fondo, cuenta de espaldas («un, dos, tres»): mientras cuenta se puede avanzar. Al callarse se gira; hay un margen
 //   (Warn + TurnT + Grace, más largo que un paso ya empezado) y después no se puede mover el ratón ni pulsar nada.
 // · Si te ve moverte, viene hacia ti andando: tres fallos y te alcanza. Quedarse parado mucho rato también la acerca.
@@ -51,9 +52,14 @@ namespace DeadFrequency
         float phaseT;
         FirstPersonWalker walker;
         internal Camera cam;
-        /// <summary>Penumbra de la sala SOLO en esta noche (31-12): lo justo para adivinar las filas. 0 = como estaba. No toca las luces del mapa.</summary>
-        const float Penumbra = 50f;
-        internal Light sala;
+        // Las lámparas del Estudio A se apagan y encienden solo en esta noche y en memoria: ni la escena ni las demás noches cambian.
+        const float Encendida = 260f;                    // luz general propia al encenderse; las lámparas del mapa se suman
+        const float SilhouetteK = 0.16f;                 // a oscuras, lo que queda del foco de Kila: apenas la silueta
+        internal bool luces;                             // ¿está la sala encendida?
+        internal float lucesAt;                          // cuándo se encendió por última vez
+        readonly System.Collections.Generic.List<Light> lamps = new System.Collections.Generic.List<Light>();
+        readonly System.Collections.Generic.List<Renderer> shades = new System.Collections.Generic.List<Renderer>();   // las tulipas de los apliques: el cristal brilla aunque su luz esté apagada
+        Light booth, sala; AudioSource switchSrc;
         Light lamp, kilaLight; float kilaLux0;
         Vector3 eye, camFrom;
         Quaternion camFromRot;
@@ -93,7 +99,7 @@ namespace DeadFrequency
         readonly float[] says = new float[3];
         int said; internal bool musicCount;       // esta cuenta va con la cajita de música
         internal bool lethal;
-        const float Warn = 0.75f, TurnT = 0.5f, Grace = 0.25f;   // del último «tres» (o de callarse la cajita) a que mira de verdad: 1,5 s
+        const float Warn = 0.75f, TurnT = 0.5f, Grace = 0.5f;   // avisa (el «tres» o la cajita que calla), se encienden las luces al empezar a girarse y mira de verdad 1 s después; un paso ya empezado se deja acabar
         const float Tolerance = 0.018f;                  // temblor permitido, en alturas de pantalla (unos 19 px a 1080)
         const float IdleMax = 16f;                       // segundos de cuenta sin dar un paso hasta que se acerca
         static readonly float[] Near = { 99f, 3.7f, 2f }; // a qué distancia se queda tras cada fallo
@@ -173,7 +179,7 @@ namespace DeadFrequency
             return s;
         }
 
-        void OnDestroy() { DFBrightness.ExtraEV = 0f; if (kila != null) Destroy(kila); }
+        void OnDestroy() { DFBrightness.ExtraEV = 0f; DFBrightness.Blackout = 0f; if (kila != null) Destroy(kila); }
         void Say(string s, float secs) { sub = s; subUntil = Time.time + secs; }
         void Sfx(string id, float v = 1f) { if (AmbienceController.IsKeyClick(id)) return; StationFind.PlayOneShot(sfxSrc, Night.Clip(id), v); }
 
@@ -215,16 +221,16 @@ namespace DeadFrequency
             foreach (var fl in cam.GetComponentsInChildren<Light>(true)) fl.enabled = false;
             camFrom = cam.transform.position; camFromRot = cam.transform.rotation;
             lamp = Spot("cabina_linterna", 3f, 46f, 14f, 18f, new Color(1f, 0.92f, 0.78f));
-            lamp.intensity *= 2.6f;
+            lamp.intensity *= 2f;
             // Las válvulas del magnetófono: un brillo ámbar sobre la pletina para orientarse.
             var vg = new GameObject("cabina_valvulas");
             vg.transform.position = new Vector3(-5.57f, 1.23f, 31.62f);
             Light vl = DFLight.Add(vg, LightType.Point, 0.8f);
             vl.color = new Color(1f, 0.6f, 0.3f); vl.range = 2.5f; vl.shadows = LightShadows.None;
-            sala = DFLight.Add(new GameObject("cabina_penumbra"), LightType.Point, 1f);
+            sala = DFLight.Add(new GameObject("cabina_sala"), LightType.Point, 1f);
             sala.transform.SetParent(transform, false); sala.transform.position = new Vector3(0.6f, 3.9f, 26.6f);   // alta, sobre las butacas
-            sala.color = new Color(0.55f, 0.66f, 0.95f); sala.range = 11f; sala.shadows = LightShadows.None;
-            salaUnit = sala.intensity; SetPenumbra(Penumbra);
+            sala.color = new Color(1f, 0.86f, 0.68f); sala.range = 13f; sala.shadows = LightShadows.None; sala.intensity *= Encendida;
+            FindLamps(); Luces(false, true);
             DFBrightness.ExtraEV = -0.4f;
 
             // Kila ya está allí, de cara a la puerta del fondo. No juega hasta que Mikel sale al pasillo.
@@ -242,8 +248,35 @@ namespace DeadFrequency
             else Debug.LogError("[Cabina] falta el modelo de Kila");
         }
 
-        float salaUnit;
-        internal void SetPenumbra(float v) { sala.intensity = salaUnit * v; sala.enabled = v > 0f; }
+        /// <summary>Las lámparas del Estudio A que ya están en el mapa (sala, escenario, apliques).</summary>
+        void FindLamps()
+        {
+            foreach (Light l in FindObjectsByType<Light>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                Vector3 p = l.transform.position;
+                if (l == sala || l.type == LightType.Directional || l.transform.IsChildOf(cam.transform) || p.x < -7.1f || p.x > 7.1f || p.z < 20.3f || p.z > 33.4f) continue;
+                if (l.name == "booth_lamp") booth = l; else if (!l.name.StartsWith("cabina_")) lamps.Add(l);
+            }
+            foreach (Renderer s in FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                if (s.name.StartsWith("st2_sconce") && s.name.Contains("shade")) shades.Add(s);
+            switchSrc = Source("cabina_interruptor", new Vector3(0f, 3.5f, 25f), false, 8f, 40f, 0.5f);
+        }
+
+        /// <summary>Todas a la vez, con un solo chasquido.</summary>
+        void Luces(bool on, bool silent = false)
+        {
+            if (on == luces && !silent) return;
+            luces = on; if (on) lucesAt = Time.time;
+            foreach (Light l in lamps) if (l != null) l.enabled = on;
+            sala.enabled = on;
+            if (booth != null) booth.enabled = on || stop < Aisle;     // dentro de la cabina, su lámpara sigue puesta
+            // La luz de los apliques está horneada en el mapa: a oscuras se anula, como en el apagón de la oficina
+            bool dark = !on && stop >= Aisle;
+            DFBrightness.Blackout = dark ? 1f : 0f;
+            var off = dark ? new MaterialPropertyBlock() : null; off?.SetColor("_EmissiveColor", Color.black);
+            foreach (Renderer s in shades) if (s != null) s.SetPropertyBlock(off);
+            if (!silent) StationFind.PlayOneShot(switchSrc, Night.Clip(on ? "sfx/light_on" : "sfx/toggle_1"), on ? 1f : 0.6f);
+        }
 
         static Light Spot(string n, float i, float ang, float inner, float range, Color c)
         {
@@ -325,7 +358,7 @@ namespace DeadFrequency
             }
             if (walkT < walkDur) return;
             walking = false; settle = SettleT; stop++; pos = StopPos(stop);
-            if (stop == Aisle) StartCount();
+            if (stop == Aisle) { Luces(false, true); StartCount(); }   // fuera ya de la cabina, su lámpara también se apaga
         }
 
         /// <summary>Si ahora se puede dar un paso (o poner la cinta).</summary>
@@ -515,8 +548,10 @@ namespace DeadFrequency
             if (kila == null) return;
             Vector3 k = KilaPos;
             countSrc.transform.position = boxSrc.transform.position = k + Vector3.up * 0.8f;
-            kilaLight.intensity = kilaLux0 * Mathf.Lerp(KilaLuxNear / KilaLux, 1f, Mathf.InverseLerp(1.5f, 6f, KilaDist));
+            kilaLight.intensity = kilaLux0 * (luces ? 1f : SilhouetteK) * Mathf.Lerp(KilaLuxNear / KilaLux, 1f, Mathf.InverseLerp(1.5f, 6f, KilaDist));
             kilaLight.transform.SetPositionAndRotation(k + new Vector3(0.7f, 2.9f, 1.5f), Quaternion.LookRotation(new Vector3(-0.7f, -2.3f, -1.5f)));
+            bool ve = kilaDo == Juego.Gira || kilaDo == Juego.Mira || kilaDo == Juego.Viene;   // de cara a Mikel, o viniendo a por él
+            if (ve != luces) Luces(ve);
             if (kilaDo == Juego.Nada || kilaDo == Juego.SeVa) return;
             // Con la libreta abierta no corre la cuenta (ni lo escrito en pantalla): hay tiempo de apuntar.
             if (CodeNotebook.IsOpen && kilaDo == Juego.Cuenta && !singing) { subUntil += dt; cueFree += dt; return; }
@@ -536,13 +571,14 @@ namespace DeadFrequency
                     if (kilaT >= signalAt + Warn && !KilaMoving)
                     {
                         if (stop >= Last) { kilaDo = Juego.Nada; break; }
+                        if (walking && stop == Last - 1) break;          // llegando ya a las puertas: no se gira para nada
                         if (idleT >= IdleMax) { Approach(); break; }
                         BeginTurn(Juego.Gira, YawTo(pos));
                     }
                     break;
                 case Juego.Gira:
                     Face(kilaT / TurnT);
-                    if (kilaT >= TurnT + Grace) { kilaDo = Juego.Mira; kilaT = 0f; lookFor = MusicOnly ? Random.Range(0.9f, 2.5f) : Random.Range(1.1f, 1.9f); mouseRef = Input.mousePosition; mouseSet = true; }
+                    if (kilaT >= TurnT + Grace && !walking) { kilaDo = Juego.Mira; kilaT = 0f; lookFor = MusicOnly ? Random.Range(0.9f, 2.5f) : Random.Range(1.1f, 1.9f); mouseRef = Input.mousePosition; mouseSet = true; }
                     break;
                 case Juego.Mira:
                     if (Moved(dt)) { Approach(); break; }

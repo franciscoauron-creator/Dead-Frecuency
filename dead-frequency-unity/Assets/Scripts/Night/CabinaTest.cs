@@ -81,17 +81,19 @@ namespace DeadFrequency
             yield return new WaitForSeconds(0.9f);
             Vector3 chest = n.KilaPos + Vector3.up * 0.8f;
             Check("Kila está al fondo, a la vista y de espaldas", n.kilaDo == CabinaNight.Juego.Cuenta && Facing() < -0.8f && Seen(chest) && Clear(chest));
-            // La misma vista sin la penumbra de la sala y con ella. -dfluz: solo fotos con varias intensidades, y salir.
-            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-dfluz") >= 0)
-            {
-                Input.VMouse(Home);
-                foreach (float v in new[] { 0f, 4f, 12f, 30f, 80f, 200f }) { n.SetPenumbra(v); yield return new WaitForSeconds(0.6f); Shot("luz_" + v.ToString("000")); yield return null; yield return null; }
-                File.WriteAllText(Path.Combine(dir, "estado.txt"), "PASS  fotos de la penumbra"); Application.Quit(); yield break;
-            }
-            n.sala.enabled = false; yield return new WaitForSeconds(0.4f); Shot("2_sin_penumbra"); yield return null; yield return null;
-            n.sala.enabled = true; yield return new WaitForSeconds(0.4f);
             Shot("2_de_espaldas"); yield return null; yield return null;
             yield return Until(() => n.CanAct && !n.Signalled, 15f); Input.VMouse(n.MarkRect().center); yield return new WaitForSeconds(0.6f); Shot("2b_marca"); yield return null; yield return null;
+            // El mismo sitio, con todo encendido
+            Check("mientras cuenta de espaldas, la sala está a oscuras", !n.luces);
+            yield return Until(() => n.luces, 15f);
+            float on = Time.time, hitch = 0f; for (int i = 0; i < 6; i++) { yield return null; hitch = Mathf.Max(hitch, Time.unscaledDeltaTime); }
+            Check("al girarse se encienden todas las luces", n.luces && n.kilaDo == CabinaNight.Juego.Gira);
+            yield return Until(() => n.Strict, 5f);
+            Check($"desde que se encienden hay 1 s para parar ({Time.time - on:F2} s)", Time.time - on >= 0.95f);
+            Check($"encenderlas no da un tirón ({hitch * 1000f:F0} ms)", hitch < 0.06f);
+            yield return new WaitForSeconds(0.3f); Shot("2c_encendida"); yield return null; yield return null;
+            yield return Until(() => !n.luces, 6f);
+            Check("al volver a contar se apagan, sin fallos", !n.luces && n.kilaDo == CabinaNight.Juego.Vuelve && n.fails == 0);
 
             // Un paso mientras cuenta
             int s0 = n.stop; yield return Until(() => n.CanAct && n.kilaDo == CabinaNight.Juego.Cuenta && !n.Signalled, 15f);
@@ -150,12 +152,14 @@ namespace DeadFrequency
             Check($"con dos fallos sigue viva la noche, con Kila a {n.KilaDist:F1} m", n.fails == 2 && n.phase == CabinaNight.Phase.Static);
             bool ahead = true, near = false; int burst = 0, most = 0; Marcha.MaxJump = 0f;
             Time.timeScale = 2f;
-            bool coro = false, sang = false, noted = false; bool music = false, voice = false, half = false; int looks = 0; bool was = false; float hour = 0f, closest = 99f;
+            bool lightOk = true; int swaps = 0; bool lit = n.luces; bool coro = false, sang = false, noted = false; bool music = false, voice = false, half = false; int looks = 0; bool was = false; float hour = 0f, closest = 99f;
             for (float t = 0f; t < 260f && n.stop < 14 && n.phase == CabinaNight.Phase.Static; t += Time.deltaTime)
             {
                 if (n.kilaDo == CabinaNight.Juego.Cuenta) { if (n.musicCount) music = true; else voice = true; if (n.musicCount && n.stop < 8) half = true; }
                 if (n.Strict && !was) looks++; was = n.Strict;
                 coro |= CoroSeen(); sang |= n.singing;
+                bool sees = n.kilaDo == CabinaNight.Juego.Gira || n.kilaDo == CabinaNight.Juego.Mira; if (n.luces != lit) { lit = n.luces; if (lit) swaps++; }
+                if (n.kilaDo == CabinaNight.Juego.Cuenta && n.kilaT > 0.1f && n.luces || sees && n.kilaT > 0.1f && !n.luces) lightOk = false;
                 if (n.KilaPos.z > n.cam.transform.position.z - 0.5f) ahead = false;
                 if (n.kilaDo != CabinaNight.Juego.Cuenta) burst = 0;
                 if (!near && n.stop >= 10 && burst >= 2) { near = true; Shot("7b_cerca"); }
@@ -180,6 +184,7 @@ namespace DeadFrequency
             yield return Until(() => !n.walking, 3f);
             Check($"llega a las puertas con dos fallos, respetando ya la regla (Kila miró {looks} veces)", n.stop == 14 && n.fails == 2 && looks >= 2);
             Check($"Kila siempre va por delante, sin tocarse (lo más cerca, {closest:F1} m; hasta {most} pasos en una cuenta; salto mayor {Marcha.MaxJump * 100f:F0} cm)", ahead && closest > 1.1f && most >= 2 && Marcha.MaxJump < 0.15f);
+            Check($"las luces siguen a Kila toda la noche: un encendido por giro ({swaps} de {looks})", lightOk && swaps == looks);
             Check("primero cuenta en voz alta y desde la mitad solo suena la cajita", voice && music && !half);
             Check($"la hora avanza con el recorrido ({n.Hour:F1})", Mathf.Approximately(n.Hour, 5f));
             Time.timeScale = 1f; yield return new WaitForSeconds(0.6f);
