@@ -29,6 +29,8 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | n3_archivo | `-dfarchivo` | las 4 vistas del archivo, los mandos de ratón y la sintonía del Locutor (margen ±35 kHz, señal y pitido; 08-12) |
 | n4_noche | `-dfnight 4 -dfmode noche` | la noche 4 con el bot |
 | panel | `-dfnight 4 -dfmode panel` | cuadro de detrás con clics de ratón: darse la vuelta, los diez pulsadores y la palanca, reinicio, acierto y fallo de la sobretensión, apagón y vuelta de la luz al reiniciar el fusible (29-12) |
+| coroentra | `-dfnight 4 -dfmode coroentra` | el Coro entra y sale andando en cada cámara; en la 3B y la 4B, ni llega ni se va mientras se miran (31-12) |
+| sombra_2, sombra_4, sombra_5 | `-dfnight 2/4/5 -dfmode sombra` | la sombra del Coro: con luz no está, con el fusible fundido sí; captura por sala; fallar no cuenta; acertar la deshace y deja la bandera; con `-Extra -dfniveles` saca una captura de cada sitio para ajustar la luz (31-12) |
 | coro_salas | `-dfnight 4 -dfmode corosalas` | el Coro se ve por la cámara en las diez salas, con luz y a oscuras, una captura de cada una (29-12) |
 | oscuras | `-dfnight 4 -dfmode oscuras` | con el edificio a oscuras (en la oficina, solo la luz verde del cartel de SALIDA), capturas del Locutor y Kila por las cámaras y del susto de muerte; se miran a ojo (30-12) |
 | panel_paseo | `-dfpanelpaseo` | el cuadro de cámaras de la oficina se ve también al pasear, en el mismo sitio que de noche; capturas (30-12) |

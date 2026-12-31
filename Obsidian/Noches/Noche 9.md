@@ -33,9 +33,11 @@ La sala de la antena (`room_antena_v2` en `build_art.py`; `DF_MAPA=old` vuelve a
 - Sala del transmisor (`AntenaNight`). **Dos vistas**: TRANSMISOR y PUERTA. Mirando a la puerta, un clic acerca a Mikel a ella; ya cerca, un clic en la puerta la cierra o la abre; con el ratón en el borde de abajo se vuelve atrás.
 - **Calibración** (como antes): tres deslizadores BAJA, MEDIA y ALTA. Con 3 calibraciones queda `n9_calibrado`; si no, la [[Noche 10]] empieza en el 25 %.
 - **El Locutor** en la puerta: se le echa encontrando **su frecuencia en el walkie** (abajo a la derecha: ◀ ▶ y la rueda) y manteniéndola 1,5 s. Con la puerta cerrada hay 25 s; abierta, 13 s (29-12: de 8 a 11 porque ahora llega andando, y a 13 por el tiempo que se lleva la linterna del Coro).
-- **La puerta no puede quedarse cerrada**: si llega el Coro con ella cerrada, la revienta (queda rota 40 s) y además hay que echarlo con la linterna (cada vez aguanta más). Al echarlo canta **ALTA 1404**.
+- **La puerta no puede quedarse cerrada**: si llega el Coro con ella cerrada, la revienta (queda rota 40 s) y además hay que echarlo con la linterna (cada vez aguanta más). El **ALTA 1404** se oye de fondo si se deshizo su sombra en la [[Noche 5]].
 - **Kila**: entra riendo, corre a un armario de válvulas y desajusta la aguja de una fase. **Nunca mata.** Se la echa cortando un momento esa fase con su interruptor (ON/OFF), y esa fase pierde lo avanzado. Si se la deja más de 20 s, **roba el walkie** y lo esconde por la sala: hay que encontrarlo con la linterna y hacerle clic.
 - Ya no hay escalera.
 - Prueba: `n9_antena` (14 comprobaciones).
 ---
 Fuente: [[GUION_GENERAL_definitivo]] · Anterior: [[Noche 8]] · Siguiente: [[Noche 10]] · [[00 Índice]]
+
+> [!warning] 31-12-2026 (fran): el Coro ya no canta el 1404 al echarlo. Se oye de fondo, sin que aparezca, solo si se deshizo su sombra en la [[Noche 5]]. Suena dos veces, y mientras no llega nadie.

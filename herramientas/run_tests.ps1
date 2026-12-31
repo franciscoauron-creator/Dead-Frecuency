@@ -17,6 +17,10 @@ $runs = @(
   @{n='n1_victoria'; a=@('-dfmode','victoria')},
   @{n='puertas'; a=@('-dfnight','4','-dfmode','puertas')},   # llegada y salida andando, hueco negro sin luz, notas del corcho (29-12-2026)
   @{n='panel'; a=@('-dfnight','4','-dfmode','panel')},   # cuadro de detrás: darse la vuelta con el ratón, reiniciar cámaras y sobretensión (29-12-2026)
+  @{n='coroentra'; a=@('-dfnight','4','-dfmode','coroentra')},   # el Coro entra y sale andando en cada cámara, menos en la 3B y la 4B (31-12-2026)
+  @{n='sombra_2'; a=@('-dfnight','2','-dfmode','sombra')},   # la sombra del Coro: solo con el fusible de la luz fundido, y se deshace al sobrecargar su sala (31-12-2026)
+  @{n='sombra_4'; a=@('-dfnight','4','-dfmode','sombra')},
+  @{n='sombra_5'; a=@('-dfnight','5','-dfmode','sombra')},
   @{n='coro_salas'; a=@('-dfnight','4','-dfmode','corosalas')},   # el Coro se ve en las diez salas (29-12-2026)
   @{n='oscuras'; a=@('-dfnight','4','-dfmode','oscuras')},   # a oscuras: el Locutor y Kila por las cámaras, y el susto de muerte (30-12-2026)
   @{n='operador_mapa'; a=@('-dfnight','4','-dfmitad','4','-dfoperador','{d}')},   # por dónde puede andar: sitios, caminos y plano; vale con -Extra -batchmode,-nographics (sin tarjeta gráfica)
