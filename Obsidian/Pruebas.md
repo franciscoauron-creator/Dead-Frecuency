@@ -12,6 +12,16 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 ```
 El log queda en `dead-frequency-unity\Logs\hdrp\<tag>_DeadFrequencyBuild.BuildWindows.log`. Si aparece «error CS», no hay build. Tarda entre 1 y 7 minutos.
 
+## Versión 1.3 (31-12, 21:00)
+Compilada con `compilar_publica.ps1` (sin DLSS) en `D:\Juego de cloud - v1.3\dead-frequency-unity\Build\WindowsPublica`; resultados en `Pruebas_integracion\v1.3` de esa copia. **Todo automático y sin sonido; nada jugado a mano.**
+
+- Batería completa (48 pruebas), en verde: mandos 40, menú 6, intro 3, créditos, interludios 33, películas 9, muerte 71, noches 1 a 9, `n10_jefe` 15, sombra 22/21/21, `coroentra` 20, `panel` 50, `oscuras` 7, `n8_cabina` 48, `oyente` 11, `deforma` 9 y `cadena` 13.
+- `n10_noche` (el bot juega la 10 entera): gana 2 de 4 a solas con la versión final; antes de corregir el error perdió 2 de 2 (una con otros dos juegos a la vez). En versiones anteriores ganaba 5 de 8.
+- `sotano`: 16 de 17, 15 de 17 y 17 de 17. Falla algo distinto cada vez (cables 125° con tope 120°; te atrapa antes de revisar un escondite). Solo se abre con `-dfpruebas`.
+- Fallo corregido: excepción en `AnimatronicPresenter.Desliza` cuando al Coro le cambiaban de sala a media salida. No ha vuelto a salir.
+- Fps sin DLSS a 1920×1080 (RTX 4060 Ti, tope 120): oficina 118 de media, cámaras 113 a 120, noche 8 de 108 a 111, sótano 120.
+- Tras la batería solo cambió `AnimatronicPresenter`; se repitieron `coroentra`, `panel`, `sombra_4`, mandos, `n4_noche`, menú y `cadena`. Del zip extraído se han probado menú, `n8_cabina`, `oyente` y `fps`.
+
 ## Pasar las pruebas
 ```powershell
 & 'D:\Juego de cloud\herramientas\run_tests.ps1'
@@ -55,6 +65,8 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | sotano | `-dfsotano <carpeta>` | sótano con El Oyente: rig, patrulla, oído, investigar, escondites, memoria, conducto, esquinas; mide los fps al empezar (04-12) |
 | carga | `-dfcarga <carpeta>` | pantalla de carga VHS entrando al sótano, 3 capturas (04-12) |
 | menu | `-dfmenu <carpeta>` | menú 1.3: ruleta, giro, silueta, sin frases, versión y sin botones de prueba |
+| cadena | `-dfcadena <carpeta>` | de punta a punta: caza la sombra en la noche 4, la gana, el Coro canta el 873 en la 8, y salen los finales con y sin los tres números |
+| fps | `-dfnight 4 -dfmode perf` | fps en la oficina y las cámaras; solo con `-Paralelo 1` |
 | muerte | `-dfmuerte <carpeta>` | pantalla de muerte: 10 casos (Locutor, Kila, Coro, Oyente, sin energía, señal y los textos más largos), una captura por caso con los botones REINTENTAR/MENÚ encima; comprueba que texto, retrato y botones no se pisan, que nada se sale y que el retrato no está reescalado (05-12) |
 
 Para probar otro build sin tocar el de `Build\Windows` (p. ej. mientras fran juega): compilar con `-dfbuildout Build/WindowsX` (Unity en batch con `-executeMethod DeadFrequencyBuild.BuildWindows -dfbuildout Build/WindowsX`) y pasar `run_tests.ps1 -Exe <exe> -Root <carpeta de resultados>` (05-12).
