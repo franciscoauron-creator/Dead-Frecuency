@@ -21,6 +21,8 @@ Compilada con `compilar_publica.ps1` (sin DLSS) en `D:\Juego de cloud - v1.3\dea
 - Fallo corregido: excepción en `AnimatronicPresenter.Desliza` cuando al Coro le cambiaban de sala a media salida. No ha vuelto a salir.
 - Fps sin DLSS a 1920×1080 (RTX 4060 Ti, tope 120): oficina 118 de media, cámaras 113 a 120, noche 8 de 108 a 111, sótano 120.
 - Tras la batería solo cambió `AnimatronicPresenter`; se repitieron `coroentra`, `panel`, `sombra_4`, mandos, `n4_noche`, menú y `cadena`. Del zip extraído se han probado menú, `n8_cabina`, `oyente` y `fps`.
+- Probador con el juego sacado del zip: `intro` 6, `llegada` 4, `monitor` 2 y noches 3, 6, 7, 8 y 9 enteras, entrando andando y ganadas a la primera; 0 fallos.
+- El zip se hace con los nombres de las carpetas, no con `.`: con `.` el Explorador de Windows lo enseña vacío. Comprobado con `Expand-Archive`.
 
 ## Pasar las pruebas
 ```powershell
