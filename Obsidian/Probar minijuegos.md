@@ -32,7 +32,6 @@ Doble clic en **`D:\Juego de cloud\Probar minijuegos.lnk`**. Sale una ventana co
 | Noche 9 · Transmisor de 3 fases (3D) | `-dfantena` | Los tres deslizadores BAJA, MEDIA y ALTA hasta la zona verde. El Locutor en la puerta: su frecuencia en el walkie 1,5 s. Kila desajusta una fase: cortarla con su interruptor; si pasa de 20 s roba el walkie (buscarlo con la linterna). El Coro revienta la puerta cerrada; linterna → ALTA 1404. |
 | Noche 10 · DEAD FREQUENCY | `-dfnight 10` | Barra de CORRUPCIÓN arriba; buscar la frecuencia muerta (se mueve 10 kHz cada 2-4 s) y PURGAR encima. Tramos: 30 % cortes de cámara, 50 % botones de persiana cambiados, 75 % la radio se apaga sola. |
 | Noche 10 · en el 25 % | `-dfnight 10 -dfsincalibrar` | Lo mismo, pero empieza en el 25 % (noche 9 sin calibrar). |
-| Extra · La última emisión | `-dfpelea` | El prototipo de pelea por turnos: SINTONIZAR, ACTUAR, OBJETO, CALMAR y la esquiva en el osciloscopio. |
 
 ## Limitaciones
 - Lo que va por horas (la llamada falsa de la noche 7 hacia la mitad, las de 8 y 9, las 6 AM) hay que esperarlo: el lanzador no adelanta el reloj. Si hace falta, se puede añadir un argumento para adelantar eventos (necesita recompilar en Unity).

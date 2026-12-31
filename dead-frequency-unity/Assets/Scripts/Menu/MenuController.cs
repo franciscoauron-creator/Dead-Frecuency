@@ -130,7 +130,6 @@ namespace DeadFrequency
                         nightSel = Mathf.Min(save.highestNight, Mathf.Max(1, save.currentNight));
                     }
                 });
-            list.Add(new Station { label = "PELEA", action = () => Leave(() => UnityEngine.SceneManagement.SceneManager.LoadScene(BattleController.SceneName)) });
             list.Add(new Station { label = "AJUSTES", action = () => mode = Mode.Settings });
             list.Add(new Station { label = "CRÉDITOS", action = () => mode = Mode.Credits });
 
@@ -669,7 +668,7 @@ namespace DeadFrequency
             yield return new WaitForSecondsRealtime(0.4f);
             DeadFrequency.DFFpsLog.Shot(System.IO.Path.Combine(dir, "menu_3_silueta.png"));
             yield return new WaitForSecondsRealtime(0.5f);
-            log.Insert(0, (stations.Count >= 4 ? "PASS" : "FAIL") + $"  ruleta con {stations.Count} opciones\n"
+            log.Insert(0, (stations.Count >= 3 ? "PASS" : "FAIL") + $"  ruleta con {stations.Count} opciones\n"
                 + (Mathf.Abs(turned - (s0 + 2)) < 0.2f && sel == s0 + 2 ? "PASS" : "FAIL") + $"  la ruleta gira 2 opciones (pos {turned:F2}, elegida {stations[sel].label})\n"
                 + (ghostTex != null ? "PASS" : "FAIL") + "  silueta de El Oyente cargada\n"
                 + (!MenuVoices ? "PASS" : "FAIL") + "  sin frases en el menú\n"

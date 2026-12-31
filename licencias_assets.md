@@ -12,7 +12,7 @@ Revisión del 03-12-2026, hecha sobre `dead-frequency-unity\Assets` (solo lo que
 | Texturas de materiales | Poly Haven / ambientCG (las únicas descargas autorizadas) | CC0 | No (opcional) | Ninguno |
 | Walkie y cintas | Poly by Google vía Poly Pizza (`Resources\Props\ATRIBUCIONES.txt`) | **CC BY 3.0** | **Sí** | Bajo: basta con citarlos |
 | Pasos (`sfx\pasos\tile_*`, `wood_*`; retocados el 29-12-2026) | «Footsteps on different surfaces» (OpenGameArt, congusbongus) a partir de sonidos de freesound (swuing, ceberation) | **CC BY 3.0** | **Sí** | Bajo: basta con citarlos |
-| Golpes metálicos, puñetazos (`sfx\metal_*`, `punch_*`) | OpenGameArt: blacklodgegames, Brian MacIntosh, qubodup | CC0 | No (opcional) | Ninguno |
+| Golpes metálicos, puñetazos (`sfx\metal_*`; `punch_*`, sin uso desde el 31-12) | OpenGameArt: blacklodgegames, Brian MacIntosh, qubodup | CC0 | No (opcional) | Ninguno |
 | Resto de efectos (clics, interruptores, impactos…) | Kenney: «Impact Sounds», «RPG Audio», «Interface Sounds» (según `dead-frequency-web\CREDITOS.txt`) | CC0 | No (opcional) | Ninguno |
 | `sfx\body_thud.wav` y ruidos sintetizados | Generados por script | Propios | No | Ninguno |
 | Música del menú «Menu Arpeggio» y canción oculta «Colores Plasmados» | Del autor del juego | Propias | No | Ninguno |

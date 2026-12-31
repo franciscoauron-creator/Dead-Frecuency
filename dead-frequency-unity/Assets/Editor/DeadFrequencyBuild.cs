@@ -201,7 +201,7 @@ public static class DeadFrequencyBuild
     /// <summary>Orden del juego completo: el menú arranca; la noche lee su número de Flow.</summary>
     static readonly string[] AllScenes =
     {
-        "Assets/Scenes/Menu.unity", "Assets/Scenes/Intro.unity", "Assets/Scenes/Interlude.unity", NightScenePath, ScenePath, "Assets/Scenes/Pelea.unity",
+        "Assets/Scenes/Menu.unity", "Assets/Scenes/Intro.unity", "Assets/Scenes/Interlude.unity", NightScenePath, ScenePath,
         "Assets/Scenes/Sotano.unity",   // TEMPORAL: «PRUEBA: SÓTANO» (04-12-2026)
         "Assets/Scenes/SotanoPrueba.unity",   // TEMPORAL: «PRUEBA: OYENTE», entorno de pruebas de El Oyente (04-12-2026)
     };

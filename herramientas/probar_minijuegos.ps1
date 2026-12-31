@@ -25,8 +25,7 @@ $juegos = @(
   @{id='n8';  t="Noche 8 · La cinta (3D, versión nueva)"; a=@("-dfcabina","-dfsombramedia"); exe=$exeN8; d="Pon la cinta y baja hasta las puertas del auditorio. Kila cuenta de espaldas."},
   @{id='n9';  t='Noche 9 · Transmisor de 3 fases (3D)'; a=@('-dfantena');    d='Calibrar BAJA/MEDIA/ALTA, walkie contra el Locutor, Kila en las válvulas, el Coro (ALTA 1404).'},
   @{id='n10'; t='Noche 10 · DEAD FREQUENCY';           a=@('-dfnight','10'); d='Corrupción, frecuencia muerta que se mueve y PURGAR.'},
-  @{id='n10s'; t='Noche 10 · empezando en el 25 %';    a=@('-dfnight','10','-dfsincalibrar'); d='Igual, como si la noche 9 hubiera quedado sin calibrar.'},
-  @{id='pelea'; t='Extra · La última emisión (pelea)'; a=@('-dfpelea');      d='El prototipo de pelea por turnos contra los tres.'}
+  @{id='n10s'; t='Noche 10 · empezando en el 25 %';    a=@('-dfnight','10','-dfsincalibrar'); d='Igual, como si la noche 9 hubiera quedado sin calibrar.'}
 )
 
 if ($Lista) { $juegos | % { '{0,-6} {1,-46} {2}' -f $_.id, $_.t, ($_.a -join ' ') }; return }

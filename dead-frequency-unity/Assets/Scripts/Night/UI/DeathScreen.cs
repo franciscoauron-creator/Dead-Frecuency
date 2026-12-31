@@ -63,12 +63,6 @@ namespace DeadFrequency
         /// <summary>Cómo defenderse de cada uno, según dónde se juega.</summary>
         public static string[] Tips(string key, string ctx)
         {
-            if (ctx == "pelea")
-            {
-                if (key == "kila") return new[] { "ACTUAR: «Apartar la vista» y, sin mirarla, girarle la llave.", "No la toques mientras la miras.", "Sus lágrimas solo avanzan si te mueves: quédate quieto." };
-                if (key == "coro") return new[] { "ACTUAR: «Tararear la sintonía» los calma mucho.", "La voz grave avisa despacio; la aguda, casi nada: atento al esquivar.", "SINTONIZAR en 610 les quita señal." };
-                return new[] { "ACTUAR: «Aplaudir» le calma mucho; quiere público.", "SINTONIZAR en 1030 le quita señal.", "Roza las balas sin tocarlas para cargar la SEÑAL y usar REALIMENTAR." };
-            }
             switch (key)
             {
                 case "kila":
@@ -104,18 +98,15 @@ namespace DeadFrequency
                     if (ctx == "noche6") return "Se tapaba los ojos con la luz. Y yo, mirando a otro lado.";
                     if (ctx == "noche8") return "Se calló, se dio la vuelta y yo seguía moviéndome.";
                     if (ctx == "noche7" || ctx == "noche9") return "Estaba dentro del armario, enredando con una fase. Esa fase tiene interruptor.";
-                    if (ctx == "pelea") return null;
                     return "Encendí la luz y me alegré de verla. La puerta seguía abierta.";
                 case "coro":
                     if (ctx == "noche3") return "De las tres cabezas, solo una me miraba.";
-                    if (ctx == "pelea") return null;
                     if (ctx == "noche6" || ctx == "noche7" || ctx == "noche9") return "Cubero les daba la luz en la cara y se callaban los tres.";
                     return "Cubero encendía la luz de sala y se acababa la función.";
-                case "oyente": return ctx == "pelea" ? null : "No me vio. Me oyó.";
+                case "oyente": return "No me vio. Me oyó.";
                 case "energia": return "El generador es de segunda mano. Se lo pedí todo a la vez.";
                 case "senal": return "Prieto lo dejó escrito: la misma onda, del revés.";
                 default:
-                    if (ctx == "pelea") return null;
                     if (ctx == "directo") return "Cuatro cifras. Las estaban diciendo por la radio.";
                     return "No soporta que le devuelvan su voz. Lo decía la cinta.";
             }
