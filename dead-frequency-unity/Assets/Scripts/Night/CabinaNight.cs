@@ -157,6 +157,7 @@ namespace DeadFrequency
         StoryTalk talk;
         string sub;
         float subUntil;
+        internal string kilaSub; internal float kilaSubUntil;
         internal string deathText;
 
         void Start()
@@ -384,9 +385,12 @@ namespace DeadFrequency
             if (stop == Aisle) { Luces(false, true); StartCount(); }   // fuera ya de la cabina, su lámpara también se apaga
         }
 
+        /// <summary>A un paso de las puertas y sin haber oído el 873: Mikel espera a que cante (y esa espera no cuenta como quedarse parado).</summary>
+        bool EsperaCanto => caza && !singStarted && stop >= Last - 1;
+
         /// <summary>Si ahora se puede dar un paso (o poner la cinta).</summary>
         internal bool CanAct => phase == Phase.Static && !walking && settle <= 0f && stop < Last && !CodeNotebook.IsOpen
-                                && !singing && !(caza && !singStarted && stop >= Last - 1) && (stop < Aisle || (kilaDo == Juego.Cuenta && kilaT < signalAt + Warn && StopPos(stop + 1).z - KilaPos.z > MinGap));
+                                && !singing && !EsperaCanto && (stop < Aisle || (kilaDo == Juego.Cuenta && kilaT < signalAt + Warn && StopPos(stop + 1).z - KilaPos.z > MinGap));
 
         void PlaceMark()
         {
@@ -453,7 +457,7 @@ namespace DeadFrequency
             // La emisión baja mientras Kila cuenta, casi calla en el silencio que avisa y vuelve a subir con las luces.
             bool silencio = SignalQuiet;
             if (gritando && Time.time >= gritoFin) gritando = false;
-            float want = finalOn ? 1f : singing ? 0.12f : silencio ? 0.12f : kilaDo == Juego.Cuenta ? (gritando ? 0.85f : 0.5f) : 0.9f;
+            float want = finalOn ? 1f : singing ? 0.12f : silencio ? 0.12f : kilaDo == Juego.Cuenta ? (gritando ? 0.85f : musicCount ? 0.5f : 0.22f) : 0.9f;   // mientras cuenta en voz alta, voz sobre voz: muy baja
             emVol = Mathf.MoveTowards(emVol, want, dt * (want < emVol ? 9f : 3f));
             emSrc.volume = emVol;
             if (!finalOn && !silencio && !singing) NextCue(false);
@@ -602,7 +606,7 @@ namespace DeadFrequency
             if (kila == null) return;
             Vector3 k = KilaPos;
             countSrc.transform.position = boxSrc.transform.position = k + Vector3.up * 0.8f;
-            kilaLight.intensity = kilaLux0 * (luces ? 1f : SilhouetteK) * Mathf.Lerp(KilaLuxNear / KilaLux, 1f, Mathf.InverseLerp(1.5f, 6f, KilaDist));
+            kilaLight.intensity = kilaLux0 * (luces ? 1f : kilaDo == Juego.SeVa ? 0.6f : SilhouetteK) * Mathf.Lerp(KilaLuxNear / KilaLux, 1f, Mathf.InverseLerp(1.5f, 6f, KilaDist));
             kilaLight.transform.SetPositionAndRotation(k + new Vector3(0.7f, 2.9f, 1.5f), Quaternion.LookRotation(new Vector3(-0.7f, -2.3f, -1.5f)));
             bool ve = kilaDo == Juego.Gira || kilaDo == Juego.Mira || kilaDo == Juego.Viene;   // de cara a Mikel, o viniendo a por él
             if (ve != luces) Luces(ve);
@@ -613,12 +617,12 @@ namespace DeadFrequency
             switch (kilaDo)
             {
                 case Juego.Cuenta:
-                    if (!walking && !singing) idleT += dt;
+                    if (!walking && !singing && !EsperaCanto) idleT += dt;
                     if (!musicCount && said < 3 && kilaT >= says[said])
                     {
                         string w = said == 0 ? "un" : said == 1 ? "dos" : "tres";
                         StationFind.PlayOneShot(countSrc, Night.Clip("voice/n8_kila_" + w), Mathf.Clamp01(GameSettings.Voices));
-                        if (Time.time >= subUntil) Say("Kila: «" + (said == 0 ? "Un…" : said == 1 ? "Dos…" : "Tres.") + "»", 0.7f);
+                        kilaSub = "Kila: «" + (said == 0 ? "Un…" : said == 1 ? "Dos…" : "Tres.") + "»"; kilaSubUntil = Time.time + 0.75f;   // línea propia: la emisión no la tapa
                         said++;
                     }
                     if (kilaT >= signalAt && boxSrc.isPlaying) boxSrc.Stop();   // la cajita se para: se va a girar
@@ -765,6 +769,7 @@ namespace DeadFrequency
             }
             if (phase == Phase.Walk) Objetivo.Pintar("Ve a la cabina del Estudio A");
             if (Time.time < subUntil && !string.IsNullOrEmpty(sub)) GuiKit.Wrapped(sub, cx - 420f, GuiKit.Bottom - 96f, 840f, 20, ink, 1f, 1);
+            if (phase == Phase.Static && Time.time < kilaSubUntil && !string.IsNullOrEmpty(kilaSub)) GuiKit.Text(kilaSub, cx, GuiKit.Bottom - 236f, 24, ink, 1);
             if (phase != Phase.Static) return;
             int h = Mathf.FloorToInt(Hour + 0.001f);
             GuiKit.Text((h == 0 ? 12 : h) + " AM", GuiKit.Right - 36f, GuiKit.Top + 64f, 44, GuiKit.Hex("#e9e6d6"), 2, true);

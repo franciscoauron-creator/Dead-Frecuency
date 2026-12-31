@@ -78,10 +78,16 @@ namespace DeadFrequency
         }
 
         // La emisión: que el aviso de Kila no quede tapado (volumen en el silencio, ningún grito a la vez) y que el 873 vaya antes de la discusión
-        float hushMax, hushT; bool shoutOver, songLate;
+        float hushMax, hushT, countMax; bool shoutOver, songLate; int spoken, shown; bool talking, sawKila;
         void Emision()
         {
             if (n.phase != CabinaNight.Phase.Static || n.stop < 2 || n.stop >= 14) { hushT = 0f; return; }
+            // en cada cuenta hablada se tiene que leer a Kila, y la emisión estar muy baja
+            bool talk = n.kilaDo == CabinaNight.Juego.Cuenta && !n.musicCount;
+            if (talk && !talking) { spoken++; sawKila = false; }
+            if (talk && !sawKila && Time.time < n.kilaSubUntil) { sawKila = true; shown++; }
+            if (talk && n.kilaT > 0.3f) countMax = Mathf.Max(countMax, n.emSrc.volume);
+            talking = talk;
             hushT = n.SignalQuiet ? hushT + Time.deltaTime : 0f;
             if (hushT > 0.2f) hushMax = Mathf.Max(hushMax, n.emSrc.volume);
             if (n.SignalQuiet && n.gritando) shoutOver = true;
@@ -221,11 +227,13 @@ namespace DeadFrequency
             Time.timeScale = 2f;
             yield return Until(() => n.sideA, 90f);
             Check("se oye la emisión hasta el golpe y los aplausos", n.sideA);
-            for (float t = 0f; t < 60f && n.phase != CabinaNight.Phase.Won; t += Time.deltaTime) { coro |= CoroSeen(); sang |= n.singing; yield return null; }
+            float leave = -1f; bool shotGo = false;
+            for (float t = 0f; t < 60f && n.phase != CabinaNight.Phase.Won; t += Time.deltaTime) { if (n.kilaDo == CabinaNight.Juego.SeVa) { if (leave < 0f) leave = t; if (!shotGo && t - leave > 1.6f) { shotGo = true; Shot("8b_kila_se_va"); } } coro |= CoroSeen(); sang |= n.singing; yield return null; }
             Time.timeScale = 1f;
             bool order = EmisionOk(out string heard);
             Check($"la emisión, en orden y con el final completo ({heard})", order);
             Check($"en el silencio de Kila la emisión casi calla (volumen {hushMax:F2}) y no hay gritos", hushMax <= 0.3f && !shoutOver);
+            Check($"mientras Kila cuenta en voz alta se la lee ({shown} de {spoken}) y la emisión está muy baja ({countMax:F2})", spoken > 0 && shown >= spoken - 1 && countMax <= 0.4f);
             Check("están todas las voces de la emisión", Voces());
             Check("Kila se ha ido andando", n.kila != null && !n.kila.activeSelf);
             Check("sin la sombra cazada: el Coro no se ve ni canta", !coro && !sang && !n.sangMedia);
