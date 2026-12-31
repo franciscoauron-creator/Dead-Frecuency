@@ -23,7 +23,7 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 10D | Cortar y volver a dar una fase (noche 7) | sfx/fase_corta, fase_vuelve | 2 | Aplazado el 31-12: fran va a rediseñar la noche 7 (se queda el sonido viejo) | |
 | 10E | Sacar y guardar el walkie (noches 3 y 5) | sfx/walkie_saca, walkie_guarda | 2 | Cambiado el 31-12 (sin oír en el juego). **Falta saber su licencia** | «nextel-walkie-talkie.mp3», dado por fran, página de origen desconocida; al guardarlo, invertido |
 | 10F | Hoja que sale de la impresora (noche 7) | sfx/impresora_hoja | 1 | Aplazado el 31-12: fran va a rediseñar la noche 7 (se queda el sonido viejo) | |
-| 10G | Volver atrás en el menú y pasar página en la historia | Menu/Sfx/toggle_0..1, Story/Sfx/toggle_0..1 | 2 | Pendiente (separado el 31-12, de momento con el sonido viejo) | |
+| 10G | Volver atrás en el menú y pasar página en la historia | Menu/Sfx/toggle_0..1, Story/Sfx/toggle_0..1 | 2 | Cambiado el 31-12 (sin oír en el juego) | [«Computer Mouse Click 02», Universfield, Pixabay](https://pixabay.com/sound-effects/film-special-effects-computer-mouse-click-02-383961/); el mismo clic para las dos cosas |
 | 11 | Aviso de llamada de R. | sfx/incoming | 1 | Pendiente | |
 | 12 | Pitido de acople (micrófono) | sfx/feedback | 1 | Pendiente | |
 | 13 | Fusible que salta | sfx/fuse_pop | 1 | Pendiente | |
