@@ -99,7 +99,7 @@ place(b, static_burst(), 0, 0.6)
 place(b, pitch(glitch, 0.7), 0.05, 0.5)
 place(b, screech(), 0.02, 0.5)
 place(b, tinnitus(), 0.9, 1.0)
-save('stinger_locutor', b)
+# save('stinger_locutor', b)   # 31-12: ahora sale de herramientas/sonido/susto_locutor.py (grito que dio fran)
 
 # Kila: la caja de música desafinada y rota bajo un grito agudo, chirrido metálico.
 b = np.zeros(int(R * L), np.float32)
