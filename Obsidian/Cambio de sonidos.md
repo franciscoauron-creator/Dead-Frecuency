@@ -38,7 +38,7 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 
 | Nº | Sonido | Archivos | Variantes | Estado | Origen del nuevo |
 |---|---|---|---|---|---|
-| 18 | Pasos de los enemigos por el pasillo | sfx/step_A_0..2 | 3 | Cambiado el 31-12 (sin oír en el juego) | [«Giant Robot Footsteps in Cave», Kuzu420, Pixabay](https://pixabay.com/sound-effects/film-special-effects-giant-robot-footsteps-in-cave-199854/); tres pisadas a 1,5 de velocidad. Los pasos viejos siguen en Story/Sfx/step_A_0..2: son los de Mikel en la intro y van con el 35 |
+| 18 | Pasos de los enemigos por el pasillo | sfx/step_A_0..2 | 3 | Cambiado el 31-12 (sin oír en el juego) | [«Giant Robot Footsteps in Cave», Kuzu420, Pixabay](https://pixabay.com/sound-effects/film-special-effects-giant-robot-footsteps-in-cave-199854/); tres pisadas a 1,5 de velocidad. En la intro (Story/Sfx/step_A_0..2) andan los zapatos de Mikel, número 35 |
 | 19 | Golpes fuertes en la puerta | sfx/bang_0..2 | 3 | Pendiente | |
 | 20 | Toques en la puerta y pasos de Kila | sfx/knock_0..1 | 2 | Pendiente | |
 | 21 | Golpe metálico lejano | sfx/metal_hit_0..2 | 3 | Pendiente | |
@@ -65,9 +65,9 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 
 | Nº | Sonido | Archivos | Variantes | Estado | Origen del nuevo |
 |---|---|---|---|---|---|
-| 35 | Pasos en baldosa (andar y parar/girar) y pasos de la intro | sfx/pasos/tile_0..8, tile_r0..5 · Story/Sfx/step_A_0..2 | 15 | Pendiente | |
-| 36 | Pasos en madera | sfx/pasos/wood_0..8, wood_r0..5 | 15 | Pendiente | |
-| 37 | Pasos en moqueta | sfx/pasos/carpet_0..8, carpet_r0..5 | 15 | Pendiente | |
+| 35 | Pasos en baldosa (andar y parar/girar) y pasos de la intro | sfx/pasos/tile_0..8, tile_r0..5 · Story/Sfx/step_A_0..2 | 15 | Cambiado el 31-12 (sin oír en el juego) | [«Pasos (steps)», freesound_community, Pixabay](https://pixabay.com/sound-effects/household-pasos-steps-40285/), con `herramientas/sonido/pasos_mikel.py`; tal cual (con el 35 van también los pasos de la intro) |
+| 36 | Pasos en madera | sfx/pasos/wood_0..8, wood_r0..5 | 15 | Cambiado el 31-12 (sin oír en el juego) | [«Pasos (steps)», freesound_community, Pixabay](https://pixabay.com/sound-effects/household-pasos-steps-40285/), con `herramientas/sonido/pasos_mikel.py`; más cálidas |
+| 37 | Pasos en moqueta | sfx/pasos/carpet_0..8, carpet_r0..5 | 15 | Cambiado el 31-12 (sin oír en el juego) | [«Pasos (steps)», freesound_community, Pixabay](https://pixabay.com/sound-effects/household-pasos-steps-40285/), con `herramientas/sonido/pasos_mikel.py`; apagadas y cortas |
 
 ## Intro y vídeos
 
