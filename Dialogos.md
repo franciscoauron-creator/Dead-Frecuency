@@ -337,12 +337,32 @@ Mikel: «Desde aquí los contó.»
 - R.: «Estás en mi silla. La oigo crujir.»
 - R.: «Está vieja, la cinta. Si la fuerzas, se parte. Yo la he partido cuatro veces, siempre en el mismo sitio.»
 
-**Cinta, cara A**
+**Cinta, cara A · la última emisión de R. y el Locutor** (31-12-2026, fran; voces `n8_em_00` a `15`)
 
+*Una noche normal (pasos 1-3)*
 - Locutor: «¡Buenas noches, Kilohercio! ¡Cuánta gente! No se me vaya nadie.»
-- (Risas. Aplausos sueltos, de personas.)
+- R.: «Buenas noches. Son las once y cincuenta y ocho, y esto es La Hora Kilohercio. La hacemos con válvulas, con préstamos y con él.»
+- Locutor: «Conmigo, sobre todo.» (Risas.)
+- R.: «Se nota que no tiene abuela.» (Aplausos sueltos, de personas.)
+
+*Se tuerce (pasos 4-7)*
 - Locutor: «Caballero de la fila cuatro, siéntese. ¿No? Entonces cerremos, que hay corriente.»
-- R., lejos: «¡Corta! ¡Que cortes!»
+- R.: «Deja que se vaya, hombre. La gente se va.»
+- Locutor: «Esta noche no, R.»
+- R., lejos del micro: «¿Qué has hecho con las puertas?»
+- Locutor: «No se preocupen. Solo he ampliado al personal.»
+
+*La discusión (pasos 8-12)*
+- R.: «Ábrelas. Ahora.»
+- Locutor: «Estamos en el aire, R. Sonría.»
+- R., subiendo la voz: «¡Te enseñé a hablar! ¡No te enseñé esto!»
+- Locutor: «Me enseñó una sola cosa. Que no se nos vaya nadie.»
+- R., gritando: «¡Corta! ¡Que cortes!»
+- R., gritando: «¡Hay sesenta y cuatro personas ahí dentro! ¡Abre las puertas!»
+- Locutor: «La emisión debe continuar.»
+
+*En las puertas*
+- (Un golpe seco, junto al micrófono. Ya no se oye a R.)
 - (Aplausos iguales, uno detrás de otro. Debajo, golpes. Muchos golpes.)
 - Mikel: «Eso no son aplausos.»
 

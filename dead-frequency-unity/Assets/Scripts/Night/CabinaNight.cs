@@ -6,7 +6,9 @@
 //   (Warn + TurnT + Grace, más largo que un paso ya empezado) y después no se puede mover el ratón ni pulsar nada.
 // · Si te ve moverte, viene hacia ti andando: tres fallos y te alcanza. Quedarse parado mucho rato también la acerca.
 // · Desde la mitad ya no cuenta: solo suena su cajita de música, que se para justo antes de girarse, con ritmo irregular.
-// · La cinta avanza con los pasos: la cara A entera deja n8_cara_a. En las puertas suena la cara B y Kila se va.
+// · La cinta es la última emisión de R. y el Locutor (Emision; fran, 31-12): avanza con los pasos en tres tramos, de la broma a los gritos.
+//   En las puertas: un golpe, aplausos iguales, «Gracias, R.» y Kila se va. La señal de Kila manda: la emisión baja mientras cuenta y
+//   casi calla en el silencio que avisa del giro; un grito solo empieza si cabe antes. Oírla entera deja n8_cara_a.
 // · El Coro no sale nunca (31-12, fran). Si se cazó su sombra en la noche 4 (SombraCazada), en la segunda mitad Prieto canta 873 de
 //   fondo, desde la oscuridad, y al ganar queda coro_media; se apunta en la libreta (T). Si no, la noche se termina igual, sin número.
 //   La hora va con el recorrido, no con el reloj.
@@ -113,16 +115,33 @@ namespace DeadFrequency
         internal float KilaDist => StationFind.Flat(KilaPos - pos).magnitude;
 
         // ------------------------------------------------------------------ La cinta
-        // Cara A (voces: voice/n8_cinta_<i>; las acotaciones no llevan voz). at = parte del recorrido.
-        static readonly (float at, string text)[] TapeCues =
+        // Voces: voice/n8_em_<nn>. at = parte del recorrido desde la que puede sonar; opt = se salta si el jugador ya va por el tramo siguiente; grito = R. a voces.
+        static readonly (float at, string text, bool opt, bool grito)[] Emision =
         {
-            (0.00f, "Locutor (cinta): «¡Buenas noches, Kilohercio! ¡Cuánta gente! No se me vaya nadie.»"),
-            (0.16f, "(Risas. Aplausos sueltos, de personas.)"),
-            (0.32f, "Locutor (cinta): «Caballero de la fila cuatro, siéntese. ¿No? Entonces cerremos, que hay corriente.»"),
-            (0.50f, "R. (cinta, lejos): «¡Corta! ¡Que cortes!»"),
-            (0.64f, "(Aplausos iguales, uno detrás de otro. Debajo, golpes. Muchos golpes.)"),
-            (0.82f, "Mikel: «Eso no son aplausos.»"),
+            // Tramo 1: una noche normal
+            (0.00f, "Locutor (cinta): «¡Buenas noches, Kilohercio! ¡Cuánta gente! No se me vaya nadie.»", false, false),
+            (0.00f, "R. (cinta): «Buenas noches. Son las once y cincuenta y ocho, y esto es La Hora Kilohercio. La hacemos con válvulas, con préstamos y con él.»", false, false),
+            (0.08f, "Locutor (cinta): «Conmigo, sobre todo.» (Risas.)", true, false),
+            (0.08f, "R. (cinta): «Se nota que no tiene abuela.» (Aplausos sueltos, de personas.)", true, false),
+            // Tramo 2: se tuerce
+            (0.25f, "Locutor (cinta): «Caballero de la fila cuatro, siéntese. ¿No? Entonces cerremos, que hay corriente.»", false, false),
+            (0.33f, "R. (cinta): «Deja que se vaya, hombre. La gente se va.»", true, false),
+            (0.33f, "Locutor (cinta): «Esta noche no, R.»", true, false),
+            (0.41f, "R. (cinta, lejos del micro): «¿Qué has hecho con las puertas?»", false, false),
+            (0.41f, "Locutor (cinta): «No se preocupen. Solo he ampliado al personal.»", false, false),
+            // Entre medias canta Prieto, si se cazó su sombra. Tramo 3: la discusión
+            (0.58f, "R. (cinta): «Ábrelas. Ahora.»", false, false),
+            (0.58f, "Locutor (cinta): «Estamos en el aire, R. Sonría.»", true, false),
+            (0.66f, "R. (cinta): «¡Te enseñé a hablar! ¡No te enseñé esto!»", false, true),
+            (0.66f, "Locutor (cinta): «Me enseñó una sola cosa. Que no se nos vaya nadie.»", true, false),
+            (0.75f, "R. (cinta, gritando): «¡Corta! ¡Que cortes!»", false, true),
+            (0.83f, "R. (cinta, gritando): «¡Hay sesenta y cuatro personas ahí dentro! ¡Abre las puertas!»", false, true),
+            (0.91f, "Locutor (cinta): «La emisión debe continuar.»", false, false),
         };
+        const int Tramo2 = 4, Tramo3 = 9;
+        internal readonly List<string> emitido = new List<string>();   // lo que ha sonado, en orden (para la prueba)
+        internal AudioSource emSrc; internal bool gritando; float gritoFin, emVol;
+        bool caza;
         internal int tapeCue;
         float cueFree, nextBang, nextClap, clapVol, bangVol;
         bool finalOn;
@@ -150,11 +169,13 @@ namespace DeadFrequency
             sfxSrc = StationFind.MakeSource(gameObject, 0f, false);
             stepSrc = StationFind.MakeSource(gameObject, 0f, false);
             Vector3 speakers = new Vector3(0.06f, 3.2f, 24f);
+            caza = SombraCazada;
+            emSrc = Source("cabina_emision", speakers, false, 7f, 40f, 0.6f);
             roomSrc = Source("cabina_altavoz", speakers, false, 7f, 40f, 0.6f);
-            tapeSrc = Source("cabina_cinta", speakers, true, 6f, 40f, 0.6f); tapeSrc.clip = Night.Clip("loop/static"); tapeSrc.volume = 0.1f;
+            tapeSrc = Source("cabina_cinta", speakers, true, 6f, 40f, 0.6f); tapeSrc.clip = Clip("voice/n8_em_ruido", "loop/static"); tapeSrc.volume = tapeSrc.clip != null && tapeSrc.clip.name == "n8_em_ruido" ? 0.9f : 0.1f;
             clapSrc = Source("cabina_aplausos", speakers, false, 5f, 40f, 0.6f);
             doorSrc = Source("cabina_golpes", Doors + Vector3.up * 1.2f, false, 2.2f, 26f, 1f);
-            clapLoose = Applause(false); clapEqual = Applause(true);
+            clapLoose = Resources.Load<AudioClip>("Audio/voice/n8_em_aplausos") ?? Applause(false); clapEqual = Resources.Load<AudioClip>("Audio/voice/n8_em_aplausos_iguales") ?? Applause(true);
             N8Drips.Ensure(gameObject).Eye = eye;   // goteras del estudio (N8_Gotera_*), 04-12-2026
             Say("Mikel: «Desde aquí los contó.»" + (Flow.Active && Flow.HasFlag("n7_doc0_real") ? " «Sesenta y cuatro, ponía en la escaleta que imprimí.»" : Flow.Active && Flow.HasFlag("n7_doc0_falso") ? " «La escaleta decía que todo acabó a la una, sin incidencias. Entonces, ¿por qué está esta cinta aquí?»" : ""), 7f);
             StoryTalk.Voice(sfxSrc, "n8_mikel");
@@ -170,6 +191,8 @@ namespace DeadFrequency
             }
             CabinaTest.Boot();
         }
+
+        static AudioClip Clip(string id, string other) { AudioClip c = Resources.Load<AudioClip>("Audio/" + id); return c != null ? c : Night.Clip(other); }
 
         AudioSource Source(string n, Vector3 at, bool loop, float min, float max, float blend)
         {
@@ -363,7 +386,7 @@ namespace DeadFrequency
 
         /// <summary>Si ahora se puede dar un paso (o poner la cinta).</summary>
         internal bool CanAct => phase == Phase.Static && !walking && settle <= 0f && stop < Last && !CodeNotebook.IsOpen
-                                && !singing && (stop < Aisle || (kilaDo == Juego.Cuenta && kilaT < signalAt + Warn && StopPos(stop + 1).z - KilaPos.z > MinGap));
+                                && !singing && !(caza && !singStarted && stop >= Last - 1) && (stop < Aisle || (kilaDo == Juego.Cuenta && kilaT < signalAt + Warn && StopPos(stop + 1).z - KilaPos.z > MinGap));
 
         void PlaceMark()
         {
@@ -427,18 +450,16 @@ namespace DeadFrequency
         void UpdateTape(float dt)
         {
             if (!tapeOn) return;
-            if (!finalOn && tapeCue < TapeCues.Length && Progress >= TapeCues[tapeCue].at && Time.time >= cueFree)
-            {
-                string line = TapeCues[tapeCue].text;
-                float secs = StoryTalk.Seconds(line, StoryTalk.Voice(tapeCue == 5 ? sfxSrc : roomSrc, "n8_cinta_" + tapeCue));
-                Say(line, secs); cueFree = Time.time + secs + 0.3f;
-                if (tapeCue == 1) { clapVol = 0.35f; nextClap = 0f; }
-                if (tapeCue == 4) { clapVol = 0.55f; nextClap = 0f; }
-                tapeCue++;
-                if (tapeCue == TapeCues.Length) sideA = true;
-            }
-            // Los golpes se oyen desde el principio, muy flojos, debajo de los aplausos; más fuertes cuanto más cerca.
-            if (!finalOn) bangVol = stop < Aisle ? 0.15f : Mathf.Lerp(0.25f, 0.9f, Progress);
+            // La emisión baja mientras Kila cuenta, casi calla en el silencio que avisa y vuelve a subir con las luces.
+            bool silencio = SignalQuiet;
+            if (gritando && Time.time >= gritoFin) gritando = false;
+            float want = finalOn ? 1f : singing ? 0.12f : silencio ? 0.12f : kilaDo == Juego.Cuenta ? (gritando ? 0.85f : 0.5f) : 0.9f;
+            emVol = Mathf.MoveTowards(emVol, want, dt * (want < emVol ? 9f : 3f));
+            emSrc.volume = emVol;
+            if (!finalOn && !silencio && !singing) NextCue(false);
+            if (clapUntil > 0f && Time.time >= clapUntil) { clapUntil = 0f; clapVol = 0f; }
+            // Los de las puertas empiezan cuando el Locutor las cierra: flojos, y más fuertes cuanto más cerca. Nunca en el silencio de Kila.
+            if (!finalOn) bangVol = tapeCue >= Tramo3 && !silencio && !singing ? Mathf.Lerp(0.15f, 0.7f, Progress) : 0f;
             if (bangVol > 0f && Time.time >= nextBang)
             {
                 nextBang = Time.time + Random.Range(0.35f, 1.5f) * Mathf.Lerp(1.6f, 0.8f, Progress);
@@ -446,11 +467,44 @@ namespace DeadFrequency
             }
             if (clapVol > 0f && Time.time >= nextClap)
             {
-                AudioClip c = tapeCue > 4 ? clapEqual : clapLoose;
+                AudioClip c = finalOn ? clapEqual : clapLoose;
                 nextClap = Time.time + c.length;
                 StationFind.PlayOneShot(clapSrc, c, clapVol);
             }
         }
+
+        float clapUntil;
+        /// <summary>El silencio que avisa: desde un poco antes de callar la cuenta (o la cajita) hasta que se ha girado.</summary>
+        internal bool SignalQuiet => kilaDo == Juego.Gira || kilaDo == Juego.Cuenta && kilaT >= signalAt - 0.25f;
+
+        /// <summary>La frase siguiente de la emisión, si toca. final = ya en las puertas: se encadena lo que falte.</summary>
+        void NextCue(bool final)
+        {
+            if (Time.time < cueFree) return;
+            // quien va deprisa se salta los adornos del tramo que ya ha dejado atrás
+            while (tapeCue < Emision.Length && Emision[tapeCue].opt && (final || Progress >= (tapeCue < Tramo2 ? Emision[Tramo2].at : tapeCue < Tramo3 ? Emision[Tramo3].at : 0.96f))) tapeCue++;
+            if (tapeCue >= Emision.Length) return;
+            var e = Emision[tapeCue];
+            if (!final && Progress < e.at) return;
+            if (caza && !sangMedia && tapeCue >= Tramo3 && !final) return;      // primero, el 873
+            string id = "n8_em_" + tapeCue.ToString("00");
+            AudioClip c = Resources.Load<AudioClip>("Audio/voice/" + id);
+            float len = c != null ? c.length : 3f;
+            if (e.grito && !final)
+            {
+                if (kilaDo != Juego.Cuenta || !musicCount) return;               // un grito no tapa nunca el aviso: la cajita sigue sonando hasta que acaba
+                signalAt = Mathf.Max(signalAt, kilaT + len + Random.Range(0.7f, 1.4f));
+            }
+            if (e.grito) { gritando = true; gritoFin = Time.time + len; }
+            float secs = StoryTalk.Seconds(e.text, StoryTalk.Voice(emSrc, id));
+            Say(e.text, secs); emitido.Add(id);
+            cueFree = Time.time + Mathf.Max(len, 0.5f) + (tapeCue >= Tramo3 ? 0.2f : 0.55f);
+            if (tapeCue == 2) { AudioClip risas = Resources.Load<AudioClip>("Audio/voice/n8_em_risas"); if (risas != null) { StartCoroutine(Luego(len, risas)); cueFree += risas.length * 0.7f; } }
+            if (tapeCue == 3) { clapVol = 0.35f; nextClap = Time.time + len * 0.8f; clapUntil = Time.time + len + 2.5f; }
+            tapeCue++;
+        }
+
+        IEnumerator Luego(float t, AudioClip c) { yield return new WaitForSeconds(t); StationFind.PlayOneShot(emSrc, c, 0.7f); }
 
         /// <summary>Aplausos sueltos de gente, o todos iguales a compás (la grabación que los tapa).</summary>
         static AudioClip Applause(bool equal)
@@ -487,7 +541,7 @@ namespace DeadFrequency
             {
                 signalAt = Random.Range(1.5f, 4.6f) * Mathf.Lerp(1f, 0.7f, quiet);
                 if (boxSrc != null) boxSrc.Play();
-                if (SombraCazada && !singStarted) PlanSong();
+                if (caza && !singStarted && tapeCue >= Tramo3) PlanSong();
             }
             KilaAhead(pos.z);
         }
@@ -625,23 +679,32 @@ namespace DeadFrequency
         {
             finalOn = true; kilaDo = Juego.Nada;
             if (boxSrc != null) boxSrc.Stop();
-            while (tapeCue < TapeCues.Length || Time.time < cueFree)   // si llegó deprisa, la cara A termina de oírse aquí
-            {
-                if (tapeCue < TapeCues.Length && Time.time >= cueFree) { finalOn = false; UpdateTape(0f); finalOn = true; }
-                yield return null;
-            }
-            // Cara B
-            bangVol = 0f; Sfx("sfx/toggle_1", 0.5f);
-            Say("(Los golpes se paran. Los aplausos siguen.)", 3.6f);
+            bangVol = 0f; clapVol = 0f;
+            while (tapeCue < Emision.Length || Time.time < cueFree) { NextCue(true); yield return null; }   // si llegó deprisa, la discusión termina de oírse aquí
+            // El golpe. Y ya no se oye a R.
+            yield return new WaitForSeconds(0.25f);
+            AudioClip golpe = Clip("voice/n8_em_golpe", "sfx/bang_0");
+            StationFind.PlayOneShot(emSrc, golpe, 1f); emitido.Add("n8_em_golpe");
+            Say("(Un golpe seco, junto al micrófono.)", 1.9f);
+            yield return new WaitForSeconds(golpe.length + 1.1f);
+            clapVol = 0.6f; nextClap = 0f; bangVol = 0.8f; emitido.Add("aplausos");
+            Say("(Aplausos iguales, uno detrás de otro. Debajo, golpes. Muchos golpes.)", 3f);
+            yield return new WaitForSeconds(3.4f);
+            string mk = "Mikel: «Eso no son aplausos.»";
+            float ms = StoryTalk.Seconds(mk, StoryTalk.Voice(sfxSrc, "n8_cinta_5")); emitido.Add("n8_cinta_5");
+            Say(mk, ms); yield return new WaitForSeconds(ms + 0.4f);
+            sideA = true;
+            bangVol = 0f; clapVol = 0.3f;
+            Say("(Los golpes se paran. Los aplausos siguen.)", 2.6f);
             KilaLeaves();
-            yield return new WaitForSeconds(4f);
+            yield return new WaitForSeconds(2.8f);
             string loc = "Locutor (cinta): «Gracias, R. Desde ahora el programa es mío. No se ha marchado nadie.»";
-            float s = StoryTalk.Seconds(loc, StoryTalk.Voice(roomSrc, "n8_cinta_6"));
+            float s = StoryTalk.Seconds(loc, StoryTalk.Voice(emSrc, "n8_em_16")); emitido.Add("n8_em_16");
             Say(loc, s);
             yield return new WaitForSeconds(s + 0.4f);
             clapVol = 0f; tapeSrc.Stop();
             Say("(Queda una respiración. Una sola. Cerca del micrófono.)", 6f);
-            StationFind.PlayOneShot(roomSrc, Night.Clip("voice/n8_respiracion"), 0.8f);
+            StationFind.PlayOneShot(roomSrc, Night.Clip("voice/n8_respiracion"), 0.8f); emitido.Add("n8_respiracion");
             yield return new WaitForSeconds(6.6f);
             float left = 1.5f;
             while (left > 0f || CodeNotebook.IsOpen) { if (!CodeNotebook.IsOpen) left -= Time.deltaTime; yield return null; }
@@ -671,7 +734,7 @@ namespace DeadFrequency
             Sfx("sfx/stinger_mascota", 1f);
         }
 
-        void StopAudio() { foreach (var s in new[] { chantSrc, tapeSrc, clapSrc, roomSrc, doorSrc, boxSrc, countSrc }) if (s != null) s.Stop(); }
+        void StopAudio() { foreach (var s in new[] { emSrc, chantSrc, tapeSrc, clapSrc, roomSrc, doorSrc, boxSrc, countSrc }) if (s != null) s.Stop(); }
 
         void Win()
         {

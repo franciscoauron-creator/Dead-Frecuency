@@ -69,6 +69,35 @@ namespace DeadFrequency
             Check("clic en la marca: baja al pasillo de las butacas", n.stop == 2);
         }
 
+        bool Voces()
+        {
+            bool ok = true;
+            for (int i = 0; i <= 16; i++) if (Resources.Load<AudioClip>("Audio/voice/n8_em_" + i.ToString("00")) == null) ok = false;
+            foreach (var s in new[] { "golpe", "aplausos", "aplausos_iguales", "ruido" }) if (Resources.Load<AudioClip>("Audio/voice/n8_em_" + s) == null) ok = false;
+            return ok;
+        }
+
+        // La emisión: que el aviso de Kila no quede tapado (volumen en el silencio, ningún grito a la vez) y que el 873 vaya antes de la discusión
+        float hushMax, hushT; bool shoutOver, songLate;
+        void Emision()
+        {
+            if (n.phase != CabinaNight.Phase.Static || n.stop < 2 || n.stop >= 14) { hushT = 0f; return; }
+            hushT = n.SignalQuiet ? hushT + Time.deltaTime : 0f;
+            if (hushT > 0.2f) hushMax = Mathf.Max(hushMax, n.emSrc.volume);
+            if (n.SignalQuiet && n.gritando) shoutOver = true;
+            if (n.singing && n.emitido.Contains("n8_em_09")) songLate = true;
+        }
+
+        /// <summary>El orden de lo que ha sonado: frases crecientes, las imprescindibles, y el final completo.</summary>
+        bool EmisionOk(out string what)
+        {
+            var e = n.emitido; what = string.Join(" ", e).Replace("n8_em_", "");
+            int g = e.IndexOf("n8_em_golpe"); if (g < 0) return false;
+            for (int i = 1; i < g; i++) if (string.CompareOrdinal(e[i - 1], e[i]) >= 0) return false;
+            foreach (var s in new[] { "00", "01", "04", "07", "08", "09", "11", "13", "14", "15" }) if (!e.Contains("n8_em_" + s)) return false;
+            return string.Join(",", e.GetRange(g, e.Count - g)) == "n8_em_golpe,aplausos,n8_cinta_5,n8_em_16,n8_respiracion";
+        }
+
         /// <summary>El Coro en cuerpo entero, si alguien lo ha puesto en la sala.</summary>
         bool CoroSeen() => ArchivoNight.CoroPrefab != null && GameObject.Find(ArchivoNight.CoroPrefab.name + "_soporte") != null;
 
@@ -157,7 +186,7 @@ namespace DeadFrequency
             {
                 if (n.kilaDo == CabinaNight.Juego.Cuenta) { if (n.musicCount) music = true; else voice = true; if (n.musicCount && n.stop < 8) half = true; }
                 if (n.Strict && !was) looks++; was = n.Strict;
-                coro |= CoroSeen(); sang |= n.singing;
+                coro |= CoroSeen(); sang |= n.singing; Emision();
                 bool sees = n.kilaDo == CabinaNight.Juego.Gira || n.kilaDo == CabinaNight.Juego.Mira; if (n.luces != lit) { lit = n.luces; if (lit) swaps++; }
                 if (n.kilaDo == CabinaNight.Juego.Cuenta && n.kilaT > 0.1f && n.luces || sees && n.kilaT > 0.1f && !n.luces) lightOk = false;
                 if (n.KilaPos.z > n.cam.transform.position.z - 0.5f) ahead = false;
@@ -190,10 +219,14 @@ namespace DeadFrequency
             Time.timeScale = 1f; yield return new WaitForSeconds(0.6f);
             Shot("8_puertas"); yield return null; yield return null;
             Time.timeScale = 2f;
-            yield return Until(() => n.sideA && n.tapeCue == 6, 60f);
-            Check("se oye la cara A entera", n.sideA);
+            yield return Until(() => n.sideA, 90f);
+            Check("se oye la emisión hasta el golpe y los aplausos", n.sideA);
             for (float t = 0f; t < 60f && n.phase != CabinaNight.Phase.Won; t += Time.deltaTime) { coro |= CoroSeen(); sang |= n.singing; yield return null; }
             Time.timeScale = 1f;
+            bool order = EmisionOk(out string heard);
+            Check($"la emisión, en orden y con el final completo ({heard})", order);
+            Check($"en el silencio de Kila la emisión casi calla (volumen {hushMax:F2}) y no hay gritos", hushMax <= 0.3f && !shoutOver);
+            Check("están todas las voces de la emisión", Voces());
             Check("Kila se ha ido andando", n.kila != null && !n.kila.activeSelf);
             Check("sin la sombra cazada: el Coro no se ve ni canta", !coro && !sang && !n.sangMedia);
             Check("6 AM", n.phase == CabinaNight.Phase.Won && Mathf.Approximately(n.Hour, 6f));
@@ -211,7 +244,7 @@ namespace DeadFrequency
             Time.timeScale = 2f; float sungAt = -1f, boxAt = -1f; coro = false; int during = 0;
             for (float t = 0f; t < 260f && n.phase == CabinaNight.Phase.Static; t += Time.deltaTime)
             {
-                coro |= CoroSeen(); if (n.singing && n.walking) during++;
+                coro |= CoroSeen(); Emision(); if (n.singing && n.walking) during++;
                 if (n.sangMedia && sungAt < 0f) sungAt = n.kilaT;
                 if (sungAt >= 0f && boxAt < 0f && n.Signalled) boxAt = n.kilaT;
                 if (n.CanAct && !n.Signalled && n.kilaT > 0.25f) yield return ClickMark();
@@ -220,6 +253,9 @@ namespace DeadFrequency
             Time.timeScale = 1f;
             Check($"con la sombra cazada: canta 873 de fondo y la cajita se para después ({sungAt:F1} s → {boxAt:F1} s)", n.sangMedia && sungAt > 5f && boxAt > sungAt + 1.5f && during == 0);
             Check($"con la sombra cazada: gana con {n.fails} fallos, sin ver al Coro, y queda coro_media", n.phase == CabinaNight.Phase.Won && n.fails == 0 && !coro && Flow.HasFlag("coro_media"));
+
+            order = EmisionOk(out heard);
+            Check($"con el 873: canta antes de la discusión y la emisión acaba entera ({heard})", order && !songLate && hushMax <= 0.3f && !shoutOver);
 
             var sb = new StringBuilder();
             sb.AppendLine("modo=cabina (noche 8, escondite inglés)");

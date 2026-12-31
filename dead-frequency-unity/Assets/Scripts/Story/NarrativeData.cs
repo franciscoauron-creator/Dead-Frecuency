@@ -261,7 +261,6 @@ namespace DeadFrequency
                 Page.TextP(
                     "Cara B",
                     "Le das la vuelta a la cinta. Los golpes se paran. Los aplausos siguen.\n\n" +
-                    "Locutor: «Gracias, R. Desde ahora el programa es mío. No se ha marchado nadie.»\n\n" +
                     "Queda una respiración. Una sola. Cerca del micrófono."),
                 Page.Transmission("R.", "1590 kHz",
                     "«Ahora ya lo sabes. Te lo tenía que haber dicho yo.»",
