@@ -9,7 +9,7 @@ using UnityEngine.Rendering;
 /// <summary>Arreglos del 29-12-2026 en tres salas (aprobados por fran): aseos, sala de control y vestíbulo.
 /// Se llama desde DFStationFixes.Apply al montar las escenas. DFSalas.Instalar los pone en las escenas ya montadas sin volver a
 /// hornear: las piezas nuevas no son estáticas y toman la luz de las sondas. Se puede repetir: quita lo anterior y lo rehace.</summary>
-public static class DFSalas
+public static partial class DFSalas
 {
     const string Raiz = "SalasArregladas", MatDir = "Assets/Materials/DF/";
     static Transform root;

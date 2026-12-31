@@ -1,0 +1,411 @@
+// Sala de control del Estudio A (31-12-2026, noche 8). Fran: «en la pared de atrás de la cabina, y esta quiero que la quites».
+// Va detrás de la pared del fondo (z 33,37 a 39,6), con el suelo 34 cm más alto para ver el escenario por encima de las butacas.
+// DFSalas.InstalarControlA la pone en Paseo y Noche sin volver a hornear (luces propias, piezas con sondas). Se puede repetir.
+// Lo que se toca durante la noche se llama CA_*; el resto del decorado se funde por material.
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using DeadFrequency;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+public static partial class DFSalas
+{
+    public const string RaizA = "ControlEstudioA";
+    const float AX0 = -6.5f, AX1 = 3.3f, AZ0 = 33.37f, AZ1 = 39.6f, AF = 0.34f, AC = 3.34f;      // planta, suelo y techo
+    const float GX0 = -4.2f, GX1 = 2.9f, GY0 = 1.3f, GY1 = 2.9f;                                   // cristal
+    const float PX0 = -6.15f, PX1 = -5.05f, PY1 = 2.54f;                                           // puerta
+    public static readonly Vector3 HuecoKila = new Vector3(-1.6f, AC, 36.65f);
+    static Vector3 V(float x, float y, float z) => new Vector3(x, y + AF, z);
+
+    public static void InstalarControlA()
+    {
+        foreach (var p in new[] { "Assets/Scenes/Paseo.unity", "Assets/Scenes/Noche.unity" })
+        {
+            var sc = EditorSceneManager.OpenScene(p);
+            var v = StationTransform("Spawn_vestibulo");
+            if (v == null) { Debug.LogError("[DF] Control A: sin estación en " + p); continue; }
+            ControlA(v.root.gameObject);
+            EditorSceneManager.MarkSceneDirty(sc); EditorSceneManager.SaveScene(sc);
+        }
+        AssetDatabase.SaveAssets();
+        FotosControlA();
+    }
+
+    public static void ControlA(GameObject station)
+    {
+        var viejo = GameObject.Find(RaizA); if (viejo != null) Object.DestroyImmediate(viejo);
+        var antes = root; root = new GameObject(RaizA).transform; rnd = new System.Random(1978);
+        var all = station.GetComponentsInChildren<Transform>(true).Concat(Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)).Distinct().Where(t => t != null && !t.IsChildOf(root)).ToArray();
+        QuitarCabina(all); Pared(all); Caparazon(); Mesa(all); Ordenador(all); PanelCoro(); Impresora(); Maquinas(); Cintas(); Suciedad(all); Luces();
+        Fundir(); root = antes;
+        Debug.Log("[DF] Control del Estudio A montado");
+    }
+
+    // ------------------------------------------------------------------ Lo que había
+    static void QuitarCabina(Transform[] all)
+    {
+        int n = 0;
+        foreach (var t in all)
+        {
+            bool cab = t.name.StartsWith("booth_") || t.name.StartsWith("n8_moho_cabina") || t.name == "n8_techo_gotera6" || t.name == "n8_moqueta_mojada6"
+                || (t.name.StartsWith("GreenChair_01") && Vector3.Distance(t.GetComponent<Renderer>() ? t.GetComponent<Renderer>().bounds.center : t.position, new Vector3(-6.03f, 0.5f, 32.43f)) < 0.6f)
+                // humedades pintadas en el paño de pared que ahora es cristal o puerta
+                || ((t.name.StartsWith("n8_") || t.name.StartsWith("mancha")) && t.GetComponent<Renderer>() != null && t.GetComponent<Renderer>().bounds.center.z > 33.1f && t.GetComponent<Renderer>().bounds.center.z < 33.4f && CaeEnHueco(t.GetComponent<Renderer>().bounds));
+            if (cab) { t.gameObject.SetActive(false); n++; }
+        }
+        // La gotera de la cabina pasa a la sala nueva, con su gota y su charco.
+        var g = all.FirstOrDefault(t => t.name == "N8_Gotera_6"); if (g != null) g.position = new Vector3(1.75f, AC - 0.05f, 37.6f);
+        foreach (var (nom, y) in new[] { ("n8_gota6", AC - 0.03f), ("n8_charco6", AF + 0.006f) })
+        { var t = all.FirstOrDefault(q => q.name == nom); if (t == null) continue; var r = t.GetComponent<Renderer>(); var c = r != null ? r.bounds.center : t.position; t.position += new Vector3(1.75f, y, 37.6f) - c; }
+        Debug.Log($"[DF] Control A: cabina quitada, {n} piezas");
+    }
+    static bool CaeEnHueco(Bounds b) => (b.max.x > GX0 - 0.05f && b.min.x < GX1 + 0.05f && b.max.y > GY0 - 0.1f && b.min.y < GY1 + 0.1f) || (b.max.x > PX0 - 0.05f && b.min.x < PX1 + 0.05f && b.min.y < PY1 + 0.1f);
+
+    /// <summary>Quita el paño del fondo y pone otro con los huecos del cristal y de la puerta; los paneles acolchados que caen en un hueco se recortan.</summary>
+    static void Pared(Transform[] all)
+    {
+        var wall = all.FirstOrDefault(t => t.name == "wall_s" && t.GetComponent<Renderer>() != null && t.GetComponent<Renderer>().bounds.center.z > 33f);
+        foreach (var t in all) if (t == wall || ((t.name == "st2_wains2" || t.name == "st2_wains_rail2") && t.GetComponent<Renderer>().bounds.center.z > 33f)) t.gameObject.SetActive(false);
+        Material ac = M("sl_acustico"), mad = M("pe_madera"), osc = M("sl_metal_oscuro"), marco = M("door_casing");
+        void P(float x0, float x1, float y0, float y1) => S("Pared", ac, x0, x1, y0, y1, 33.27f, AZ0);
+        P(-7.04f, PX0, 0f, 4.6f); P(PX0, PX1, PY1, 4.6f); P(PX0, PX1, 0f, AF); P(PX1, GX0, 0f, 4.6f); P(GX0, GX1, 0f, GY0); P(GX0, GX1, GY1, 4.6f); P(GX1, 7.16f, 0f, 4.6f);
+        foreach (var (a, b) in new[] { (-6.94f, PX0 - 0.1f), (PX1 + 0.1f, 7.06f) }) { S("Zocalo", mad, a, b, 0f, 1.2f, 33.245f, 33.272f, false); S("Zocalo", mad, a, b, 1.185f, 1.255f, 33.235f, 33.272f, false); }
+        // Marco del cristal: grueso, de metal, con dos montantes y repisa por los dos lados.
+        S("Marco", osc, GX0 - 0.07f, GX1 + 0.07f, GY0 - 0.045f, GY0 + 0.03f, 33.2f, 33.44f, false); S("Marco", osc, GX0 - 0.07f, GX1 + 0.07f, GY1 - 0.03f, GY1 + 0.07f, 33.23f, 33.41f, false);
+        foreach (float x in new[] { GX0 - 0.07f, GX1 - 0.03f }) S("Marco", osc, x, x + 0.1f, GY0, GY1, 33.23f, 33.41f, false);
+        foreach (float x in new[] { GX0 + 2.05f, GX1 - 2.1f }) S("Marco", osc, x, x + 0.045f, GY0, GY1, 33.28f, 33.36f, false);
+        var cr = S("CA_cristal", Vidrio(), GX0, GX1, GY0, GY1, 33.315f, 33.325f); cr.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+        // Puerta: marco, umbral, dos escalones por fuera y la hoja (cerrada), que gira por el lado de la pared.
+        foreach (float z in new[] { 33.235f, 33.37f }) { S("Marco", marco, PX0 - 0.09f, PX0, 0f, PY1 + 0.09f, z, z + 0.035f, false); S("Marco", marco, PX1, PX1 + 0.09f, 0f, PY1 + 0.09f, z, z + 0.035f, false); S("Marco", marco, PX0 - 0.09f, PX1 + 0.09f, PY1, PY1 + 0.09f, z, z + 0.035f, false); }
+        S("Escalon", mad, PX0 - 0.12f, PX1 + 0.12f, 0f, 0.17f, 32.86f, 33.27f); S("Canto", M("of_laton"), PX0 - 0.12f, PX1 + 0.12f, 0.155f, 0.175f, 32.85f, 32.88f, false); S("Canto", M("of_laton"), PX0, PX1, AF - 0.015f, AF + 0.005f, 33.262f, 33.285f, false);
+        var hoja = new GameObject("CA_puerta").transform; hoja.SetParent(root, false); hoja.position = new Vector3(PX0 + 0.01f, AF, 33.32f);
+        void H(string n, Material m, float x0, float x1, float y0, float y1, float g, bool col = false) { var t = S(n, m, PX0 + 0.01f + x0, PX0 + 0.01f + x1, AF + y0, AF + y1, 33.32f - g, 33.32f + g, col); t.SetParent(hoja, true); }
+        float w = PX1 - PX0 - 0.02f, alto = PY1 - AF - 0.01f;
+        H("Hoja", mad, 0f, 0.33f, 0.01f, alto, 0.022f, true); H("Hoja", mad, w - 0.33f, w, 0.01f, alto, 0.022f, true); H("Hoja", mad, 0.33f, w - 0.33f, 0.01f, 1.3f, 0.022f, true); H("Hoja", mad, 0.33f, w - 0.33f, 1.85f, alto, 0.022f, true);
+        H("Hoja_cristal", Vidrio(), 0.33f, w - 0.33f, 1.3f, 1.85f, 0.004f, true);
+        foreach (var (a, b, c, d) in new[] { (0.31f, w - 0.31f, 1.28f, 1.31f), (0.31f, w - 0.31f, 1.84f, 1.87f), (0.31f, 0.34f, 1.28f, 1.87f), (w - 0.34f, w - 0.31f, 1.28f, 1.87f) }) H("Hoja_marco", osc, a, b, c, d, 0.03f);
+        H("Hoja_chapa", M("of_acero"), 0.05f, w - 0.05f, 0.04f, 0.3f, 0.025f); H("Hoja_chapa", M("of_acero"), w - 0.12f, w - 0.05f, 0.92f, 1.14f, 0.027f);
+        foreach (float s in new[] { -1f, 1f }) { var m = Cilindro("Hoja_pomo", M("of_laton"), new Vector3(PX0 + 0.01f + w - 0.085f, AF + 1.03f, 33.32f + s * 0.055f), Quaternion.Euler(90f, 0f, 0f), 0.026f, 0.05f); m.SetParent(hoja, true); }
+        Rotulo("control", new Vector3(-5.6f, PY1 + 0.21f, 33.262f), Quaternion.identity, new Vector2(0.62f, 0.116f));
+        Panelado(all);
+    }
+
+    static void Panelado(Transform[] all)
+    {
+        var t = all.FirstOrDefault(q => q.name == "st2_acoustic_panels"); if (t == null) { Debug.LogError("[DF] Control A: no están los paneles"); return; }
+        const string ruta = "Assets/Station/ControlA_paneles.asset";
+        var mf = t.GetComponent<MeshFilter>(); if (AssetDatabase.GetAssetPath(mf.sharedMesh) == ruta) return;
+        var src = mf.sharedMesh; var me = Object.Instantiate(src); me.name = "ControlA_paneles"; var v = src.vertices; int[] padre = Enumerable.Range(0, v.Length).ToArray();
+        int Raiz(int i) { while (padre[i] != i) i = padre[i] = padre[padre[i]]; return i; }
+        var por = new Dictionary<Vector3Int, int>();
+        for (int i = 0; i < v.Length; i++) { var k = Vector3Int.RoundToInt(t.TransformPoint(v[i]) * 1000f); if (por.TryGetValue(k, out int j)) padre[Raiz(i)] = Raiz(j); else por[k] = i; }
+        for (int s = 0; s < src.subMeshCount; s++) { var tr = src.GetTriangles(s); for (int i = 0; i < tr.Length; i += 3) { padre[Raiz(tr[i])] = Raiz(tr[i + 1]); padre[Raiz(tr[i + 1])] = Raiz(tr[i + 2]); } }
+        var cajas = new Dictionary<int, Bounds>();
+        for (int i = 0; i < v.Length; i++) { int r = Raiz(i); var p = t.TransformPoint(v[i]); if (cajas.TryGetValue(r, out var b)) { b.Encapsulate(p); cajas[r] = b; } else cajas[r] = new Bounds(p, Vector3.zero); }
+        int fuera = 0; foreach (var c in cajas.Values) if (c.min.z > 33f && CaeEnHueco(c)) fuera++;
+        for (int s = 0; s < src.subMeshCount; s++)
+        {
+            var tr = src.GetTriangles(s); var q = new List<int>();
+            for (int i = 0; i < tr.Length; i += 3) { var c = cajas[Raiz(tr[i])]; if (!(c.min.z > 33f && CaeEnHueco(c))) { q.Add(tr[i]); q.Add(tr[i + 1]); q.Add(tr[i + 2]); } }
+            me.SetTriangles(q, s);
+        }
+        AssetDatabase.DeleteAsset(ruta); AssetDatabase.CreateAsset(me, ruta); mf.sharedMesh = me; var mc = t.GetComponent<MeshCollider>(); if (mc != null) mc.sharedMesh = me;
+        Debug.Log($"[DF] Control A: {fuera} de {cajas.Count} paneles quitados");
+    }
+
+    // ------------------------------------------------------------------ La sala
+    static void Caparazon()
+    {
+        Material bei = M("of_pared_beige"), mad = M("of_madera_moldura"), mol = M("of_madera_moldura"), placa = M("of_placa_techo"), perf = M("of_perfil_techo"), vac = M("of_vacio"), esp = M("gr_espuma");
+        S("Suelo", M("sl_moqueta_gris"), AX0 - 0.1f, AX1 + 0.1f, 0f, AF, 33.27f, AZ1 + 0.1f);
+        S("ParedO", bei, AX0 - 0.1f, AX0, AF, AC + 1.3f, AZ0, AZ1); S("ParedE", bei, AX1, AX1 + 0.1f, AF, AC + 1.3f, AZ0, AZ1); S("ParedS", bei, AX0 - 0.1f, AX1 + 0.1f, AF, AC + 1.3f, AZ1, AZ1 + 0.1f);
+        // Tablones de madera hasta la cintura y espuma por encima del cristal.
+        for (float z = AZ0 + 0.02f; z < AZ1 - 0.1f; z += 0.3f) { S("Tabla", mad, AX0, AX0 + 0.018f, AF, AF + 1.1f, z, Mathf.Min(z + 0.292f, AZ1), false); S("Tabla", mad, AX1 - 0.018f, AX1, AF, AF + 1.1f, z, Mathf.Min(z + 0.292f, AZ1), false); }
+        for (float x = AX0; x < AX1 - 0.05f; x += 0.3f) S("Tabla", mad, x, Mathf.Min(x + 0.292f, AX1), AF, AF + 1.1f, AZ1 - 0.018f, AZ1, false);
+        S("Junquillo", mol, AX0, AX0 + 0.03f, AF + 1.1f, AF + 1.15f, AZ0, AZ1, false); S("Junquillo", mol, AX1 - 0.03f, AX1, AF + 1.1f, AF + 1.15f, AZ0, AZ1, false); S("Junquillo", mol, AX0, AX1, AF + 1.1f, AF + 1.15f, AZ1 - 0.03f, AZ1, false);
+        for (float x = GX0; x < GX1 - 0.3f; x += 0.6f) S("Espuma", esp, x + 0.01f, x + 0.59f, GY1 + 0.09f, AC - 0.02f, AZ0, AZ0 + 0.05f, false);
+        // Techo de placas de 60×60 con su perfil; falta la de Kila y hay varias descolgadas. Encima, hueco cerrado y negro.
+        float hx0 = HuecoKila.x - 0.6f, hx1 = HuecoKila.x + 0.6f, hz0 = HuecoKila.z - 0.6f, hz1 = HuecoKila.z + 0.6f;
+        S("Techo", placa, AX0, hx0, AC, AC + 0.02f, AZ0, AZ1); S("Techo", placa, hx1, AX1, AC, AC + 0.02f, AZ0, AZ1); S("Techo", placa, hx0, hx1, AC, AC + 0.02f, AZ0, hz0); S("Techo", placa, hx0, hx1, AC, AC + 0.02f, hz1, AZ1);
+        for (float x = hx0 - 0.6f * Mathf.Floor((hx0 - AX0) / 0.6f); x < AX1; x += 0.6f) { if (x > hx0 + 0.1f && x < hx1 - 0.1f) { S("Perfil", perf, x - 0.012f, x + 0.012f, AC - 0.006f, AC + 0.004f, AZ0, hz0, false); S("Perfil", perf, x - 0.012f, x + 0.012f, AC - 0.006f, AC + 0.004f, hz1, AZ1, false); } else S("Perfil", perf, x - 0.012f, x + 0.012f, AC - 0.006f, AC + 0.004f, AZ0, AZ1, false); }
+        for (float z = hz0 - 0.6f * Mathf.Floor((hz0 - AZ0) / 0.6f); z < AZ1; z += 0.6f) { if (z > hz0 + 0.1f && z < hz1 - 0.1f) { S("Perfil", perf, AX0, hx0, AC - 0.007f, AC + 0.003f, z - 0.012f, z + 0.012f, false); S("Perfil", perf, hx1, AX1, AC - 0.007f, AC + 0.003f, z - 0.012f, z + 0.012f, false); } else S("Perfil", perf, AX0, AX1, AC - 0.007f, AC + 0.003f, z - 0.012f, z + 0.012f, false); }
+        float ty = AC + 1.3f; S("Falso", vac, AX0, AX1, ty, ty + 0.05f, AZ0, AZ1); foreach (var (a, b, c, d) in new[] { (hx0 - 1.2f, hx0 - 1.15f, hz0 - 1f, hz1 + 1f), (hx1 + 1.15f, hx1 + 1.2f, hz0 - 1f, hz1 + 1f), (hx0 - 1.2f, hx1 + 1.2f, hz0 - 1f, hz0 - 0.95f), (hx0 - 1.2f, hx1 + 1.2f, hz1 + 0.95f, hz1 + 1f) }) S("Falso", vac, a, b, AC + 0.02f, ty, c, d);
+        foreach (float x in new[] { hx0 - 0.3f, hx1 + 0.25f }) Tubo("Tirante", M("of_hierro"), 0.006f, new Vector3(x, AC, hz0 - 0.2f), new Vector3(x, ty, hz0 - 0.2f));
+        S("Viga", M("sl_oxido"), hx0 - 1.1f, hx1 + 1.1f, AC + 0.75f, AC + 0.87f, HuecoKila.z + 0.72f, HuecoKila.z + 0.82f, false); Tubo("TuboAire", M("of_acero"), 0.11f, new Vector3(hx0 - 1.1f, AC + 0.5f, hz0 - 0.5f), new Vector3(hx1 + 1.1f, AC + 0.52f, hz0 - 0.5f));
+        // Bordes rotos, un trozo que cuelga y cables que asoman.
+        for (int i = 0; i < 22; i++) { int l = i % 4; float k = R(-0.6f, 0.6f); var p = HuecoKila + (l == 0 ? new Vector3(k, 0f, -0.6f) : l == 1 ? new Vector3(k, 0f, 0.6f) : l == 2 ? new Vector3(-0.6f, 0f, k) : new Vector3(0.6f, 0f, k)); Trozo("BordeRoto", placa, p + Vector3.up * 0.008f, new Vector3(R(0.1f, 0.26f), 0.018f, R(0.08f, 0.2f)), R(0f, 360f), R(-20f, 20f), false); }
+        Caja("PlacaColgando", placa, HuecoKila + new Vector3(0.72f, -0.13f, 0.35f), new Vector3(0.58f, 0.018f, 0.5f), Quaternion.Euler(0f, 4f, -28f), false);
+        Tubo("CableTecho", M("of_cable"), 0.008f, HuecoKila + new Vector3(-0.5f, 0.4f, 0.4f), HuecoKila + new Vector3(-0.52f, -0.1f, 0.42f), HuecoKila + new Vector3(-0.44f, -0.55f, 0.38f), HuecoKila + new Vector3(-0.48f, -0.72f, 0.44f)); Tubo("CableTecho", M("of_cable_gris"), 0.006f, HuecoKila + new Vector3(0.45f, 0.4f, -0.5f), HuecoKila + new Vector3(0.5f, -0.05f, -0.45f), HuecoKila + new Vector3(0.42f, -0.36f, -0.5f));
+        // Pantallas de fluorescentes empotradas.
+        foreach (var (x, z, ok) in new[] { (-4.3f, 35.2f, false), (1.1f, 35.2f, true), (-4.3f, 38.1f, true), (1.1f, 38.1f, false) }) { S("Pantalla", M("sl_metal_oscuro"), x - 0.6f, x + 0.6f, AC - 0.05f, AC, z - 0.16f, z + 0.16f, false); for (int i = -1; i <= 1; i += 2) { var c = Cilindro(ok ? "CA_tubo" : "TuboFundido", M(ok ? "r_tube_on" : "of_tubo_fundido"), new Vector3(x, AC - 0.065f, z + i * 0.07f), Quaternion.Euler(0f, 0f, 90f), 0.016f, 1.12f); c.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off; } }
+    }
+
+    // ------------------------------------------------------------------ Mesa de regidor, bajo el cristal
+    static void Mesa(Transform[] all)
+    {
+        // Mesa de mezclas: copia de la de la sala de control (la original no se toca).
+        Copiar(all, new Vector3(-10.55f, AF, 17.66f), new Vector3(8.4f, 1f, 16.3f), new Vector3(2.2f, 1.2f, 0.9f), n => n == "console_base" || n == "console_panel" || n.StartsWith("fader") || n.StartsWith("knob") || n.StartsWith("lamp_"));
+        Material osc = M("sl_metal_oscuro"), bei = M("of_plastico_beige"), neg = M("of_plastico_negro"), ac = M("of_acero"), rojo = M("of_boton_rojo"), vu = M("decal_vumetro");
+        const float x0 = -0.12f, x1 = 2.86f, zf = 34.4f, zb = 33.46f;   // regidor: a la derecha de la mesa, centrado con el escenario
+        S("RegidorBase", osc, x0, x1, AF, AF + 0.78f, zb, zf - 0.06f); S("RegidorCanto", M("pe_madera"), x0 - 0.02f, x1 + 0.02f, AF + 0.76f, AF + 0.81f, zf - 0.08f, zf + 0.02f, false);
+        var q = Quaternion.Euler(-14f, 0f, 0f); Vector3 cen = new Vector3((x0 + x1) / 2, AF + 0.885f, (zb + zf) / 2 - 0.02f); Vector3 T(float x, float h, float d) => cen + q * new Vector3(x, h + 0.04f, d);   // d: hacia Mikel
+        Caja("RegidorTablero", bei, cen, new Vector3(x1 - x0, 0.08f, 0.9f), q, true); S("RegidorFrente", osc, x0, x1, AF + 0.7f, AF + 0.83f, zf - 0.1f, zf - 0.05f, false);
+        var plano = q * Quaternion.Euler(90f, 0f, 0f) * Quaternion.Euler(0f, 0f, 180f); string[] mandos = { "foco", "micro", "telon", "aplausos" };
+        for (int i = 0; i < 4; i++)
+        {
+            float x = -1.12f + i * 0.745f; string n = mandos[i];
+            Caja("RegidorMarco", osc, T(x, 0.002f, 0f), new Vector3(0.68f, 0.012f, 0.8f), q, false); Caja("RegidorPlaca", ac, T(x, 0.006f, 0f), new Vector3(0.65f, 0.012f, 0.77f), q, false);
+            Rotulo(n, T(x, 0.0135f, 0.32f), plano, new Vector2(0.4f, 0.075f));
+            var luz = Cilindro("CA_piloto_" + n, M("of_piloto_rojo"), T(x + 0.24f, 0.02f, -0.3f), q, 0.02f, 0.03f); Cilindro("PilotoAro", M("of_cromo"), T(x + 0.24f, 0.013f, -0.3f), q, 0.027f, 0.012f);
+            Caja("VuCaja", neg, T(x - 0.08f, 0.02f, -0.27f), new Vector3(0.3f, 0.03f, 0.17f), q, false); Cuadro("Vu", vu, T(x - 0.08f, 0.0365f, -0.27f), plano, new Vector2(0.27f, 0.145f)); Caja("CA_aguja_" + n, neg, T(x - 0.08f, 0.04f, -0.25f), new Vector3(0.004f, 0.003f, 0.1f), q * Quaternion.Euler(0f, -28f, 0f), false);
+            for (int k = 0; k < 4; k++) Cilindro("Tornillo", M("of_cromo"), T(x + (k % 2 == 0 ? -0.3f : 0.3f), 0.013f, k < 2 ? -0.36f : 0.365f), q, 0.008f, 0.006f);
+            var pieza = new GameObject("CA_" + n).transform; pieza.SetParent(root, false); pieza.SetPositionAndRotation(T(x, 0.012f, 0.06f), q);
+            Transform H(Transform t) { t.SetParent(pieza, true); return t; }
+            switch (i)
+            {
+                case 0: H(Cilindro("Rueda", neg, T(x, 0.035f, 0.06f), q, 0.095f, 0.045f)); H(Cilindro("RuedaTapa", ac, T(x, 0.06f, 0.06f), q, 0.075f, 0.008f)); H(Caja("RuedaMarca", M("of_plastico_beige"), T(x, 0.066f, 0.0f), new Vector3(0.012f, 0.006f, 0.08f), q, false)); break;
+                case 1: Caja("Ranura", neg, T(x, 0.013f, 0.06f), new Vector3(0.022f, 0.006f, 0.36f), q, false); for (int k = 0; k < 9; k++) Caja("Raya", neg, T(x + 0.075f, 0.0125f, -0.1f + k * 0.04f), new Vector3(k % 4 == 0 ? 0.05f : 0.028f, 0.003f, 0.004f), q, false); H(Caja("Corredera", neg, T(x, 0.035f, 0.06f), new Vector3(0.095f, 0.045f, 0.055f), q, false)); H(Caja("CorrederaRaya", bei, T(x, 0.059f, 0.06f), new Vector3(0.095f, 0.004f, 0.006f), q, false)); break;
+                case 2: Caja("Ranura", neg, T(x, 0.013f, 0.06f), new Vector3(0.05f, 0.006f, 0.3f), q, false); H(Cilindro("PalancaEje", M("of_cromo"), T(x, 0.02f, 0.06f), q * Quaternion.Euler(0f, 0f, 90f), 0.03f, 0.09f)); H(Cilindro("PalancaVara", M("of_cromo"), T(x, 0.11f, 0.06f), q, 0.012f, 0.19f)); H(Cilindro("PalancaPuno", neg, T(x, 0.225f, 0.06f), q, 0.026f, 0.09f)); break;
+                default: Cilindro("BotonAro", M("of_cromo"), T(x, 0.02f, 0.06f), q, 0.088f, 0.02f); H(Cilindro("Boton", rojo, T(x, 0.045f, 0.06f), q, 0.07f, 0.045f)); break;
+            }
+            var bc = pieza.gameObject.AddComponent<BoxCollider>(); bc.center = new Vector3(0f, 0.08f, 0f); bc.size = i == 2 ? new Vector3(0.2f, 0.3f, 0.36f) : new Vector3(0.28f, 0.16f, 0.4f);
+        }
+        // Papeles, taza, auriculares y una silla caída delante.
+        foreach (var (n, x, z, g) in new[] { ("decal_guion_214", -3.45f, 34.12f, 6f), ("decal_parte_guardia", -1.0f, 34.1f, -14f) }) Cuadro("Papel", M(n), new Vector3(x, AF + 1.02f - (z - 33.9f) * 0.28f, z), Quaternion.Euler(74f, g, 0f), new Vector2(0.21f, 0.297f));
+        CopiarMalla(all, "GreenChair_01.002", new Vector3(-2.35f, AF, 35.25f), Quaternion.Euler(0f, 205f, 0f)); CopiarMalla(all, "GreenChair_01.002", new Vector3(1.15f, AF, 35.35f), Quaternion.Euler(0f, 168f, 0f));
+        Copiar(all, new Vector3(-11.45f, 0.42f, 18.25f), new Vector3(9.6f, 2.7f, 15.13f), new Vector3(0.3f, 0.3f, 0.1f), n => n.StartsWith("wall_clock"));
+    }
+
+    // ------------------------------------------------------------------ Ordenador, en la pared de enfrente
+    static void Ordenador(Transform[] all)
+    {
+        Material bei = M("of_plastico_beige"), neg = M("of_plastico_negro"), osc = M("sl_metal_oscuro"), tab = M("of_tablero"), met = M("of_metal_mesa", "of_acero"), cab = M("of_cable"), gris = M("of_cable_gris");
+        const float cx = -1.3f, z = 39.12f; float my = AF + 0.74f;
+        S("MesaPC", tab, cx - 1f, cx + 1f, my - 0.035f, my, z - 0.42f, z + 0.44f); foreach (float x in new[] { cx - 0.97f, cx + 0.93f }) S("PataPC", met, x, x + 0.04f, AF, my - 0.035f, z - 0.38f, z + 0.4f); S("FaldonPC", met, cx - 0.93f, cx + 0.93f, my - 0.5f, my - 0.06f, z + 0.36f, z + 0.38f, false);
+        for (int i = 0; i < 3; i++) { S("Cajonera", met, cx + 0.45f, cx + 0.9f, AF + 0.05f + i * 0.21f, AF + 0.25f + i * 0.21f, z - 0.36f, z + 0.3f); S("CajoneraTirador", M("of_cromo"), cx + 0.6f, cx + 0.75f, AF + 0.17f + i * 0.21f, AF + 0.185f + i * 0.21f, z - 0.385f, z - 0.36f, false); }
+        // Unidad central, tumbada, con dos disqueteras; el monitor encima, un poco girado hacia la silla.
+        S("PcCaja", bei, cx - 0.3f, cx + 0.26f, my, my + 0.16f, z - 0.16f, z + 0.3f); S("PcFrente", neg, cx - 0.28f, cx + 0.24f, my + 0.015f, my + 0.145f, z - 0.172f, z - 0.158f, false);
+        foreach (float x in new[] { cx - 0.25f, cx + 0.0f }) { S("PcDisco", bei, x, x + 0.21f, my + 0.035f, my + 0.125f, z - 0.18f, z - 0.17f, false); S("PcRanura", neg, x + 0.015f, x + 0.195f, my + 0.077f, my + 0.085f, z - 0.183f, z - 0.178f, false); S("PcPalanca", neg, x + 0.09f, x + 0.12f, my + 0.06f, my + 0.1f, z - 0.192f, z - 0.18f, false); }
+        Cilindro("CA_pc_led", M("r_led_g"), new Vector3(cx + 0.228f, my + 0.12f, z - 0.175f), Quaternion.Euler(90f, 0f, 0f), 0.005f, 0.008f);
+        float y0 = my + 0.18f, y1 = my + 0.57f; float a0 = cx - 0.26f, a1 = cx + 0.22f, f = z - 0.18f;
+        S("CrtCuerpo", bei, a0, a1, y0, y1, f + 0.03f, f + 0.2f); S("CrtCuello", bei, a0 + 0.06f, a1 - 0.06f, y0 + 0.05f, y1 - 0.05f, f + 0.2f, f + 0.42f); S("CrtPie", bei, a0 + 0.1f, a1 - 0.1f, my + 0.155f, y0 + 0.01f, f + 0.06f, f + 0.3f, false);
+        S("CrtMarco", bei, a0, a1, y1 - 0.045f, y1, f, f + 0.035f, false); S("CrtMarco", bei, a0, a1, y0, y0 + 0.055f, f, f + 0.035f, false); S("CrtMarco", bei, a0, a0 + 0.045f, y0, y1, f, f + 0.035f, false); S("CrtMarco", bei, a1 - 0.045f, a1, y0, y1, f, f + 0.035f, false);
+        Cuadro("CA_pc_pantalla", M("crt_plastic"), new Vector3((a0 + a1) / 2, (y0 + 0.055f + y1 - 0.045f) / 2, f + 0.022f), Quaternion.identity, new Vector2(a1 - a0 - 0.09f, y1 - y0 - 0.1f));
+        for (int i = 0; i < 2; i++) Cilindro("CrtMando", neg, new Vector3(a1 - 0.08f - i * 0.045f, y0 + 0.027f, f - 0.006f), Quaternion.Euler(90f, 0f, 0f), 0.011f, 0.014f);
+        Rotulo("kilos", new Vector3(a0 + 0.1f, y0 + 0.027f, f - 0.0015f), Quaternion.identity, new Vector2(0.13f, 0.0245f));
+        // Teclado con teclas y ratón de bola.
+        var kq = Quaternion.Euler(-5f, 0f, 0f); var kc = new Vector3(cx - 0.06f, my + 0.022f, z - 0.31f); Caja("Teclado", bei, kc, new Vector3(0.46f, 0.03f, 0.17f), kq, false);
+        for (int r = 0; r < 5; r++) for (int c = 0; c < 15; c++) if (r < 4 || c < 3 || c > 10) Caja("Tecla", c == 0 || c == 14 || r == 0 ? M("of_plastico_beige") : neg, kc + kq * new Vector3(-0.205f + c * 0.0293f, 0.021f, 0.062f - r * 0.031f + 0f), new Vector3(0.024f, 0.013f, 0.025f), kq, false); else if (c == 6) Caja("Tecla", neg, kc + kq * new Vector3(-0.015f, 0.021f, -0.062f), new Vector3(0.2f, 0.013f, 0.025f), kq, false);
+        Caja("Raton", bei, new Vector3(cx + 0.33f, my + 0.017f, z - 0.3f), new Vector3(0.062f, 0.034f, 0.1f), Quaternion.Euler(4f, 8f, 0f), false); Caja("RatonBotones", neg, new Vector3(cx + 0.326f, my + 0.035f, z - 0.33f), new Vector3(0.056f, 0.006f, 0.03f), Quaternion.Euler(4f, 8f, 0f), false); Tubo("RatonCable", gris, 0.0025f, new Vector3(cx + 0.33f, my + 0.02f, z - 0.25f), new Vector3(cx + 0.4f, my + 0.006f, z - 0.08f), new Vector3(cx + 0.3f, my + 0.006f, z + 0.1f), new Vector3(cx + 0.22f, my + 0.03f, z + 0.32f));
+        var bc = new GameObject("CA_ordenador"); bc.transform.SetParent(root, false); bc.transform.position = new Vector3(cx, my + 0.3f, z - 0.05f); bc.AddComponent<BoxCollider>().size = new Vector3(0.85f, 0.65f, 0.62f);
+        // Batería con luz verde, disquetes, papeles, taza y una caja de disquetes.
+        S("Bateria", osc, cx - 0.92f, cx - 0.6f, AF, AF + 0.42f, z - 0.2f, z + 0.26f); S("BateriaFrente", M("of_acero"), cx - 0.9f, cx - 0.62f, AF + 0.24f, AF + 0.39f, z - 0.21f, z - 0.2f, false); Cilindro("BateriaLed", M("r_led_g"), new Vector3(cx - 0.66f, AF + 0.35f, z - 0.213f), Quaternion.Euler(90f, 0f, 0f), 0.007f, 0.01f); Tubo("BateriaCable", cab, 0.008f, new Vector3(cx - 0.76f, AF + 0.4f, z + 0.27f), new Vector3(cx - 0.66f, AF + 0.62f, z + 0.37f), new Vector3(cx - 0.4f, my + 0.02f, z + 0.41f), new Vector3(cx - 0.2f, my + 0.06f, z + 0.31f));
+        for (int i = 0; i < 6; i++) { var d = new Vector3(cx + R(0.52f, 0.85f), my + 0.002f + i * 0.0025f, z + R(-0.28f, 0.0f)); float g = R(0f, 360f); Caja("Disquete", neg, d, new Vector3(0.133f, 0.002f, 0.133f), Quaternion.Euler(0f, g, 0f), false); Cuadro("DisqueteEtiqueta", M("ar_papel"), d + Quaternion.Euler(0f, g, 0f) * new Vector3(0f, 0.0016f, 0.04f), Quaternion.Euler(90f, g, 0f), new Vector2(0.1f, 0.035f)); }
+        foreach (var (n, x, dz, g) in new[] { ("decal_registro_papel", -0.62f, -0.2f, 12f), ("decal_parte_guardia", -0.78f, 0.02f, -24f) }) Cuadro("Papel", M(n), new Vector3(cx + x, my + 0.003f, z + dz), Quaternion.Euler(90f, g, 0f), new Vector2(0.21f, 0.297f));
+        CopiarMalla(all, "GreenChair_01.002", new Vector3(cx + 0.95f, AF, 38.05f), Quaternion.Euler(0f, 60f, 0f));
+        foreach (var (n, x, y, s) in new[] { ("decal_plano_coro", -2.05f, 1.75f, new Vector2(0.42f, 0.3f)), ("decal_tablon_turnos", -0.25f, 1.82f, new Vector2(0.5f, 0.36f)), ("decal_telefonos", -1.05f, 1.92f, new Vector2(0.22f, 0.3f)) }) Cuadro("Papel", M(n), V(x, y, AZ1 - 0.006f), Quaternion.Euler(0f, 0f, R(-3f, 3f)), s);
+    }
+
+    // ------------------------------------------------------------------ Panel del Coro, en la esquina junto al cristal
+    static void PanelCoro()
+    {
+        Material osc = M("sl_metal_oscuro"), ac = M("of_acero"), neg = M("of_plastico_negro"), bei = M("of_plastico_beige"); const float x = AX1, z = 36.1f;
+        S("CoroArmario", osc, x - 0.5f, x - 0.02f, AF, AF + 0.95f, z - 0.75f, z + 0.75f); for (int i = 0; i < 2; i++) { S("CoroPuerta", ac, x - 0.512f, x - 0.5f, AF + 0.08f, AF + 0.9f, z - 0.72f + i * 0.73f, z - 0.02f + i * 0.73f, false); for (int k = 0; k < 7; k++) S("CoroRejilla", neg, x - 0.516f, x - 0.511f, AF + 0.16f + k * 0.03f, AF + 0.172f + k * 0.03f, z - 0.58f + i * 0.73f, z - 0.16f + i * 0.73f, false); }
+        S("CoroPanel", osc, x - 0.16f, x - 0.02f, AF + 0.95f, AF + 1.95f, z - 0.75f, z + 0.75f);
+        // Pantalla de la cámara: monitor de vigilancia de verdad, con visera.
+        float s0 = z - 0.66f, s1 = z + 0.1f; S("CoroMonitor", neg, x - 0.44f, x - 0.1f, AF + 1.1f, AF + 1.72f, s0, s1); foreach (var (a, b, c, d) in new[] { (1.1f, 1.155f, s0, s1), (1.665f, 1.72f, s0, s1), (1.1f, 1.72f, s0, s0 + 0.06f), (1.1f, 1.72f, s1 - 0.06f, s1) }) S("CoroMarco", bei, x - 0.475f, x - 0.44f, AF + a, AF + b, c, d, false);
+        S("CoroVisera", neg, x - 0.6f, x - 0.44f, AF + 1.715f, AF + 1.735f, s0, s1, false);
+        Cuadro("CA_coro_pantalla", M("crt_plastic"), new Vector3(x - 0.447f, AF + 1.41f, (s0 + s1) / 2), Quaternion.Euler(0f, 90f, 0f), new Vector2(s1 - s0 - 0.12f, 0.51f)); Rotulo("coro", new Vector3(x - 0.166f, AF + 1.85f, (s0 + s1) / 2), Quaternion.Euler(0f, 90f, 0f), new Vector2(0.5f, 0.094f));
+        // Sobrecarga: botón gordo con aro amarillo, fusibles, vúmetro y pilotos.
+        float bz = z + 0.42f; Caja("SobreBase", M("of_franja_peligro"), new Vector3(x - 0.17f, AF + 1.3f, bz), new Vector3(0.02f, 0.34f, 0.34f), Quaternion.identity, false); Caja("SobrePlaca", ac, new Vector3(x - 0.185f, AF + 1.3f, bz), new Vector3(0.02f, 0.27f, 0.27f), Quaternion.identity, false); Cilindro("SobreAro", M("of_cromo"), new Vector3(x - 0.2f, AF + 1.3f, bz), Quaternion.Euler(0f, 0f, 90f), 0.095f, 0.025f);
+        var bot = new GameObject("CA_sobrecarga").transform; bot.SetParent(root, false); bot.position = new Vector3(x - 0.23f, AF + 1.3f, bz); Cilindro("Boton", M("of_boton_rojo"), bot.position, Quaternion.Euler(0f, 0f, 90f), 0.075f, 0.055f).SetParent(bot, true); bot.gameObject.AddComponent<BoxCollider>().size = new Vector3(0.16f, 0.3f, 0.3f);
+        Rotulo("sobrecarga", new Vector3(x - 0.166f, AF + 1.545f, bz), Quaternion.Euler(0f, 90f, 0f), new Vector2(0.42f, 0.079f));
+        for (int i = 0; i < 3; i++) { Cilindro(i == 0 ? "CA_piloto_coro" : "Piloto", M(i == 0 ? "of_piloto_rojo" : "r_led_g"), new Vector3(x - 0.168f, AF + 1.72f, bz - 0.12f + i * 0.12f), Quaternion.Euler(0f, 0f, 90f), 0.018f, 0.03f); Cilindro("Fusible", M("of_loza"), new Vector3(x - 0.18f, AF + 1.04f, bz - 0.14f + i * 0.14f), Quaternion.Euler(0f, 0f, 90f), 0.035f, 0.06f); }
+        for (int i = 0; i < 6; i++) Tubo("CoroCable", i % 2 == 0 ? M("of_cable") : M("of_cable_gris"), R(0.007f, 0.013f), new Vector3(x - 0.06f, AF + 1.93f, z - 0.5f + i * 0.12f), new Vector3(x - 0.05f + R(-0.03f, 0.01f), AF + 2.4f, z - 0.45f + i * 0.09f), new Vector3(x - 0.05f, AC + 0.05f, z - 0.3f + i * 0.04f));
+        DFGeneratorRoom.Put(root, "power_box_01", new Vector3(x - 0.1f, AF + 1.45f, z + 1.35f), -90f, false, false); Tubo("CoroCable", M("of_cable"), 0.014f, new Vector3(x - 0.06f, AF + 1.2f, z + 1.35f), new Vector3(x - 0.06f, AF + 0.95f, z + 1.1f), new Vector3(x - 0.07f, AF + 1f, z + 0.7f));
+    }
+
+    // ------------------------------------------------------------------ Impresora, en la esquina del fondo junto a las cintas
+    static void Impresora()
+    {
+        Material bei = M("of_plastico_beige"), neg = M("of_plastico_negro"), met = M("of_acero"), pap = M("ar_papel"); const float x = -5.35f, z = 39.16f; float y = AF + 0.72f;
+        S("ImpMesa", M("of_tablero"), x - 0.42f, x + 0.42f, y - 0.03f, y, z - 0.34f, z + 0.36f); foreach (float a in new[] { x - 0.4f, x + 0.36f }) foreach (float b in new[] { z - 0.32f, z + 0.3f }) S("ImpPata", met, a, a + 0.04f, AF, y - 0.03f, b, b + 0.04f, false);
+        S("ImpCuerpo", bei, x - 0.3f, x + 0.3f, y, y + 0.13f, z - 0.18f, z + 0.2f); S("ImpTapa", neg, x - 0.27f, x + 0.27f, y + 0.13f, y + 0.165f, z - 0.02f, z + 0.17f, false); Cilindro("ImpRodillo", neg, new Vector3(x, y + 0.14f, z - 0.06f), Quaternion.Euler(0f, 0f, 90f), 0.022f, 0.52f); Cilindro("ImpPerilla", neg, new Vector3(x + 0.325f, y + 0.09f, z - 0.06f), Quaternion.Euler(0f, 0f, 90f), 0.03f, 0.05f);
+        for (int i = 0; i < 3; i++) S("ImpBoton", i == 0 ? M("of_boton_verde") : neg, x + 0.14f + i * 0.045f, x + 0.17f + i * 0.045f, y + 0.128f, y + 0.137f, z - 0.16f, z - 0.135f, false);
+        // Papel continuo: sube de la caja del suelo por detrás y cae doblado por delante.
+        S("ImpCajaPapel", M("ar_carton"), x - 0.2f, x + 0.2f, AF + 0.01f, AF + 0.2f, z - 0.05f, z + 0.27f); S("ImpPapelCaja", pap, x - 0.12f, x + 0.12f, AF + 0.19f, AF + 0.215f, z + 0.0f, z + 0.22f, false);
+        var hoja = new GameObject("CA_papel").transform; hoja.SetParent(root, false); hoja.position = new Vector3(x, y + 0.15f, z - 0.08f); Caja("PapelSale", pap, new Vector3(x, y + 0.21f, z - 0.045f), new Vector3(0.24f, 0.13f, 0.0015f), Quaternion.Euler(-14f, 0f, 0f), false).SetParent(hoja, true); hoja.gameObject.AddComponent<BoxCollider>().size = new Vector3(0.5f, 0.35f, 0.4f);
+        var im = new GameObject("CA_impresora"); im.transform.SetParent(root, false); im.transform.position = new Vector3(x, y + 0.08f, z);
+        Tubo("ImpCable", M("of_cable_gris"), 0.007f, new Vector3(x + 0.3f, y + 0.05f, z + 0.16f), new Vector3(x + 0.6f, AF + 0.3f, z + 0.36f), new Vector3(-3.6f, AF + 0.02f, z + 0.4f), new Vector3(-2.4f, AF + 0.02f, z + 0.38f), new Vector3(-1.7f, AF + 0.72f, z + 0.43f));
+    }
+
+    // ------------------------------------------------------------------ Armarios de equipo y magnetófonos, en la pared del fondo
+    static void Maquinas()
+    {
+        Material osc = M("sl_metal_oscuro"), ac = M("of_acero"), neg = M("of_plastico_negro"), cab = M("of_cable"), gris = M("of_cable_gris"), vu = M("decal_vumetro"), bei = M("of_plastico_beige");
+        for (int k = 0; k < 4; k++)
+        {
+            float x = 0.55f + k * 0.72f; const float zb = 39.56f, zf = 38.98f; var qi = Quaternion.identity;
+            foreach (float s in new[] { -0.32f, 0.32f }) Caja("RackLado", osc, V(x + s, 1.05f, (zb + zf) / 2), new Vector3(0.03f, 2.1f, zb - zf), qi, true);
+            Caja("RackTecho", osc, V(x, 2.085f, (zb + zf) / 2), new Vector3(0.64f, 0.03f, zb - zf), qi, false); Caja("RackBase", osc, V(x, 0.05f, (zb + zf) / 2), new Vector3(0.64f, 0.1f, zb - zf), qi, true); Caja("RackFondo", osc, V(x, 1.05f, zb - 0.01f), new Vector3(0.62f, 2.06f, 0.02f), qi, true);
+            float y = 0.12f; int u = 0;
+            while (y < 1.96f)
+            {
+                float h = Mathf.Min(new[] { 0.09f, 0.135f, 0.18f, 0.27f }[rnd.Next(4)], 2.05f - y); u++; bool falta = k == 2 ? rnd.NextDouble() < 0.4 : rnd.NextDouble() < 0.08;
+                if (!falta)
+                {
+                    float z = zf + 0.02f; Caja("RackEquipo", rnd.NextDouble() < 0.55 ? ac : neg, V(x, y + h / 2, z + 0.15f), new Vector3(0.6f, h - 0.008f, 0.3f), qi, false);
+                    if (h > 0.2f) { for (int a = -1; a <= 1; a += 2) for (int l = 0; l < 6; l++) Caja("RackRejilla", neg, V(x + a * 0.15f, y + 0.05f + l * 0.03f, z - 0.002f), new Vector3(0.24f, 0.012f, 0.006f), qi, false); }
+                    else if (h > 0.17f) { Cuadro("RackVu", vu, V(x - 0.17f, y + h / 2, z - 0.004f), qi, new Vector2(0.14f, 0.09f)); Cuadro("RackVu", vu, V(x, y + h / 2, z - 0.004f), qi, new Vector2(0.14f, 0.09f)); for (int b = 0; b < 4; b++) Cilindro("RackMando", neg, V(x + 0.13f + b * 0.04f, y + h / 2, z - 0.012f), Quaternion.Euler(90f, 0f, 0f), 0.013f, 0.02f); }
+                    else if (h > 0.1f) { for (int f = 0; f < 2; f++) for (int b = 0; b < 16; b++) Cilindro("RackClavija", (b * 7 + f * 3 + k) % 5 == 0 ? M("of_laton") : osc, V(x - 0.255f + b * 0.034f, y + 0.045f + f * 0.045f, z - 0.003f), Quaternion.Euler(90f, 0f, 0f), 0.008f, 0.012f); for (int c = 0; c < 3; c++) { float c0 = x + R(-0.25f, 0.25f), c1 = x + R(-0.25f, 0.25f); Tubo("RackLatiguillo", c == 0 ? M("wire0") : c == 1 ? M("wire2") : cab, 0.004f, V(c0, y + 0.06f, z), V(c0, y - 0.01f, z - 0.06f), V((c0 + c1) / 2, y - R(0.05f, 0.14f), z - 0.07f), V(c1, y - 0.01f, z - 0.06f), V(c1, y + 0.06f, z)); } }
+                    else { for (int b = 0; b < 4; b++) Cilindro("RackMando", neg, V(x - 0.22f + b * 0.11f, y + h / 2, z - 0.012f), Quaternion.Euler(90f, 0f, 0f), 0.013f, 0.02f); if (u % 2 == 0) Cilindro("CA_led", M(rnd.NextDouble() < 0.3 ? "r_led_r" : "r_led_g"), V(x + 0.24f, y + h / 2, z - 0.004f), Quaternion.Euler(90f, 0f, 0f), 0.006f, 0.008f); }
+                }
+                else for (int c = 0; c < 2; c++) { float cx = x + R(-0.22f, 0.22f); Tubo("RackCable", c == 0 ? cab : gris, 0.005f, V(cx, y + h, zf + 0.2f), V(cx + R(-0.1f, 0.1f), y, zf - 0.03f), V(cx + R(-0.15f, 0.15f), y - R(0.1f, 0.3f), zf - 0.06f)); }
+                y += h;
+            }
+        }
+        // Tres magnetófonos de estudio, entre la impresora y el ordenador: mueble, plano inclinado, bobinas y cabezas.
+        for (int k = 0; k < 3; k++)
+        {
+            float x = -4.45f + k * 0.76f; const float z = 39.22f; var q = Quaternion.Euler(-68f, 0f, 0f); var c = V(x, 1.18f, z + 0.02f); Vector3 T(float a, float h, float d) => c + q * new Vector3(a, h, d);   // d positivo: hacia abajo
+            S("MagMueble", bei, x - 0.34f, x + 0.34f, AF + 0.06f, AF + 0.86f, z - 0.24f, z + 0.34f); S("MagRodapie", neg, x - 0.32f, x + 0.32f, AF, AF + 0.06f, z - 0.2f, z + 0.3f, false); S("MagEspalda", bei, x - 0.34f, x + 0.34f, AF + 0.86f, AF + 1.45f, z + 0.16f, z + 0.34f);
+            Caja("MagPlano", ac, c, new Vector3(0.68f, 0.03f, 0.66f), q, false); for (int s = -1; s <= 1; s += 2) if (!(k == 1 && s == 1)) Carrete(T(s * 0.165f, 0.035f, -0.12f), q * Quaternion.Euler(0f, R(0f, 360f), 0f), 0.135f); else Cilindro("MagEje", M("of_cromo"), T(0.165f, 0.03f, -0.12f), q, 0.02f, 0.04f);
+            Caja("MagCabezas", neg, T(0f, 0.035f, 0.13f), new Vector3(0.2f, 0.05f, 0.07f), q, false); foreach (float a in new[] { -0.17f, 0.17f, 0.11f }) Cilindro("MagRodillo", M("of_cromo"), T(a, 0.03f, 0.1f), q, 0.014f, 0.04f); if (k != 1) { Tubo("MagCinta", M("ar_cinta_magnetica"), 0.003f, T(-0.28f, 0.035f, -0.08f), T(-0.17f, 0.035f, 0.115f), T(0f, 0.035f, 0.17f), T(0.17f, 0.035f, 0.115f), T(0.28f, 0.035f, -0.08f)); }
+            for (int b = 0; b < 5; b++) Caja("MagTecla", b == 4 ? M("of_boton_rojo") : neg, T(-0.13f + b * 0.06f, 0.024f, 0.26f), new Vector3(0.045f, 0.022f, 0.035f), q, false); Cuadro("MagVu", vu, V(x - 0.13f, 0.72f, z - 0.243f), Quaternion.identity, new Vector2(0.18f, 0.11f)); Cuadro("MagVu", vu, V(x + 0.1f, 0.72f, z - 0.243f), Quaternion.identity, new Vector2(0.18f, 0.11f)); for (int b = 0; b < 4; b++) Cilindro("MagMando", neg, V(x - 0.18f + b * 0.12f, 0.57f, z - 0.25f), Quaternion.Euler(90f, 0f, 0f), 0.02f, 0.025f);
+            for (int l = 0; l < 8; l++) S("MagRejilla", neg, x - 0.25f, x + 0.25f, AF + 0.16f + l * 0.03f, AF + 0.172f + l * 0.03f, z - 0.245f, z - 0.238f, false);
+        }
+    }
+
+    // ------------------------------------------------------------------ Estantería de cintas, a lo largo de la pared de la puerta
+    static void Cintas()
+    {
+        Material hie = M("sl_metal_oscuro"), mad = M("pe_madera"), lomo = M("ar_lomos_cintas"), car = M("ar_carton"), osc = M("ar_carton_oscuro"); const float x0 = AX0 + 0.03f, x1 = AX0 + 0.37f;
+        foreach (var (z0, z1) in new[] { (34.75f, 36.2f), (36.25f, 37.7f) })
+        {
+            foreach (float z in new[] { z0, z1 - 0.03f }) S("EstMontante", hie, x0, x1, AF, AF + 2.35f, z, z + 0.03f); S("EstFondo", mad, x0 - 0.01f, x0, AF, AF + 2.35f, z0, z1, false);
+            for (int e = 0; e < 6; e++)
+            {
+                float y = AF + 0.08f + e * 0.38f; S("EstBalda", mad, x0, x1, y, y + 0.022f, z0 + 0.03f, z1 - 0.03f, false); if (e == 5) { for (int i = 0; i < 3; i++) if (rnd.NextDouble() < 0.7) Caja("EstCaja", rnd.NextDouble() < 0.5 ? car : osc, new Vector3((x0 + x1) / 2, y + 0.13f, z0 + 0.27f + i * 0.46f), new Vector3(0.3f, 0.21f, R(0.3f, 0.4f)), Quaternion.Euler(0f, R(-9f, 9f), 0f), false); continue; }
+                float z = z0 + 0.04f; while (z < z1 - 0.12f)
+                {   // tandas de cajas de cinta de pie, con huecos y alguna tumbada
+                    float g = Mathf.Min(R(0.12f, 0.5f), z1 - 0.05f - z); if (rnd.NextDouble() < 0.14) { for (int i = 0; i < 3; i++) Caja("CintaTumbada", rnd.NextDouble() < 0.5 ? car : osc, new Vector3(x1 - 0.15f, y + 0.036f + i * 0.026f, z + 0.14f), new Vector3(0.27f, 0.024f, 0.27f), Quaternion.Euler(0f, R(-8f, 8f), 0f), false); z += 0.3f; continue; }
+                    float h = R(0.262f, 0.275f); Caja("CintasCuerpo", car, new Vector3(x1 - 0.16f, y + 0.022f + h / 2, z + g / 2), new Vector3(0.27f, h, g), Quaternion.identity, false); var c = Cuadro("CintasLomo", lomo, new Vector3(x1 - 0.0235f, y + 0.022f + h / 2, z + g / 2), Quaternion.Euler(0f, -90f, 0f), new Vector2(g, h)); EncogerUV(c, g / 1.45f, (float)rnd.NextDouble()); z += g + (rnd.NextDouble() < 0.3 ? R(0.04f, 0.16f) : 0.004f);
+                }
+            }
+            var col = new GameObject("EstColision"); col.transform.SetParent(root, false); col.transform.position = new Vector3((x0 + x1) / 2, AF + 1.2f, (z0 + z1) / 2); col.AddComponent<BoxCollider>().size = new Vector3(x1 - x0, 2.4f, z1 - z0);
+        }
+    }
+    static void EncogerUV(Transform t, float an, float de)
+    {
+        var mf = t.GetComponent<MeshFilter>(); var m = Object.Instantiate(mf.sharedMesh); m.uv = m.uv.Select(u => new Vector2(u.x * an + de * (1f - an), u.y)).ToArray(); mf.sharedMesh = m;
+    }
+
+    // ------------------------------------------------------------------ Abandono
+    static void Suciedad(Transform[] all)
+    {
+        Material placa = M("of_placa_techo"), cinta = M("ar_cinta_magnetica"), cab = M("of_cable"), gris = M("of_cable_gris");
+        Caja("PlacaTecho", placa, V(-1.35f, 0.03f, 36.4f), new Vector3(0.6f, 0.02f, 0.58f), Quaternion.Euler(3f, 24f, 0f), false); for (int i = 0; i < 16; i++) { float a = R(0f, 6.28f), d = R(0.1f, 0.8f), g = R(0.04f, 0.24f); Trozo("Cascote", placa, V(HuecoKila.x + Mathf.Cos(a) * d, 0.012f, HuecoKila.z + Mathf.Sin(a) * d), new Vector3(g, 0.018f, g * 0.7f), R(0f, 360f), R(-4f, 4f), false); }
+        var polvo = DFStationFixes.GrimeMat("suelo_polvo", 2, new Color(0.42f, 0.40f, 0.36f), 0.55f); var hum = DFStationFixes.GrimeMat("pared_humedad", 3, new Color(0.20f, 0.17f, 0.11f), 0.8f);
+        DFStationFixes.Decal(root, polvo, V(HuecoKila.x, 0.02f, HuecoKila.z), Quaternion.Euler(90f, 0f, 0f), new Vector3(2.4f, 2.2f, 0.2f)); DFStationFixes.Decal(root, polvo, V(-4.4f, 0.02f, 35.6f), Quaternion.Euler(90f, 40f, 0f), new Vector3(3f, 2.6f, 0.2f));
+        foreach (var (p, g, s) in new[] { (V(2.2f, 2.2f, AZ1 - 0.02f), 0f, new Vector3(2.2f, 1.7f, 0.2f)), (V(-3.4f, 2.15f, AZ1 - 0.02f), 0f, new Vector3(1.6f, 1.6f, 0.2f)), (V(AX1 - 0.02f, 2.1f, 38.1f), 90f, new Vector3(1.8f, 1.9f, 0.2f)), (V(AX0 + 0.02f, 2.2f, 38.6f), -90f, new Vector3(1.5f, 1.8f, 0.2f)) }) DFStationFixes.Decal(root, hum, p, Quaternion.Euler(0f, g, 0f), s);
+        // Mazos de cable por el suelo: de los armarios a la mesa y al panel del Coro.
+        for (int i = 0; i < 6; i++) Tubo("CableSuelo", i % 2 == 0 ? cab : gris, R(0.007f, 0.012f), V(0.6f + i * 0.06f, 0.3f, 39.0f), V(0.5f + R(-0.1f, 0.1f), 0.012f, 38.6f), V(0.35f + i * 0.05f + R(-0.12f, 0.12f), 0.012f, 37.2f), V(0.6f + i * 0.05f, 0.012f, 35.9f), V(0.3f + i * 0.09f, 0.02f, 34.45f));
+        for (int i = 0; i < 3; i++) Tubo("CableSuelo", i == 1 ? gris : cab, 0.009f, V(2.35f + i * 0.05f, 0.2f, 38.95f), V(2.5f + i * 0.04f, 0.012f, 38.5f), V(2.62f + i * 0.04f, 0.012f, 37.4f), V(2.82f, 0.05f, 36.8f - i * 0.1f));
+        for (int k = 0; k < 3; k++) { var p = new List<Vector3>(); var c = new[] { V(-3.7f, 0.006f, 38.3f), V(-4.9f, 0.006f, 36.4f), V(-2.9f, 0.006f, 38.55f) }[k]; float a = R(0, 6), rr = 0.1f; for (int i = 0; i < 40; i++) { a += R(0.35f, 0.75f); rr += R(-0.03f, 0.045f); p.Add(c + new Vector3(Mathf.Cos(a) * rr, 0.004f + 0.012f * (i % 3), Mathf.Sin(a) * rr * 0.8f)); } Tubo("CintaSuelta", cinta, 0.0035f, p.ToArray()); }
+        for (int i = 0; i < 4; i++) Bobina(V(-5.75f + R(-0.02f, 0.02f), 0.012f + i * 0.026f, 38.3f), Quaternion.Euler(0f, R(0f, 360f), 0f), 0.135f); Bobina(V(-3.95f, 0.012f, 37.95f), Quaternion.identity, 0.135f); Bobina(V(-5.6f, 0.125f, 38.05f), Quaternion.Euler(74f, 30f, 0f), 0.135f);
+        foreach (var n in new[] { "decal_guion_214", "decal_registro_papel", "decal_parte_guardia", "decal_guion_214", "decal_programa_mano", "decal_registro_papel", "decal_guion_214", "decal_registro_emision" }) Papel(M(n), V(R(-4.8f, 1.9f), R(0.012f, 0.018f), R(35.3f, 38.2f)), R(0f, 360f), new Vector2(0.21f, 0.297f));
+        DFGeneratorRoom.Put(root, "cardboard_box_01", V(2.75f, 0f, 38.45f), 14f); DFGeneratorRoom.Put(root, "cardboard_box_01", V(-6.1f, 0f, 38.55f), -8f);
+        var salida = Cuadro("Salida", M("decal_salida"), new Vector3(-5.6f, PY1 + 0.24f, AZ0 + 0.03f), Quaternion.Euler(0f, 180f, 0f), new Vector2(0.4f, 0.17f)); S("SalidaCaja", M("of_plastico_beige"), -5.81f, -5.39f, PY1 + 0.145f, PY1 + 0.335f, AZ0, AZ0 + 0.026f, false);
+    }
+
+    // ------------------------------------------------------------------ Luces propias: apagadas en la escena, las enciende la noche 8
+    static void Luces()
+    {
+        var g = new GameObject("CA_luces").transform; g.SetParent(root, false);
+        Light L(string n, LightType t, Vector3 p, float i, Color c, float r, Vector3? a = null, float ang = 60f, bool sombra = false)
+        { var o = new GameObject(n); o.transform.SetParent(g, false); o.transform.position = p; if (a != null) o.transform.rotation = Quaternion.LookRotation(a.Value - p); var l = DFLight.Add(o, t, i); l.color = c; l.range = r; if (t == LightType.Spot) { l.spotAngle = ang; l.innerSpotAngle = ang * 0.5f; } l.shadows = sombra ? LightShadows.Soft : LightShadows.None; return l; }
+        var frio = new Color(0.80f, 0.92f, 0.82f); L("CA_l_techo0", LightType.Spot, new Vector3(1.1f, AC - 0.08f, 35.2f), 3.0f, frio, 7f, new Vector3(0.9f, 0f, 35.7f), 150f, true); L("CA_l_techo1", LightType.Spot, new Vector3(-4.3f, AC - 0.08f, 38.1f), 2.8f, frio, 7f, new Vector3(-4.1f, 0f, 37.6f), 150f, true);
+        L("CA_l_flexo", LightType.Spot, new Vector3(-0.45f, AF + 1.72f, 34.13f), 1.2f, new Color(1f, 0.78f, 0.45f), 3f, new Vector3(-0.55f, AF + 0.8f, 33.9f), 100f); L("CA_l_pc", LightType.Point, new Vector3(-1.32f, AF + 1.12f, 38.62f), 0.5f, new Color(0.35f, 1f, 0.5f), 3f);
+        L("CA_l_coro", LightType.Point, new Vector3(2.65f, AF + 1.42f, 35.8f), 0.42f, new Color(0.55f, 0.72f, 1f), 2.6f); L("CA_l_salida", LightType.Point, new Vector3(-5.6f, PY1 + 0.2f, AZ0 + 0.25f), 0.4f, new Color(0.25f, 1f, 0.45f), 3.5f);
+        L("CA_l_relleno", LightType.Point, new Vector3(-1.4f, AF + 2.2f, 35.9f), 0.62f, new Color(0.62f, 0.74f, 0.70f), 9f); L("CA_l_regidor", LightType.Spot, new Vector3(1.37f, AF + 2.35f, 34.3f), 1.7f, new Color(1f, 0.82f, 0.55f), 4f, new Vector3(1.37f, AF + 0.9f, 33.9f), 88f);
+        // El foco del escenario: lo mueve y lo gradúa la mesa de regidor.
+        L("CA_l_foco", LightType.Spot, new Vector3(0.06f, 4.05f, 26.2f), 6.5f, new Color(1f, 0.9f, 0.72f), 12f, new Vector3(0f, 1.1f, 22.3f), 34f, true); L("CA_l_escena", LightType.Spot, new Vector3(0.06f, 4.3f, 24.6f), 3.6f, new Color(0.62f, 0.42f, 0.72f), 8f, new Vector3(0f, 0.8f, 21.2f), 110f);
+        g.gameObject.SetActive(false);
+    }
+
+    // ------------------------------------------------------------------ Ayudas
+    /// <summary>Cristal limpio: el de la sala de grabación es esmerilado y no dejaría ver el escenario.</summary>
+    static Material Vidrio()
+    {
+        const string mat = MatDir + "ca_vidrio.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(mat); if (m == null) { m = new Material(M("of_cristal_glass")) { name = "ca_vidrio" }; AssetDatabase.CreateAsset(m, mat); }
+        m.SetTexture("_BaseColorMap", null); m.SetTexture("_MainTex", null); m.SetTexture("_NormalMap", null); m.SetTexture("_MaskMap", null); m.SetColor("_BaseColor", new Color(0.02f, 0.03f, 0.03f, 0.10f)); m.SetFloat("_Smoothness", 0.96f); m.SetFloat("_Metallic", 0f); if (m.HasProperty("_RefractionModel")) m.SetFloat("_RefractionModel", 0f); if (m.HasProperty("_EnableBlendModePreserveSpecularLighting")) m.SetFloat("_EnableBlendModePreserveSpecularLighting", 0f);
+        UnityEditor.Rendering.HighDefinition.HDShaderUtils.ResetMaterialKeywords(m); EditorUtility.SetDirty(m); return m;
+    }
+    /// <summary>Carrete puesto en un magnetófono: plato, cinta a la vista, tres radios y el cubo.</summary>
+    static void Carrete(Vector3 at, Quaternion q, float r)
+    {
+        Material cro = M("of_cromo"), cin = M("ar_cinta_magnetica"); Cilindro("Carrete", cro, at, q, r, 0.004f); Cilindro("Carrete", cin, at + q * new Vector3(0f, 0.008f, 0f), q, r * R(0.62f, 0.93f), 0.013f); Cilindro("Carrete", cro, at + q * new Vector3(0f, 0.017f, 0f), q, r * 0.33f, 0.006f); Cilindro("Carrete", M("of_plastico_negro"), at + q * new Vector3(0f, 0.022f, 0f), q, r * 0.12f, 0.012f);
+        for (int i = 0; i < 3; i++) { var g = q * Quaternion.Euler(0f, i * 120f, 0f); Caja("Carrete", cro, at + g * new Vector3(0f, 0.017f, r * 0.63f), new Vector3(r * 0.3f, 0.003f, r * 0.74f), g, false); }
+    }
+    static Transform S(string n, Material m, float x0, float x1, float y0, float y1, float z0, float z1, bool col = true)
+    { DFGeneratorRoom.Slab(root, n, m, new Vector3(x0, y0, z0), new Vector3(x1, y1, z1)); var t = root.GetChild(root.childCount - 1); if (!col) Object.DestroyImmediate(t.GetComponent<Collider>()); return t; }
+    static Material M(string n, string otro) => AssetDatabase.LoadAssetAtPath<Material>(MatDir + n + ".mat") ?? M(otro);
+
+    static void Rotulo(string id, Vector3 at, Quaternion rot, Vector2 s)
+    {
+        string tex = "Assets/Textures/ControlA/ca_" + id + ".png", mat = MatDir + "decal_ca_" + id + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(mat);
+        if (m == null) { m = new Material(M("decal_lbl_luz")) { name = "decal_ca_" + id }; var t = AssetDatabase.LoadAssetAtPath<Texture2D>(tex); m.SetTexture("_BaseColorMap", t); m.SetTexture("_MainTex", t); AssetDatabase.CreateAsset(m, mat); }
+        Cuadro("Rotulo", m, at, rot, s);
+    }
+
+    /// <summary>Copia a la sala nueva las piezas de la estación que estén en la caja indicada, movidas.</summary>
+    static void Copiar(Transform[] all, Vector3 d, Vector3 c, Vector3 s, System.Func<string, bool> si)
+    {
+        var caja = new Bounds(c, s * 2f); int n = 0;
+        foreach (var t in all) { var r = t.GetComponent<MeshRenderer>(); if (r == null || !si(t.name) || !caja.Contains(r.bounds.center)) continue; Clon(t, Matrix4x4.Translate(d) * t.localToWorldMatrix, t.name.StartsWith("console_")); n++; }
+        if (n == 0) Debug.LogError("[DF] Control A: nada que copiar en " + c); else Debug.Log($"[DF] Control A: {n} piezas copiadas");
+    }
+    static void CopiarMalla(Transform[] all, string nombre, Vector3 at, Quaternion giro)
+    {
+        var t = all.FirstOrDefault(q => q.name == nombre && q.GetComponent<MeshRenderer>() != null); if (t == null) { Debug.LogError("[DF] Control A: falta " + nombre); return; }
+        var b = t.GetComponent<MeshRenderer>().bounds; var pie = new Vector3(b.center.x, b.min.y, b.center.z); Clon(t, Matrix4x4.Translate(at) * Matrix4x4.Rotate(giro) * Matrix4x4.Translate(-pie) * t.localToWorldMatrix, true);
+    }
+    static void Clon(Transform t, Matrix4x4 m, bool col)
+    {
+        var go = new GameObject(t.name + "_A"); go.transform.SetParent(root, false); go.transform.SetPositionAndRotation(m.GetColumn(3), m.rotation); go.transform.localScale = m.lossyScale;
+        go.AddComponent<MeshFilter>().sharedMesh = t.GetComponent<MeshFilter>().sharedMesh; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterials = t.GetComponent<MeshRenderer>().sharedMaterials; r.lightProbeUsage = LightProbeUsage.BlendProbes; if (col) go.AddComponent<BoxCollider>();
+    }
+
+    /// <summary>Une en una sola malla por material todo lo que no se toca (nada que cuelgue de un CA_* ni los modelos grandes).</summary>
+    static void Fundir()
+    {
+        var por = new Dictionary<(Material, ShadowCastingMode), List<CombineInstance>>(); var quitar = new List<GameObject>(); int n = 0;
+        foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
+        {
+            var mf = r.GetComponent<MeshFilter>(); if (mf.sharedMesh == null || mf.sharedMesh.vertexCount > 1200) continue; bool ca = false; for (var p = r.transform; p != null && p != root; p = p.parent) ca |= p.name.StartsWith("CA_"); if (ca) continue;
+            var ms = r.sharedMaterials; for (int s = 0; s < mf.sharedMesh.subMeshCount && s < ms.Length; s++) { var k = (ms[s], r.shadowCastingMode); if (!por.TryGetValue(k, out var l)) por[k] = l = new List<CombineInstance>(); l.Add(new CombineInstance { mesh = mf.sharedMesh, subMeshIndex = s, transform = r.transform.localToWorldMatrix }); }
+            quitar.Add(r.gameObject); n++;
+        }
+        var nuevas = new List<Transform>();
+        foreach (var kv in por)
+        {
+            var me = new Mesh { name = "ca_" + kv.Key.Item1.name, indexFormat = IndexFormat.UInt32 }; me.CombineMeshes(kv.Value.ToArray(), true, true); me.RecalculateBounds(); if (me.vertexCount < 3) Debug.LogError("[DF] Control A: malla vacía " + me.name);
+            var t = Objeto("ControlA_" + kv.Key.Item1.name, kv.Key.Item1, me, false); t.GetComponent<Renderer>().shadowCastingMode = kv.Key.Item2; nuevas.Add(t);
+        }
+        foreach (var g in quitar) { if (g == null) continue; if (g.GetComponent<Collider>() != null || g.transform.childCount > 0) { Object.DestroyImmediate(g.GetComponent<MeshRenderer>()); Object.DestroyImmediate(g.GetComponent<MeshFilter>()); } else Object.DestroyImmediate(g); }
+        foreach (var t in root.GetComponentsInChildren<Transform>(true).Where(t => t != null && t != root && t.childCount == 0 && t.GetComponents<Component>().Length == 1 && !t.name.StartsWith("CA_")).ToArray()) Object.DestroyImmediate(t.gameObject);
+        Debug.Log($"[DF] Control A: {n} piezas fundidas en {nuevas.Count}; quedan {root.GetComponentsInChildren<Renderer>(true).Length} dibujos");
+    }
+
+    // ------------------------------------------------------------------ Fotos
+    public static void FotosControlA()
+    {
+        Directory.CreateDirectory("Capturas"); EditorSceneManager.OpenScene("Assets/Scenes/Paseo.unity"); var luces = StationTransform("CA_luces"); luces.gameObject.SetActive(true);
+        var t = new[] { ("1_puerta", new Vector3(-5.6f, 1.95f, 34.0f), new Vector3(-1.2f, 1.2f, 37.2f)), ("2_mesa", new Vector3(-0.7f, 2.0f, 36.0f), new Vector3(-0.5f, 1.35f, 33.2f)), ("3_escenario", new Vector3(0.6f, 2.0f, 34.75f), new Vector3(0.05f, 1.3f, 23f)), ("4_ordenador", new Vector3(-1.2f, 1.95f, 37.3f), new Vector3(-1.3f, 1.25f, 39.5f)), ("5_coro", new Vector3(1.3f, 1.95f, 36.4f), new Vector3(3.3f, 1.55f, 36.1f)), ("6_impresora", new Vector3(-3.6f, 1.95f, 37.0f), new Vector3(-5.2f, 1.1f, 39.4f)), ("7_techo", new Vector3(-1.4f, 1.5f, 38.3f), HuecoKila), ("8_desde_estudio", new Vector3(-0.4f, 1.7f, 27.5f), new Vector3(-1.2f, 1.7f, 33.3f)), ("9_puerta_fuera", new Vector3(-4.6f, 1.6f, 29.6f), new Vector3(-5.7f, 1.4f, 33.3f)), ("11_regidor", new Vector3(1.37f, 2.05f, 34.85f), new Vector3(1.37f, 1.2f, 33.9f)), ("12_estudio", new Vector3(-3.2f, 1.9f, 24.6f), new Vector3(-1.4f, 1.6f, 33.3f)), ("10_fondo", new Vector3(-2.2f, 1.95f, 34.7f), new Vector3(1.6f, 1.2f, 39.4f)) };
+        DFControlMedir.Foto("Capturas/sala_a_", t, false); DFControlMedir.Foto("Capturas/sala_a_obra_", t, true);
+        Debug.Log("[DF] fotos de la sala A");
+    }
+}

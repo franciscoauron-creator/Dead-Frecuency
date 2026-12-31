@@ -19,6 +19,7 @@ public static class DFWalkCheck
         EditorSceneManager.OpenScene("Assets/Scenes/Paseo.unity");
         var player = GameObject.Find("Jugador");
         if (player != null) player.SetActive(false);
+        var puertaA = GameObject.Find("CA_puerta"); if (puertaA != null) puertaA.SetActive(false);   // la sala de control del Estudio A se mide con su puerta abierta
         Physics.SyncTransforms();
         var rows = new List<string>();
         foreach (var s in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t => t.name.StartsWith("Spawn_")).OrderBy(t => t.name))
@@ -47,6 +48,7 @@ public static class DFWalkCheck
         EditorSceneManager.OpenScene("Assets/Scenes/Paseo.unity");
         var player = GameObject.Find("Jugador");
         if (player != null) player.SetActive(false);
+        var puertaA = GameObject.Find("CA_puerta"); if (puertaA != null) puertaA.SetActive(false);   // la sala de control del Estudio A se mide con su puerta abierta
         Physics.SyncTransforms();
         var spawns = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t => t.name.StartsWith("Spawn_")).OrderBy(t => t.name).ToList();
 

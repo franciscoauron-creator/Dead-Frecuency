@@ -32,7 +32,7 @@ namespace DeadFrequency
         {
             ("la línea de la persiana izquierda", "Mantenla y el relé dejará de calentarse."),
             ("el retorno del generador", "Mantenla: la corriente sobrante volverá al cuadro."),
-            ("el piloto de la cabina del Estudio A", "Mantenla y el Locutor perderá su señal un rato."),
+            ("el piloto del control del Estudio A", "Mantenla y el Locutor perderá su señal un rato."),
             ("la toma de tierra de la antena", "Mantenla: descargará los fusibles."),
             ("la sintonía del programa infantil", "Mantenla. Kila se quedará escuchando."),
         };
