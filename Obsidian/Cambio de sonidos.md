@@ -13,9 +13,9 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 3 | Botón de la luz del pasillo: un clic al pulsar y otro al soltar | sfx/light_press, sfx/light_release (nuevos) | 2 | Cambiado el 31-12 (código sin compilar ni probar en el juego) | [«Click 004», SoundReality, Pixabay](https://pixabay.com/ru/sound-effects/%D0%BA%D0%B8%D0%BD%D0%BE-%D0%B8-%D1%81%D0%BF%D0%B5%D1%86%D1%8D%D1%84%D1%84%D0%B5%D0%BA%D1%82%D1%8B-click-004-610995/); primer clic y segundo clic |
 | 4 | Zumbido de la luz del pasillo (bucle; también en el panel de cámaras, los fusibles y la noche 3) | loop/buzz | 1 | Rehecho el 31-12 (pendiente de que fran lo oiga) | Síntesis propia, a petición de fran: `herramientas/sonido/zumbido_luz.py` |
 | 5 | Ambiente de la oficina: lluvia desde dentro (bucle) y truenos al azar | loop/ambience · Story/Sfx/ambience · sfx/trueno_0..2 (nuevos) | 4 | Cambiado el 31-12 (código sin compilar ni probar en el juego). El vídeo de la noche 9 conserva el fondo anterior (Story/Sfx/fondo_electrico) | [«Relaxing Rain 3», DRAGON-STUDIO](https://pixabay.com/sound-effects/nature-relaxing-rain-3-364446/) y [«Thunder 01», freesound_community](https://pixabay.com/sound-effects/nature-thunder-01-40243/), Pixabay; `herramientas/sonido/lluvia_oficina.py` |
-| 6 | Cambio de cámara | sfx/cam_0..2 | 3 | Pendiente | |
+| 6 | Monitor de cámaras: estática de fondo y cambio de canal | loop/estatica_camaras, sfx/canal_0..4 (nuevos) | 6 | Cambiado el 31-12 (código sin compilar ni probar en el juego) | [«Old TV with bad signal, static, changing channels», ArtificiallyInspired, Pixabay](https://pixabay.com/sound-effects/film-special-effects-old-tv-with-bad-signal-static-changing-channels-577996/); `herramientas/sonido/tele_camaras.py` |
 | 7 | Interferencias de cámara y radio | sfx/glitch_0..3 | 4 | Pendiente | |
-| 8 | Estática (cámaras, radio y menú; bucle) | loop/static · Menu/Sfx/static · Story/Sfx/static | 1 | Pendiente | |
+| 8 | Estática de la radio, el menú, los vídeos y las noches 3, 5, 7, 8 y 9 (bucle; la de las cámaras ya va en el 6) | loop/static · Menu/Sfx/static · Story/Sfx/static | 1 | Pendiente | |
 | 9 | Teclas al abrir las cámaras y botones del menú | sfx/click_0..4 · Menu/Sfx · Story/Sfx | 5 | Pendiente | |
 | 10 | Palancas e interruptores pequeños | sfx/toggle_0..1 · Menu/Sfx · Story/Sfx | 2 | Pendiente | |
 | 11 | Aviso de llamada de R. | sfx/incoming | 1 | Pendiente | |
@@ -26,6 +26,7 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 16 | Campanilla de acierto y de las 6:00 | sfx/chime | 1 | Pendiente | |
 | 17 | Sintonía corta (combate) | sfx/jingle | 1 | Pendiente | |
 | 67 | Encendido de las luces de la noche 8 y parpadeo de la luz del pasillo que se enciende sola | sfx/light_on | 1 | Pendiente | |
+| 68 | Girarte en las noches 3, 5, 7 y 9 | sfx/cam_0..2 | 3 | Pendiente | |
 
 ## Enemigos y sustos
 
