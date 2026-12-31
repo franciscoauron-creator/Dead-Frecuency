@@ -446,7 +446,7 @@ namespace DeadFrequency
             Vector3 from = first ? pos + Vector3.forward * 1.6f : Marcha.On(kila).Now;
             kila.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(StationFind.Flat(Eye - pos)));
             Marcha.LlegarDesde(kila, from, row >= RowZ.Length ? 0.3f : 0.55f, Mathf.Max(1f, Vector3.Distance(from, pos) / 3.2f));
-            Sfx("sfx/kila_paso_" + Random.Range(0, 2), 0.25f);
+            Sfx("sfx/kila_correteo", 0.25f);
         }
 
         // ------------------------------------------------------------------ Coro (por las puertas del fondo, desde el archivo)

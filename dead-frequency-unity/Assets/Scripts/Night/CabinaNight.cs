@@ -556,7 +556,7 @@ namespace DeadFrequency
             kilaDo = next; kilaT = 0f;
             turnFrom = kila != null ? kila.transform.eulerAngles.y : 0f;
             turnTo = turnFrom + Mathf.DeltaAngle(turnFrom, yaw);
-            if (Mathf.Abs(turnTo - turnFrom) > 30f && countSrc != null) StationFind.PlayOneShot(countSrc, Night.Clip("sfx/kila_paso_" + Random.Range(0, 2)), 0.35f);
+            if (Mathf.Abs(turnTo - turnFrom) > 30f && countSrc != null) StationFind.PlayOneShot(countSrc, Night.Clip("sfx/kila_correteo"), 0.35f);
         }
 
         void UpdateKila(float dt)
