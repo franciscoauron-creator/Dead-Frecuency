@@ -1061,7 +1061,7 @@ namespace DeadFrequency
             dieAt = byCoro && coro != null ? MaskCenter(1)
                   : locutor != null ? locutor.transform.position + Vector3.up * 1.55f : cam.transform.position + cam.transform.forward * 2f;
             if (byCoro && coro != null) ShowCoro(true);
-            Sfx(byCoro ? "sfx/stinger_coro" : "sfx/stinger_locutor", 1f);
+            Susto.Sonar(Night.Clip(byCoro ? "sfx/stinger_coro" : "sfx/stinger_locutor"));
         }
 
         Vector3 dieFrom, dieAt;

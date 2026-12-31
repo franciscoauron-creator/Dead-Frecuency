@@ -630,7 +630,7 @@ namespace DeadFrequency
             Marcha.Parar(coro); Marcha.Parar(kila);
             if (byCoro && coro != null) { coro.SetActive(true); ShowCoro(true); }
             if (byKila && kila != null) { kila.transform.position = Eye + StationFind.Flat(cam.transform.forward).normalized * 1.1f - Vector3.up * 1.12f; kila.transform.rotation = Quaternion.LookRotation(StationFind.Flat(Eye - kila.transform.position)); dieAt = kila.transform.position + Vector3.up * 1.1f; }
-            Sfx(byCoro ? "sfx/stinger_coro" : byKila ? "sfx/stinger_mascota" : "sfx/stinger_locutor", 1f);
+            Susto.Sonar(Night.Clip(byCoro ? "sfx/stinger_coro" : byKila ? "sfx/stinger_mascota" : "sfx/stinger_locutor"));
         }
 
         void UpdateDeathLunge()

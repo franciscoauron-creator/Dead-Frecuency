@@ -1,6 +1,7 @@
 # Susto del Locutor (31-12): el grito que dio fran, como si saliera por un altavoz reventado.
 # python susto_locutor.py <grito.mp3> <salida.wav>      (necesita ffmpeg y numpy)
 import subprocess as s, sys, numpy as np
+from fuerte import fuerte
 R = 44100; rng = np.random.default_rng(23)
 def lee(f):
     return np.frombuffer(s.run(['ffmpeg', '-v', 'error', '-i', f, '-ar', '44100', '-ac', '1', '-f', 'f32le', '-'], capture_output=True, check=True).stdout, '<f4').astype(float)
@@ -25,7 +26,7 @@ golpe = np.sin(2 * np.pi * (48 * t + 5 * (1 - np.exp(-t * 14)))) * np.exp(-t * 5
 est = banda(rng.standard_normal(N), 500, 3500); est *= np.clip(np.convolve(rng.random(N) > .9985, np.exp(-np.arange(900) / 180), 'full')[:N], .12, 1)
 est /= rms(est); e = np.where(t < n / R, .12, .5 * np.exp(-(t - n / R) * 5))              # al acabar queda el altavoz chisporroteando
 apaga = np.interp(t, [0, 1.25, 2.1], [1, .85, .25])                                       # en pantalla dura 1,2 s: luego se va muriendo
-z = (.8 * y + .35 * cuerpo) * apaga + 2.2 * golpe + est * e
+z = (.8 * y + .75 * cuerpo) * apaga + 2.2 * golpe + est * e
 z[:44] *= np.linspace(0, 1, 44); z[-8820:] *= np.linspace(1, 0, 8820) ** 2
-z = np.tanh(z * .55); z *= .62 / abs(z).max()                                            # con margen: fuerte sin hacer daño
+z = fuerte(z)
 s.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', '44100', '-ac', '1', '-i', '-', '-c:a', 'pcm_s16le', sys.argv[2]], input=z.astype('<f4').tobytes(), check=True)

@@ -679,7 +679,7 @@ namespace DeadFrequency
             if (phase == Phase.Dead) return;
             phase = Phase.Dead; phaseT = 0f; deathText = text;
             chantSrc.Stop(); staticSrc.Stop();
-            Sfx(text.Contains("CORO") ? "sfx/stinger_coro" : "sfx/stinger_locutor", 1f);
+            Susto.Sonar(Night.Clip(text.Contains("CORO") ? "sfx/stinger_coro" : "sfx/stinger_locutor"));
         }
 
         void Win()

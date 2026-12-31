@@ -632,7 +632,7 @@ namespace DeadFrequency
             lethal = fails >= 3;
             float now = pos.z - KilaPos.z;
             float d = lethal ? Reach : Mathf.Max(Reach + 0.35f, Mathf.Min(Near[fails], now - 0.7f));
-            Sfx("sfx/stinger_mascota", lethal ? 0.55f : 0.35f);
+            Sfx("sfx/stinger_mascota", (lethal ? 0.55f : 0.35f) * Susto.Bajo);
             if (d < now - 0.05f) KilaWalk(lethal ? 0.95f : 0.65f, new Vector3(LaneX, 0f, pos.z - d));
         }
 
@@ -687,7 +687,7 @@ namespace DeadFrequency
             if (phase != Phase.Static) return;
             phase = Phase.Dead; phaseT = 0f; deathText = text;
             StopAudio();
-            Sfx("sfx/stinger_mascota", 1f);
+            Susto.Sonar(Night.Clip("sfx/stinger_mascota"));
         }
 
         void StopAudio() { foreach (var s in new[] { chantSrc, tapeSrc, clapSrc, roomSrc, doorSrc, boxSrc, countSrc }) if (s != null) s.Stop(); }

@@ -1,6 +1,7 @@
 # Susto de Kila (31-12): el grito que dio fran, como si lo diera un juguete roto (agudo, infantil, con la cinta patinando).
 # python susto_kila.py <grito.mp3> <salida.wav>      (necesita ffmpeg y numpy)
 import subprocess as s, sys, numpy as np
+from fuerte import fuerte
 R = 44100
 def lee(f):
     return np.frombuffer(s.run(['ffmpeg', '-v', 'error', '-i', f, '-ar', '44100', '-ac', '1', '-f', 'f32le', '-'], capture_output=True, check=True).stdout, '<f4').astype(float)
@@ -28,7 +29,8 @@ golpe = np.sin(2 * np.pi * (70 * t + 4 * (1 - np.exp(-t * 18)))) * np.exp(-t * 7
 caja = np.zeros(N)                                                                          # la caja de música, desafinada y parándose
 for c, f in ((1.45, 1318), (1.62, 1109), (1.84, 1244), (2.12, 932), (2.48, 880)):
     i = int(c * R); u = t[:N - i]; caja[i:] += (np.sin(2 * np.pi * f * u) + .4 * np.sin(2 * np.pi * f * 2.76 * u)) * np.exp(-u * 7)
-z = .85 * y + 1.4 * golpe + .35 * caja
+ronco = np.tanh(3 * banda(voz(.31, .03, 6, .6), 180, 900) / .1); ronco /= rms(ronco[:fin]); ronco *= np.interp(t, [0, 1.25, 1.75, 2.0], [1, .85, .35, 0])   # cuerpo por debajo
+z = .85 * y + .45 * ronco + 1.4 * golpe + .35 * caja
 z[:44] *= np.linspace(0, 1, 44); z[-6615:] *= np.linspace(1, 0, 6615) ** 2
-z = np.tanh(z * .55); z *= .56 / abs(z).max()                                            # con margen: los agudos molestan antes
+z = fuerte(z)
 s.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', '44100', '-ac', '1', '-i', '-', '-c:a', 'pcm_s16le', sys.argv[2]], input=z.astype('<f4').tobytes(), check=True)
