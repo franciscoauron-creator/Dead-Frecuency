@@ -443,7 +443,7 @@ namespace DeadFrequency
             camPos = v == View.PuertaCerca ? doorEye : v == View.Ordenador ? pcEye : eye;
             Vector3 target = v == View.Transmisor ? fases : v == View.Ordenador ? pcScreen : doorPos + Vector3.up * 1.3f;
             camTarget = Quaternion.LookRotation(target - camPos);
-            Sfx(v == View.PuertaCerca ? "sfx/step_A_0" : "sfx/cam_" + Random.Range(0, 3), 0.35f);
+            Sfx(v == View.PuertaCerca ? "sfx/pasos/tile_0" : "sfx/cam_" + Random.Range(0, 3), 0.35f);
         }
 
         float Drift(int i) => 0.15f + 0.7f * Mathf.PerlinNoise(seed[i], Time.time * (0.05f + 0.02f * i)) + kilaOffset[i];
