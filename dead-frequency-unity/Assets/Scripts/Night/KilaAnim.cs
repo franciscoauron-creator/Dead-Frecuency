@@ -25,6 +25,7 @@ namespace DeadFrequency
         float peso, pesoT, pesoV, pesoAt, mY, mP, mT, mYt, mPt, mTt, mYv, mPv, mTv, miraAt, reloj;
         int paso; Vector3 alto;                            // alto: qué eje del modelo mira hacia arriba
         public bool Fija;
+        public Vector2 Cabeza;                              // giro de más de la cabeza (cabeceo, guiñada), para mirar a Mikel colgada del techo
         public System.Action<int, bool> Pisa;              // cada pisada (número, corriendo)
 
         public KilaAnim(Transform holder, Transform model, System.Func<string, Transform> F)
@@ -76,6 +77,7 @@ namespace DeadFrequency
             Vector3 f = rot * Vector3.forward; float yaw = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg, dy = fresh ? 0f : Mathf.DeltaAngle(prevYaw, yaw);
             if (Mathf.Abs(dy) > 60f) dy = 0f;              // la han cambiado de sitio, no ha girado
             prevYaw = yaw; bool nueva = fresh; fresh = false;
+            if ((rot * Vector3.up).y < 0f) dy = -dy;       // boca abajo, girar a la derecha del mundo es girar a su izquierda
             om = Mathf.Lerp(om, dy / dt, 1f - Mathf.Exp(-dt * 25f));
             bool salta = hop >= 0f;
 
@@ -159,7 +161,7 @@ namespace DeadFrequency
             Marcha.Turn(spine, giroP, up);
             Marcha.Turn(head, Mathf.Clamp(-lean * 0.55f + 2.4f * W * Mathf.Cos(2f * ph - 1.7f) + mP, -6f, 9f), right);   // más atrás, el cuello se estira
             Marcha.Turn(head, 0.4f * vence * Mathf.Cos(hp) + 1.4f * carga1 + mT * (1f - 0.6f * W), fwd);
-            Marcha.Turn(head, -(cadera + giroP) * 0.8f + mY * (1f - 0.6f * W) + Mathf.Clamp(om * 0.035f, -9f, 9f), up);   // al girar, la cabeza va por delante
+            Marcha.Turn(head, -(cadera + giroP) * 0.8f + mY * (1f - 0.6f * W) + Mathf.Clamp(om * 0.035f, -9f, 9f) + Cabeza.y, up); Marcha.Turn(head, Cabeza.x, right);   // al girar, la cabeza va por delante
         }
 
         void Coloca(Vector3 p, Quaternion r) => model.SetPositionAndRotation(p + r * Vector3.Scale(basePos, holder.lossyScale), r * baseRot);

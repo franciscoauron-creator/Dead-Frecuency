@@ -159,7 +159,7 @@ namespace DeadFrequency
             for (float y = page.y + 70; y < page.yMax - 20; y += 34f) GuiKit.Fill(new Rect(page.x + 20, y, page.width - 40, 1f), rule);
             GuiKit.Fill(new Rect(page.x + 58, page.y + 40, 1f, page.height - 60), GuiKit.Hex("#c06060", 0.5f));
             if (SalaControlNight.TieneDiario)
-                for (int i = 0; i < 2; i++) { bool on = diario == (i == 1); GuiKit.Fill(Pestana(i), on ? GuiKit.Hex("#c4b892") : GuiKit.Hex("#8f866c", 0.55f)); GuiKit.Text(i == 0 ? "APUNTES" : "DIARIO DE R.", Pestana(i).center.x, Pestana(i).y + 5f, 15, ink, 1, on, false); }
+                for (int i = 0; i < 2; i++) { bool on = diario == (i == 1); GuiKit.Fill(Pestana(i), on ? GuiKit.Hex("#c4b892") : GuiKit.Hex("#8f866c", 0.55f)); GuiKit.Text(i == 0 ? "APUNTES" : "DIARIO DE R.", Pestana(i).center.x, Pestana(i).y + 9f, 15, ink, 1, on, false); }
             if (diario) { PintaDiario(page, ink); return; }
             string[] lines = (text ?? "").Split('\n');
             int first = Mathf.Max(0, lines.Length - 13);

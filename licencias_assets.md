@@ -44,3 +44,9 @@ Revisión del 03-12-2026, hecha sobre `dead-frequency-unity\Assets` (solo lo que
 - Los archivos de atribución están en `Assets\Resources\Audio\sfx\ATRIBUCIONES.txt` y `Assets\Resources\Props\ATRIBUCIONES.txt`.
 - No se ha encontrado ninguna música ni fuente tipográfica descargada de internet dentro de la build.
 - Esta revisión no es asesoramiento legal: es un inventario para que fran decida.
+
+| Recurso | Origen | Licencia | Atribución | Coste |
+|---|---|---|---|---|
+| Susto del Locutor (`stinger_locutor`, 31-12-2026) | [«Male Screaming Audio HD», Virtual_Vibes, Pixabay](https://pixabay.com/sound-effects/people-male-screaming-audio-hd-379384/), distorsionado | Licencia de contenido de Pixabay | No (opcional) | Ninguno |
+| Susto de Kila (`stinger_mascota`, 31-12-2026) | [«Terror scream: grito terror», freesound_community, Pixabay](https://pixabay.com/sound-effects/horror-terror-scream-grito-terror-101302/), distorsionado | Licencia de contenido de Pixabay | No (opcional) | Ninguno |
+| Susto del Coro (`stinger_coro`, 31-12-2026) | [«Crowd Shouting», freesound_community, Pixabay](https://pixabay.com/sound-effects/people-crowd-shouting-6325/), distorsionado | Licencia de contenido de Pixabay | No (opcional) | Ninguno |

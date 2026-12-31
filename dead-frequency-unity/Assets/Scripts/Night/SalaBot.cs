@@ -56,7 +56,7 @@ namespace DeadFrequency
             yield return Ve(new Vector3(-5.6f, 0.34f, 34.6f), 0.3f);
         }
 
-        IEnumerator Modo(SalaControlNight.Modo m)
+        internal IEnumerator Modo(SalaControlNight.Modo m)
         {
             if (n.modo == m && n.asiento >= 1f) yield break;
             if (n.modo != SalaControlNight.Modo.Libre) { Input.VAxis("Vertical", -1f); yield return null; yield return null; Suelta(); for (float t = 0f; t < 2f && n.modo != SalaControlNight.Modo.Libre; t += Time.deltaTime) yield return null; }
@@ -97,7 +97,8 @@ namespace DeadFrequency
         }
 
         public IEnumerator Rearma() { yield return Modo(SalaControlNight.Modo.Ordenador); if (Kila || n.modo != SalaControlNight.Modo.Ordenador) yield break; yield return Abre("KILOS", "SISTEMA", "REARME_LUZ"); if (!Kila && Abierto(new[] { "REARME_LUZ" }) && n.sinLuz && !n.kilos.Rearmando) yield return Pulsa(n.kilos.BotonAccion); for (float t = 0f; t < 6f && n.sinLuz && Viva && !Kila; t += Time.deltaTime) yield return null; }
-        public IEnumerator Echa() { yield return Modo(SalaControlNight.Modo.Libre); yield return Hasta(SitioCoro); yield return Toca("sobrecarga", new Vector3(3.07f, 1.64f, 36.52f)); yield return new WaitForSeconds(0.6f); }
+        public IEnumerator Echa() { yield return Modo(SalaControlNight.Modo.Libre); yield return Hasta(SitioCoro); yield return Toca("coro", new Vector3(2.86f, 1.75f, 35.82f)); for (float t = 0f; t < 1.2f && n.asiento < 1f; t += Time.deltaTime) yield return null; if (n.modo == SalaControlNight.Modo.Coro && !Kila) yield return ClicEn(new Vector3(3.07f, 1.64f, 36.52f)); yield return new WaitForSeconds(0.6f); }
+        IEnumerator ClicEn(Vector3 p) { Input.VMouse(n.cam.WorldToScreenPoint(p)); yield return null; yield return null; if (!Kila) yield return Clic(); }
 
         /// <summary>Lo siguiente que haría una persona. objetivos = false: solo sobrevivir.</summary>
         public IEnumerator Paso()

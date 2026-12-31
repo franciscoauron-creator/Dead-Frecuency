@@ -448,7 +448,7 @@ namespace DeadFrequency
             if (kila != null) Marcha.IrseA(kila, kila.transform.position - kilaOut * 0.7f + Vector3.down * 0.8f);   // se agacha y se mete detrás del panel
             if (kilaGlow != null) kilaGlow.enabled = false;
             kilaNext = Time.time + Random.Range(35f, 50f) * (Hour >= 4f ? 0.75f : 1f);
-            Sfx("sfx/stinger_mascota", 0.25f);
+            Sfx("sfx/stinger_mascota", 0.25f * Susto.Bajo);
             Say("(Kila chilla con la luz en los ojos y se esconde detrás del panel.)", 3f);
         }
 

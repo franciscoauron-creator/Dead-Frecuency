@@ -32,6 +32,9 @@ namespace DeadFrequency
         float restFoot, legLen = 0.8f, seed;
         int lastStep;
         AudioSource src;
+        /// <summary>Anda por el techo, cabeza abajo (1-1-2027, noche 8). Los puntos del recorrido son del techo.</summary>
+        public bool techo;
+        Quaternion Cara(float yaw) => Quaternion.Euler(0f, yaw, 0f) * (techo ? Quaternion.Euler(0f, 0f, 180f) : Quaternion.identity);
         KilaAnim osa; float va;                    // la postura de Kila y a cuánto va ahora (acelera y frena)
 
         public bool Moving => state != State.Quieto;
@@ -115,6 +118,9 @@ namespace DeadFrequency
             if (holder == null) return;
             var m = On(holder); if (m.osa != null) m.osa.Fija = on;
         }
+
+        /// <summary>Kila gira la cabeza de más: cabeceo y guiñada, en grados.</summary>
+        public static void Cabeza(GameObject holder, Vector2 g) { var m = holder != null ? On(holder) : null; if (m != null && m.osa != null) m.osa.Cabeza = g; }
 
         /// <summary>Hacia dónde mira ahora mismo (grados).</summary>
         public float Heading => state == State.Quieto ? transform.eulerAngles.y : heading;
@@ -215,7 +221,7 @@ namespace DeadFrequency
             {
                 if (route.Count > 0) { Go(State.SeVa, b, route.Dequeue(), 0f, runK, run, stay); return; }
                 run = false; stay = false; state = State.Quieto;
-                transform.SetPositionAndRotation(b, Quaternion.Euler(0f, heading, 0f));
+                transform.SetPositionAndRotation(b, Cara(heading));
                 Restore();
                 return;
             }
@@ -317,7 +323,7 @@ namespace DeadFrequency
             else if (hop > 0f && osa == null) pos.y += hop * Mathf.Abs(Mathf.Sin(Mathf.PI * gone / len * Mathf.Max(1f, Mathf.Round(len / 1.2f))));
             float amp = Mathf.Clamp01(v / speed);
 
-            Quaternion face = Quaternion.Euler(0f, heading, 0f);
+            Quaternion face = Cara(heading);
             if (osa != null) { osa.Mueve(pos, face, dt > 0f ? ds / dt : v, ds, run, gone >= len - 0.004f ? -1f : salto, dt); Fin(); return; }
             float lean = 0f, roll = 0f, bob = 0f;
             if (kind == Kind.Coro)

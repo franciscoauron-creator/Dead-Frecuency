@@ -217,7 +217,7 @@ namespace DeadFrequency
         public Rect BotonAccion => R(Ancho / 2f - 130f, 488f, 260f, 42f);
         public Rect ZonaTrastero => Sala(4f, 10f, 1f, 10f);
         // el sótano de verdad (DFSotanoBuild): x −3..20, z −4..18
-        Rect Sala(float x0, float x1, float z0, float z1) { const float k = 19.5f; return R(150f + (x0 + 3f) * k, 508f - (z1 + 4f) * k, (x1 - x0) * k, (z1 - z0) * k); }
+        Rect Sala(float x0, float x1, float z0, float z1) { const float k = 18f; return R(170f + (x0 + 3f) * k, 508f - (z1 + 4f) * k, (x1 - x0) * k, (z1 - z0) * k); }
 
         public void Clic(Vector2 m)
         {
@@ -255,7 +255,7 @@ namespace DeadFrequency
         Kilos() { raiz = Archivos(); }
 
         // ------------------------------------------------------------------ Dibujo
-        static readonly Color V = new Color(0.50f, 1f, 0.58f), Tenue = new Color(0.27f, 0.62f, 0.34f), Fondo = new Color(0.012f, 0.045f, 0.02f), Mal = new Color(1f, 0.62f, 0.3f);
+        static readonly Color V = new Color(0.50f, 1f, 0.58f), Tenue = new Color(0.40f, 0.80f, 0.47f), Fondo = new Color(0.012f, 0.045f, 0.02f), Mal = new Color(1f, 0.62f, 0.3f);
         static Font mono; static readonly Dictionary<int, GUIStyle> estilos = new Dictionary<int, GUIStyle>();
         void Tx(string s, float x, float y, float w, float h, int tam, Color c, TextAnchor a = TextAnchor.UpperLeft, bool parte = false)
         {
@@ -327,9 +327,9 @@ namespace DeadFrequency
         {
             Tx("RADIO KILOHERCIO · PLANTA -1 · 1979", 40f, 90f, w - 80f, 24f, 17, Tenue);
             void Una(string s, float x0, float x1, float z0, float z1, int t = 14) { var r = Sala(x0, x1, z0, z1); bool h = s == "TRASTERO" && r.Contains(GuiKit.Mouse); GuiKit.Fill(r, h ? new Color(V.r, V.g, V.b, 0.35f) : new Color(V.r, V.g, V.b, 0.06f)); GuiKit.Stroke(r, V, 2f); Tx(s, (r.x - Marco.x) / U, (r.y - Marco.y) / U, r.width / U, r.height / U, t, V, TextAnchor.MiddleCenter, true); }
-            Una("PASILLO", 3f, 12f, -1f, 1f, 13); Una("CONDUCTO", 15.2f, 16.8f, 4f, 12f, 10); Una("PASO", 6f, 12.5f, 14f, 16f, 12); Una("", 6f, 8f, 10f, 14f);
+            Una("PASILLO", 3f, 12f, -1f, 1f, 13); Una("TIRO", 15f, 17f, 4f, 12f, 11); Una("PASO", 6f, 12.5f, 14f, 16f, 12); Una("", 6f, 8f, 10f, 14f);
             Una("CALDERAS", 12f, 20f, -4f, 4f, 16); Una("LAVADERO", 12.5f, 19.5f, 12f, 18f, 16); Una("TRASTERO", 4f, 10f, 1f, 10f, 16); Una("", -3f, 3f, -3f, 3f);
-            var e = Sala(-3f, 3f, -3f, 3f); float ex = (e.x - Marco.x) / U, ey = (e.y - Marco.y) / U; for (int i = 0; i < 7; i++) GuiKit.Fill(R(ex + 10f + i * 14f, ey + 6f, 1.5f, 24f), V); Tx("BAJADA DESDE\nLA TRAMPILLA\nDEL ESTUDIO A", ex, ey + 32f, 117f, 80f, 13, V, TextAnchor.MiddleCenter);
+            var e = Sala(-3f, 3f, -3f, 3f); float ex = (e.x - Marco.x) / U, ey = (e.y - Marco.y) / U; for (int i = 0; i < 7; i++) GuiKit.Fill(R(ex + 10f + i * 14f, ey + 6f, 1.5f, 24f), V); Tx("BAJADA DESDE\nLA TRAMPILLA\nDEL ESTUDIO A", ex, ey + 30f, 108f, 78f, 12, V, TextAnchor.MiddleCenter);
             Tx("A lápiz: «Aquí abajo\nno llega la señal.\nLlega otra cosa.»", 40f, 128f, 260f, 90f, 16, Tenue);
         }
 
