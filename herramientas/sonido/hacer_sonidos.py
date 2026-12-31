@@ -68,7 +68,7 @@ def ambiente(s=48):
     for k in range(3):
         u = T(3.5); pon(x, cola(modos(u, [93, 187, 311, 452], [1.4, 1.9, 2.6, 3.4], [.5, .4, .25, .15]) * np.minimum(1, u * 5), 2, .8, 900), (k + R.uniform(.2, .7)) * s / 3, .45)
     return x
-guarda('Audio/loop/ambience', nivel(ambiente(), -20))
+guarda('Story/Sfx/fondo_electrico', nivel(ambiente(), -20))   # 31-12: loop/ambience es ahora lluvia (lluvia_oficina.py)
 
 n = SR * 4; t = np.arange(n) / SR              # fluorescente: armónicos de 100 Hz (número entero de ciclos) y chisporroteo
 z = sum(np.sin(2 * np.pi * 100 * h * t + h * h) * a for h, a in ((1, .5), (2, .32), (3, .26), (5, .14), (7, .1), (9, .07), (13, .05), (19, .03)))

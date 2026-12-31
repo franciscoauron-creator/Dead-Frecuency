@@ -102,7 +102,7 @@ namespace DeadFrequency
                     new Line(0.7f, 2.9f, "comic_noche9_1", "Quise odiarle. Me salió a medias."),
                     new Line(4.7f, 5.2f, "comic_noche9_2", "Cuando se cortó la voz siguió sonando algo, debajo del suelo. Como un fuelle."),
                 },
-                beds = new[] { new Bed(0f, 3.4f, "Sfx/static", 0.25f), new Bed(0f, 99f, "Sfx/ambience", 0.4f) },
+                beds = new[] { new Bed(0f, 3.4f, "Sfx/static", 0.25f), new Bed(0f, 99f, "Sfx/fondo_electrico", 0.4f) },
             },
             // 0 tres platos · 4,6 suena el teléfono · 7,2 lo coge ella
             ["noche10"] = new Data

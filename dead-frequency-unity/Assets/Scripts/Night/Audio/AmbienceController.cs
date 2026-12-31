@@ -1,8 +1,8 @@
 ﻿// Ambiente de la oficina (bucles de audio.json) y ayudantes estáticos para efectos de sonido.
 // Equivale a AudioEngine.startOfficeAmbience / startBuzz / startGregorian / startMusicBox / play*() de la web.
 // Además reacciona solo a la noche (como el cableado de NightScene.ts):
-//  - apagón (NightDirector.OutageStage): golpe de "powerdown", se apaga el zumbido, la caja de música de Kilo en la
-//    puerta derecha y luego silencio;
+//  - apagón (NightDirector.OutageStage): golpe de "powerdown", se apagan los zumbidos, la caja de música de Kilo en la
+//    puerta derecha y luego silencio (hasta entonces sigue la lluvia);
 //  - fusible rearmado (fuse_on), generador a punto de reventar (sting);
 //  - encender la luz y encontrarte a alguien en la puerta, o que alguien llegue a la puerta iluminada (sting);
 //  - señales de la IA que NightGlue no suena: la risita de Kilo, el canto corto del Coro, el gregoriano y los golpes
@@ -19,7 +19,7 @@ namespace DeadFrequency
         public static AmbienceController Instance { get; private set; }
 
         [Header("Ambiente")]
-        [Tooltip("Arranca el zumbido de la oficina (loop/ambience) al empezar.")]
+        [Tooltip("Arranca el ambiente de la oficina (loop/ambience: lluvia desde dentro) al empezar.")]
         public bool playOnStart = true;
         [Range(0f, 1f)] public float ambienceVolume = 0.55f;
         public float ambienceFadeIn = 2f;
@@ -143,10 +143,29 @@ namespace DeadFrequency
             }
         }
 
+        // Truenos (31-12, sonidos de fran): fuera del bucle de lluvia, a ratos al azar, para que no caigan siempre a la misma
+        // hora. El 0 es el que cae cerca (uno de cada cuatro); los otros dos son lejanos y no se repiten seguidos.
+        float nextThunder = -1f;
+        int lastThunder = -1;
+
+        void UpdateThunder()
+        {
+            var d = NightDirector.Instance;
+            if (ambience == null || d == null || !d.Playing) return;
+            if (nextThunder < 0f) { nextThunder = Time.time + Random.Range(20f, 60f); return; }
+            if (Time.time < nextThunder) return;
+            nextThunder = Time.time + Random.Range(50f, 130f);
+            int k = Random.value < 0.25f ? 0 : Random.Range(1, 3);
+            if (k == lastThunder) k = k == 1 ? 2 : 1;
+            lastThunder = k;
+            PlayOneShot("sfx/trueno_" + k, Random.Range(0.4f, 0.6f), Random.Range(0.88f, 1.06f), Random.Range(-0.5f, 0.5f));
+        }
+
         void Update()
         {
             Hook();
             UpdateDread();
+            UpdateThunder();
             IOffice office = Night.Office;
             // OfficeController ya tiene su zumbido y su light_on: no los duplicamos.
             if (autoLightBuzz && office != null && !(office is OfficeController))
@@ -261,8 +280,7 @@ namespace DeadFrequency
             switch (stage)
             {
                 case "dark":
-                    PlayPowerDown();
-                    StopAmbience(0.6f);
+                    PlayPowerDown();   // la lluvia de fuera sigue: no depende de la luz (31-12)
                     StopLoop(buzzLeft, 0.05f);
                     StopLoop(buzzRight, 0.05f);
                     buzzLeft = buzzRight = null;
@@ -276,13 +294,14 @@ namespace DeadFrequency
                 case "silence":
                     StopLoop(musicBox, 0.3f);
                     musicBox = null;
+                    StopAmbience(2f);
                     break;
             }
         }
 
         // ------------------------------------------------------------------ API de bucles
 
-        /// <summary>Zumbido de la oficina (loop/ambience), con fundido de entrada.</summary>
+        /// <summary>Ambiente de la oficina (loop/ambience: lluvia oída desde dentro), con fundido de entrada.</summary>
         public void StartAmbience()
         {
             if (ambience != null) return;
