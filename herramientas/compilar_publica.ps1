@@ -21,7 +21,7 @@ try {
 } finally { [IO.File]::WriteAllBytes($man, $m0); [IO.File]::WriteAllBytes($lock, $l0) }
 Select-String -Path $log -Pattern 'error CS|\[DF\] Build:|Scripts have compiler|Aborting|Exiting batchmode' | Select-Object -First 10 | ForEach-Object { Write-Host $_.Line }
 $d = Join-Path $Proyecto $Salida
-$nv = @(Get-ChildItem $d -Recurse -File | Where-Object { $_.Name -match 'nvngx|NVUnity|nvidia|dlss|sl\.' })
+$nv = @(Get-ChildItem $d -Recurse -File | Where-Object { $_.Name -match 'nvngx|NVUnity|nvidia|dlss|sl\.' -and $_.Name -ne 'UnityEngine.NVIDIAModule.dll' })   # esa es de Unity (C#, va en todas las compilaciones, sin codigo de NVIDIA)
 if ($nv.Count) { Write-Host 'FAIL  quedan archivos de NVIDIA:'; $nv | ForEach-Object { Write-Host "   $($_.FullName)" }; exit 1 }
 if (-not (Select-String -Path $log -Pattern '\[DF\] Build: Succeeded' -Quiet)) { Write-Host 'FAIL  no ha compilado'; exit 1 }
 Write-Host "PASS  compilado sin archivos de NVIDIA: $d"

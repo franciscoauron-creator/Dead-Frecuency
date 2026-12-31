@@ -56,6 +56,8 @@ $runs = @(
   @{n='sotano'; a=@('-dfsotano','{d}')},
   @{n='oyente'; a=@('-dfoyente','{d}')},
   @{n='carga'; a=@('-dfcarga','{d}')},
+  @{n='fps'; a=@('-dfnight','4','-dfmode','perf')},   # fps sin limite en la oficina y las camaras; solo vale con -Paralelo 1 (31-12-2026)
+  @{n='cadena'; a=@('-dfcadena','{d}')},   # de punta a punta: sombra en la 4, el 873 en la 8 y los dos finales (31-12-2026)
   @{n='menu'; a=@('-dfmenu','{d}')},
   @{n='muerte'; a=@('-dfmuerte','{d}')}   # pantalla de muerte de cada personaje: capturas y que nada se pise (05-12-2026)
 )
