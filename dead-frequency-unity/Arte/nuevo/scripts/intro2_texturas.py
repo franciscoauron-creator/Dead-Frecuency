@@ -53,3 +53,15 @@ guarda('visillo', np.dstack([np.ones((H, W, 3)) * C(238, 230, 210), al]))
 # ---- enea (asiento trenzado en cuatro triángulos)
 N = 1024; y, x = np.mgrid[0:N, 0:N] / N; u, v = x - .5, y - .5; q = np.abs(u) > np.abs(v); t = np.where(q, v, u); d = np.where(q, np.abs(u), np.abs(v)); n_ = 34; fi = np.floor(d * 2 * n_); ce = np.abs((d * 2 * n_) % 1 - .5) * 2; tor = .5 + .5 * np.sin(2 * np.pi * (t * 46 + fi * .37)); pr = rng.random(400)[fi.astype(int) + 60 * q]
 c = np.ones((N, N, 3)) * C(176, 138, 82) * (.72 + .45 * pr + .12 * tor)[..., None] * (1 - .55 * sm(.55, 1, ce))[..., None]; guarda('enea', c); guarda('enea_h', (1 - ce ** 2) * .8 + .15 * tor, False)
+# paisaje al óleo para el cuadro del pasillo: el valle, sus montes y la torre de la iglesia
+def paisaje(w=1024, h=720):
+    y, x = np.mgrid[0:h, 0:w]; u, v = x / w, y / h; n1 = ruido(1024, 6)[:h, :w]; n2 = ruido(1024, 40, 4)[:h, :w]; n3 = ruido(1024, 160, 2)[:h, :w]; C = lambda *c: np.array(c)[None, None]
+    im = C(.50, .58, .62) * (1 - v[..., None]) + C(.86, .76, .56) * v[..., None] + (n1 - .5)[..., None] * C(.30, .24, .18)
+    for base, alto, fr_, col in ((.46, .12, 1.7, (.36, .42, .46)), (.55, .10, 2.9, (.27, .34, .30)), (.64, .06, 4.1, (.33, .37, .18)), (.74, .05, 2.2, (.48, .43, .18))):
+        cr = base - alto * (np.sin(u * fr_ * 3 + base * 20) * .5 + .3 * np.sin(u * fr_ * 7.3 + 2)) + (n2 - .5) * .02; k = np.clip((v - cr) * 160, 0, 1)[..., None]; im = im * (1 - k) + (np.array(col)[None, None] + (n2 - .5)[..., None] * .22) * k
+    def bloque(x0, x1, y0, y1, c):
+        k = ((u > x0 + (n3 - .5) * .006) & (u < x1) & (v > y0 + (n3 - .5) * .008) & (v < y1))[..., None]; im[:] = np.where(k, np.array(c)[None, None] + (n2 - .5)[..., None] * .12, im)
+    for i in range(9): a = .50 + i * .036; t = .645 + .012 * np.sin(i * 2.1); bloque(a, a + .031, t, .70, (.72 - .03 * (i % 3), .64, .50)); bloque(a - .003, a + .034, t - .014, t, (.46, .22, .13))
+    bloque(.60, .632, .50, .69, (.60, .53, .42)); bloque(.596, .636, .485, .50, (.36, .20, .13)); bloque(.611, .621, .52, .555, (.16, .14, .13))
+    return im * (.86 + .28 * n3[..., None]) * .92
+guarda('paisaje', paisaje())

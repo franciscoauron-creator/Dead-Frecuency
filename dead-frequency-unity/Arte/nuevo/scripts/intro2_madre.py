@@ -1,6 +1,17 @@
 # La madre de Meshy (meshy_modelos/intro/madre_esqueleto.glb) movida con los movimientos de intro_figuras.Madre: mismo cuadro(), otra malla y otro esqueleto.
 # Su esqueleto no trae dedos: sus manos se cortan bajo el puño y se ponen las de intro_figuras, que sí cierran. Los brazos salían cortos y se alargan (KB).
 GLB_MADRE = r'D:\Juego de cloud\meshy_modelos\intro\madre_esqueleto.glb'; SC_M, KB = 1.03, 1.25
+def limpia_mangas(o, im, brazo):      # la textura trae manchas blancas por dentro de las mangas: se tapan con el color de la lana
+    me = o.data; w_, h_ = im.size; px = np.empty(w_ * h_ * 4, 'f'); im.pixels.foreach_get(px); px = px.reshape(h_, w_, 4); uv = me.uv_layers.active.data; toca = np.zeros((h_, w_), bool)
+    for p in me.polygons:
+        if not all(brazo[v] for v in p.vertices): continue
+        q = np.array([uv[i].uv[:] for i in p.loop_indices]) * (w_, h_)
+        for k in range(1, len(q) - 1):
+            a, b, c = q[0], q[k], q[k + 1]; x0, y0 = np.floor(np.minimum(np.minimum(a, b), c)).astype(int) - 1; x1, y1 = np.ceil(np.maximum(np.maximum(a, b), c)).astype(int) + 1; X, Y = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1)); d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+            if abs(d) < 1e-9: continue
+            u = ((X - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (Y - a[1])) / d; v = ((b[0] - a[0]) * (Y - a[1]) - (X - a[0]) * (b[1] - a[1])) / d; e_ = .25; m = (u > -e_) & (v > -e_) & (u + v < 1 + e_); toca[np.clip(Y[m], 0, h_ - 1), np.clip(X[m], 0, w_ - 1)] = True
+    col = px[toca][:, :3]; med = np.median(col, 0); lum = px[..., :3].max(2); mal = toca & ((lum > med.max() * 1.9) | (px[..., 1] > med[1] + .10)); rn = np.random.default_rng(3); buenos = px[toca & ~mal][:, :3]
+    print('INFO mangas', int(toca.sum()), 'manchados', int(mal.sum()), 'color', med.round(3)); px[mal, :3] = med + (buenos[rn.integers(0, len(buenos), int(mal.sum()))] - med) * .5; im.pixels.foreach_set(px.ravel()); im.update(); im.pack()
 class MadreMeshy(Madre):
     def __init__(s):
         antes = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=GLB_MADRE); nuevos = [o for o in bpy.data.objects if o not in antes]; bpy.context.view_layer.update()
@@ -17,6 +28,11 @@ class MadreMeshy(Madre):
             mueve += w(k + 'Arm')[:, None] * q * np.maximum(0, (co - S) @ u1)[:, None] * u1 + w(k + 'ForeArm')[:, None] * (q * l1 * u1 + q * np.maximum(0, (co - E) @ u2)[:, None] * u2) + w(k + 'Hand')[:, None] * (q * l1 * u1 + q * l2 * u2)
             fuera |= ((co - H) @ u2 > .004) & (w(k + 'Hand') + w(k + 'ForeArm') > .5); E2 = S + u1 * l1 * KB; s.S0[d], s.E0[d], s.W0[d], s.U[d], s.U2[d], s.L[d] = V(*S), V(*E2), V(*(E2 + u2 * l2 * KB)), V(*u1), V(*u2), (l1 * KB, l2 * KB)
         co += mueve; o.parent = None; o.modifiers.clear(); o.matrix_world = Matrix.Identity(4); me.vertices.foreach_set('co', co.astype('f').ravel()); me.update()
+        for x in me.materials[0].node_tree.nodes:
+            if x.type == 'TEX_IMAGE' and x.image and x.image.size[0] > 2048: x.image.scale(2048, 2048)
+        bs_ = next(x for x in me.materials[0].node_tree.nodes if x.type == 'BSDF_PRINCIPLED').inputs['Base Color']; br_ = (sum(w(k + p) for k in ('Right', 'Left') for p in ('Arm', 'ForeArm')) > .10) & ~fuera; nd_ = bs_.links[0].from_node
+        while nd_.type != 'TEX_IMAGE': nd_ = next(l.from_node for i in nd_.inputs for l in i.links)
+        limpia_mangas(o, nd_.image, br_); pb_ = bs_.node; [o_links.remove(l) for o_links in (me.materials[0].node_tree.links,) for l in list(pb_.inputs['Metallic'].links)]; pb_.inputs['Metallic'].default_value = 0; pb_.inputs['Specular IOR Level'].default_value = .16; tr_ = me.materials[0].node_tree; mr_ = tr_.nodes.new('ShaderNodeMath'); mr_.operation = 'MAXIMUM'; mr_.inputs[1].default_value = .62; tr_.links.new(pb_.inputs['Roughness'].links[0].from_socket, mr_.inputs[0]); tr_.links.new(mr_.outputs[0], pb_.inputs['Roughness'])
         bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.where(fuera)[0]], context='VERTS'); bm.to_mesh(me); bm.free()
         try: bpy.context.view_layer.objects.active = o; bpy.ops.mesh.customdata_custom_splitnormals_clear()
         except RuntimeError: pass

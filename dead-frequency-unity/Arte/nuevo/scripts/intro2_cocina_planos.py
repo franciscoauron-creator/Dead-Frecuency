@@ -148,6 +148,7 @@ for n in range(fr('F', 3.3), fr('F', 7) + 1):
 # ---- G · la madre en la puerta; la puerta se cierra
 for d in (-1, 1): box('g_muro', (.1, 4.2, 2.6), (PX + d * .72, Y1 + .14 + 2.1, 1.3), pared)
 box('g_suelo', (1.5, 4.2, .1), (PX, Y1 + 2.2, -.051), suelo); box('g_techo', (1.5, 4.2, .1), (PX, Y1 + 2.2, 2.65), techo)
+exec(compile(open(r'D:\Juego de cloud\dead-frequency-unity\Arte\nuevo\scripts\intro2_puerta.py', encoding='utf-8').read(), 'puerta', 'exec'))
 HJ = V(PX + .45, Y1 - .105, 0); hojap = empty('g_puerta', HJ); box('g_h', (.90, .04, 2.09), (-.45, 0, 1.045), madera, bevel=.005, parent=hojap); [box('g_cu', (.6, .012, .8), (-.45, sy * .022, z), madera, bevel=.01, parent=hojap) for z in (.52, 1.5) for sy in (-1, 1)]
 for sy in (-1, 1): ell('g_po', (.027, .027, .027), (-.81, sy * .062, 1.02), laton, parent=hojap); rod('g_pv', (-.81, sy * .02, 1.02), (-.81, sy * .05, 1.02), .010, laton, parent=hojap)
 G_PUERTA = lambda t: 100 * (1 - min(1, max(0, (t - 6.05) / 2.20)) ** 1.7)
@@ -165,7 +166,7 @@ for n in range(fr('G', 0), fr('G', 9) + 1):
 camara('G', [(0, (PX + .02, Y1 + 1.75, 1.50)), (9, (PX + .0, Y1 + 2.65, 1.52))], [(0, (PX - .02, Y1, 1.40)), (9, (PX - .02, Y1, 1.36))], 35, f=2.6)
 contra = light('g_contra', 'AREA', (PX - .1, Y1 - 1.75, 1.80), 0, (1, .64, .34), rot=(radians(78), 0, 0), size=.9)
 cara = light('g_cara', 'AREA', (PX - .3, Y1 + 1.5, 1.9), 0, (.60, .62, .78), rot=(radians(-65), 0, 0), size=.4)
-for l, e in ((contra, 74), (cara, 6.5)):
+for l, e in ((contra, 74), (cara, 11)):
     for k, v in (('A', 0), ('G', e), ('C', 0)): l.data.energy = v; l.data.keyframe_insert('energy', frame=fr(k, 0))
     for fc in _curvas(l.data): [setattr(q, 'interpolation', 'CONSTANT') for q in fc.keyframe_points]
 clave(hojap, 'rotation_euler', fr('C', 0), (0, 0, radians(100)))
@@ -175,7 +176,7 @@ for k, v in (('A', 0), ('E', cen[1]), ('F', 0), ('C', 0)): cen[0].data.energy = 
 for fc in _curvas(cen[0].data): [setattr(q, 'interpolation', 'CONSTANT') for q in fc.keyframe_points]
 
 # ---- qué se ve en cada plano (también las luces: las que no tocan llenaban la memoria de sombras)
-visible(de('f_luz', 'f_fria'), 'FV'); visible([contra, cara], 'G'); visible([lz, lz2] + de('l_techo'), 'ABCDEGK'); visible([lv], 'ABCDEGKT'); visible([cen[0]], 'E'); bpy.data.objects['l_techo'].data.use_shadow = False
+visible(de('f_luz', 'f_fria'), 'FV'); visible([contra, cara] + PUERTA_, 'G'); visible([lz, lz2] + de('l_techo'), 'ABCDEGK'); visible([lv], 'ABCDEGKT'); visible([cen[0]], 'E'); bpy.data.objects['l_techo'].data.use_shadow = False
 visible(MA.partes + [MD, MI] + PUNOS, 'ABDEGKT'); visible([mk], 'C'); visible([mf], 'FV'); visible(hijos(boli) + [an, ca, so], 'C'); visible([per], 'B')
 visible(de('p_mikel', 'p_mikel_f', 'p_madre', 'p_madre_f') + hijos(grupo) + de('cuchara_m', 'cuchara', 'vaso', 'servilleta'), 'ABDEGK'); visible(de('p_mikel_s', 'p_madre_s'), 'ABDEG'); visible(VAHO, 'AB'); visible(de('pan', 'tabla'), 'ADEGK'); visible(hijos(llave), 'F'); espera_visibles()
 visible(hijos(aur) + [cable3], 'E')

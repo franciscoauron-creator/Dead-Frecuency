@@ -16,9 +16,19 @@ Todo el texto nuevo, en el orden en que se oye. Entre paréntesis, lo que se ve 
 
 **Vídeo (Mikel)**
 
+*San Martín del Valle · Martes, 5 de noviembre de 1991*
+
 - «Mi madre ponía tres platos en la mesa. Éramos dos.»
+- «Encontré el trabajo en un anuncio. Contesté esa misma noche. Puse mi nombre, la dirección y el teléfono.»
+- «La eché antes de que abriera la panadería.»
+- «El jueves no llamó nadie. El viernes tampoco.»
+- «En el bar pregunté por la finca del anuncio. Nadie levantó la vista de las fichas.»
+- «Mi madre nunca se alejaba mucho del teléfono.»
+- «Desde mi cuarto se veía la antena de Kilohercio. Algunas noches se encendía la luz.»
+
+*Una semana después · Martes, 12 de noviembre*
+
 - «El periódico decía que el día 22 tiraban Kilohercio. Ella le dio la vuelta y siguió cenando.»
-- «Yo había contestado a un anuncio hacía una semana. Puse mi nombre y la dirección. Teléfono, no.»
 - «Y sonó el teléfono. Lo cogió ella. Escuchó un momento y me lo pasó sin decir nada.»
 - Voz al teléfono: «¿Mikel? El puesto es suyo. Esta noche, a las doce. Tiene la llave en el buzón.»
 - «Le dije a mi madre que era por el dinero.»
