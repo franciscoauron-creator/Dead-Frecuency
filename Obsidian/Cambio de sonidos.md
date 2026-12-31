@@ -50,7 +50,7 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | ~~26~~ | ~~Grito de reserva~~ | sfx/scream | 1 | No hace falta: solo suena en el combate, que se quita | |
 | 27 | Canto corto del Coro | sfx/coro_canto | 1 | Se queda el actual, por decisión de fran (31-12) | Propio: voces sintetizadas por código (`dead-frequency-web/audio/build_audio.py`), sin material de terceros |
 | 28 | Canto gregoriano del Coro (bucle) | loop/coro_gregoriano | 1 | Se queda el actual, por decisión de fran (31-12) | Propio: voces sintetizadas por código (`dead-frequency-web/audio/build_audio.py`), sin material de terceros |
-| 29 | Caja de música de Kila (bucle) | loop/musicbox | 1 | Pendiente | |
+| 29 | Caja de música de Kila (bucle) y la lejana de la oficina | loop/musicbox, sfx/caja_lejos | 2 | Cambiado el 31-12 (sin oír en el juego) | [«Scary Music Box (Untuned)», DRAGON-STUDIO, Pixabay](https://pixabay.com/sound-effects/horror-scary-music-box-untuned-427401/); bucle de 18,9 s unido donde la melodía respira; la lejana, del 4,3 al 6,7 |
 | 30 | Puñetazos del combate | sfx/punch_0..4 | 5 | No hace falta: se quita la pelea (31-12) | |
 
 ## El Operador

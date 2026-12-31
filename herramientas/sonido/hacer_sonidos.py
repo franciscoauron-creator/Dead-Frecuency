@@ -82,7 +82,8 @@ for i in range(4):                             # glitch: eran chasquidos de 10-3
 
 # ---------------------------------------------------------------- 2 · arreglos de los que ya había
 guarda('Audio/loop/coro_gregoriano', nivel(bucle(lee('Audio/loop/coro_gregoriano.wav'), .6), -14))
-guarda('Audio/loop/musicbox', norm(fin(lee('Audio/loop/musicbox.wav'), .004, .03), -2))
+# 31-12: musicbox es ahora «Scary Music Box (Untuned)» de Pixabay; no regenerarlo
+# guarda('Audio/loop/musicbox', norm(fin(lee('Audio/loop/musicbox.wav'), .004, .03), -2))
 guarda('Audio/intro/street_rain', norm(bucle(lee('Audio/intro/street_rain.mp3'), 1.2), -4))
 # 31-12: feedback.wav es ahora «Microphone feedback» de Pixabay (ver Obsidian «Cambio de sonidos»); no regenerarlo
 # guarda('Audio/sfx/feedback', nivel(fin(lee('Audio/sfx/feedback.mp3'), .01, .15), -13))
