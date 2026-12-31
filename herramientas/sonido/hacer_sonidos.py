@@ -73,7 +73,7 @@ guarda('Audio/loop/ambience', nivel(ambiente(), -20))
 n = SR * 4; t = np.arange(n) / SR              # fluorescente: armónicos de 100 Hz (número entero de ciclos) y chisporroteo
 z = sum(np.sin(2 * np.pi * 100 * h * t + h * h) * a for h, a in ((1, .5), (2, .32), (3, .26), (5, .14), (7, .1), (9, .07), (13, .05), (19, .03)))
 z = np.tanh(z * 1.4) * (.9 + .1 * lento(n, 9)) + ruido(n, .2, 2500, 8000) * .035 * (np.sin(2 * np.pi * 100 * t) > .4)
-guarda('Audio/loop/buzz', nivel(z, -16))
+# guarda('Audio/loop/buzz', nivel(z, -16))   # 31-12: lo hace zumbido_luz.py; esto lo pisaría
 
 for i in range(4):                             # glitch: eran chasquidos de 10-30 ms, casi inaudibles
     s = R.uniform(.12, .26); u = T(s); q = np.floor(u * R.uniform(60, 130)); g = R.standard_normal(200)[q.astype(int) % 200]

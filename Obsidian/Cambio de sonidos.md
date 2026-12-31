@@ -11,7 +11,7 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 1 | Puerta de la oficina al cerrarse | sfx/door_close | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Closing large metal door-001», AudioPapkin, Pixabay](https://pixabay.com/sound-effects/film-special-effects-closing-large-metal-door-001-326819/); solo el principio (1,4 s) |
 | 2 | Puerta de la oficina al abrirse | sfx/door_open | 1 | Cambiado el 31-12 (sin oír en el juego) | [El mismo archivo del 1](https://pixabay.com/sound-effects/film-special-effects-closing-large-metal-door-001-326819/), desde el segundo 3 |
 | 3 | Botón de la luz del pasillo: un clic al pulsar y otro al soltar | sfx/light_press, sfx/light_release (nuevos) | 2 | Cambiado el 31-12 (código sin compilar ni probar en el juego) | [«Click 004», SoundReality, Pixabay](https://pixabay.com/ru/sound-effects/%D0%BA%D0%B8%D0%BD%D0%BE-%D0%B8-%D1%81%D0%BF%D0%B5%D1%86%D1%8D%D1%84%D1%84%D0%B5%D0%BA%D1%82%D1%8B-click-004-610995/); primer clic y segundo clic |
-| 4 | Zumbido de la luz del pasillo (bucle) | loop/buzz | 1 | Pendiente | |
+| 4 | Zumbido de la luz del pasillo (bucle; también en el panel de cámaras, los fusibles y la noche 3) | loop/buzz | 1 | Rehecho el 31-12 (pendiente de que fran lo oiga) | Síntesis propia, a petición de fran: `herramientas/sonido/zumbido_luz.py` |
 | 5 | Ambiente de fondo de la oficina (bucle) | loop/ambience · Story/Sfx/ambience | 1 | Pendiente | |
 | 6 | Cambio de cámara | sfx/cam_0..2 | 3 | Pendiente | |
 | 7 | Interferencias de cámara y radio | sfx/glitch_0..3 | 4 | Pendiente | |

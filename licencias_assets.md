@@ -18,7 +18,7 @@ Revisión del 03-12-2026, hecha sobre `dead-frequency-unity\Assets` (solo lo que
 | Resto de efectos (clics, interruptores, impactos…) | Kenney: «Impact Sounds», «RPG Audio», «Interface Sounds» (según `dead-frequency-web\CREDITOS.txt`) | CC0 | No (opcional) | Ninguno |
 | `sfx\body_thud.wav` y ruidos sintetizados | Generados por script | Propios | No | Ninguno |
 | Música del menú «Menu Arpeggio» y canción oculta «Colores Plasmados» | Del autor del juego | Propias | No | Ninguno |
-| Sonidos rehechos el 29-12-2026 (`loop\static`, `ambience`, `buzz`, `sfx\glitch_*` y `Audio\sotano\*`) | Síntesis propia: `herramientas\sonido\hacer_sonidos.py` | Propios | No | Ninguno |
+| Sonidos rehechos el 29-12-2026 (`loop\static`, `ambience`, `buzz`, `sfx\glitch_*` y `Audio\sotano\*`) | Síntesis propia: `herramientas\sonido\hacer_sonidos.py`; `loop\buzz`, rehecho el 31-12-2026 con `zumbido_luz.py` | Propios | No | Ninguno |
 | Sonidos del Operador (`Audio\operador`, 29-12-2026) | Síntesis propia: `herramientas\sonido\operador.py` | Propios | No | Ninguno |
 | Textura de desgaste (`Textures\Desgaste`) | Generada por script | Propia | No | Ninguno |
 | Voces antiguas (menú, susurros `w_*_default` y llamadas fuera de la historia) | ElevenLabs, **plan de pago** (confirmado por fran el 03-12-2026); la voz de R. procesada después con `herramientas\voz_radio.py` | Uso comercial permitido; atribución no obligatoria | No | Ninguno (conservar recibos) |
