@@ -18,6 +18,6 @@ Si Windows muestra «Windows protegió su PC», pulsa **Más información** → 
 
 ## Controles
 
-- **Al empezar**, después de la introducción, vas andando hasta la oficina: **WASD** o las flechas para andar y el ratón para mirar.
-- **Durante la noche** se juega solo con el ratón. La única tecla es la **T**, que abre la libreta (se cierra con el clic derecho).
+- **Para ir andando** (al empezar la partida, hasta la oficina; y al empezar las noches 3, 6, 7, 8 y 9, hasta la sala que toque): **WASD** o las flechas para andar, **Mayús** para correr y el ratón para mirar.
+- **Una vez en tu puesto**, se juega solo con el ratón. La única tecla es la **T**, que abre la libreta (se cierra con el clic derecho).
 - **Esc** abre la pausa, con los ajustes de sonido y de gráficos.
