@@ -308,7 +308,7 @@ namespace DeadFrequency
                 if (st != lastStep && dt > 0f)
                 {
                     lastStep = st;
-                    var c = Night.Clip(kind == Kind.Kila ? "sfx/knock_" + (st & 1) : "sfx/step_A_" + Mathf.Abs(st) % 3);
+                    var c = Night.Clip(kind == Kind.Kila ? "sfx/kila_paso_" + (st & 1) : "sfx/step_A_" + Mathf.Abs(st) % 3);
                     if (c != null) StationFind.PlayOneShot(src, c, kind == Kind.Kila ? 0.22f : 0.5f);
                 }
             }
