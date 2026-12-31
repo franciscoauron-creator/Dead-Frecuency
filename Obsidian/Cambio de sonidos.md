@@ -75,8 +75,8 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | Nº | Sonido | Archivos | Variantes | Estado | Origen del nuevo |
 |---|---|---|---|---|---|
 | 38 | Cocina de fondo (bucle) | Story/Sfx/intro_cocina | 1 | Pendiente | |
-| 39 | Plato en la mesa | Story/Sfx/intro_plato | 1 | Pendiente | |
-| 40 | Coger el periódico | Story/Sfx/paper_pickup | 1 | Pendiente | |
+| 39 | Plato en la mesa | Story/Sfx/intro_plato | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Plates Set Down», freesound_community, Pixabay](https://pixabay.com/sound-effects/household-plates-set-down-69502/); un solo plato, el del segundo 5,3 |
+| 40 | Coger el periódico | Story/Sfx/paper_pickup | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Rustling a newspaper», freesound_community, Pixabay](https://pixabay.com/sound-effects/film-special-effects-rustling-a-newspaper-66647/); segundos 5,1-6,5 y 2,6-3,9 |
 | 41 | Pasar la página | Story/Sfx/paper_turn | 1 | Pendiente | |
 | 42 | Bolígrafo escribiendo | Story/Sfx/intro_boli | 1 | Pendiente | |
 | 43 | Timbre del teléfono | Story/Sfx/intro_timbre | 1 | Pendiente | |
