@@ -89,8 +89,24 @@ namespace DeadFrequency
             const float G = 0.4f; var de = new Dictionary<Vector2Int, Vector2Int>(); var lejos = new Dictionary<Vector2Int, float> { [Vector2Int.zero] = 0f };
             var abiertos = new List<Vector2Int> { Vector2Int.zero }; var hechos = new HashSet<Vector2Int>();
             Vector3 P(Vector2Int c) => sitio + new Vector3(c.x * G, 0f, c.y * G);
-            while (abiertos.Count > 0 && hechos.Count < 1400)
+            bool salto = false;
+            while (hechos.Count < 1400)
             {
+                if (abiertos.Count == 0)
+                {   // Encajonado en su sitio (tras el telón, entre los atriles): un primer paso corto hasta el hueco libre más cercano.
+                    if (salto || hechos.Count > 40) break;
+                    salto = true;
+                    for (int x = -3; x <= 3; x++)
+                        for (int y = -3; y <= 3; y++)
+                        {
+                            var n = new Vector2Int(x, y); Vector3 q = P(n); float l = (q - sitio).magnitude;
+                            if (l < 0.3f || l > 1.25f || hechos.Contains(n) || StationFind.Flat(q - o.pos).magnitude < 0.8f) continue;
+                            if (Physics.CheckCapsule(q + Vector3.up * 0.55f, q + Vector3.up * 1.6f, 0.24f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                            if (!Physics.Raycast(q + Vector3.up * 0.5f, Vector3.down, out RaycastHit s, 0.8f, ~0, QueryTriggerInteraction.Ignore) || Mathf.Abs(s.point.y - sitio.y) > 0.2f) continue;
+                            lejos[n] = l * 2f; de[n] = Vector2Int.zero; abiertos.Add(n);
+                        }
+                    if (abiertos.Count == 0) break;
+                }
                 int m = 0; for (int i = 1; i < abiertos.Count; i++) if (lejos[abiertos[i]] < lejos[abiertos[m]]) m = i;
                 Vector2Int c = abiertos[m]; abiertos.RemoveAt(m);
                 if (!hechos.Add(c)) continue;

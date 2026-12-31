@@ -60,4 +60,4 @@ Dos voces dicen ser R. y las dos empiezan «¿Me recibes?». Se distinguen pregu
 ---
 Fuente: [[GUION_GENERAL_definitivo]] · Anterior: [[Noche 6]] · Siguiente: [[Noche 8]] · [[00 Índice]]
 
-> [!warning] 31-12-2026 (fran), sin probar: el Coro ya no canta el 612 al echarlo. Se oye de fondo, sin que aparezca, solo si se deshizo su sombra en la [[Noche 2]]. Suena dos veces, y mientras no llega nadie.
+> [!warning] 31-12-2026 (fran): el Coro ya no canta el 612 al echarlo. Se oye de fondo, sin que aparezca, solo si se deshizo su sombra en la [[Noche 2]]. Suena dos veces, y mientras no llega nadie.

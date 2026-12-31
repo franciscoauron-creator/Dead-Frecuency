@@ -36,7 +36,7 @@ namespace DeadFrequency
         public float Presencia { get; private set; }
         public bool ALaVista => !Deshecha && Presencia > 0.35f;
 
-        class Sitio { public Vector3 pie, normal, camara; public string pared; }
+        class Sitio { public Vector3 pie, normal, camara; }
         readonly Dictionary<string, List<Sitio>> sitios = new Dictionary<string, List<Sitio>>();
         readonly List<string> salas = new List<string>();
         CctvController cctv; OfficeController office;
@@ -101,7 +101,7 @@ namespace DeadFrequency
                 case NightData.PasilloEste: return 50f;
                 case NightData.Antena: return 22f;
                 case NightData.Estudio: return 40f;
-                case NightData.Control: return 22f;
+                case NightData.Control: return 40f;
                 default: return 10f;
             }
         }
@@ -122,7 +122,7 @@ namespace DeadFrequency
                 for (float y = -0.3f; y <= 0.61f; y += 0.15f)
                 {
                     Vector3 dir = rot * new Vector3(x * th, y * tv, 1f).normalized;
-                    if (!Physics.Raycast(cam, dir, out RaycastHit h, 10.5f, ~0, QueryTriggerInteraction.Ignore) || Mathf.Abs(h.normal.y) > 0.2f) continue;
+                    if (!Physics.Raycast(cam, dir, out RaycastHit h, 10.5f, ~0, QueryTriggerInteraction.Ignore) || Mathf.Abs(h.normal.y) > 0.2f || h.collider.name.Contains("curtain")) continue;   // en el telón rojo no se la vería nunca
                     Vector3 n = StationFind.Flat(h.normal).normalized, p = h.point + n * 0.2f;
                     if (!Physics.Raycast(new Vector3(p.x, h.point.y, p.z), Vector3.down, out RaycastHit s, 5f, ~0, QueryTriggerInteraction.Ignore) || s.normal.y < 0.9f || Mathf.Abs(s.point.y) > 0.12f) continue;
                     p.y = s.point.y;
@@ -136,7 +136,7 @@ namespace DeadFrequency
                             // detrás, pared lisa; delante, nada; y dentro de la imagen
                             ok = Dentro(q, out _) && Physics.Raycast(q + n * 0.05f, -n, 0.6f, ~0, QueryTriggerInteraction.Ignore) && !Physics.Linecast(cam, q, ~0, QueryTriggerInteraction.Ignore);
                         }
-                    if (ok) { res.Add(new Sitio { pie = p, normal = n, camara = cam, pared = h.collider.name }); Debug.Log("[Sombra]   " + sala + " " + (res.Count - 1) + " en " + p.ToString("F2") + " contra " + h.collider.name + " a " + StationFind.Flat(p - cam).magnitude.ToString("F1") + " m, normal " + n.ToString("F1")); }
+                    if (ok) res.Add(new Sitio { pie = p, normal = n, camara = cam });
                 }
             return res;
         }
@@ -156,7 +156,7 @@ namespace DeadFrequency
         }
 
         /// <summary>¿La está enseñando ahora una pantalla que se mira?</summary>
-        bool EnPantalla => cctv != null && cctv.Current.room == Sala && !cctv.NoSignal && (office == null || office.CamerasUp || Mathf.Abs(office.Yaw) < 70f);
+        bool EnPantalla => cctv != null && cctv.Current.room == Sala && !cctv.NoSignal && (office == null || office.CamerasUp);
 
         void Update()
         {

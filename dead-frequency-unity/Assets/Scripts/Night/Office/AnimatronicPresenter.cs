@@ -311,19 +311,19 @@ namespace DeadFrequency
             foreach (var c in CctvMap.Cameras) { if (Pegada(c.room)) continue; Camino(MarcaDe(c.room), c.room); yield return null; }
         }
 
-        /// <summary>¿Es la sala que pinta ahora la cámara? Con el monitor bajado también cuenta: se ve en la tele de la mesa.</summary>
+        /// <summary>¿Es la sala que se está viendo? Solo con el monitor subido: bajado queda apagado (fran, 31-12).</summary>
         bool EnImagen(string room)
         {
             if (room == null) return false;
             if (cctvRef == null) cctvRef = FindAnyObjectByType<CctvController>();
-            return cctvRef != null && cctvRef.Current.room == room && !(CamPanel.Current != null && CamPanel.Current.IsDown(room));
+            return cctvRef != null && Night.Office is OfficeController o && o.CamerasUp && cctvRef.Current.room == room && !(CamPanel.Current != null && CamPanel.Current.IsDown(room));
         }
 
         /// <summary>Las cámaras pegadas a la oficina (fran, 31-12): ahí el Coro no entra ni sale andando.</summary>
         static bool Pegada(string room) => room == NightData.EsquinaOeste || room == NightData.EsquinaEste;
 
-        /// <summary>¿Se está mirando de verdad esa imagen? (monitor subido, o la tele de la mesa delante, y con señal)</summary>
-        bool Mirando(string room) => EnImagen(room) && !cctvRef.NoSignal && Night.Office is OfficeController o && (o.CamerasUp || Mathf.Abs(o.Yaw) < 60f);
+        /// <summary>¿Se está mirando de verdad esa imagen? (monitor subido y con señal)</summary>
+        bool Mirando(string room) => EnImagen(room) && !cctvRef.NoSignal;
 
         bool Espera(Puppet p, string room, string anchorName, bool atDoor)
         {

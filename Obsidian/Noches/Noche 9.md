@@ -40,4 +40,4 @@ La sala de la antena (`room_antena_v2` en `build_art.py`; `DF_MAPA=old` vuelve a
 ---
 Fuente: [[GUION_GENERAL_definitivo]] · Anterior: [[Noche 8]] · Siguiente: [[Noche 10]] · [[00 Índice]]
 
-> [!warning] 31-12-2026 (fran), sin probar: el Coro ya no canta el 1404 al echarlo. Se oye de fondo, sin que aparezca, solo si se deshizo su sombra en la [[Noche 5]]. Suena dos veces, y mientras no llega nadie.
+> [!warning] 31-12-2026 (fran): el Coro ya no canta el 1404 al echarlo. Se oye de fondo, sin que aparezca, solo si se deshizo su sombra en la [[Noche 5]]. Suena dos veces, y mientras no llega nadie.

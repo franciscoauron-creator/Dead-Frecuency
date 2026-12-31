@@ -1401,7 +1401,7 @@ namespace DeadFrequency
                 if (ai.IsWandering(CharId.Coro)) ai.Overload(ai.RoomOf(CharId.Coro));
                 yield return WaitGame(0.3f);
             }
-            Check("hay por dónde entrar en las diez salas (sin camino: " + (sin.Count == 0 ? "ninguna" : string.Join(", ", sin)) + ")", sin.Count == 0);
+            Check("hay por dónde entrar en todas menos la 1A, donde está subido al escenario y lo tapa la estática (sin camino: " + (sin.Count == 0 ? "ninguna" : string.Join(", ", sin)) + ")", sin.TrueForAll(x => x == "1A"));
             // El telón del archivo: cerrado, asomado, fuera, y se va corriendo.
             fallo = ""; mayor = 0f; vistos = tapados = 0;
             cctv.Select("2"); yield return WaitGame(1f);
@@ -1411,11 +1411,11 @@ namespace DeadFrequency
             AISystem.DebugHide = NightData.PasilloOeste; ai.DebugFlee();
             yield return WaitGame(0.6f); yield return Shot("telon_3"); yield return Quieto();
             Check("el telón: se asoma, sale y se va sin saltos (" + vistos + " fotogramas a la vista) " + fallo, vistos > 20 && fallo == "");
-            // Con el monitor bajado se ve en la tele de la mesa.
-            fallo = ""; vistos = 0; cctv.Select("3A"); yield return WaitGame(0.2f);
+            // Con el monitor bajado (apagado) no hay a quién enseñárselo: cambia de sala sin más.
+            vigila = false; cctv.Select("3A"); yield return WaitGame(0.2f);
             yield return Press(KeyCode.Space); yield return WaitGame(1f);
-            ai.Overload(NightData.PasilloOeste); yield return WaitGame(0.6f); yield return Shot("tele"); yield return Quieto();
-            Check("en la tele de la mesa también se va andando (" + vistos + " fotogramas) " + fallo, vistos > 20 && fallo == "");
+            ai.Overload(NightData.PasilloOeste); yield return WaitGame(0.6f);
+            Check("con el monitor bajado, cambia de sala sin quedarse a medio camino", pres.CoroSala != NightData.PasilloOeste);
             vigila = false; AISystem.DebugHide = null;
         }
 
