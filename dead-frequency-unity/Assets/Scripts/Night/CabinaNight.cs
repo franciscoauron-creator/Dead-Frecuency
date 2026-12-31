@@ -92,7 +92,7 @@ namespace DeadFrequency
         const float Tolerance = 0.018f;                  // temblor permitido, en alturas de pantalla (unos 19 px a 1080)
         const float IdleMax = 16f;                       // segundos de cuenta sin dar un paso hasta que se acerca
         static readonly float[] Near = { 99f, 3.7f, 2f }; // a qué distancia se queda tras cada fallo
-        const float Reach = 0.85f;
+        const float Reach = 0.85f, MinGap = 1.2f;       // MinGap: no se empieza un paso que acabe más cerca de ella
         const float KilaLux = 5.5f, KilaLuxNear = 1.8f;   // de lejos se distingue si está de espaldas; de cerca, más en penumbra
         Vector3 mouseRef; bool mouseSet;
         internal bool MusicOnly => stop >= Half;
@@ -289,6 +289,7 @@ namespace DeadFrequency
             pathLen = 0f; for (int i = 1; i < path.Length; i++) pathLen += Vector3.Distance(path[i - 1], path[i]);
             walkDur = to > Aisle ? StepT : pathLen / 1.05f;
             walkT = 0f; walking = true; lastFoot = 0; idleT = 0f;
+            if (to > Aisle) KilaAhead(StopPos(to).z);
         }
 
         void Move(float dt)
@@ -311,7 +312,7 @@ namespace DeadFrequency
 
         /// <summary>Si ahora se puede dar un paso (o poner la cinta).</summary>
         internal bool CanAct => phase == Phase.Static && !walking && settle <= 0f && stop < Last && !CodeNotebook.IsOpen
-                                && (stop < Aisle || kilaDo == Juego.Cuenta);
+                                && (stop < Aisle || (kilaDo == Juego.Cuenta && kilaT < signalAt + Warn && StopPos(stop + 1).z - KilaPos.z > MinGap));
 
         void PlaceMark()
         {
@@ -436,10 +437,18 @@ namespace DeadFrequency
                 signalAt = Random.Range(1.5f, 4.6f) * Mathf.Lerp(1f, 0.7f, quiet);
                 if (boxSrc != null) boxSrc.Play();
             }
-            // Si se quedó cerca y Mikel avanza, se aparta andando por delante, sin mirarlo.
-            float want = Mathf.Min(Near[Mathf.Min(fails, 2)], pos.z - KilaHome.z), now = pos.z - KilaPos.z;
-            if (kila != null && fails > 0 && now < want - 0.25f) Marcha.Andar(kila, new[] { new Vector3(LaneX, 0f, pos.z - want) }, 0.6f);
+            KilaAhead(pos.z);
         }
+
+        /// <summary>Si se quedó cerca y Mikel avanza (hasta z), se aparta andando por delante, sin mirarlo: nunca se atraviesan.</summary>
+        void KilaAhead(float z)
+        {
+            float want = Mathf.Min(Near[Mathf.Min(fails, 2)], z - KilaHome.z), now = z - KilaPos.z;
+            if (kila != null && fails > 0 && now < want - 0.25f) KilaWalk(0.6f, new Vector3(LaneX, 0f, z - want));
+        }
+
+        // Cómo se mueve Kila: SOLO aquí (KilaWalk, KilaMoving, Face y BeginTurn). Para ponerle otra animación basta con cambiar estos cuatro.
+        void KilaWalk(float speedK, params Vector3[] points) => Marcha.Andar(kila, points, speedK);
 
         bool KilaMoving => kila != null && Marcha.On(kila).Moving;
 
@@ -525,7 +534,7 @@ namespace DeadFrequency
             float now = pos.z - KilaPos.z;
             float d = lethal ? Reach : Mathf.Max(Reach + 0.35f, Mathf.Min(Near[fails], now - 0.7f));
             Sfx("sfx/stinger_mascota", lethal ? 0.55f : 0.35f);
-            if (d < now - 0.05f) Marcha.Andar(kila, new[] { new Vector3(LaneX, 0f, pos.z - d) }, lethal ? 0.95f : 0.65f);
+            if (d < now - 0.05f) KilaWalk(lethal ? 0.95f : 0.65f, new Vector3(LaneX, 0f, pos.z - d));
         }
 
         // ------------------------------------------------------------------ Las puertas: cara B, Kila se va y canta Prieto
@@ -557,11 +566,14 @@ namespace DeadFrequency
             {
                 coro = ArchivoNight.Spawn(ArchivoNight.CoroPrefab, hide, Quaternion.Euler(0f, -90f, 0f));
                 chantSrc = Source("cabina_coro", at + Vector3.up * 1.4f, true, 3f, 25f, 0.8f);
-                chantSrc.clip = Night.Clip("loop/coro_gregoriano"); chantSrc.volume = 0.4f * GameSettings.Music; chantSrc.Play();
+                chantSrc.clip = Night.Clip("loop/coro_gregoriano"); chantSrc.volume = 0f; chantSrc.Play();
                 coroLight = Spot("cabina_luz_coro", 3f, 55f, 20f, 7f, new Color(0.7f, 0.76f, 0.95f)); coroLight.shadows = LightShadows.None;
                 coroLight.transform.SetPositionAndRotation(at + new Vector3(0.7f, 3f, 1.6f), Quaternion.LookRotation(new Vector3(-0.7f, -1.9f, -1.6f)));
-                Marcha.Andar(coro, new[] { sill, at }, 1.15f);
-                while (Marcha.On(coro).Moving) yield return null;
+                // Primero se le oye venir desde dentro del archivo; luego se le ve salir andando por la puerta.
+                coroLight.enabled = false;
+                for (float t = 0f; t < 3.5f; t += Time.deltaTime) { CoroSound(0.3f * t / 3.5f); yield return null; }
+                Marcha.Andar(coro, new[] { sill, at }, 0.85f);
+                while (Marcha.On(coro).Moving) { CoroSound(Mathf.MoveTowards(chantSrc.volume, 0.4f * GameSettings.Music, Time.deltaTime * 0.1f) / Mathf.Max(0.01f, GameSettings.Music)); coroLight.enabled = true; yield return null; }
                 float from = coro.transform.eulerAngles.y, to = from + Mathf.DeltaAngle(from, 0f);
                 for (float t = 0f; t < 1f; t += Time.deltaTime / 0.6f) { coro.transform.rotation = Quaternion.Euler(0f, Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t)), 0f); yield return null; }
             }
@@ -571,10 +583,18 @@ namespace DeadFrequency
             Say(prieto, p + 11f);   // se queda escrito mientras lo apunta
             sangMedia = true;
             yield return new WaitForSeconds(p);
-            if (coro != null) { Marcha.Andar(coro, new[] { sill, hide }, 1.1f); while (Marcha.On(coro).Moving) yield return null; coro.SetActive(false); chantSrc.Stop(); coroLight.enabled = false; }
+            if (coro != null) { Marcha.Andar(coro, new[] { sill, hide }, 1.1f); while (Marcha.On(coro).Moving) { CoroSound(0.3f); yield return null; } coro.SetActive(false); chantSrc.Stop(); coroLight.enabled = false; }
             float left = 7f;
             while (left > 0f || CodeNotebook.IsOpen) { if (!CodeNotebook.IsOpen) left -= Time.deltaTime; yield return null; }
             Win();
+        }
+
+        /// <summary>El canto y la luz van con el Coro.</summary>
+        void CoroSound(float v)
+        {
+            Vector3 c = Marcha.On(coro).Now;
+            chantSrc.volume = v * GameSettings.Music; chantSrc.transform.position = c + Vector3.up * 1.4f;
+            coroLight.transform.position = c + new Vector3(0.7f, 3f, 1.6f);
         }
 
         void KilaLeaves()
@@ -582,7 +602,7 @@ namespace DeadFrequency
             if (kila == null) return;
             kilaDo = Juego.SeVa;
             // sale por las puertas y se pierde detrás del tabique del vestíbulo
-            Marcha.Andar(kila, new[] { new Vector3(-6.2f, 0f, 22.55f), new Vector3(-7.75f, 0f, 22.9f), new Vector3(-8.1f, 0f, 24.7f) }, 0.75f);
+            KilaWalk(0.75f, new Vector3(-6.2f, 0f, 22.55f), new Vector3(-7.75f, 0f, 22.9f), new Vector3(-8.1f, 0f, 24.7f));
             StartCoroutine(HideKila());
         }
 
