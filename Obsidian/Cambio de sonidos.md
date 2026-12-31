@@ -20,9 +20,9 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 10A | Subir y bajar el monitor | sfx/monitor_sube, monitor_baja | 2 | Cambiado el 31-12 (sin oír en el juego) | [«CRT computer monitor startup», freesound_community, Pixabay](https://pixabay.com/sound-effects/film-special-effects-crt-computer-monitor-startup-100657/) al subir; [«TV Shutdown», DRAGON-STUDIO, Pixabay](https://pixabay.com/sound-effects/film-special-effects-tv-shutdown-386167/) al bajar |
 | 10B | Panel de cámaras de la espalda: palanca, botones, cámara que cae y cámara que vuelve | sfx/panel_palanca, panel_boton, panel_cae, panel_vuelve, panel_suelta | 5 | Cambiado el 31-12 (sin oír en el juego) | [«Switch», SoundReality, Pixabay](https://pixabay.com/sound-effects/film-special-effects-switch-150130/); la primera parte al pulsar (y cuando una cámara cae o vuelve) y la segunda al soltar |
 | 10C | Poner y parar la cinta (noche 8) | sfx/cinta_pone, cinta_para | 2 | Cambiado el 31-12 (sin oír en el juego) | [«Tape Player Sounds», freesound_community, Pixabay](https://pixabay.com/sound-effects/film-special-effects-tape-player-sounds-90780/); meter la cinta y tecla al ponerla, el mismo motor frenándose poco a poco al cambiar de cara y al final |
-| 10D | Cortar y volver a dar una fase (noche 7) | sfx/fase_corta, fase_vuelve | 2 | Pendiente (separado el 31-12, de momento con el sonido viejo) | |
+| 10D | Cortar y volver a dar una fase (noche 7) | sfx/fase_corta, fase_vuelve | 2 | Aplazado el 31-12: fran va a rediseñar la noche 7 (se queda el sonido viejo) | |
 | 10E | Sacar y guardar el walkie (noches 3 y 5) | sfx/walkie_saca, walkie_guarda | 2 | Pendiente (separado el 31-12, de momento con el sonido viejo) | |
-| 10F | Hoja que sale de la impresora (noche 7) | sfx/impresora_hoja | 1 | Pendiente (separado el 31-12, de momento con el sonido viejo) | |
+| 10F | Hoja que sale de la impresora (noche 7) | sfx/impresora_hoja | 1 | Aplazado el 31-12: fran va a rediseñar la noche 7 (se queda el sonido viejo) | |
 | 10G | Volver atrás en el menú y pasar página en la historia | Menu/Sfx/toggle_0..1, Story/Sfx/toggle_0..1 | 2 | Pendiente (separado el 31-12, de momento con el sonido viejo) | |
 | 11 | Aviso de llamada de R. | sfx/incoming | 1 | Pendiente | |
 | 12 | Pitido de acople (micrófono) | sfx/feedback | 1 | Pendiente | |
