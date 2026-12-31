@@ -69,6 +69,9 @@ namespace DeadFrequency
             Check("clic en la marca: baja al pasillo de las butacas", n.stop == 2);
         }
 
+        /// <summary>El Coro en cuerpo entero, si alguien lo ha puesto en la sala.</summary>
+        bool CoroSeen() => ArchivoNight.CoroPrefab != null && GameObject.Find(ArchivoNight.CoroPrefab.name + "_soporte") != null;
+
         IEnumerator Run()
         {
             yield return Find();
@@ -138,15 +141,26 @@ namespace DeadFrequency
             Check($"con dos fallos sigue viva la noche, con Kila a {n.KilaDist:F1} m", n.fails == 2 && n.phase == CabinaNight.Phase.Static);
             bool ahead = true, near = false; int burst = 0, most = 0; Marcha.MaxJump = 0f;
             Time.timeScale = 2f;
-            bool music = false, voice = false, half = false; int looks = 0; bool was = false; float hour = 0f, closest = 99f;
+            bool coro = false, sang = false, noted = false; bool music = false, voice = false, half = false; int looks = 0; bool was = false; float hour = 0f, closest = 99f;
             for (float t = 0f; t < 260f && n.stop < 14 && n.phase == CabinaNight.Phase.Static; t += Time.deltaTime)
             {
                 if (n.kilaDo == CabinaNight.Juego.Cuenta) { if (n.musicCount) music = true; else voice = true; if (n.musicCount && n.stop < 8) half = true; }
                 if (n.Strict && !was) looks++; was = n.Strict;
+                coro |= CoroSeen(); sang |= n.singing;
                 if (n.KilaPos.z > n.cam.transform.position.z - 0.5f) ahead = false;
                 if (n.kilaDo != CabinaNight.Juego.Cuenta) burst = 0;
                 if (!near && n.stop >= 10 && burst >= 2) { near = true; Shot("7b_cerca"); }
                 hour = n.Hour; closest = Mathf.Min(closest, n.KilaDist);
+                if (!noted && n.stop >= 9 && n.CanAct && !n.Signalled && n.kilaT > 0.25f)
+                {
+                    noted = true; int at = n.stop, before = n.fails;
+                    Input.VKey(KeyCode.T, true); yield return null; yield return null; Input.VKey(KeyCode.T, false); yield return null;
+                    Check("la T abre la libreta", CodeNotebook.IsOpen);
+                    yield return new WaitForSeconds(20f);
+                    Check("con la libreta abierta, la cuenta de Kila espera", CodeNotebook.IsOpen && n.kilaDo == CabinaNight.Juego.Cuenta && n.stop == at && n.fails == before);
+                    Input.VButton(1, true); yield return null; yield return null; Input.VButton(1, false); yield return null;
+                    Check("se cierra con el ratón y la noche sigue", !CodeNotebook.IsOpen && n.phase == CabinaNight.Phase.Static);
+                }
                 if (n.CanAct && !n.Signalled && n.kilaT > 0.25f)
                 {
                     int k = n.stop; yield return ClickMark(); if (n.walking) most = Mathf.Max(most, ++burst);
@@ -162,40 +176,36 @@ namespace DeadFrequency
             Time.timeScale = 1f; yield return new WaitForSeconds(0.6f);
             Shot("8_puertas"); yield return null; yield return null;
             Time.timeScale = 2f;
-            Check("nadie más ataca: el Coro no ha salido todavía", n.coro == null);
             yield return Until(() => n.sideA && n.tapeCue == 6, 60f);
             Check("se oye la cara A entera", n.sideA);
-            yield return Until(() => n.coro != null, 60f);
+            for (float t = 0f; t < 60f && n.phase != CabinaNight.Phase.Won; t += Time.deltaTime) { coro |= CoroSeen(); sang |= n.singing; yield return null; }
+            Time.timeScale = 1f;
             Check("Kila se ha ido andando", n.kila != null && !n.kila.activeSelf);
-            Time.timeScale = 1f;
-            Check("el Coro sale de detrás de la pared", n.coro != null && Physics.Linecast(n.cam.transform.position, n.KilaPos * 0f + Marcha.On(n.coro).Now + Vector3.up * 1.2f, ~0, QueryTriggerInteraction.Ignore));
-            Vector3 c0 = Marcha.On(n.coro).Now; Marcha.MaxJump = 0f; float came = 0f; bool shot = false;
-            for (float t = 0f; t < 25f && !n.sangMedia; t += Time.deltaTime)
-            {
-                came = Vector3.Distance(c0, Marcha.On(n.coro).Now);
-                if (!shot && Marcha.On(n.coro).Now.z > 19.9f) { shot = true; Shot("8b_llega_el_coro"); }
-                yield return null;
-            }
-            Check($"el Coro llega andando por la puerta ({came:F1} m, salto mayor {Marcha.MaxJump * 100f:F0} cm)", shot && came > 2f && Marcha.MaxJump < 0.15f);
-            yield return new WaitForSeconds(1f);
-            Check("Prieto canta 873, a la vista", n.sangMedia && Seen(Marcha.On(n.coro).Now + Vector3.up * 1.3f));
-            Shot("9_coro"); yield return null; yield return null;
-            Time.timeScale = 2f;
-            Input.VKey(KeyCode.T, true); yield return null; yield return null; Input.VKey(KeyCode.T, false); yield return null;
-            Check("la T abre la libreta mientras el 873 sigue escrito", CodeNotebook.IsOpen && n.phase == CabinaNight.Phase.Static);
-            yield return new WaitForSeconds(30f);
-            Check("con la libreta abierta la noche espera", n.phase == CabinaNight.Phase.Static && CodeNotebook.IsOpen);
-            Input.VButton(1, true); yield return null; yield return null; Input.VButton(1, false); yield return null;
-            Check("se cierra con el ratón", !CodeNotebook.IsOpen);
-            yield return Until(() => n.phase == CabinaNight.Phase.Won, 60f);
-            Time.timeScale = 1f;
+            Check("sin la sombra cazada: el Coro no se ve ni canta", !coro && !sang && !n.sangMedia);
             Check("6 AM", n.phase == CabinaNight.Phase.Won && Mathf.Approximately(n.Hour, 6f));
-            Check("banderas n8_cara_a y coro_media puestas", Flow.HasFlag("n8_cara_a") && Flow.HasFlag("coro_media"));
+            Check("queda n8_cara_a y no coro_media", Flow.HasFlag("n8_cara_a") && !Flow.HasFlag("coro_media"));
             yield return new WaitForSeconds(2.8f);
             Input.VButton(0, true); yield return null; yield return null; Input.VButton(0, false);
             for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 20f && SceneManager.GetActiveScene().name == Flow.WalkScene; ) yield return null;
             Check("un clic sigue la historia: escena " + SceneManager.GetActiveScene().name + ", noche " + Flow.CurrentNight, Flow.CurrentNight == 9 && SceneManager.GetActiveScene().name != Flow.WalkScene);
             yield return new WaitForSecondsRealtime(1f);
+
+            // Con la sombra de la noche 4 cazada, Prieto canta de fondo; esta vez, una noche sin fallos
+            Flow.TestNight(8); Flow.SetFlag("coro_sombra_media"); SceneManager.LoadScene(Flow.WalkScene);
+            yield return new WaitForSecondsRealtime(2f);
+            yield return Start0();
+            Time.timeScale = 2f; float sungAt = -1f, boxAt = -1f; coro = false; int during = 0;
+            for (float t = 0f; t < 260f && n.phase == CabinaNight.Phase.Static; t += Time.deltaTime)
+            {
+                coro |= CoroSeen(); if (n.singing && n.walking) during++;
+                if (n.sangMedia && sungAt < 0f) sungAt = n.kilaT;
+                if (sungAt >= 0f && boxAt < 0f && n.Signalled) boxAt = n.kilaT;
+                if (n.CanAct && !n.Signalled && n.kilaT > 0.25f) yield return ClickMark();
+                yield return null;
+            }
+            Time.timeScale = 1f;
+            Check($"con la sombra cazada: canta 873 de fondo y la cajita se para después ({sungAt:F1} s → {boxAt:F1} s)", n.sangMedia && sungAt > 5f && boxAt > sungAt + 1.5f && during == 0);
+            Check($"con la sombra cazada: gana con {n.fails} fallos, sin ver al Coro, y queda coro_media", n.phase == CabinaNight.Phase.Won && n.fails == 0 && !coro && Flow.HasFlag("coro_media"));
 
             var sb = new StringBuilder();
             sb.AppendLine("modo=cabina (noche 8, escondite inglés)");
