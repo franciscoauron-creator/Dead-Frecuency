@@ -144,7 +144,7 @@ namespace DeadFrequency
             for (int i = 0; i < 2; i++)
             {
                 float si = i == 0 ? s : -s, zancada = si * Abre * Vw;
-                float t = -zancada - lean * 0.3f + pata;
+                float t = Mathf.Clamp(-zancada - lean * 0.3f + pata, -31f, 31f);   // más abierta, la ingle se estira
                 Marcha.Turn(thigh[i], t, right); Marcha.Turn(thigh[i], -pesoAng, fwd);
                 Marcha.Turn(foot[i], -t * 0.5f - lean * 0.6f, right); Marcha.Turn(foot[i], pesoAng + vence * c * 0.8f, fwd);
             }
