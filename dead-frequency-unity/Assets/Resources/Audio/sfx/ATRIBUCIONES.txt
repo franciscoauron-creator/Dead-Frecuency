@@ -13,3 +13,4 @@ pasos/tile_*.ogg, pasos/wood_*.ogg — «Footsteps on different surfaces» (Open
 Audio/voice/code_*.wav y las voces de la historia del 29-12-2026 (Audio/voice, Audio/cintas, Story/Voice, Story/Comic/Voz; lista en herramientas/voces/historia.tsv) — voz sintetizada con Piper (es_ES sharvard, medium), entrenada con el corpus Sharvard de Aubanel, García Lecumberri
   y Cooke (datashare.ed.ac.uk/handle/10283/574), CC BY 3.0. https://creativecommons.org/licenses/by/3.0/
 30-12-2026: pasos/tile_*, wood_* y carpet_* rehechos con herramientas/sonido/pasos.py: talón, roce y punta a partir de esas mismas grabaciones CC-BY, más ruido propio.
+31-12-2026: door_close.mp3 — «Closing large metal door-001» de AudioPapkin (Pixabay), licencia de contenido de Pixabay (no obliga a citar), recortado y a menos volumen. https://pixabay.com/sound-effects/film-special-effects-closing-large-metal-door-001-326819/

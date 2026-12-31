@@ -8,7 +8,7 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 
 | Nº | Sonido | Archivos | Variantes | Estado | Origen del nuevo |
 |---|---|---|---|---|---|
-| 1 | Puerta de la oficina al cerrarse | sfx/door_close | 1 | Pendiente | |
+| 1 | Puerta de la oficina al cerrarse | sfx/door_close | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Closing large metal door-001», AudioPapkin, Pixabay](https://pixabay.com/sound-effects/film-special-effects-closing-large-metal-door-001-326819/); solo el principio (1,4 s) |
 | 2 | Puerta de la oficina al abrirse | sfx/door_open | 1 | Pendiente | |
 | 3 | Interruptor de la luz del pasillo | sfx/light_on | 1 | Pendiente | |
 | 4 | Zumbido de la luz del pasillo (bucle) | loop/buzz | 1 | Pendiente | |
