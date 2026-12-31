@@ -333,7 +333,7 @@ namespace DeadFrequency
             if (sigue) return true;                                  // se queda donde está
             if (!aun) return false;
             if (p.holder.gameObject.activeSelf) p.holder.gameObject.SetActive(false);   // ya no está en la de antes; aquí aún no se le ve
-            p.anchorName = null; p.room = null; pasos = null;
+            p.anchorName = null; p.room = null; pasos = null; sale = false;
             return true;
         }
 
@@ -342,6 +342,7 @@ namespace DeadFrequency
         {
             bool sigue = p.room != null && room != p.room && !Pegada(p.room) && room != "oficina" && !enPuertaConLuz && !p.suppressed && p.holder.gameObject.activeSelf && EnImagen(p.room);
             if (!sigue) { if (sale) { sale = false; pasos = null; } return false; }
+            if (pasos == null) sale = false;       // otra rama (Espera) puede haber borrado el camino a media salida: se busca otro
             if (!sale)
             {
                 var c = Camino(p.anchorName, p.room);

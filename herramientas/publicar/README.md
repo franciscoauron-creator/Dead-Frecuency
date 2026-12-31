@@ -14,7 +14,7 @@ Si Windows muestra «Windows protegió su PC», pulsa **Más información** → 
 
 - Windows 10 u 11 de 64 bits.
 - Una tarjeta gráfica con DirectX 12 (el juego usa HDRP). Mejor con auriculares.
-- Unos 2 GB de espacio libre.
+- Unos 3 GB de espacio libre para descargarlo y descomprimirlo.
 
 ## Controles
 
