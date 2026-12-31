@@ -540,7 +540,13 @@ namespace DeadFrequency
         public static void PlayFeedback() { PlayOneShot("feedback", 0.55f); }
         public static void PlayJingle() { PlayOneShot("jingle", 0.8f); }
         public static void PlayFusePop() { PlayOneShot("fuse_pop", 0.9f); }
-        public static void PlayFuseOn() { PlayOneShot("fuse_on", 0.8f); }
+        static AudioSource fuseOnSrc;
+        /// <summary>Fusible rearmado. Su zumbido dura 5 s: si se rearma otro seguido, la cola del anterior se corta bajo el golpe nuevo.</summary>
+        public static void PlayFuseOn()
+        {
+            if (fuseOnSrc != null && fuseOnSrc.isPlaying && fuseOnSrc.clip == Load("sfx/fuse_on")) fuseOnSrc.Stop();
+            fuseOnSrc = PlayOneShot("fuse_on", 0.8f);
+        }
         public static void PlayPowerDown() { PlayOneShot("powerdown", 0.9f); }
         public static void PlayScream() { PlayOneShot("scream", 1f); }
         public static void PlayCamSwitch() { PlayOneShot("cam", 0.5f, 0.95f + Random.value * 0.1f); }
