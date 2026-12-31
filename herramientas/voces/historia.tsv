@@ -128,6 +128,7 @@ voice/n8_cinta_0	¡Buenas noches, Kilohercio! ¡Cuánta gente! No se me vaya nad
 voice/n8_cinta_2	Caballero de la fila cuatro, siéntese. ¿No? Entonces cerremos, que hay corriente.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
 voice/n8_cinta_3	¡Corta! ¡Que cortes!	--voz M --tono -3 --ritmo 1.2 --radio 0.5
 voice/n8_cinta_5	Eso no son aplausos.	--voz M --tono 0.5 --ritmo 1.02
+voice/n8_cinta_6	Gracias, erre. Desde ahora el programa es mío. No se ha marchado nadie.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
 voice/n3_mikel_0	Una voz grabada. Eso no se puede escribir. Si está en algún sitio, está aquí.	--voz M --tono 0.5 --ritmo 1.02
 voice/n3_mikel_1	Lleva mi nombre. Y aquí nadie sabe cómo me llamo.	--voz M --tono 0.5 --ritmo 1.02
 voice/n6_mikel	Si grabó aquella noche, grabó también quién cerró las puertas.	--voz M --tono 0.5 --ritmo 1.02

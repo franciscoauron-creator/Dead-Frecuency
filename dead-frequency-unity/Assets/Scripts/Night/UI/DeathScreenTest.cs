@@ -14,7 +14,7 @@ namespace DeadFrequency
         {
             { "locutor", "oficina" }, { "kila", "oficina" }, { "coro", "oficina" }, { "oyente", "sotano" },
             { "energia", "oficina" }, { "senal", "dead" },
-            { "locutor", "noche9" }, { "kila", "pelea" }, { "coro", "noche3" }, { "kila", "noche6" },
+            { "locutor", "noche9" }, { "kila", "pelea" }, { "coro", "noche3" }, { "kila", "noche6" }, { "kila", "noche8" },
         };
 
         string dir, who, ctx;

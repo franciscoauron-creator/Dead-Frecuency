@@ -75,7 +75,7 @@ namespace DeadFrequency
                 if (min < 2f) Find("MUY JUSTO", kv.Key + ": sobran " + min.ToString("F1") + " s", Vector3.zero, 0.001f);
             }
             if (n == 9) checks.AppendLine("calibraciones: " + Raw(night, "Calibrations"));
-            if (n == 8) checks.AppendLine($"cinta escuchada: {100f * Get<float>(night, "Progress"):F0} %");
+            if (n == 8) checks.AppendLine($"veces que se acercó Kila: {Get<int>(night, "fails")}");
             if (n == 7) Check("los tres expedientes impresos", Get<TransmisorPC>(night, "PC").PrintedCount == 3);
             if (n == 6) Check("los cuatro bloques descifrados", System.Array.TrueForAll(Get<bool[]>(night, "decoded"), b => b));
             checks.AppendLine("banderas de la historia: " + string.Join(", ", Flow.Save.flags));
@@ -264,51 +264,16 @@ namespace DeadFrequency
             if (dec[b]) yield return PhotoOnce("bloque" + b);
         }
 
-        // ------------------------------------------------------------------ Noche 8 · cabina del Estudio A
-        bool brokeOnce;
+        // ------------------------------------------------------------------ Noche 8 · el escondite inglés de Kila
         IEnumerator Step8()
         {
-            if (Get<bool>(night, "coroAtDoor"))
-            {
-                float left = 12f - (Time.time - Get<float>(night, "coroSince"));
-                yield return WaitGame(Mathf.Max(0f, left - 12f + Reaction));
-                yield return ViewTo(3);
-                yield return PhotoOnce("coro");
-                left = 12f - (Time.time - Get<float>(night, "coroSince"));
-                yield return LightCoro("coroAtDoor");
-                yield break;
-            }
-            int row = Get<int>(night, "KilaRow");
-            float prog = Get<float>(night, "Progress");
-            if (row >= 3 || (row >= 1 && prog >= 1f))
-            {
-                yield return ViewTo(2);
-                yield return PhotoOnce("kila_butacas");
-                float t = Time.time;
-                while (Playing && Get<int>(night, "KilaRow") > 0 && !Get<bool>(night, "coroAtDoor") && Time.time - t < 12f) yield return null;
-                yield break;
-            }
-            if (prog >= 1f) { yield return ViewTo(2); yield break; }
-            yield return ViewTo(0);
-            if (Get<bool>(night, "Broken"))
-            {
-                yield return PhotoOnce("cinta_rota");
-                Rect sp = Get<Rect>(night, "SpliceRect"); float x = Get<float>(night, "spliceX");
-                Mouse(new Vector2(sp.x + sp.width * x, sp.center.y)); yield return null;
-                Input.VButton(0, true); yield return null; yield return null;
-                for (float k = x; k < 0.9f && Playing && Get<bool>(night, "Broken"); k += Time.deltaTime * 1.5f) { Mouse(new Vector2(sp.x + sp.width * k, sp.center.y)); yield return null; }
-                Input.VButton(0, false); yield return null;
-                if (Playing && Get<bool>(night, "Broken")) Find("BOTÓN SIN RESPUESTA", "empalme de la cinta", Vector3.zero, 0.3f);
-                yield break;
-            }
-            // oír la cinta soltando antes del rojo; la primera vez se rompe a propósito para probar el empalme
-            float limit = brokeOnce ? 0.75f : 1.1f;
-            Mouse(Mid("PlayBtn")); yield return null;
-            Input.VButton(0, true);
-            while (Playing && !Get<bool>(night, "coroAtDoor") && Get<int>(night, "KilaRow") < 3 && Get<float>(night, "Tension") < limit && Get<float>(night, "Progress") < 1f && !Get<bool>(night, "Broken")) yield return null;
-            if (Get<bool>(night, "Broken")) brokeOnce = true;
-            Input.VButton(0, false); yield return null;
-            while (Playing && !Get<bool>(night, "coroAtDoor") && Get<int>(night, "KilaRow") < 3 && !Get<bool>(night, "Broken") && Get<float>(night, "Tension") > 0.15f && Get<float>(night, "Progress") < 1f) yield return null;
+            // quieto salvo mientras Kila cuenta (o suena su cajita); entonces, un clic en la marca
+            if (!Get<bool>(night, "CanAct") || (Get<int>(night, "stop") >= 2 && (Get<bool>(night, "Signalled") || Get<float>(night, "kilaT") < 0.4f))) yield break;
+            Input.VMouse(Get<Rect>(night, "MarkRect").center); yield return null; yield return null;
+            if (!Playing) yield break;
+            Input.VMouse(Get<Rect>(night, "MarkRect").center); yield return ClickHere();
+            if (Playing && Get<bool>(night, "CanAct") && !Get<bool>(night, "walking")) Find("BOTÓN SIN RESPUESTA", "marca del paso " + Get<int>(night, "stop"), Vector3.right * Get<int>(night, "stop"), 0.3f);
+            yield return PhotoOnce("paso" + Get<int>(night, "stop"));
         }
 
         // ------------------------------------------------------------------ Noches 7 y 9 · el transmisor

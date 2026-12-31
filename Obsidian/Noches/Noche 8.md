@@ -19,18 +19,26 @@ tags: [noche]
 ## Lo que dice el guion
 La cinta del directo, en la cabina: según avanza se oyen el saludo, el señor de la fila cuatro, «¡Que cortes!» y los golpes bajo los aplausos. Prieto canta 873. Después: cara B, y R. cuenta que encontró en Kila la cajita de Irene. Textos: [[Dialogos]].
 
-## En el juego (02-12-2026), primera versión 3D
-- Se juega en la **cabina del Estudio A** (escena del paseo, `CabinaNight`). Vistas fijas: PLETINA, ESCENARIO (el Locutor en su micro), BUTACAS y PUERTA del fondo.
-- **La cinta del 880**: suena solo mientras se mantiene pulsado REPRODUCIR. La TENSIÓN sube; en rojo la cinta se parte y hay que **empalmarla** arrastrando un extremo hasta el otro. Mientras suena, el Coro se irrita y viene antes. Escuchar la cara A entera (90 s) deja la bandera `n8_cara_a` y el aviso «Gracias, R. Desde ahora el programa es mío».
-- **Kila en las butacas**: dos ojos que avanzan una fila cada 6-10 s si no se mira a las butacas; mirándolos 2 s, retroceden. En la primera fila, GAME OVER.
-- **El Coro** en la puerta del fondo: se le echa manteniendo la linterna sobre él (cada vez aguanta más). Al echarlo canta **MEDIA 873**, que se guarda al ganar (`coro_media`) y aparece en la libreta.
-- Se gana a las 6 AM. Prueba: `n8_cabina` (10 comprobaciones).
-- Pendiente: el modelo de Kila (por ahora solo se ven sus ojos), el magnetófono modelado en la consola de la cabina, y la cinta y la llamada de esta noche (briefing_n8, cinta_n8 y fantasma_n8 eran de la radio de la oficina).
+## En el juego (31-12-2026): el escondite inglés
+fran: «quiero cambiar las noches de minijuego […] que sea diferente a las noches normales pero que no pierda lógica y su toque de miedo». Eligió «un miedo distinto por noche». Esta es la primera; 3, 6, 7 y 9 siguen igual.
+
+- **Qué hace el jugador**: en la cabina pone la cinta con un clic, sale por la puerta de la cabina y baja por el **pasillo lateral**, junto a las siete filas, hasta las puertas del auditorio, de donde vienen los golpes. Un clic en la marca del suelo (contorno de siempre) = un paso; son 12. Solo ratón, y la T para la libreta.
+- **Kila** es la única enemiga. Cuenta de espaldas («un, dos, tres») y se gira: entonces no se puede mover el ratón ni pulsar. Desde el último «tres» hasta que mira hay 1,5 s, más de lo que dura un paso ya empezado. El temblor de la mano no cuenta (1,8 % de la altura de la pantalla).
+- **Fallos**: el primero la trae a 3,7 m, el segundo a 2 m y con el tercero alcanza a Mikel (GAME OVER). Viene andando, con golpe de sonido, y no hay ningún texto que explique la regla. Quedarse 16 s parado cuenta como fallo.
+- **Desde la mitad** ya no cuenta: solo suena su cajita de música, que se para justo antes de girarse, con ritmo irregular.
+- **La cinta** avanza con los pasos: saludo, risas, fila cuatro, «¡Que cortes!», aplausos iguales y golpes, y «Eso no son aplausos». La cara A entera deja `n8_cara_a`.
+- **Las puertas**: paran los golpes, Kila se va andando por el vestíbulo, suena la cara B («Gracias, R. Desde ahora el programa es mío…»), queda una respiración, el Coro sale del archivo y Prieto canta **873** (`coro_media`). El Coro no ataca y el Locutor solo está en la cinta. La noche espera si la libreta está abierta.
+- **La hora** va con el recorrido: 12 AM en la cabina, 5 AM en las puertas y 6 AM al terminar.
+- **Fuera**: tensión, empalme, ojos en las butacas y el Coro en la puerta.
+- **Voces nuevas** (Piper, sin ElevenLabs): `n8_kila_un`, `n8_kila_dos`, `n8_kila_tres` y `n8_cinta_6`. `n8_respiracion` está sintetizada. Nadie las ha oído todavía.
+- **Código**: `Scripts/Night/CabinaNight.cs`; prueba en `CabinaTest.cs` (`n8_cabina`). Medidas de la sala: `Editor/DFEstudioPlano.cs`.
+- **Dónde está**: `Build\WindowsN8`. No está instalada en `Build\Windows`. **Sin jugar a mano.**
+- **Pendiente**: no hay magnetófono modelado en la consola ni hojas en el hueco de las puertas; la cara B se cuenta otra vez en el interludio de después.
 
 ## Estudio A para esta noche (04-12-2026, Blender)
 - Butacas más separadas (filas cada 1,15 m y pasillo central de 1,6 m), puerta nueva en la cabina (pared oeste, al sur) y humedades: goteras con charco, chorretones, moho y pintura abombada. Detalle en [[Pendientes]].
 - Puntos de goteo: `N8_Gotera_0..6` (el 6 está en el techo de la cabina). Exportación: `herramientas\export_mapa_v3_n8\unity_prep`.
-- Al pasarlo a Unity: en `CabinaNight` los ojos de Kila se separan 0,9 m por fila; ahora las filas están a 1,15 m.
+- Al pasarlo a Unity: en `CabinaNight` los ojos de Kila se separan 0,9 m por fila; ahora las filas están a 1,15 m. (Ya no aplica: los ojos se quitaron el 31-12.)
 
 ---
 Fuente: [[GUION_GENERAL_definitivo]] · Anterior: [[Noche 7]] · Siguiente: [[Noche 9]] · [[00 Índice]]

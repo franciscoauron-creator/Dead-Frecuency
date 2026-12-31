@@ -24,6 +24,7 @@ namespace DeadFrequency
         Vector3 a, b; float len, gone, heading, headingV, phase, hop, speed;
         bool destroyAtEnd;
         bool run; float runK;                      // 30-12: carrera por varios puntos (AcechoPaseo)
+        bool stay;                                 // 31-12: andando por varios puntos y sin ocultarse al llegar (Andar)
         readonly System.Collections.Generic.Queue<Vector3> route = new System.Collections.Generic.Queue<Vector3>();
         Transform root, spine, head;
         readonly Transform[] thigh = new Transform[2], shin = new Transform[2], foot = new Transform[2];
@@ -94,6 +95,19 @@ namespace DeadFrequency
             Exits++;
         }
 
+        /// <summary>Como Correr, pero andando (31-12, noche 8: Kila va y viene por el pasillo). Al llegar se queda allí.</summary>
+        public static void Andar(GameObject holder, System.Collections.Generic.IList<Vector3> points, float speedK)
+        {
+            if (holder == null || points == null || points.Count == 0 || !holder.activeInHierarchy) return;
+            var m = On(holder);
+            Vector3 from = m.Now;
+            m.route.Clear();
+            for (int i = 1; i < points.Count; i++) m.route.Enqueue(points[i]);
+            m.runK = speedK;
+            m.Go(State.SeVa, from, points[0], 0f, speedK, false, true);
+            Exits++;
+        }
+
         /// <summary>Hacia dónde mira ahora mismo (grados).</summary>
         public float Heading => state == State.Quieto ? transform.eulerAngles.y : heading;
 
@@ -102,7 +116,7 @@ namespace DeadFrequency
         {
             var m = holder != null ? holder.GetComponent<Marcha>() : null;
             if (m == null) return;
-            m.state = State.Quieto; m.run = false; m.route.Clear(); m.Restore();
+            m.state = State.Quieto; m.run = false; m.stay = false; m.route.Clear(); m.Restore();
         }
 
         /// <summary>Punto cercano al que se llega andando y que no se ve desde 'eye'. Si no hay ninguno, el más alejado que quede libre.</summary>
@@ -163,9 +177,9 @@ namespace DeadFrequency
         bool Legs => thigh[0] != null && thigh[1] != null && shin[0] != null && shin[1] != null && foot[0] != null && foot[1] != null;
         float FootY() => Mathf.Min(foot[0].position.y, foot[1].position.y) - transform.position.y;
 
-        void Go(State s, Vector3 from, Vector3 to, float hopHeight, float speedK, bool running = false)
+        void Go(State s, Vector3 from, Vector3 to, float hopHeight, float speedK, bool running = false, bool stays = false)
         {
-            run = running; if (!running) route.Clear();
+            run = running; stay = stays; if (!running && !stays) route.Clear();
             float was = heading; bool cont = state != State.Quieto;
             state = s; a = from; b = to; gone = 0f; hop = hopHeight; destroyAtEnd = false;
             len = Vector3.Distance(from, to);
@@ -182,10 +196,10 @@ namespace DeadFrequency
 
         void End()
         {
-            if (run && state == State.SeVa)
+            if ((run || stay) && state == State.SeVa)
             {
-                if (route.Count > 0) { Go(State.SeVa, b, route.Dequeue(), 0f, runK, true); return; }
-                run = false; state = State.Quieto;
+                if (route.Count > 0) { Go(State.SeVa, b, route.Dequeue(), 0f, runK, run, stay); return; }
+                run = false; stay = false; state = State.Quieto;
                 transform.SetPositionAndRotation(b, Quaternion.Euler(0f, heading, 0f));
                 Restore();
                 return;
@@ -244,7 +258,7 @@ namespace DeadFrequency
             Debug.Log($"[MARCHA] {n} {name} {s} llegó en {Time.time - t0:F1} s");
         }
 
-        void OnDisable() { if (state != State.Quieto) { state = State.Quieto; run = false; route.Clear(); Restore(); } }
+        void OnDisable() { if (state != State.Quieto) { state = State.Quieto; run = false; stay = false; route.Clear(); Restore(); } }
 
         void LateUpdate()
         {

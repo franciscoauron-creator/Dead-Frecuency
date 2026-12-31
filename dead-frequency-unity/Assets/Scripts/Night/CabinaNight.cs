@@ -1,12 +1,14 @@
-﻿// Noche 8 · La cinta, en 3D (02-12-2026, propuesta de las noches 6-10): Mikel pasa la noche en la cabina del Estudio A
-// con el magnetófono del directo del 83 (880). Cuatro vistas fijas: PLETINA, ESCENARIO (el Locutor en su micro),
-// BUTACAS (Kila salta de fila en fila si no la miras) y PUERTA del fondo (el Coro).
-// · Para que suene la cinta hay que MANTENER pulsado REPRODUCIR. La tensión sube mientras suena; si entra en rojo la
-//   cinta se parte y hay que empalmarla arrastrando un extremo hasta el otro. Mientras suena, el Coro se irrita y viene antes.
-// · Kila avanza una fila cada pocos segundos si no se mira a las butacas; mirándola un rato retrocede. En la primera fila, ataca.
-// · El Coro llega por la puerta del fondo: se le echa manteniendo la linterna sobre él (LinternaCoro). La primera vez que se va canta MEDIA 873.
-// · Se gana a las 6 AM. Escuchar la cara A entera deja la bandera n8_cara_a.
-// Solo ratón. Va sobre la escena del paseo (Flow.IsWalkNight incluye la 8).
+﻿// Noche 8 · La cinta: el escondite inglés de Kila (31-12-2026, fran: «un miedo distinto por noche»).
+// Mikel pone la cinta del directo del 83 en la cabina del Estudio A y baja por el pasillo lateral, junto a las filas, hasta las
+// puertas del auditorio, de donde vienen los golpes. Solo ratón: un clic en la marca del suelo (DFOutline) = un paso.
+// · Kila, al fondo, cuenta de espaldas («un, dos, tres»): mientras cuenta se puede avanzar. Al callarse se gira; hay un margen
+//   (Warn + TurnT + Grace, más largo que un paso ya empezado) y después no se puede mover el ratón ni pulsar nada.
+// · Si te ve moverte, viene hacia ti andando: tres fallos y te alcanza. Quedarse parado mucho rato también la acerca.
+// · Desde la mitad ya no cuenta: solo suena su cajita de música, que se para justo antes de girarse, con ritmo irregular.
+// · La cinta avanza con los pasos: la cara A entera deja n8_cara_a. En las puertas suena la cara B, Kila se va, sale el Coro del
+//   archivo y Prieto canta 873 (coro_media), que el jugador apunta en la libreta (T). La hora va con el recorrido, no con el reloj.
+// Va sobre la escena del paseo (Flow.IsWalkNight incluye la 8). Prueba: CabinaTest (-dfcabina -dfshot <carpeta>).
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -42,88 +44,100 @@ namespace DeadFrequency
             return Flow.Active && Flow.CurrentNight == 8;
         }
 
-        enum Phase { Walk, Enter, Static, Dead, Won }
-        Phase phase = Phase.Walk;
+        internal enum Phase { Walk, Enter, Static, Dead, Won }
+        internal Phase phase = Phase.Walk;
         float phaseT;
-        static readonly string[] ViewNames = { "PLETINA", "ESCENARIO", "BUTACAS", "PUERTA" };
         FirstPersonWalker walker;
-        Camera cam;
-        Light lamp;
-        int view;
-        Vector3 eye, booth;
-        Vector3[] targets;
-        Quaternion camTarget;
-        Vector3 camFrom;
+        internal Camera cam;
+        Light lamp, kilaLight, coroLight; float kilaLux0;
+        Vector3 eye, camFrom;
         Quaternion camFromRot;
-        AudioSource sfxSrc, chantSrc, tapeSrc;
+        AudioSource sfxSrc, stepSrc, roomSrc, tapeSrc, clapSrc, doorSrc, countSrc, boxSrc, chantSrc;
 
-        const float HourSecs = 50f;
-        float clock;
-        public float Hour => Mathf.Clamp(clock / HourSecs, 0f, 6f);
+        // ------------------------------------------------------------------ Recorrido (medido con DFEstudioPlano)
+        // El pasillo lateral de la cabina va recto junto a las siete filas (una cada 1,15 m) hasta las puertas del público (x -7, z 22,8).
+        const float EyeH = 1.5f, LaneX = -5.6f, StartZ = 30.35f, StepLen = 0.575f;
+        const int Aisle = 2, Steps = 12;                 // paradas: 0 la pletina, 1 la puerta de la cabina, 2 el pasillo, y 12 pasos
+        const int Half = Aisle + Steps / 2, Last = Aisle + Steps;
+        const float StepT = 1.2f, SettleT = 0.35f;
+        static readonly Vector3 BoothDoor = new Vector3(-3.95f, EyeH, 32.72f), Corner = new Vector3(-3.75f, EyeH, 30.85f);
+        static readonly Vector3 Doors = new Vector3(-7f, 0f, 22.77f), KilaHome = new Vector3(LaneX, 0f, 21.4f);
 
-        // Cinta.
-        const float TapeLength = 90f;
-        public float Progress { get; private set; }   // 0..1 de la cara A
-        public float Tension { get; private set; }
-        public bool Broken { get; private set; }
-        bool playing;
-        float spliceX;            // posición del extremo que se arrastra (0..1)
-        bool dragSplice;
+        internal int stop;                               // parada en la que está Mikel
+        internal bool tapeOn, walking;
+        Vector3[] path; float pathLen, walkT, walkDur, settle;
+        Vector3 pos;
+        int lastFoot;
+        public float Progress => Mathf.Clamp01((stop - Aisle) / (float)Steps);
+        /// <summary>La hora va con el recorrido: 12 AM en la cabina, 5 AM en las puertas.</summary>
+        public float Hour => phase == Phase.Won ? 6f : stop < Aisle ? 0f : Progress * 5f;
 
-        // Kila en las butacas: fila 0 (fondo) .. 5 (primera fila: ataca).
-        public int KilaRow { get; private set; }
-        float kilaNext, watchedFor;
-        GameObject[] kilaEyes;
+        Vector3 StopPos(int i) => i <= 0 ? eye : i == 1 ? BoothDoor : new Vector3(LaneX, EyeH, StartZ - (i - Aisle) * StepLen);
 
-        // El Coro.
-        GameObject coro, locutor;
-        bool coroAtDoor;
-        float coroNext, coroSince;
-        readonly LinternaCoro luz = new LinternaCoro();
-        bool testLamp;            // pruebas: como si el ratón estuviera sobre el Coro
-        bool sangMedia;
-        const float CoroWindow = 12f;
+        // Lo que se puede clicar: una caja invisible con el contorno de siempre.
+        Transform mark; DFOutline.Handle markLine; int markFor = -1;
+        internal bool Hot { get; private set; }
 
-        // Lo que se oye en la cara A según avanza (voces: voice/n8_cinta_<i>; las acotaciones no llevan voz).
+        // ------------------------------------------------------------------ Kila
+        internal enum Juego { Nada, Cuenta, Gira, Mira, Vuelve, Viene, SeVa }
+        internal Juego kilaDo = Juego.Nada;
+        internal GameObject kila;
+        internal int fails;                              // veces que se ha acercado (0..3)
+        internal float kilaT;
+        float signalAt, lookFor, idleT, turnFrom, turnTo;
+        readonly float[] says = new float[3];
+        int said; internal bool musicCount;       // esta cuenta va con la cajita de música
+        internal bool lethal;
+        const float Warn = 0.75f, TurnT = 0.5f, Grace = 0.25f;   // del último «tres» (o de callarse la cajita) a que mira de verdad: 1,5 s
+        const float Tolerance = 0.018f;                  // temblor permitido, en alturas de pantalla (unos 19 px a 1080)
+        const float IdleMax = 16f;                       // segundos de cuenta sin dar un paso hasta que se acerca
+        static readonly float[] Near = { 99f, 3.7f, 2f }; // a qué distancia se queda tras cada fallo
+        const float Reach = 0.85f;
+        const float KilaLux = 5.5f, KilaLuxNear = 1.8f;   // de lejos se distingue si está de espaldas; de cerca, más en penumbra
+        Vector3 mouseRef; bool mouseSet;
+        internal bool MusicOnly => stop >= Half;
+        internal bool Strict => kilaDo == Juego.Mira;
+        internal bool Signalled => kilaDo != Juego.Cuenta || kilaT >= signalAt;
+        internal Vector3 KilaPos => kila != null ? Marcha.On(kila).Now : KilaHome;
+        internal float KilaDist => StationFind.Flat(KilaPos - pos).magnitude;
+
+        // ------------------------------------------------------------------ La cinta
+        // Cara A (voces: voice/n8_cinta_<i>; las acotaciones no llevan voz). at = parte del recorrido.
         static readonly (float at, string text)[] TapeCues =
         {
-            (0.05f, "Locutor (cinta): «¡Buenas noches, Kilohercio! ¡Cuánta gente! No se me vaya nadie.»"),
-            (0.18f, "(Risas. Aplausos sueltos, de personas.)"),
+            (0.00f, "Locutor (cinta): «¡Buenas noches, Kilohercio! ¡Cuánta gente! No se me vaya nadie.»"),
+            (0.16f, "(Risas. Aplausos sueltos, de personas.)"),
             (0.32f, "Locutor (cinta): «Caballero de la fila cuatro, siéntese. ¿No? Entonces cerremos, que hay corriente.»"),
             (0.50f, "R. (cinta, lejos): «¡Corta! ¡Que cortes!»"),
             (0.64f, "(Aplausos iguales, uno detrás de otro. Debajo, golpes. Muchos golpes.)"),
-            (0.80f, "Mikel: «Eso no son aplausos.»"),
+            (0.82f, "Mikel: «Eso no son aplausos.»"),
         };
-        int tapeCue;
+        internal int tapeCue;
+        float cueFree, nextBang, nextClap, clapVol, bangVol;
+        bool finalOn;
+        internal GameObject coro;
+        internal bool sideA, sangMedia;
+        AudioClip clapLoose, clapEqual;
         StoryTalk talk;
         string sub;
         float subUntil;
-        string deathText;
+        internal string deathText;
 
         void Start()
         {
             walker = FindAnyObjectByType<FirstPersonWalker>();
             cam = walker != null ? walker.GetComponentInChildren<Camera>() : Camera.main;
+            eye = new Vector3(-5.2f, EyeH, 32.35f);
+            Transform top = StationFind.Find("booth_console_top");
+            if (top == null) Debug.LogWarning("[Cabina] no está la consola de la cabina");
             sfxSrc = StationFind.MakeSource(gameObject, 0f, false);
-            chantSrc = StationFind.MakeSource(gameObject, 0f, true);
-            chantSrc.clip = Night.Clip("loop/coro_gregoriano");
-            tapeSrc = StationFind.MakeSource(gameObject, 0f, true);
-            tapeSrc.clip = Night.Clip("loop/static");
-            Vector3 C(string n, Vector3 fb) { Transform t = StationFind.Find(n); if (t == null) return fb; var r = t.GetComponent<Renderer>(); return r != null ? r.bounds.center : t.position; }
-            booth = C("booth_console_top", new Vector3(-4f, 1f, 35f));
-            Vector3 deck = booth;   // el magnetófono del directo va sobre la consola de la cabina (reel_deck es el del control)
-            Vector3 stage = C("Anchor_estudio_locutor", booth + Vector3.forward * 6f);
-            Vector3 seats = C("Spawn_estudio_butacas", booth + Vector3.forward * 4f);
-            Vector3 back = C("Spawn_estudio_entrada", booth + Vector3.right * 4f);
-            // El ojo, pegado al cristal de la cabina (entre la consola y la esquina de los dos cristales) para ver la sala.
-            Vector3 gn = C("booth_glass_n", booth), gw = C("booth_glass_w", booth);
-            Vector3 corner = new Vector3(gw.x, booth.y, gn.z);
-            eye = Vector3.Lerp(new Vector3(booth.x, booth.y, booth.z), corner, 0.55f) + Vector3.up * 0.6f;
-            targets = new[] { deck, stage + Vector3.up * 1.3f, seats + Vector3.up * 0.6f, back + Vector3.up * 1.4f };
-            Debug.Log("[Cabina] cabina " + booth + " pletina " + deck + " escenario " + stage + " butacas " + seats + " fondo " + back
-                      + " cristal_n " + C("booth_glass_n", Vector3.zero) + " cristal_w " + C("booth_glass_w", Vector3.zero) + " techo " + C("booth_roof", Vector3.zero) + " ojo " + eye);
-            if (ArchivoNight.LocutorPrefab != null)
-                locutor = ArchivoNight.Spawn(ArchivoNight.LocutorPrefab, stage, Quaternion.LookRotation(StationFind.Flat(eye - stage)));
+            stepSrc = StationFind.MakeSource(gameObject, 0f, false);
+            Vector3 speakers = new Vector3(0.06f, 3.2f, 24f);
+            roomSrc = Source("cabina_altavoz", speakers, false, 7f, 40f, 0.6f);
+            tapeSrc = Source("cabina_cinta", speakers, true, 6f, 40f, 0.6f); tapeSrc.clip = Night.Clip("loop/static"); tapeSrc.volume = 0.1f;
+            clapSrc = Source("cabina_aplausos", speakers, false, 5f, 40f, 0.6f);
+            doorSrc = Source("cabina_golpes", Doors + Vector3.up * 1.2f, false, 2.2f, 26f, 1f);
+            clapLoose = Applause(false); clapEqual = Applause(true);
             N8Drips.Ensure(gameObject).Eye = eye;   // goteras del estudio (N8_Gotera_*), 04-12-2026
             Say("Mikel: «Desde aquí los contó.»" + (Flow.Active && Flow.HasFlag("n7_doc0_real") ? " «Sesenta y cuatro, ponía en la escaleta que imprimí.»" : Flow.Active && Flow.HasFlag("n7_doc0_falso") ? " «La escaleta decía que todo acabó a la una, sin incidencias. Entonces, ¿por qué está esta cinta aquí?»" : ""), 7f);
             StoryTalk.Voice(sfxSrc, "n8_mikel");
@@ -132,23 +146,29 @@ namespace DeadFrequency
                 "R. (walkie): «Estás en mi silla. La oigo crujir.»",
                 "R. (walkie): «Está vieja, la cinta. Si la fuerzas, se parte. Yo la he partido cuatro veces, siempre en el mismo sitio.»",
             });
-            var args = System.Environment.GetCommandLineArgs();
-            if (System.Array.IndexOf(args, "-dfcabina") >= 0 && walker != null)
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-dfcabina") >= 0 && walker != null)
             {
                 var cc = walker.GetComponent<CharacterController>();
-                cc.enabled = false; walker.transform.position = new Vector3(eye.x, booth.y - 0.9f, eye.z); cc.enabled = true;
+                cc.enabled = false; walker.transform.position = new Vector3(eye.x, 0.05f, eye.z); cc.enabled = true;
             }
-            int i = System.Array.IndexOf(args, "-dfshot");
-            if (i >= 0 && i + 1 < args.Length) { shotDir = args[i + 1]; Application.logMessageReceived += OnLog; }
+            CabinaTest.Boot();
         }
 
-        void OnDestroy() { DFBrightness.ExtraEV = 0f; Application.logMessageReceived -= OnLog; }
+        AudioSource Source(string n, Vector3 at, bool loop, float min, float max, float blend)
+        {
+            var g = new GameObject(n); g.transform.SetParent(transform, false); g.transform.position = at;
+            var s = StationFind.MakeSource(g, 0f, loop);
+            s.spatialBlend = blend; s.minDistance = min; s.maxDistance = max;
+            return s;
+        }
+
+        void OnDestroy() { DFBrightness.ExtraEV = 0f; if (kila != null) Destroy(kila); if (coro != null) Destroy(coro); }
         void Say(string s, float secs) { sub = s; subUntil = Time.time + secs; }
         void Sfx(string id, float v = 1f) { if (AmbienceController.IsKeyClick(id)) return; StationFind.PlayOneShot(sfxSrc, Night.Clip(id), v); }
 
         void Update()
         {
-            if (PauseMenu.Paused) return;
+            if (PauseMenu.Paused) { mouseSet = false; return; }
             phaseT += Time.deltaTime;
             switch (phase)
             {
@@ -158,18 +178,13 @@ namespace DeadFrequency
                 case Phase.Enter:
                     float k = Mathf.SmoothStep(0f, 1f, phaseT / 1.5f);
                     cam.transform.position = Vector3.Lerp(camFrom, eye, k);
-                    cam.transform.rotation = Quaternion.Slerp(camFromRot, Quaternion.LookRotation(targets[0] - eye), k);
-                    if (phaseT > 1.6f)
-                    {
-                        phase = Phase.Static; phaseT = 0f; SetView(0);
-                        coroNext = Time.time + Random.Range(40f, 55f);
-                        kilaNext = Time.time + Random.Range(6f, 10f);
-                    }
+                    cam.transform.rotation = Quaternion.Slerp(camFromRot, Quaternion.LookRotation(LookAt() - eye), k);
+                    if (phaseT > 1.6f) { phase = Phase.Static; phaseT = 0f; }
                     break;
-                case Phase.Static: UpdateStatic(); UpdateShots(); break;
+                case Phase.Static: UpdateStatic(); break;
                 case Phase.Dead:
                 case Phase.Won:
-                    if (phaseT > 2.5f && Input.GetMouseButtonDown(0))
+                    if (phaseT > 2.5f && Input.GetMouseButtonDown(0) && !CodeNotebook.IsOpen)
                     {
                         if (phase == Phase.Won) { if (Flow.Active) Flow.NightWon(); else SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); }
                         else if (Flow.Active) Flow.RetryNight(); else SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
@@ -180,7 +195,7 @@ namespace DeadFrequency
 
         void BeginEnter()
         {
-            phase = Phase.Enter; phaseT = 0f;
+            phase = Phase.Enter; phaseT = 0f; pos = eye;
             GetComponent<N8Drips>()?.HideNear(eye);
             walker.enabled = false;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
@@ -188,77 +203,68 @@ namespace DeadFrequency
             cam.useOcclusionCulling = false;
             foreach (var fl in cam.GetComponentsInChildren<Light>(true)) fl.enabled = false;
             camFrom = cam.transform.position; camFromRot = cam.transform.rotation;
-            var lg = new GameObject("cabina_linterna");
-            lamp = DFLight.Add(lg, LightType.Spot, 3f);
-            lamp.spotAngle = 22f; lamp.innerSpotAngle = 10f; lamp.range = 14f; lamp.intensity *= 3f;
-            lamp.color = new Color(1f, 0.92f, 0.78f);
+            lamp = Spot("cabina_linterna", 3f, 46f, 14f, 18f, new Color(1f, 0.92f, 0.78f));
+            lamp.intensity *= 2.6f;
             // Las válvulas del magnetófono: un brillo ámbar sobre la pletina para orientarse.
             var vg = new GameObject("cabina_valvulas");
-            vg.transform.position = targets[0] + Vector3.up * 0.4f;
+            vg.transform.position = new Vector3(-5.57f, 1.23f, 31.62f);
             Light vl = DFLight.Add(vg, LightType.Point, 0.8f);
             vl.color = new Color(1f, 0.6f, 0.3f); vl.range = 2.5f; vl.shadows = LightShadows.None;
             DFBrightness.ExtraEV = -0.4f;
+
+            // Kila ya está allí, de cara a la puerta del fondo. No juega hasta que Mikel sale al pasillo.
+            if (DirectoNight.MascotaPrefab != null)
+            {
+                kila = ArchivoNight.Spawn(DirectoNight.MascotaPrefab, KilaHome, Quaternion.Euler(0f, 180f, 0f));
+                Marcha.On(kila);
+                countSrc = Source("cabina_kila_voz", KilaHome + Vector3.up, false, 4f, 30f, 0.8f);
+                boxSrc = Source("cabina_kila_cajita", KilaHome + Vector3.up, true, 3f, 30f, 0.85f);
+                boxSrc.clip = Night.Clip("loop/musicbox"); boxSrc.volume = 0.8f;
+                // luz fría sobre ella: desde el primer paso tiene que distinguirse si está de espaldas o de cara
+                kilaLight = Spot("cabina_luz_kila", KilaLux, 50f, 20f, 7f, new Color(0.62f, 0.72f, 0.95f));
+                kilaLight.shadows = LightShadows.None; kilaLux0 = kilaLight.intensity;
+            }
+            else Debug.LogError("[Cabina] falta el modelo de Kila");
         }
 
-        void SetView(int v)
+        static Light Spot(string n, float i, float ang, float inner, float range, Color c)
         {
-            view = (v + 4) % 4;
-            camTarget = Quaternion.LookRotation(targets[view] - eye);
-            Sfx("sfx/cam_" + Random.Range(0, 3), 0.35f);
+            var l = DFLight.Add(new GameObject(n), LightType.Spot, i);
+            l.spotAngle = ang; l.innerSpotAngle = inner; l.range = range; l.color = c;
+            return l;
+        }
+
+        // ------------------------------------------------------------------ Cada fotograma
+        /// <summary>Hacia dónde mira Mikel según la parada.</summary>
+        Vector3 LookAt()
+        {
+            if (stop == 0) return tapeOn ? BoothDoor + new Vector3(0.6f, -0.5f, 0f) : new Vector3(-5.35f, 0.95f, 31.2f);
+            if (stop == 1 && !walking) return new Vector3(-4.1f, 0.75f, 29.6f);
+            if (finalOn) return coro != null && coro.activeSelf ? Marcha.On(coro).Now + Vector3.up * 1.25f : new Vector3(-7f, 1.1f, 22.6f);
+            Vector3 ahead = new Vector3(LaneX, 0.55f, Mathf.Min(pos.z, StartZ) - 3.4f);
+            return Vector3.Lerp(ahead, KilaPos + Vector3.up * 0.8f, 0.5f);
         }
 
         void UpdateStatic()
         {
             float dt = Time.deltaTime;
-            clock += dt;
-            cam.transform.position = eye;
-            cam.transform.rotation = Quaternion.Slerp(cam.transform.rotation, camTarget, dt * 8f);
-            Ray ray = shotDir != null ? new Ray(eye, targets[view] - eye) : cam.ScreenPointToRay(Input.mousePosition);
-            Vector3 from = eye - cam.transform.right * 0.15f - Vector3.up * 0.1f;
-            Vector3 at = LampHit(ray, 40f);
+            Move(dt);
+            Vector3 bob = walking ? Vector3.up * (0.022f * Mathf.Sin(walkT / walkDur * pathLen / 0.575f * Mathf.PI)) : Vector3.zero;
+            cam.transform.position = pos + bob;
+            // la vista acompaña un poco al ratón; mirar no cuenta como moverse más que el propio ratón
+            Vector2 m = new Vector2(Mathf.Clamp01(Input.mousePosition.x / Screen.width) - 0.5f, Mathf.Clamp01(Input.mousePosition.y / Screen.height) - 0.5f);
+            Quaternion want = Quaternion.LookRotation(LookAt() - pos) * Quaternion.Euler(-m.y * 6f, m.x * 12f, 0f);
+            cam.transform.rotation = Quaternion.Slerp(cam.transform.rotation, want, dt * 4f);
+            Vector3 from = cam.transform.position - cam.transform.right * 0.15f - Vector3.up * 0.1f;
+            Vector3 at = LampHit(cam.ScreenPointToRay(Input.mousePosition), 40f);
             lamp.transform.SetPositionAndRotation(from, Quaternion.LookRotation(at - from));
+            var drips = GetComponent<N8Drips>(); if (drips != null) drips.Eye = pos;
 
-            ReadInput();
-            if (shotDir == null) talk.Tick(dt, coroAtDoor);
-
-            // Cinta: suena solo con REPRODUCIR pulsado y sin romper.
-            bool sounding = playing && !Broken && Progress < 1f;
-            if (sounding)
-            {
-                Progress = Mathf.Min(1f, Progress + dt / TapeLength);
-                Tension += dt * (0.09f + 0.08f * Mathf.PerlinNoise(Time.time * 0.7f, 2.2f));
-                if (!coroAtDoor) coroNext -= dt * 0.6f;   // la cinta irrita al Coro
-                if (tapeCue < TapeCues.Length && Progress >= TapeCues[tapeCue].at)
-                {
-                    if (!talk.Done) talk.Stop();   // la cinta manda: R. se calla para escucharla
-                    string line = TapeCues[tapeCue].text;
-                    Say(line, StoryTalk.Seconds(line, StoryTalk.Voice(sfxSrc, "n8_cinta_" + tapeCue)));
-                    tapeCue++;
-                }
-                if (Progress >= 1f) { Say("(Se acaba la cara A. Falta la otra.)", 5f); Sfx("sfx/chime", 0.4f); }
-                if (Tension >= 1f) { Broken = true; spliceX = 0.15f; Sfx("sfx/bang_0", 0.5f); Say("(¡Clac! La cinta se ha partido.)", 3f); }
-            }
-            else Tension = Mathf.Max(0f, Tension - dt * 0.25f);
-            if (sounding != tapeSrc.isPlaying) { if (sounding) { tapeSrc.volume = 0.12f; tapeSrc.Play(); } else tapeSrc.Stop(); }
-
-            // Kila.
-            if (view == 2) { watchedFor += dt; if (watchedFor >= 2f && KilaRow > 0) { KilaRow--; watchedFor = 0f; kilaNext = Time.time + Random.Range(6f, 10f); } }
-            else watchedFor = 0f;
-            if (view != 2 && Time.time >= kilaNext)
-            {
-                KilaRow++;
-                kilaNext = Time.time + Random.Range(6f, 10f);
-                Sfx("sfx/step_" + Random.Range(0, 3), 0.3f);
-                if (KilaRow >= 5) Die("KILA TE HA ALCANZADO");
-            }
-            PlaceKilaEyes();
-
-            // El Coro.
-            if (!coroAtDoor && Time.time >= coroNext) CoroArrives();
-            if (coroAtDoor && luz.Tick(view == 3 && (shotDir != null ? testLamp : LinternaCoro.Aimed(ray, coro, targets[3] - Vector3.up * 1.4f)), dt, chantSrc)) CoroLeaves();
-            if (coroAtDoor && Time.time - coroSince > CoroWindow) Die("EL CORO TE HA ENCONTRADO");
-
-            if (clock >= 6f * HourSecs && phase == Phase.Static) Win();
+            if (stop == 0 && !tapeOn) talk.Tick(dt, false);
+            UpdateTape(dt);
+            UpdateMark();
+            UpdateKila(dt);
+            if (stop >= Last && !walking && !finalOn && kilaDo != Juego.Viene && phase == Phase.Static) StartCoroutine(Final());
         }
 
         /// <summary>Punto al que apunta la linterna: el primer choque que no sea un cristal (el de la cabina no la para).</summary>
@@ -275,132 +281,345 @@ namespace DeadFrequency
             return ray.GetPoint(max * 0.5f);
         }
 
-        /// <summary>Dos destellos de ojos entre las butacas, en la fila de Kila (de la del fondo a la primera).</summary>
-        bool kilaEyesSet; float kilaEyesT = 1f; Vector3 kilaEyesNow, kilaEyesFrom, kilaEyesTo;
-        void PlaceKilaEyes()
+        // ------------------------------------------------------------------ Andar
+        void Go()
         {
-            if (kilaEyes == null)
+            int to = stop + 1;
+            path = to == Aisle ? new[] { pos, Corner, StopPos(to) } : new[] { pos, StopPos(to) };
+            pathLen = 0f; for (int i = 1; i < path.Length; i++) pathLen += Vector3.Distance(path[i - 1], path[i]);
+            walkDur = to > Aisle ? StepT : pathLen / 1.05f;
+            walkT = 0f; walking = true; lastFoot = 0; idleT = 0f;
+        }
+
+        void Move(float dt)
+        {
+            if (!walking) { settle = Mathf.Max(0f, settle - dt); return; }
+            walkT = Mathf.Min(walkDur, walkT + dt);
+            float d = Mathf.SmoothStep(0f, 1f, walkT / walkDur) * pathLen;
+            int foot = 1 + Mathf.FloorToInt(d / 0.575f);
+            if (foot != lastFoot && d < pathLen - 0.05f) { lastFoot = foot; StationFind.PlayOneShot(stepSrc, Night.Clip("sfx/pasos/carpet_" + Random.Range(0, 9)), 0.45f); }
+            for (int i = 1; i < path.Length; i++)
             {
-                kilaEyes = new GameObject[2];
-                Transform bulb = StationFind.Find("ar_bulb_main");
-                for (int i = 0; i < 2; i++)
-                {
-                    var e = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                    Destroy(e.GetComponent<Collider>());
-                    e.transform.localScale = Vector3.one * 0.03f;
-                    if (bulb != null) e.GetComponent<Renderer>().sharedMaterial = bulb.GetComponent<Renderer>().sharedMaterial;
-                    kilaEyes[i] = e;
-                }
+                float l = Vector3.Distance(path[i - 1], path[i]);
+                if (d <= l || i == path.Length - 1) { pos = Vector3.Lerp(path[i - 1], path[i], d / Mathf.Max(0.01f, l)); break; }
+                d -= l;
             }
-            Vector3 seats = targets[2] - Vector3.up * 0.6f, toEye = StationFind.Flat(eye - seats).normalized, side = Vector3.Cross(Vector3.up, toEye);
-            Vector3 p = seats + toEye * (KilaRow - 2f) * 1.15f + Vector3.up * 0.8f + side * (KilaRow % 2 == 0 ? 1.1f : -1.1f);   // filas cada 1,15 m y pasillo de 1,6 m (estudio de la noche 8, 04-12-2026)
-            // 29-12: los ojos van de una fila a otra a saltitos en vez de cambiar de sitio de golpe
-            if (!kilaEyesSet) { kilaEyesSet = true; kilaEyesNow = kilaEyesFrom = kilaEyesTo = p; }
-            if ((p - kilaEyesTo).sqrMagnitude > 0.01f) { kilaEyesFrom = kilaEyesNow; kilaEyesTo = p; kilaEyesT = 0f; }
-            kilaEyesT = Mathf.Min(1f, kilaEyesT + Time.deltaTime / 1.1f);
-            kilaEyesNow = Vector3.Lerp(kilaEyesFrom, kilaEyesTo, Mathf.SmoothStep(0f, 1f, kilaEyesT)) + Vector3.up * (0.16f * Mathf.Abs(Mathf.Sin(kilaEyesT * Mathf.PI * 3f)));
-            for (int i = 0; i < 2; i++) kilaEyes[i].transform.position = kilaEyesNow + side * (i == 0 ? -0.06f : 0.06f);
+            if (walkT < walkDur) return;
+            walking = false; settle = SettleT; stop++; pos = StopPos(stop);
+            if (stop == Aisle) StartCount();
         }
 
-        void CoroArrives()
+        /// <summary>Si ahora se puede dar un paso (o poner la cinta).</summary>
+        internal bool CanAct => phase == Phase.Static && !walking && settle <= 0f && stop < Last && !CodeNotebook.IsOpen
+                                && (stop < Aisle || kilaDo == Juego.Cuenta);
+
+        void PlaceMark()
         {
-            coroAtDoor = true; coroSince = Time.time;
-            if (ArchivoNight.CoroPrefab != null && coro == null)
-                coro = ArchivoNight.Spawn(ArchivoNight.CoroPrefab, targets[3] - Vector3.up * 1.4f, Quaternion.LookRotation(StationFind.Flat(eye - targets[3])));
-            Marcha.Llegar(coro, eye);
-            chantSrc.volume = 0.5f * GameSettings.Music; chantSrc.Play();
-            Say("(Tres voces en la puerta del fondo del estudio.)", 4f);
+            int key = stop == 0 && !tapeOn ? 0 : stop + 1;
+            if (key == markFor) return;
+            markFor = key;
+            if (mark != null) Destroy(mark.gameObject);
+            var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            DestroyImmediate(g.GetComponent<Collider>());
+            g.GetComponent<Renderer>().enabled = false;
+            g.name = "cabina_marca_" + key;
+            mark = g.transform;
+            if (key == 0) { mark.position = new Vector3(-5.4f, 0.97f, 31.62f); mark.localScale = new Vector3(0.95f, 0.08f, 0.5f); }             // la pletina, en la consola
+            else if (key == 1) { mark.position = new Vector3(-4.39f, 1.08f, 32.74f); mark.localScale = new Vector3(0.03f, 2.1f, 0.9f); }          // la puerta de la cabina
+            else if (key == Aisle) { mark.position = new Vector3(-3.8f, 0.03f, 30.75f); mark.localScale = new Vector3(0.95f, 0.02f, 0.55f); }
+            else { mark.localScale = new Vector3(1.4f, 0.08f, 0.6f); FloorMark(); }        // el paso siguiente, donde se ve sin bajar la vista
+            if (key == Last) { mark.position = Doors + new Vector3(0.08f, 1.38f, 0f); mark.localScale = new Vector3(0.03f, 2.7f, 1.8f); }         // las puertas
+            markLine = DFOutline.Add(new[] { g.GetComponent<Renderer>() });
         }
 
-        void CoroLeaves()
+        /// <summary>La marca del paso, en el suelo por delante: donde se ve sin bajar la vista y sin meterse debajo de Kila.</summary>
+        void FloorMark() => mark.position = new Vector3(LaneX, 0.05f, pos.z - Mathf.Clamp(KilaDist - 0.8f, 1.35f, 2.3f));
+
+        /// <summary>Lo clicable en pantalla (píxeles, origen abajo), con un margen cómodo.</summary>
+        internal Rect MarkRect()
         {
-            float eff = luz.Eff;
-            coroAtDoor = false;
-            Marcha.Irse(coro, eye);
-            chantSrc.Stop();
-            AmbienceController.PlayOneShot("coro_canto", 0.6f, 0.7f);
-            coroNext = Time.time + Random.Range(25f, 40f) * (0.45f + eff / 0.6f);
-            if (!sangMedia) { sangMedia = true; Say("Prieto (voz media): «El mío va flojo de tensión. Ocho… siete… tres. Ya está. Ya no me pesa.»", 8f); StoryTalk.Voice(sfxSrc, "coro_873"); }
-            else Say(eff < 0.3f ? "(Cada vez les cuesta más apartarse de la luz.)" : "(Las tres voces se alejan.)", 3f);
+            if (mark == null) return default;
+            Vector2 lo = Vector2.one * 1e6f, hi = -lo; bool any = false;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 p = cam.WorldToScreenPoint(mark.TransformPoint(new Vector3((i & 1) - 0.5f, ((i >> 1) & 1) - 0.5f, ((i >> 2) & 1) - 0.5f)));
+                if (p.z < 0.05f) continue;
+                any = true; lo = Vector2.Min(lo, p); hi = Vector2.Max(hi, p);
+            }
+            if (!any) return default;
+            float pad = Screen.height * 0.035f;
+            return Rect.MinMaxRect(Mathf.Max(0f, lo.x - pad), Mathf.Max(0f, lo.y - pad), Mathf.Min(Screen.width, hi.x + pad), Mathf.Min(Screen.height, hi.y + pad));
+        }
+
+        void UpdateMark()
+        {
+            if (stop >= Last) { if (mark != null) { Destroy(mark.gameObject); mark = null; } Hot = false; return; }
+            if (!walking) { PlaceMark(); if (markFor > Aisle && markFor < Last) FloorMark(); }
+            bool can = CanAct;
+            Hot = can && MarkRect().Contains(Input.mousePosition);
+            markLine?.Set(can, Hot);
+            if (!Hot || !Input.GetMouseButtonDown(0)) return;
+            if (!tapeOn) PlayTape(); else Go();
+        }
+
+        // ------------------------------------------------------------------ Cinta, aplausos y golpes
+        void PlayTape()
+        {
+            tapeOn = true;
+            if (!talk.Done) talk.Stop();
+            Sfx("sfx/toggle_0", 0.7f);
+            tapeSrc.Play();
+            cueFree = Time.time + 0.8f;
+        }
+
+        void UpdateTape(float dt)
+        {
+            if (!tapeOn) return;
+            if (!finalOn && tapeCue < TapeCues.Length && Progress >= TapeCues[tapeCue].at && Time.time >= cueFree)
+            {
+                string line = TapeCues[tapeCue].text;
+                float secs = StoryTalk.Seconds(line, StoryTalk.Voice(tapeCue == 5 ? sfxSrc : roomSrc, "n8_cinta_" + tapeCue));
+                Say(line, secs); cueFree = Time.time + secs + 0.3f;
+                if (tapeCue == 1) { clapVol = 0.35f; nextClap = 0f; }
+                if (tapeCue == 4) { clapVol = 0.55f; nextClap = 0f; }
+                tapeCue++;
+                if (tapeCue == TapeCues.Length) sideA = true;
+            }
+            // Los golpes se oyen desde el principio, muy flojos, debajo de los aplausos; más fuertes cuanto más cerca.
+            if (!finalOn) bangVol = stop < Aisle ? 0.15f : Mathf.Lerp(0.25f, 0.9f, Progress);
+            if (bangVol > 0f && Time.time >= nextBang)
+            {
+                nextBang = Time.time + Random.Range(0.35f, 1.5f) * Mathf.Lerp(1.6f, 0.8f, Progress);
+                StationFind.PlayOneShot(doorSrc, Night.Clip("sfx/bang_" + Random.Range(0, 3)), bangVol);
+            }
+            if (clapVol > 0f && Time.time >= nextClap)
+            {
+                AudioClip c = tapeCue > 4 ? clapEqual : clapLoose;
+                nextClap = Time.time + c.length;
+                StationFind.PlayOneShot(clapSrc, c, clapVol);
+            }
+        }
+
+        /// <summary>Aplausos sueltos de gente, o todos iguales a compás (la grabación que los tapa).</summary>
+        static AudioClip Applause(bool equal)
+        {
+            const int rate = 44100; int n = rate * 3;
+            var d = new float[n]; var rnd = new System.Random(equal ? 1983 : 83);
+            void Clap(int at, float amp, float body)
+            {
+                float lp = 0f;
+                for (int i = 0; i < 2600; i++) { lp += (((float)rnd.NextDouble() * 2f - 1f) - lp) * body; d[(at + i) % n] += lp * amp * Mathf.Exp(-i / 420f); }
+            }
+            if (equal) { for (int b = 0; b < 8; b++) for (int k = 0; k < 9; k++) Clap(b * n / 8 + (int)(rnd.NextDouble() * 500), 0.22f, 0.3f); }
+            else for (int c = 0; c < 110; c++) Clap((int)(rnd.NextDouble() * n), (float)(0.2 + rnd.NextDouble() * 0.4), 0.35f);
+            var clip = AudioClip.Create(equal ? "n8_aplausos_iguales" : "n8_aplausos", n, 1, rate, false);
+            clip.SetData(d, 0);
+            return clip;
+        }
+
+        // ------------------------------------------------------------------ Kila
+        float YawTo(Vector3 p) { Vector3 d = StationFind.Flat(p - KilaPos); return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
+        float Away => 180f;   // de espaldas: de cara a la puerta del fondo
+
+        void StartCount()
+        {
+            kilaDo = Juego.Cuenta; kilaT = 0f; said = 0; musicCount = MusicOnly;
+            float quiet = Mathf.Clamp01(idleT / IdleMax);
+            if (!musicCount)
+            {
+                float gap = Random.Range(0.75f, 1.05f);
+                for (int i = 0; i < 3; i++) says[i] = 0.3f + i * gap;
+                signalAt = says[2];
+            }
+            else
+            {
+                signalAt = Random.Range(1.5f, 4.6f) * Mathf.Lerp(1f, 0.7f, quiet);
+                if (boxSrc != null) boxSrc.Play();
+            }
+            // Si se quedó cerca y Mikel avanza, se aparta andando por delante, sin mirarlo.
+            float want = Mathf.Min(Near[Mathf.Min(fails, 2)], pos.z - KilaHome.z), now = pos.z - KilaPos.z;
+            if (kila != null && fails > 0 && now < want - 0.25f) Marcha.Andar(kila, new[] { new Vector3(LaneX, 0f, pos.z - want) }, 0.6f);
+        }
+
+        bool KilaMoving => kila != null && Marcha.On(kila).Moving;
+
+        void Face(float k)
+        {
+            if (kila != null && !KilaMoving) kila.transform.rotation = Quaternion.Euler(0f, Mathf.LerpAngle(turnFrom, turnTo, Mathf.SmoothStep(0f, 1f, k)), 0f);
+        }
+
+        void BeginTurn(Juego next, float yaw)
+        {
+            kilaDo = next; kilaT = 0f;
+            turnFrom = kila != null ? kila.transform.eulerAngles.y : 0f;
+            turnTo = turnFrom + Mathf.DeltaAngle(turnFrom, yaw);
+            if (Mathf.Abs(turnTo - turnFrom) > 30f && countSrc != null) StationFind.PlayOneShot(countSrc, Night.Clip("sfx/knock_" + Random.Range(0, 2)), 0.35f);
+        }
+
+        void UpdateKila(float dt)
+        {
+            if (kila == null) return;
+            Vector3 k = KilaPos;
+            countSrc.transform.position = boxSrc.transform.position = k + Vector3.up * 0.8f;
+            kilaLight.intensity = kilaLux0 * Mathf.Lerp(KilaLuxNear / KilaLux, 1f, Mathf.InverseLerp(1.5f, 6f, KilaDist));
+            kilaLight.transform.SetPositionAndRotation(k + new Vector3(0.7f, 2.9f, 1.5f), Quaternion.LookRotation(new Vector3(-0.7f, -2.3f, -1.5f)));
+            if (kilaDo == Juego.Nada || kilaDo == Juego.SeVa) return;
+            kilaT += dt;
+            switch (kilaDo)
+            {
+                case Juego.Cuenta:
+                    if (!walking) idleT += dt;
+                    if (!musicCount && said < 3 && kilaT >= says[said])
+                    {
+                        string w = said == 0 ? "un" : said == 1 ? "dos" : "tres";
+                        StationFind.PlayOneShot(countSrc, Night.Clip("voice/n8_kila_" + w), Mathf.Clamp01(GameSettings.Voices));
+                        if (Time.time >= subUntil) Say("Kila: «" + (said == 0 ? "Un…" : said == 1 ? "Dos…" : "Tres.") + "»", 0.7f);
+                        said++;
+                    }
+                    if (kilaT >= signalAt && boxSrc.isPlaying) boxSrc.Stop();   // la cajita se para: se va a girar
+                    if (kilaT >= signalAt + Warn && !KilaMoving)
+                    {
+                        if (stop >= Last) { kilaDo = Juego.Nada; break; }
+                        if (idleT >= IdleMax) { Approach(); break; }
+                        BeginTurn(Juego.Gira, YawTo(pos));
+                    }
+                    break;
+                case Juego.Gira:
+                    Face(kilaT / TurnT);
+                    if (kilaT >= TurnT + Grace) { kilaDo = Juego.Mira; kilaT = 0f; lookFor = MusicOnly ? Random.Range(0.9f, 2.5f) : Random.Range(1.1f, 1.9f); mouseRef = Input.mousePosition; mouseSet = true; }
+                    break;
+                case Juego.Mira:
+                    if (Moved(dt)) { Approach(); break; }
+                    if (kilaT >= lookFor) BeginTurn(Juego.Vuelve, Away);
+                    break;
+                case Juego.Vuelve:
+                    Face(kilaT / TurnT);
+                    if (kilaT >= TurnT) StartCount();
+                    break;
+                case Juego.Viene:
+                    if (KilaMoving) { kilaT = 0f; break; }
+                    if (lethal) { Die("KILA TE HA ALCANZADO"); break; }
+                    if (kilaT >= 0.8f) BeginTurn(Juego.Vuelve, Away);
+                    break;
+            }
+        }
+
+        /// <summary>¿Se ha movido el ratón más que un temblor, o hay un botón pulsado?</summary>
+        bool Moved(float dt)
+        {
+            if (!Application.isFocused && !Input.Virtual) { mouseSet = false; return false; }
+            Vector3 m = Input.mousePosition;
+            if (!mouseSet) { mouseSet = true; mouseRef = m; }
+            if (walking || Input.GetMouseButton(0) || Input.GetMouseButton(1)) return true;
+            if ((m - mouseRef).magnitude / Screen.height > Tolerance) return true;
+            mouseRef = Vector3.MoveTowards(mouseRef, m, Screen.height * 0.01f * dt);   // la deriva lenta de una mano apoyada no cuenta
+            return false;
+        }
+
+        /// <summary>Te ha visto (o te has parado demasiado): viene andando hacia ti. A la tercera, te alcanza.</summary>
+        void Approach()
+        {
+            fails++; idleT = 0f; kilaDo = Juego.Viene; kilaT = 0f;
+            if (boxSrc.isPlaying) boxSrc.Stop();
+            lethal = fails >= 3;
+            float now = pos.z - KilaPos.z;
+            float d = lethal ? Reach : Mathf.Max(Reach + 0.35f, Mathf.Min(Near[fails], now - 0.7f));
+            Sfx("sfx/stinger_mascota", lethal ? 0.55f : 0.35f);
+            if (d < now - 0.05f) Marcha.Andar(kila, new[] { new Vector3(LaneX, 0f, pos.z - d) }, lethal ? 0.95f : 0.65f);
+        }
+
+        // ------------------------------------------------------------------ Las puertas: cara B, Kila se va y canta Prieto
+        IEnumerator Final()
+        {
+            finalOn = true; kilaDo = Juego.Nada;
+            if (boxSrc != null) boxSrc.Stop();
+            while (tapeCue < TapeCues.Length || Time.time < cueFree)   // si llegó deprisa, la cara A termina de oírse aquí
+            {
+                if (tapeCue < TapeCues.Length && Time.time >= cueFree) { finalOn = false; UpdateTape(0f); finalOn = true; }
+                yield return null;
+            }
+            // Cara B
+            bangVol = 0f; Sfx("sfx/toggle_1", 0.5f);
+            Say("(Los golpes se paran. Los aplausos siguen.)", 3.6f);
+            KilaLeaves();
+            yield return new WaitForSeconds(4f);
+            string loc = "Locutor (cinta): «Gracias, R. Desde ahora el programa es mío. No se ha marchado nadie.»";
+            float s = StoryTalk.Seconds(loc, StoryTalk.Voice(roomSrc, "n8_cinta_6"));
+            Say(loc, s);
+            yield return new WaitForSeconds(s + 0.4f);
+            clapVol = 0f; tapeSrc.Stop();
+            Say("(Queda una respiración. Una sola. Cerca del micrófono.)", 6f);
+            StationFind.PlayOneShot(roomSrc, Night.Clip("voice/n8_respiracion"), 0.8f);
+            yield return new WaitForSeconds(6.6f);
+            // El Coro sale del archivo por la puerta del fondo
+            Vector3 hide = new Vector3(-3.1f, 0f, 19.2f), sill = new Vector3(-5.35f, 0f, 19.3f), at = new Vector3(-5.44f, 0f, 21.1f);
+            if (ArchivoNight.CoroPrefab != null)
+            {
+                coro = ArchivoNight.Spawn(ArchivoNight.CoroPrefab, hide, Quaternion.Euler(0f, -90f, 0f));
+                chantSrc = Source("cabina_coro", at + Vector3.up * 1.4f, true, 3f, 25f, 0.8f);
+                chantSrc.clip = Night.Clip("loop/coro_gregoriano"); chantSrc.volume = 0.4f * GameSettings.Music; chantSrc.Play();
+                coroLight = Spot("cabina_luz_coro", 3f, 55f, 20f, 7f, new Color(0.7f, 0.76f, 0.95f)); coroLight.shadows = LightShadows.None;
+                coroLight.transform.SetPositionAndRotation(at + new Vector3(0.7f, 3f, 1.6f), Quaternion.LookRotation(new Vector3(-0.7f, -1.9f, -1.6f)));
+                Marcha.Andar(coro, new[] { sill, at }, 1.15f);
+                while (Marcha.On(coro).Moving) yield return null;
+                float from = coro.transform.eulerAngles.y, to = from + Mathf.DeltaAngle(from, 0f);
+                for (float t = 0f; t < 1f; t += Time.deltaTime / 0.6f) { coro.transform.rotation = Quaternion.Euler(0f, Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t)), 0f); yield return null; }
+            }
+            else Debug.LogError("[Cabina] falta el modelo del Coro");
+            string prieto = "Prieto (voz media): «El mío va flojo de tensión. Ocho… siete… tres. Ya está. Ya no me pesa.»";
+            float p = Mathf.Max(8f, StoryTalk.Seconds(prieto, StoryTalk.Voice(sfxSrc, "coro_873")));
+            Say(prieto, p + 11f);   // se queda escrito mientras lo apunta
+            sangMedia = true;
+            yield return new WaitForSeconds(p);
+            if (coro != null) { Marcha.Andar(coro, new[] { sill, hide }, 1.1f); while (Marcha.On(coro).Moving) yield return null; coro.SetActive(false); chantSrc.Stop(); coroLight.enabled = false; }
+            float left = 7f;
+            while (left > 0f || CodeNotebook.IsOpen) { if (!CodeNotebook.IsOpen) left -= Time.deltaTime; yield return null; }
+            Win();
+        }
+
+        void KilaLeaves()
+        {
+            if (kila == null) return;
+            kilaDo = Juego.SeVa;
+            // sale por las puertas y se pierde detrás del tabique del vestíbulo
+            Marcha.Andar(kila, new[] { new Vector3(-6.2f, 0f, 22.55f), new Vector3(-7.75f, 0f, 22.9f), new Vector3(-8.1f, 0f, 24.7f) }, 0.75f);
+            StartCoroutine(HideKila());
+        }
+
+        IEnumerator HideKila()
+        {
+            while (KilaMoving) yield return null;
+            kila.SetActive(false); kilaLight.enabled = false;
         }
 
         void Die(string text)
         {
-            if (phase == Phase.Dead) return;
+            if (phase != Phase.Static) return;
             phase = Phase.Dead; phaseT = 0f; deathText = text;
-            chantSrc.Stop(); tapeSrc.Stop();
-            Sfx(text.Contains("CORO") ? "sfx/stinger_coro" : "sfx/stinger_locutor", 1f);
+            StopAudio();
+            Sfx("sfx/stinger_mascota", 1f);
         }
+
+        void StopAudio() { foreach (var s in new[] { chantSrc, tapeSrc, clapSrc, roomSrc, doorSrc, boxSrc, countSrc }) if (s != null) s.Stop(); }
 
         void Win()
         {
             phase = Phase.Won; phaseT = 0f;
-            chantSrc.Stop(); tapeSrc.Stop();
+            StopAudio();
             Sfx("sfx/chime", 0.8f);
             if (Flow.Active && !AutoShot.Active)
             {
-                if (Progress >= 1f) Flow.SetFlag("n8_cara_a");
+                if (sideA) Flow.SetFlag("n8_cara_a");
                 if (sangMedia) Flow.SetFlag("coro_media");
             }
         }
 
-        // ------------------------------------------------------------------ Mandos en pantalla (solo ratón)
-        static Rect ArrowRect(int dir) => dir < 0
-            ? new Rect(GuiKit.Left + 12f, GuiKit.H / 2f - 55f, 58f, 110f)
-            : new Rect(GuiKit.Right - 70f, GuiKit.H / 2f - 55f, 58f, 110f);
-        static Rect TabRect(int i) => new Rect(GuiKit.W / 2f - 2f * 182f + i * 182f + 2f, GuiKit.Top + 34f, 178f, 26f);
-        static Rect PlayBtn => new Rect(GuiKit.W / 2f - 110f, GuiKit.Bottom - 120f, 220f, 46f);
-        static Rect TensionRect => new Rect(GuiKit.W / 2f - 200f, GuiKit.Bottom - 170f, 400f, 14f);
-        static Rect SpliceRect => new Rect(GuiKit.W / 2f - 220f, GuiKit.H / 2f - 20f, 440f, 40f);
-
-        void ReadInput()
-        {
-            if (shotDir != null) return;
-            Vector2 m = GuiKit.Mouse;
-            bool down = Input.GetMouseButton(0);
-            if (Input.GetMouseButtonDown(0)) ClickAt(m);
-            playing = view == 0 && down && PlayBtn.Contains(m);
-            if (Broken && view == 0)
-            {
-                if (Input.GetMouseButtonDown(0) && Mathf.Abs(m.x - (SpliceRect.x + SpliceRect.width * spliceX)) < 24f && SpliceRect.Contains(m)) dragSplice = true;
-                if (dragSplice && down) DragSplice((m.x - SpliceRect.x) / SpliceRect.width);
-                if (!down) dragSplice = false;
-            }
-        }
-
-        /// <summary>Empalme: el extremo izquierdo se arrastra hasta el derecho (al 85 % del recuadro).</summary>
-        void DragSplice(float x)
-        {
-            spliceX = Mathf.Clamp01(x);
-            if (spliceX > 0.8f)
-            {
-                Broken = false; Tension = 0.4f; dragSplice = false;
-                Sfx("sfx/click_3", 0.6f);
-                Say("(Empalmada. La cinta vuelve a correr... con un salto.)", 3f);
-            }
-        }
-
-        void ClickAt(Vector2 m)
-        {
-            if (ArrowRect(-1).Contains(m)) { SetView(view - 1); return; }
-            if (ArrowRect(1).Contains(m)) { SetView(view + 1); return; }
-            for (int i = 0; i < 4; i++) if (TabRect(i).Contains(m)) { if (i != view) SetView(i); return; }
-        }
-
-        static void DrawButton(Rect r, string label, int size, bool active = false)
-        {
-            bool hot = r.Contains(GuiKit.Mouse);
-            Color ink = GuiKit.Hex("#e8e2c8");
-            GuiKit.Fill(r, hot ? new Color(0.78f, 0.86f, 0.74f, 0.9f) : active ? new Color(0.25f, 0.32f, 0.2f, 0.8f) : new Color(0f, 0f, 0f, 0.55f));
-            GuiKit.Stroke(r, new Color(ink.r, ink.g, ink.b, 0.5f), 1f);
-            GuiKit.Text(label, r.center.x, r.center.y + size * 0.4f, size, hot ? Color.black : ink, 1, true, !hot);
-        }
-
+        // ------------------------------------------------------------------ Pantalla
         void OnGUI()
         {
             if (Event.current.type != EventType.Repaint) return;
             GuiKit.BeginVirtual();
-            Color ink = GuiKit.Hex("#e8e2c8"), dim = GuiKit.Hex("#8f8a76"), red = GuiKit.Hex("#d24030");
+            Color ink = GuiKit.Hex("#e8e2c8"), dim = GuiKit.Hex("#8f8a76");
             float cx = GuiKit.W / 2f;
             if (phase == Phase.Dead || phase == Phase.Won)
             {
@@ -411,110 +630,10 @@ namespace DeadFrequency
                 return;
             }
             if (phase == Phase.Walk) Objetivo.Pintar("Ve a la cabina del Estudio A");
-            if (Time.time < subUntil && !string.IsNullOrEmpty(sub)) GuiKit.Wrapped(sub, cx - 420f, GuiKit.Bottom - 230f, 840f, 20, ink, 1f, 1);
+            if (Time.time < subUntil && !string.IsNullOrEmpty(sub)) GuiKit.Wrapped(sub, cx - 420f, GuiKit.Bottom - 96f, 840f, 20, ink, 1f, 1);
             if (phase != Phase.Static) return;
-            int h = Mathf.FloorToInt(Hour);
+            int h = Mathf.FloorToInt(Hour + 0.001f);
             GuiKit.Text((h == 0 ? 12 : h) + " AM", GuiKit.Right - 36f, GuiKit.Top + 64f, 44, GuiKit.Hex("#e9e6d6"), 2, true);
-            GuiKit.Text(ViewNames[view], cx, GuiKit.Top + 22f, 22, ink, 1, true);
-            for (int i = 0; i < 4; i++) DrawButton(TabRect(i), ViewNames[i], 13, i == view);
-            DrawButton(ArrowRect(-1), "◀", 30);
-            DrawButton(ArrowRect(1), "▶", 30);
-            if (view != 0) return;
-            // Pletina: progreso de la cara A, tensión (rojo a partir del 80 %), REPRODUCIR y el empalme.
-            var prog = new Rect(cx - 200f, GuiKit.Bottom - 196f, 400f, 6f);
-            GuiKit.Fill(prog, new Color(0f, 0f, 0f, 0.6f));
-            GuiKit.Fill(new Rect(prog.x, prog.y, prog.width * Progress, prog.height), ink);
-            GuiKit.Fill(TensionRect, new Color(0f, 0f, 0f, 0.6f));
-            GuiKit.Fill(new Rect(TensionRect.x + TensionRect.width * 0.8f, TensionRect.y, TensionRect.width * 0.2f, TensionRect.height), new Color(0.55f, 0.1f, 0.1f, 0.6f));
-            GuiKit.Fill(new Rect(TensionRect.x, TensionRect.y + 3f, TensionRect.width * Mathf.Clamp01(Tension), TensionRect.height - 6f), Tension >= 0.8f ? red : ink);
-            GuiKit.Text("TENSIÓN", TensionRect.x, TensionRect.y - 6f, 12, dim, 0, true);
-            DrawButton(PlayBtn, Broken ? "CINTA ROTA" : "▶  REPRODUCIR", 16, playing);
-            if (Broken)
-            {
-                GuiKit.Fill(SpliceRect, new Color(0f, 0f, 0f, 0.7f));
-                float y = SpliceRect.center.y;
-                GuiKit.Fill(new Rect(SpliceRect.x, y - 4f, SpliceRect.width * spliceX, 8f), GuiKit.Hex("#5a4632"));
-                GuiKit.Fill(new Rect(SpliceRect.x + SpliceRect.width * 0.85f, y - 4f, SpliceRect.width * 0.15f, 8f), GuiKit.Hex("#5a4632"));
-                GuiKit.Fill(new Rect(SpliceRect.x + SpliceRect.width * spliceX - 5f, y - 12f, 10f, 24f), ink);
-            }
-        }
-
-        // ------------------------------------------------------------------ Pruebas (-dfcabina -dfshot <dir>)
-        string shotDir;
-        int shotN;
-        float shotAt;
-        readonly System.Text.StringBuilder report = new System.Text.StringBuilder();
-        int pass, fail;
-        static readonly List<string> logErrors = new List<string>();
-        static void OnLog(string msg, string stack, LogType type)
-        {
-            if (type == LogType.Exception || type == LogType.Error || type == LogType.Assert) logErrors.Add(type + ": " + msg + "\n" + stack);
-        }
-        void Check(string name, bool ok) { if (ok) pass++; else fail++; report.AppendLine((ok ? "PASS  " : "FAIL  ") + name); }
-
-        void UpdateShots()
-        {
-            if (shotDir == null || Time.time < shotAt) return;
-            coroNext = Mathf.Max(coroNext, Time.time + 5f);
-            kilaNext = Mathf.Max(kilaNext, Time.time + 5f);
-            if (shotN < 8)
-            {
-                int v = shotN / 2;
-                if (shotN % 2 == 0) { SetView(v); shotAt = Time.time + 2f; }
-                else { DeadFrequency.DFFpsLog.Shot(System.IO.Path.Combine(shotDir, "cabina_" + v + ".png")); shotAt = Time.time + 0.3f; }
-                shotN++;
-                return;
-            }
-            if (shotN == 8) { shotN++; StartCoroutine(Checks()); }
-        }
-
-        System.Collections.IEnumerator Checks()
-        {
-            talk.TestRun(); Check("charla con R.: dice sus frases y termina", talk.Done);
-            ClickAt(TabRect(0).center); Check("pestaña PLETINA", view == 0);
-            var drips = GetComponent<N8Drips>();
-            Check("goteras del estudio: 7 puntos y ya han caído gotas", drips != null && drips.Count == 7 && drips.Falls > 0);
-            float p0 = Progress;
-            playing = true;
-            yield return new WaitForSeconds(2f);
-            Check("con REPRODUCIR pulsado la cinta avanza y se tensa", Progress > p0 && Tension > 0.1f);
-            Tension = 0.99f;
-            yield return new WaitForSeconds(0.5f);
-            playing = false;
-            Check("en rojo, la cinta se parte", Broken);
-            DeadFrequency.DFFpsLog.Shot(System.IO.Path.Combine(shotDir, "cabina_rota.png"));
-            yield return new WaitForSeconds(0.3f);
-            DragSplice(0.9f);
-            Check("arrastrando un extremo hasta el otro se empalma", !Broken && Tension < 0.5f);
-            ClickAt(TabRect(1).center); Check("pestaña ESCENARIO", view == 1);
-            int r0 = KilaRow;
-            kilaNext = Time.time; yield return null; yield return null;
-            Check("sin mirar las butacas, Kila avanza una fila", KilaRow == r0 + 1);
-            ClickAt(TabRect(2).center);
-            yield return new WaitForSeconds(2.3f);
-            Check("mirándola, Kila retrocede", KilaRow == r0);
-            DeadFrequency.DFFpsLog.Shot(System.IO.Path.Combine(shotDir, "cabina_butacas.png"));
-            yield return new WaitForSeconds(0.3f);
-            ClickAt(TabRect(3).center);
-            coroNext = Time.time; yield return null; yield return null;
-            Check("el Coro llega a la puerta del fondo", coroAtDoor);
-            yield return new WaitForSeconds(1.5f);
-            DeadFrequency.DFFpsLog.Shot(System.IO.Path.Combine(shotDir, "cabina_coro.png"));
-            yield return new WaitForSeconds(0.3f);
-            testLamp = true; yield return new WaitForSeconds(1.8f); testLamp = false;
-            Check("la linterna sobre el Coro lo echa y canta MEDIA 873", !coroAtDoor && sangMedia);
-            ClickAt(TabRect(1).center);
-            KilaRow = 4; kilaNext = Time.time; yield return null; yield return null;
-            Check("Kila en la primera fila: GAME OVER", phase == Phase.Dead);
-            var sb = new System.Text.StringBuilder();
-            sb.AppendLine("modo=cabina (noche 8)");
-            sb.AppendLine($"pruebas: {pass} PASS, {fail} FAIL");
-            sb.Append(report);
-            sb.AppendLine($"errores/excepciones en el log: {logErrors.Count}");
-            foreach (var e in logErrors) sb.AppendLine(e);
-            try { System.IO.File.WriteAllText(System.IO.Path.Combine(shotDir, "estado.txt"), sb.ToString()); } catch { }
-            yield return new WaitForSeconds(1f);
-            Application.Quit();
         }
     }
 }
