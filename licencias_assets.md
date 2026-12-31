@@ -57,6 +57,7 @@ Revisión del 03-12-2026, hecha sobre `dead-frequency-unity\Assets` (solo lo que
 | Buzón (`Story/Sfx/intro_buzon`, 31-12-2026) | [«checking the mailbox, metal box», freesound_community, Pixabay](https://pixabay.com/sound-effects/film-special-effects-checking-the-mailbox-metal-box-35619/), recortado | Licencia de contenido de Pixabay: uso y modificación libres | No | Ninguno |
 | Llavero (`Story/Sfx/intro_llavero`, 31-12-2026) | [«LLaves/keys», Ellvdr, Pixabay](https://pixabay.com/sound-effects/film-special-effects-llaveskeys-338166/), recortado | Licencia de contenido de Pixabay: uso y modificación libres | No | Ninguno |
 | Cocina de fondo (`Story/Sfx/intro_cocina`, 31-12-2026) | [«Room tone cocina», freesound_community, Pixabay](https://pixabay.com/sound-effects/city-room-tone-cocina-24308/), recortado en bucle | Licencia de contenido de Pixabay: uso y modificación libres | No | Ninguno |
+| Puerta de la madre (`Story/Sfx/intro_puerta_madre`, 31-12-2026) | [«Door Closing 2», SoundReality, Pixabay](https://pixabay.com/sound-effects/door-closing-2-455060/), alargado | Licencia de contenido de Pixabay: uso y modificación libres | No | Ninguno |
 | Resto de efectos (clics, interruptores, impactos…) | Kenney: «Impact Sounds», «RPG Audio», «Interface Sounds» (según `dead-frequency-web\CREDITOS.txt`) | CC0 | No (opcional) | Ninguno |
 | `sfx\body_thud.wav` y ruidos sintetizados | Generados por script | Propios | No | Ninguno |
 | Música del menú «Menu Arpeggio» y canción oculta «Colores Plasmados» | Del autor del juego | Propias | No | Ninguno |

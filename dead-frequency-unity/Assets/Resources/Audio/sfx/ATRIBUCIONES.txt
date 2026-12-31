@@ -54,3 +54,4 @@ Audio/voice/code_*.wav y las voces de la historia del 29-12-2026 (Audio/voice, A
 31-12-2026: Story/Sfx/intro_buzon.wav — «checking the mailbox, metal box» de freesound_community (https://pixabay.com/sound-effects/film-special-effects-checking-the-mailbox-metal-box-35619/), licencia de contenido de Pixabay (no obliga a citar), recortado.
 31-12-2026: Story/Sfx/intro_llavero.wav — «LLaves/keys» de Ellvdr (https://pixabay.com/sound-effects/film-special-effects-llaveskeys-338166/), licencia de contenido de Pixabay (no obliga a citar), recortado.
 31-12-2026: Story/Sfx/intro_cocina.wav — «Room tone cocina» de freesound_community (https://pixabay.com/sound-effects/city-room-tone-cocina-24308/), licencia de contenido de Pixabay (no obliga a citar), recortado en bucle.
+31-12-2026: Story/Sfx/intro_puerta_madre.mp3 — «Door Closing 2» de SoundReality (https://pixabay.com/sound-effects/door-closing-2-455060/), licencia de contenido de Pixabay (no obliga a citar), alargado.

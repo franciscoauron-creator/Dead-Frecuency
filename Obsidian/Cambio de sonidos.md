@@ -84,9 +84,9 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 45 | Ruido de la línea telefónica (bucle) | Story/Sfx/intro_linea | 1 | Cambiado el 31-12 (sin oír en el juego) | [«analog_phone_dial_tone», izafi, Pixabay](https://pixabay.com/sound-effects/film-special-effects-analog-phone-dial-tone-431301/); bucle de 8 s, 14 dB más bajo que el anterior |
 | 46 | Buzón | Story/Sfx/intro_buzon | 1 | Cambiado el 31-12 (sin oír en el juego) | [«checking the mailbox, metal box», freesound_community, Pixabay](https://pixabay.com/sound-effects/film-special-effects-checking-the-mailbox-metal-box-35619/); segundos 5,1 a 7 |
 | 47 | Llavero | Story/Sfx/intro_llavero | 1 | Cambiado el 31-12 (sin oír en el juego) | [«LLaves/keys», Ellvdr, Pixabay](https://pixabay.com/sound-effects/film-special-effects-llaveskeys-338166/); segundos 0,7 a 1,4 |
-| 48A | Puerta de la madre al cerrarse (intro 62,0; unos 1,8 s, luego el portazo) | Story/Sfx/intro_puerta_madre | 1 | Pendiente (de momento, copia del chirrido de siempre) | |
+| 48A | Puerta de la madre al cerrarse, con su golpe (intro 62,0) | Story/Sfx/intro_puerta_madre | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Door Closing 2», SoundReality, Pixabay](https://pixabay.com/sound-effects/door-closing-2-455060/); chirrido alargado para que el golpe caiga en 63,85 |
 | 48B | Puerta de la emisora al abrirse, dos hojas (intro 78,5; unos 2,4 s) | Story/Sfx/door_creak | 1 | Pendiente | |
-| 49 | Portazo | Story/Sfx/intro_portazo | 1 | Pendiente | |
+| 49 | Golpes en la puerta que no abre (vídeo de antes de la noche 5; ya no suena en la intro) | Story/Sfx/intro_portazo | 1 | Pendiente | |
 | 50 | Llave en la cerradura | Story/Sfx/intro_llave | 1 | Pendiente | |
 | 51 | Lluvia en la calle (bucle) | Story/Sfx/street_rain | 1 | Pendiente | |
 
