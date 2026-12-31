@@ -86,7 +86,8 @@ guarda('Audio/loop/musicbox', norm(fin(lee('Audio/loop/musicbox.wav'), .004, .03
 guarda('Audio/intro/street_rain', norm(bucle(lee('Audio/intro/street_rain.mp3'), 1.2), -4))
 # 31-12: feedback.wav es ahora «Microphone feedback» de Pixabay (ver Obsidian «Cambio de sonidos»); no regenerarlo
 # guarda('Audio/sfx/feedback', nivel(fin(lee('Audio/sfx/feedback.mp3'), .01, .15), -13))
-guarda('Audio/sfx/stinger_mascota', norm(fin(lee('Audio/sfx/stinger_mascota.wav'), .001, .5), -1))
+# 31-12: ahora sale de susto_kila.py
+# guarda('Audio/sfx/stinger_mascota', norm(fin(lee('Audio/sfx/stinger_mascota.wav'), .001, .5), -1))
 for i in range(0):   # 31-12: los pasos los hace pasos_mikel.py; antes eran 9
     b = fin(lee(f'Audio/sfx/pasos/tile_{i}.ogg'), .001, .045)          # venían cortados y recortados por arriba
     b = np.pad(b, (0, int(.12 * SR))); guarda(f'Audio/sfx/pasos/tile_{i}', norm(fin(cola(b, .35, .22, 4500, 200), .001, .1), -2))

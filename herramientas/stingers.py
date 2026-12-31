@@ -112,7 +112,7 @@ place(b, pitch(chime, 0.53), 0.01, 0.5)                       # dos cajas desafi
 place(b, screech(f0=700, f1=3200), 0, 0.55)
 place(b, pitch(metal, 1.3), 0, 0.5)
 place(b, tinnitus(f=4200), 0.9, 1.0)
-save('stinger_mascota', b)
+# save('stinger_mascota', b)   # 31-12: ahora sale de herramientas/sonido/susto_kila.py (grito que dio fran)
 
 # Coro: un acorde de voces graves y disonantes (canto a tres tonos) bajo el grito y el golpe.
 b = np.zeros(int(R * L), np.float32)
