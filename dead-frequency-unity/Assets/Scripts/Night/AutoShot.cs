@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -1185,7 +1185,13 @@ namespace DeadFrequency
                 office.DebugSetYaw(0f);
                 yield return WaitGame(0.6f);
                 Check("la oficina se queda a oscuras", OfficeDark.Dark > 0.99f);
-                if (first) yield return Shot("p4a_oficina_a_oscuras");
+                Check("a oscuras alumbra el cartel de SALIDA y la pantalla está apagada", FindAnyObjectByType<OfficeDark>().DebugSign && !cctv.TvOn);
+                if (first)
+                {
+                    yield return Shot("p4a_oficina_a_oscuras");
+                    foreach (var (yaw, n) in new[] { (-50f, "izq"), (75f, "der") }) { office.DebugSetYaw(yaw); yield return WaitGame(0.5f); yield return Shot("p4a_oscuras_" + n); }
+                    office.DebugSetYaw(0f); yield return WaitGame(0.4f);
+                }
                 yield return Press(KeyCode.Space); cctv.Select("6"); yield return WaitGame(1.2f);
                 cctv.TryResetFuse(Fuse.LightsCams);
                 if (first) yield return Shot("p4b_fusible");

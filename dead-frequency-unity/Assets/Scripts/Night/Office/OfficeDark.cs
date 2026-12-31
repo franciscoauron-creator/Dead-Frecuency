@@ -1,8 +1,10 @@
 // Todo el edificio a oscuras cuando el circuito de la luz no tiene corriente (fran, 29-12-2026: «quiero que la luz se vaya en todo el
 // edificio y lo único que ilumine la oficina sean las cámaras»). Pasa con la sobretensión del cuadro de detrás y con cualquier
 // fundido o reinicio de ese fusible; vuelve en cuanto se rearma en la CAM 6. Se apagan las lámparas en tiempo real, las bombillas,
-// tubos y rótulos de todas las salas, y se anula la luz horneada (DFBrightness.Blackout). Quedan el resplandor del monitor sobre la
-// mesa, los pilotos de los mandos y, en las cámaras, su propia luz de relleno: lo justo para intuir a quien haya.
+// tubos y rótulos de todas las salas, y se anula la luz horneada (DFBrightness.Blackout). Quedan los pilotos de los mandos y, en las
+// cámaras, su propia luz de relleno: lo justo para intuir a quien haya.
+// Desde el 31-12-2026 (fran: «lo que dará luz en la oficina será la luz de emergencia que hay en ella que dice salida», «tiene que
+// iluminar del color de este») la oficina a oscuras la alumbra el cartel de SALIDA, que va con batería, y ya no el monitor.
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -14,7 +16,11 @@ namespace DeadFrequency
         static readonly string[] LightNames = { "lamp_spot", "lamp_bounce", "ceiling_fluo", "vestibulo_parpadeo", "bombilla_parpadeo" };
         // Lo que no depende de ese fusible o hace falta para jugar: pantallas, teclado, pilotos de las puertas y de los fusibles, radio,
         // rótulos del directo (los lleva el jefe de la noche 5) y el cielo de la ventana.
-        static readonly string[] Keep = { "tv_", "kb_", "door_led", "fuse_", "radio_", "cuadro_", "gen_gauge", "onair", "endirecto", "window_night" };
+        static readonly string[] Keep = { "tv_", "kb_", "door_led", "fuse_", "radio_", "cuadro_", "gen_gauge", "onair", "endirecto", "window_night", SignName };
+        const string SignName = "salida_face";   // el cartel de emergencia de la oficina; los de los pasillos se apagan con lo demás
+        /// <summary>El verde medio de la imagen del cartel (salida.png), al máximo de brillo.</summary>
+        static readonly Color SignColor = new Color(0.36f, 1f, 0.55f);
+        const float SignLight = 1.3f;   // tenue a propósito (fran: «que no ilumine tanto»): lo justo para intuir el cuadro de detrás
 
         /// <summary>0 = con luz · 1 = a oscuras.</summary>
         public static float Dark { get; private set; }
@@ -24,7 +30,7 @@ namespace DeadFrequency
         readonly List<Lamp> lamps = new List<Lamp>();
         MaterialPropertyBlock off;
         OfficeController office;
-        Light screen;   // el resplandor del monitor sobre la mesa
+        Light sign;     // lo que alumbra el cartel de SALIDA
         bool wasOut, lampsOff;
         float backAt = -1f;
 
@@ -44,20 +50,25 @@ namespace DeadFrequency
                 bool desk = r.name.StartsWith("desk_lamp");
                 if (glows || desk) lamps.Add(new Lamp { r = r, probes = r.lightProbeUsage, desk = desk });
             }
-            Transform tv = StationFind.Find("tv_screen");
-            var glass = tv != null ? tv.GetComponent<Renderer>() : null;
-            if (glass != null && office != null)
+            Transform st = StationFind.Find(SignName);
+            var face = st != null ? st.GetComponent<Renderer>() : null;
+            if (face != null && office != null)
             {
-                var g = new GameObject("monitor_resplandor");
+                var g = new GameObject("salida_emergencia");
                 g.transform.SetParent(transform, false);
-                // Justo detrás del cristal y sin sombras: alumbra la mesa, las paredes y el cuadro de detrás, pero no su propia pantalla.
-                Vector3 back = glass.bounds.center - office.EyePos; back.y = 0f;
-                g.transform.position = glass.bounds.center + back.normalized * 0.12f;
-                screen = DFLight.Add(g, LightType.Point, 1.1f);
-                screen.range = 7f; screen.color = new Color(0.62f, 0.8f, 1f); screen.shadows = LightShadows.None; screen.enabled = false;
+                // Separada del cartel hacia el centro de la oficina, para no quemar la pared de la que cuelga ni el techo.
+                Vector3 c = face.bounds.center, into = office.EyePos - c; into.y = 0f;
+                g.transform.position = c + into.normalized * 0.95f + Vector3.down * 0.35f;
+                sign = DFLight.Add(g, LightType.Point, SignLight);
+                sign.range = 9f; sign.color = SignColor; sign.shadows = LightShadows.Soft; sign.enabled = false;
+                Debug.Log("[Office] cartel de SALIDA en " + c.ToString("F2"));
             }
+            else Debug.LogError("[Office] falta el cartel de SALIDA de la oficina: a oscuras no habrá luz");
             Debug.Log("[Office] dependen del fusible de la luz: " + lights.Count + " luces y " + lamps.Count + " lámparas y rótulos");
         }
+
+        /// <summary>Solo pruebas: ¿está alumbrando el cartel de SALIDA?</summary>
+        public bool DebugSign => sign != null && sign.enabled;
 
         void OnDestroy() { Dark = 0f; DFBrightness.Blackout = 0f; }
 
@@ -72,10 +83,10 @@ namespace DeadFrequency
             Dark = Mathf.MoveTowards(Dark, dark ? 1f : 0f, Time.deltaTime * 9f);
             foreach (var l in lights) if (l != null && l.enabled == dark) l.enabled = !dark;
             if (dark != lampsOff) SetLamps(dark);
-            if (screen != null)
+            if (sign != null)
             {
                 bool on = Dark > 0.5f;
-                if (screen.enabled != on) screen.enabled = on;
+                if (sign.enabled != on) sign.enabled = on;
             }
             DFBrightness.Blackout = Dark;
         }

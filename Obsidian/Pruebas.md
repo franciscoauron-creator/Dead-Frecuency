@@ -30,7 +30,7 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | n4_noche | `-dfnight 4 -dfmode noche` | la noche 4 con el bot |
 | panel | `-dfnight 4 -dfmode panel` | cuadro de detrás con clics de ratón: darse la vuelta, los diez pulsadores y la palanca, reinicio, acierto y fallo de la sobretensión, apagón y vuelta de la luz al reiniciar el fusible (29-12) |
 | coro_salas | `-dfnight 4 -dfmode corosalas` | el Coro se ve por la cámara en las diez salas, con luz y a oscuras, una captura de cada una (29-12) |
-| oscuras | `-dfnight 4 -dfmode oscuras` | con el edificio a oscuras, capturas del Locutor y Kila por las cámaras y del susto de muerte; se miran a ojo (30-12) |
+| oscuras | `-dfnight 4 -dfmode oscuras` | con el edificio a oscuras (en la oficina, solo la luz verde del cartel de SALIDA), capturas del Locutor y Kila por las cámaras y del susto de muerte; se miran a ojo (30-12) |
 | panel_paseo | `-dfpanelpaseo` | el cuadro de cámaras de la oficina se ve también al pasear, en el mismo sitio que de noche; capturas (30-12) |
 | operador_mapa | `-dfnight 4 -dfmitad 4 -dfoperador <carpeta>` | el Operador tiene sitio en sus siete salas y se llega andando de cualquiera a cualquiera |
 | operador_1, operador_2 | `-dfmitad 1` y `2` | por la cámara de cada sala: se le ve, gira la cabeza, parpadea el piloto y cae la cámara. Reiniciarla con él dentro no sirve; cuando se ha ido, sí |

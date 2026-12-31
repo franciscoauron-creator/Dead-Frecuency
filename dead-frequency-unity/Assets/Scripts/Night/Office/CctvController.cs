@@ -454,7 +454,7 @@ namespace DeadFrequency
 
             // Ruido animado (~20 fps, como una cinta VHS).
             noiseTimer -= Time.deltaTime;
-            if (noiseTimer <= 0f)   // también con el monitor bajado: la tele de la mesa lleva ruido
+            if (noiseTimer <= 0f && (raise > 0f || TvOn))
             {
                 noiseTimer = 0.05f;
                 RegenNoise();
@@ -462,14 +462,11 @@ namespace DeadFrequency
 
             EnsureRT();
             PlaceCamera();
-            // La tele de la mesa (tv_screen) muestra la cámara actual también con el monitor bajado (a medio ritmo).
-            // A 30 Hz fijos (antes 1 de cada 2 fotogramas: a 200 fps eran 100 renders extra por segundo).
-            bool tvFrame = tvMat != null && raise <= 0.01f && Time.unscaledTime >= tvNext;
-            if (tvFrame) tvNext = Time.unscaledTime + 1f / 30f;
-            bool render = (raise > 0.01f || tvFrame) && !Blown;
+            // Con el monitor bajado, la tele de la mesa (tv_screen) se apaga y la cámara no se dibuja (31-12-2026, fran).
+            bool render = raise > 0.01f && !Blown;
             if (cam.enabled != render) cam.enabled = render;
             UpdateTvScreen();
-            if ((tvFrame || raise > 0.01f) && raise < 0.95f) ComposeTv();
+            if (raise > 0.01f && raise < 0.95f) ComposeTv();
             UpdateHeroKeys();
 
             // Con el monitor a pantalla completa no hace falta renderizar la oficina.
@@ -508,7 +505,9 @@ namespace DeadFrequency
         }
 
         RenderTexture tvRT;
-        float tvNext;
+        float tvPower;   // 0 = tele apagada · 1 = encendida
+        /// <summary>¿Sigue dando luz la pantalla de la mesa? (se apaga al bajar el monitor)</summary>
+        public bool TvOn => tvPower > 0f;
 
         /// <summary>Cuánta estática lleva la imagen (fuerte durante la ráfaga o sin señal); la misma en la tele y en el monitor.</summary>
         float NoiseAlpha()
@@ -549,6 +548,10 @@ namespace DeadFrequency
             if (tvMat == null) return;
             // Sin corriente se apaga; con interferencia parpadea.
             float k = Blown ? 0f : (Time.time < interferenceUntil ? (Random.value > 0.5f ? 0.15f : 0.6f) : 1f);
+            // Al bajar el monitor la imagen se apaga en un cuarto de segundo, como un tubo viejo.
+            bool up = office != null && office.CamerasUp;
+            tvPower = up ? 1f : Mathf.MoveTowards(tvPower, 0f, Time.deltaTime * 4f);
+            k *= tvPower * tvPower;
             tvMat.SetColor("_EmissiveColor", tvEmission * (k * Mathf.Lerp(1f, 6f, OfficeDark.Dark)));   // con las salas a oscuras la imagen es casi negra: que la pantalla se siga viendo encendida
         }
 
