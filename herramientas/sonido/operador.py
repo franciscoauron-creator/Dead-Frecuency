@@ -13,6 +13,7 @@ def filtro(x, lo=0, hi=SR / 2, o=2):
     if lo: H = H / np.sqrt(1 + (lo / f) ** (2 * o))
     return np.fft.irfft(np.fft.rfft(x) * H, len(x))
 def guarda(n, x, rms, pico=-1.5):
+    if n in ('rollo', 'enfoque'): return   # 31-12: ahora son grabaciones que dio fran (ver Obsidian «Cambio de sonidos»)
     x = x * 10 ** (rms / 20) / np.sqrt((x ** 2).mean()); p = 10 ** (pico / 20)
     if np.abs(x).max() > p: x = np.tanh(x / p) * p
     sf.escribir(os.path.join(out, n + '.wav'), x, SR); print(n, round(len(x) / SR, 2), 's')

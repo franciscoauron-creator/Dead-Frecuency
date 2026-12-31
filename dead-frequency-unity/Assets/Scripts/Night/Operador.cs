@@ -163,7 +163,7 @@ namespace DeadFrequency
         void Mirar()
         {
             fase = Fase.Mira; hasta = Time.time + MiraTime; cuerpo.Mirar(true);
-            if (SeLeOye) StationFind.PlayOneShot(efectos, Night.Clip("operador/enfoque"), 0.55f);
+            if (SeLeOye) StationFind.PlayOneShot(efectos, Night.Clip("operador/enfoque"), 0.7f);
         }
 
         /// <summary>Único sitio desde el que se apaga una cámara.</summary>

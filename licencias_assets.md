@@ -44,11 +44,13 @@ Revisión del 03-12-2026, hecha sobre `dead-frequency-unity\Assets` (solo lo que
 | Susto del Coro (`stinger_coro`, 31-12-2026) | [«Crowd Shouting», freesound_community, Pixabay](https://pixabay.com/sound-effects/people-crowd-shouting-6325/), distorsionado | Licencia de contenido de Pixabay | No (opcional) | Ninguno |
 | Cantos del Coro (`coro_canto`, `coro_gregoriano`) | Propios: voces sintetizadas por código (`dead-frequency-web\audio\build_audio.py`) | Propio | No | Ninguno |
 | Caja de música de Kila (`musicbox`, `caja_lejos`, 31-12-2026) | [«Scary Music Box (Untuned)», DRAGON-STUDIO, Pixabay](https://pixabay.com/sound-effects/horror-scary-music-box-untuned-427401/), recortada | Licencia de contenido de Pixabay | No (opcional) | Ninguno |
+| Motor de la cámara del Operador (`operador/rollo`, 31-12-2026) | [«Super 8 Camera Roll (GAF ST-802)», freesound_community, Pixabay](https://pixabay.com/sound-effects/film-special-effects-super-8-camera-roll-gaf-st-802-92352/), modificado | Licencia de contenido de Pixabay | No (opcional) | Ninguno |
+| Enfoque del Operador (`operador/enfoque`, 31-12-2026) | [«camara objetivo», u_5bi7f44vcf, Pixabay](https://pixabay.com/sound-effects/technology-camara-objetivo-292229/), recortado | Licencia de contenido de Pixabay | No (opcional) | Ninguno |
 | Resto de efectos (clics, interruptores, impactos…) | Kenney: «Impact Sounds», «RPG Audio», «Interface Sounds» (según `dead-frequency-web\CREDITOS.txt`) | CC0 | No (opcional) | Ninguno |
 | `sfx\body_thud.wav` y ruidos sintetizados | Generados por script | Propios | No | Ninguno |
 | Música del menú «Menu Arpeggio» y canción oculta «Colores Plasmados» | Del autor del juego | Propias | No | Ninguno |
 | Sonidos rehechos el 29-12-2026 (`loop\buzz` y `Audio\sotano\*`) | Síntesis propia: `herramientas\sonido\hacer_sonidos.py`; `loop\buzz`, rehecho el 31-12-2026 con `zumbido_luz.py` | Propios | No | Ninguno |
-| Sonidos del Operador (`Audio\operador`, 29-12-2026) | Síntesis propia: `herramientas\sonido\operador.py` | Propios | No | Ninguno |
+| Sonidos del Operador (`Audio\operador`, 29-12-2026) | Síntesis propia (menos los cambiados el 31-12, en sus filas): `herramientas\sonido\operador.py` | Propios | No | Ninguno |
 | Textura de desgaste (`Textures\Desgaste`) | Generada por script | Propia | No | Ninguno |
 | Voces antiguas (menú, susurros `w_*_default` y llamadas fuera de la historia) | ElevenLabs, **plan de pago** (confirmado por fran el 03-12-2026); la voz de R. procesada después con `herramientas\voz_radio.py` | Uso comercial permitido; atribución no obligatoria | No | Ninguno (conservar recibos) |
 | Voces de la historia (`voice`, `cintas`, `Story\Voice` y `Story\Comic\Voz`, 29-12-2026) y del código de audiencia (`voice\code_*`) | Piper, voz es_ES sharvard ([ficha](https://huggingface.co/rhasspy/piper-voices/tree/main/es/es_ES/sharvard/medium)) con `herramientas\voces` | CC BY 3.0 | Sí: citada en los créditos y en `ATRIBUCIONES.txt` | Bajo |

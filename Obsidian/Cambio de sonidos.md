@@ -57,8 +57,8 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 
 | Nº | Sonido | Archivos | Variantes | Estado | Origen del nuevo |
 |---|---|---|---|---|---|
-| 31 | Motor de la cámara de cine (bucle) | operador/rollo | 1 | Pendiente | |
-| 32 | Enfoque del objetivo | operador/enfoque | 1 | Pendiente | |
+| 31 | Motor de la cámara de cine (bucle) | operador/rollo | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Super 8 Camera Roll (GAF ST-802)», freesound_community, Pixabay](https://pixabay.com/sound-effects/film-special-effects-super-8-camera-roll-gaf-st-802-92352/); limpio, más lento y con cuerpo (`herramientas/sonido/rollo_operador.py`) |
+| 32 | Enfoque del objetivo | operador/enfoque | 1 | Cambiado el 31-12 (sin oír en el juego) | [«camara objetivo», u_5bi7f44vcf, Pixabay](https://pixabay.com/sound-effects/technology-camara-objetivo-292229/); del segundo 3,3 al 5,8, limpio |
 | 33 | Corte de la cámara | operador/corte | 1 | Pendiente | |
 | 34 | Pasos del Operador | operador/paso_d_0..2 | 3 | Pendiente | |
 
