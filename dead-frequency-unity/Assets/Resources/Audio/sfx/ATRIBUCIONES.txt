@@ -51,3 +51,4 @@ Audio/voice/code_*.wav y las voces de la historia del 29-12-2026 (Audio/voice, A
 31-12-2026: Story/Sfx/intro_timbre.wav — «Sound Effect - Old Phone» de ScottishPerson (https://pixabay.com/sound-effects/film-special-effects-sound-effect-old-phone-191761/), licencia de contenido de Pixabay (no obliga a citar), recortado.
 31-12-2026: Story/Sfx/intro_descolgar.wav — generado por fran con ElevenLabs, recortado.
 31-12-2026: Story/Sfx/intro_linea.wav — «analog_phone_dial_tone» de izafi (https://pixabay.com/sound-effects/film-special-effects-analog-phone-dial-tone-431301/), licencia de contenido de Pixabay (no obliga a citar), recortado y bajado.
+31-12-2026: Story/Sfx/intro_buzon.wav — «checking the mailbox, metal box» de freesound_community (https://pixabay.com/sound-effects/film-special-effects-checking-the-mailbox-metal-box-35619/), licencia de contenido de Pixabay (no obliga a citar), recortado.
