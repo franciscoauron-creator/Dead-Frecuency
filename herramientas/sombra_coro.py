@@ -1,6 +1,6 @@
 # Modelo de la sombra del Coro (31-12-2026, fran: «crea el modelo de la sombra»). Sale del propio Coro (coro_v2.fbx), sin Meshy.
 #   blender -b -P sombra_coro.py -- <coro_v2.fbx> <salida.fbx> [carpeta de capturas]
-# Silueta de tres cabezas, más alta y más fina, con los cuellos estirados, aplastada como algo pegado a la pared, el bajo hecho jirones
+# Silueta de tres cabezas de persona sobre unos hombros anchos, aplastada como algo pegado a la pared, el bajo hecho jirones
 # y hebras que le suben de los hombros. Son tres capas (sombra_dentro, _media, _fuera) cada vez más hinchadas y transparentes: así el
 # borde se deshace como humo. Tres formas (vaiven, estira, jirones) para que se mueva despacio (SombraCoro.cs).
 import bpy, bmesh, sys, os, math, numpy as np
@@ -29,26 +29,27 @@ def deforma(co):
     x += 0.12 * b * N((x, 0, z), 3.0, 4) + 0.05 * math.sin(z * 3.1)
     x *= 1 + 0.12 * b
     return Vector((x + 0.02 * N((x, y, z), 7), y + 0.02 * N((x, y, z), 6, 9), z))
-# Las tres cabezas del Coro van tan juntas que en negro se leen como una: de los hombros arriba se rehacen, separadas, con cuellos largos.
+# Las tres cabezas del Coro van tan juntas que en negro se leen como una: de los hombros arriba se rehacen, separadas.
 bm = bmesh.new(); bm.from_mesh(ob.data); bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 1.24), plane_no=(0, 0, 1), clear_outer=True)
 bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)
 for v in bm.verts: v.co = deforma(v.co)
 from mathutils import Matrix
 def bola(c, r, inc=0.):
     bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=14, radius=1, matrix=Matrix.Translation(c) @ Matrix.Rotation(inc, 4, 'Y') @ Matrix.Diagonal((*r, 1)))
-zh = 1.62
-for x0, x1, z1, inc in ((-0.09, -0.33, 1.93, -0.38), (0.0, 0.03, 2.17, 0.12), (0.09, 0.33, 1.86, 0.62)):
-    a_, b_ = Vector((x0, 0, zh - 0.12)), Vector((x1, 0, z1 - 0.10))
-    for i in range(15):                                # cuello: se afina a la mitad y se tuerce
-        t = i / 14; c = a_.lerp(b_, t); c.x += (x1 - x0) * 0.22 * math.sin(math.pi * t) * -1 + 0.015 * math.sin(9 * t); r = 0.085 - 0.034 * math.sin(math.pi * min(1, t * 1.1))
-        bola(c, (r, r * 0.7, 0.07))
-    d = Vector((math.sin(inc), 0, math.cos(inc)))
-    bola(Vector((x1, 0, z1)) + d * 0.03, (0.128, 0.09, 0.165), inc)          # cráneo alargado
-    bola(Vector((x1, 0, z1)) - d * 0.12, (0.08, 0.07, 0.11), inc)           # mandíbula caída, cantando
-for i in range(12):                                    # hombros caídos: del cuello al pecho, cada vez más anchos
-    t = i / 11; an = 0.13 + 0.17 * t ** 0.7; bola(Vector((0, 0, zh - 0.06 - 0.36 * t)), (an, 0.09 + 0.03 * t, 0.07))
+zh = 1.60
+# Tres personas apretadas bajo el mismo manto: cada cabeza, redonda y con barbilla, lleva cuello corto y sus propios hombros caídos.
+# (Con cuellos largos y finos, en la cámara parecía un conejo o una mano.) La del centro es la más alta; las otras se vencen hacia fuera.
+for x1, z1, inc, an in ((-0.31, 1.76, -0.24, 0.25), (0.01, 1.99, 0.05, 0.30), (0.31, 1.82, 0.15, 0.25)):
+    d = Vector((math.sin(inc), 0, math.cos(inc))); c = Vector((x1, 0, z1))
+    bola(c + d * 0.05, (0.122, 0.095, 0.128), inc)          # cráneo
+    bola(c - d * 0.055, (0.092, 0.08, 0.105), inc)          # cara y barbilla
+    for i in range(14):                                # cuello y hombros: una caída seguida, como un manto sobre alguien
+        t = i / 13; w = 0.066 + (an - 0.066) * smooth(t, 0.12, 0.85) ** 0.8
+        bola(c - d * 0.12 * (1 - t) + Vector((-x1 * 0.18 * t, 0, -0.12 * t - 0.38 * t * t - (0.12 * t if t else 0))), (w, 0.07 + 0.05 * t, 0.055))
+for i in range(12):                                    # y el pecho, que los une a los tres
+    t = i / 11; bola(Vector((0, 0, zh - 0.12 - 0.36 * t)), (0.36 + 0.03 * math.sin(math.pi * t), 0.1 + 0.02 * t, 0.06))
 for sx in (-1, 1):                                     # y los brazos recogidos sobre el libro, un poco despegados
-    for i in range(12): t = i / 11; bola(Vector((sx * (0.27 + 0.07 * math.sin(math.pi * t)), 0, zh - 0.36 - 0.42 * t)), (0.055 - 0.02 * t, 0.05, 0.06))
+    for i in range(12): t = i / 11; bola(Vector((sx * (0.355 + 0.05 * math.sin(math.pi * t) - 0.05 * t), 0, zh - 0.16 - 0.62 * t)), (0.075 - 0.03 * t, 0.05, 0.06))
 bm.to_mesh(ob.data); bm.free()
 mod('REMESH', mode='VOXEL', voxel_size=0.016); mod('SMOOTH', factor=0.5, iterations=3)
 mod('DECIMATE', ratio=min(1, 5200 / max(1, len(ob.data.polygons))))
@@ -95,7 +96,7 @@ def forma(nombre, f):
     k = ob.shape_key_add(name=nombre)
     for i, v in enumerate(me.vertices): k.data[i].co = v.co + Vector(f(v.co))
 forma('vaiven', lambda p: (0.16 * (p.z / 2.4) ** 2 + 0.03 * math.sin(p.z * 5), 0, 0))
-forma('estira', lambda p: (-0.10 * p.x * smooth(p.z, 0.8, 2.0), 0, 0.20 * smooth(p.z, 1.2, 2.3)))
+forma('estira', lambda p: (-0.10 * p.x * smooth(p.z, 0.8, 2.0), 0, 0.08 * smooth(p.z, 1.2, 2.2)))
 forma('jirones', lambda p: ((0.10 * (1 - smooth(p.z, 0, 1.1)) + 0.05 * smooth(p.z, 1.3, 2.4)) * math.sin(p.z * 9 + p.x * 14), 0, 0.05 * N(p, 5, 7)))
 print('SOMBRA', len(me.vertices), 'vértices', len(me.polygons), 'caras', [round(x, 2) for x in ob.dimensions])
 bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True)

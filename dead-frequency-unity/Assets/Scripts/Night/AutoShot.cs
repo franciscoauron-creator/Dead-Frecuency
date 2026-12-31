@@ -1282,7 +1282,7 @@ namespace DeadFrequency
             yield return WaitStarted();
             Time.timeScale = 1f;
             foreach (CharId c in new[] { CharId.Locutor, CharId.Mascota, CharId.Coro }) ai.SetSuspended(c, true);
-            CamPanel.DebugMouse = true; var panel = CamPanel.Current; panel.RandomFalls = false;
+            Input.ForceVirtual = true; Input.VMouse(new Vector3(Screen.width / 2f, Screen.height / 2f, 0f)); CamPanel.DebugMouse = true; var panel = CamPanel.Current; panel.RandomFalls = false;
             for (float t0 = Time.time; (SombraCoro.Current == null || !SombraCoro.Current.DebugLista) && Time.time - t0 < 10f;) yield return null;
             var s = SombraCoro.Current; int n = panel.NightNo; string flag = SombraCoro.BanderaDe(n);
             Check("noche " + n + ": hay sombra y el cuadro tiene corriente", s != null && s.DebugLista && panel.Live);
@@ -1294,6 +1294,16 @@ namespace DeadFrequency
             Check("con luz no está", s.Presencia <= 0f && !s.ALaVista);
             power.Trip(Fuse.LightsCams); yield return WaitGame(4f);
             Check("con el fusible de la luz fundido, está", s.Presencia > 0.99f && s.ALaVista);
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-dfniveles") >= 0)
+            {   // solo para ajustar cuánto se la ve: la misma sala con varias intensidades del resplandor
+                foreach (string sala in s.DebugSalas)
+                    for (int i = 0; i < s.DebugSitios(sala); i++)
+                    {
+                        s.DebugPon(sala, i); cctv.Select(Id(sala));
+                        foreach (float k in new[] { 1f, 5f }) { SombraCoro.DebugFondo = k; yield return WaitGame(0.7f); yield return Shot("nivel_" + Id(sala) + "_" + i + "_x" + k.ToString("0")); }
+                    }
+                SombraCoro.DebugFondo = 0f; yield break;
+            }
             foreach (string sala in new List<string>(s.DebugSalas))
                 for (int i = 0; i < Mathf.Min(2, s.DebugSitios(sala)); i++)
                 {
@@ -1304,18 +1314,19 @@ namespace DeadFrequency
                     yield return Shot("sombra_" + Id(sala) + "_" + i);
                 }
             // Fallar la sala: no cuenta, y se muda (a ninguna de las que se miran).
+            int tiros = panel.Hits + panel.Misses;
             string aqui = s.DebugSalas[0], otra = s.DebugSalas[1];
             s.DebugPon(aqui, 0); cctv.Select("6"); yield return WaitGame(0.3f);
             yield return Press(KeyCode.Space); yield return WaitGame(1f);
             office.DebugSetYaw(180f); yield return WaitGame(0.6f);
             yield return ClickPanel(panel, Id(otra)); yield return ClickPanel(panel, "palanca"); yield return WaitGame(CamPanel.ChargeTime + 0.5f);
-            Check("sobretensión en otra sala: ni cuenta ni se deshace, y la sombra se cambia de sitio", !s.Deshecha && !radio.HasFlag(flag) && s.Sala != aqui);
+            Check("sobretensión en otra sala: ni cuenta ni se deshace, y la sombra se cambia de sitio", panel.Misses + panel.Hits == tiros + 1 && !s.Deshecha && !radio.HasFlag(flag) && s.Sala != aqui);
             // Con la luz vuelta a subir no se la puede cazar.
-            power.Reset(Fuse.LightsCams); yield return WaitGame(PowerSystem.BlownResetTime + 1.5f);
+            yield return WaitGame(CamPanel.Cooldown); power.Reset(Fuse.LightsCams); yield return WaitGame(PowerSystem.BlownResetTime + 1.5f);
             Check("al volver la luz ya no está", s.Presencia <= 0f && !power.IsFuseBlown(Fuse.LightsCams));
             string id = Id(s.Sala);
             yield return ClickPanel(panel, id); yield return ClickPanel(panel, "palanca"); yield return WaitGame(CamPanel.ChargeTime + 0.5f);
-            Check("con luz, sobrecargar su sala no sirve", !s.Deshecha && !radio.HasFlag(flag));
+            Check("con luz, sobrecargar su sala no sirve", panel.Misses + panel.Hits == tiros + 2 && !s.Deshecha && !radio.HasFlag(flag));
             // Ahora sí: a oscuras y en su sala.
             yield return WaitGame(CamPanel.Cooldown); s.DebugPon(s.Sala == aqui ? otra : aqui, 0); yield return WaitGame(0.2f);
             yield return ClickPanel(panel, Id(s.Sala)); yield return ClickPanel(panel, "palanca"); yield return WaitGame(CamPanel.ChargeTime + 0.5f);

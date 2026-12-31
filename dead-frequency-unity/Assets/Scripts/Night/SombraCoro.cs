@@ -36,7 +36,7 @@ namespace DeadFrequency
         public float Presencia { get; private set; }
         public bool ALaVista => !Deshecha && Presencia > 0.35f;
 
-        class Sitio { public Vector3 pie, normal, camara; }
+        class Sitio { public Vector3 pie, normal, camara; public string pared; }
         readonly Dictionary<string, List<Sitio>> sitios = new Dictionary<string, List<Sitio>>();
         readonly List<string> salas = new List<string>();
         CctvController cctv; OfficeController office;
@@ -89,6 +89,23 @@ namespace DeadFrequency
 
         const float Fondo = 0.42f;
 
+        /// <summary>Cuánto se ilumina la pared en cada sala: lo justo para que la silueta se intuya. Cada una tiene su pared (blanca, roja, oscura)
+        /// y su distancia, y con una sola cifra en unas no se veía nada y en otras saltaba a la vista (capturas del 31-12-2026).</summary>
+        static float Claridad(string sala)
+        {
+            switch (sala)
+            {
+                case NightData.Archivo: return 4f;
+                case NightData.EsquinaOeste: return 3f;
+                case NightData.EsquinaEste: return 24f;
+                case NightData.PasilloEste: return 50f;
+                case NightData.Antena: return 22f;
+                case NightData.Estudio: return 40f;
+                case NightData.Control: return 22f;
+                default: return 10f;
+            }
+        }
+
         /// <summary>Sitios de una sala: de pie contra una pared, enteros en la imagen de su cámara y sin nada delante.</summary>
         List<Sitio> Busca(string sala)
         {
@@ -105,21 +122,21 @@ namespace DeadFrequency
                 for (float y = -0.3f; y <= 0.61f; y += 0.15f)
                 {
                     Vector3 dir = rot * new Vector3(x * th, y * tv, 1f).normalized;
-                    if (!Physics.Raycast(cam, dir, out RaycastHit h, 13f, ~0, QueryTriggerInteraction.Ignore) || Mathf.Abs(h.normal.y) > 0.2f) continue;
+                    if (!Physics.Raycast(cam, dir, out RaycastHit h, 10.5f, ~0, QueryTriggerInteraction.Ignore) || Mathf.Abs(h.normal.y) > 0.2f) continue;
                     Vector3 n = StationFind.Flat(h.normal).normalized, p = h.point + n * 0.2f;
                     if (!Physics.Raycast(new Vector3(p.x, h.point.y, p.z), Vector3.down, out RaycastHit s, 5f, ~0, QueryTriggerInteraction.Ignore) || s.normal.y < 0.9f || Mathf.Abs(s.point.y) > 0.12f) continue;
                     p.y = s.point.y;
                     if (StationFind.Flat(p - cam).magnitude < 2.6f || res.Exists(q => (q.pie - p).sqrMagnitude < 0.36f)) continue;
                     Vector3 lado = Vector3.Cross(Vector3.up, n);
                     bool ok = true;
-                    foreach (float a in new[] { 0.35f, 1f, 1.6f, 2.2f })
+                    foreach (float a in new[] { 0.35f, 1f, 1.5f, 1.95f })
                         for (int k = -1; k <= 1 && ok; k++)
                         {
-                            Vector3 q = p + Vector3.up * a + lado * k * 0.36f;
+                            Vector3 q = p + Vector3.up * a + lado * k * 0.3f;
                             // detrás, pared lisa; delante, nada; y dentro de la imagen
                             ok = Dentro(q, out _) && Physics.Raycast(q + n * 0.05f, -n, 0.6f, ~0, QueryTriggerInteraction.Ignore) && !Physics.Linecast(cam, q, ~0, QueryTriggerInteraction.Ignore);
                         }
-                    if (ok) res.Add(new Sitio { pie = p, normal = n, camara = cam });
+                    if (ok) { res.Add(new Sitio { pie = p, normal = n, camara = cam, pared = h.collider.name }); Debug.Log("[Sombra]   " + sala + " " + (res.Count - 1) + " en " + p.ToString("F2") + " contra " + h.collider.name + " a " + StationFind.Flat(p - cam).magnitude.ToString("F1") + " m, normal " + n.ToString("F1")); }
                 }
             return res;
         }
@@ -177,9 +194,7 @@ namespace DeadFrequency
             if (fondo.enabled != on) fondo.enabled = on;
             if (!on) return;
             for (int i = 0; i < 3; i++) { mpb.SetColor("_UnlitColor", new Color(0f, 0f, 0f, opaca[i] * a)); piel.SetPropertyBlock(mpb, i); }
-            // en los pasillos y las esquinas la propia cámara ya alumbra la pared
-            bool claro = Sala.StartsWith("pasillo") || Sala.StartsWith("esquina");
-            fondo.intensity = fondoK * a * (claro ? 0.12f : 1f);
+            fondo.intensity = fondoK * a * Claridad(Sala) * (DebugFondo > 0f ? DebugFondo : 1f);
         }
 
         /// <summary>Se va a otra sala, si no la están mirando.</summary>
@@ -204,6 +219,7 @@ namespace DeadFrequency
         }
 
         // ------------------------------------------------------------------ Solo pruebas
+        public static float DebugFondo;
         public bool DebugLista => lista;
         public IReadOnlyList<string> DebugSalas => salas;
         public int DebugSitios(string sala) => sitios.TryGetValue(sala, out var l) ? l.Count : 0;
