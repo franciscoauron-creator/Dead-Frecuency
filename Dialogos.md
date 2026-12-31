@@ -446,8 +446,8 @@ Mikel, por la radio: «Buenas noches, Kilohercio. No se me vaya nadie.»
 ## Final · El sótano
 - (612. 873. 1404. La puerta principal se abre. Todavía es de noche. Fuera, motores y faros: ya están descargando las máquinas.)
 - Mikel: «Está abierta.»
-- (En el 1590, muy lejos, una chica canta la canción de la caja de música. Se ríe. Es una grabación.)
-- Mikel: «Esa es la cinta. Está sonando ahora.»
+- (En el 1590, una respiración. Debajo, un fuelle.)
+- Mikel: «La cinta la tienes tú.»
 - R.: «Mikel. Vete a casa.»
 - Mikel: «¿Dónde estás?»
 - R.: «Tienes la puerta abierta. Hay gente ahí fuera. Por favor. No bajes.»

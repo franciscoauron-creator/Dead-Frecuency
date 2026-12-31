@@ -95,7 +95,7 @@ story/i_after9_0_1	Vendrán los tres. No les guardes rencor. Dos noches de cada 
 story/i_after9_0_2	Si sales, ve a ver a tu madre. Dile que ella sí entró. Que cantó muy bien aquella tarde.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
 story/i_after9_0_3	Son las seis y cuatro. Aquí R. Cierro.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
 story/i_ending_good_0_1	Está abierta.	--voz M --tono 0.5 --ritmo 1.02
-story/i_ending_good_0_3	Esa es la cinta. Está sonando ahora.	--voz M --tono 0.5 --ritmo 1.02
+story/i_ending_good_0_3	La cinta la tienes tú.	--voz M --tono 0.5 --ritmo 1.02
 story/i_ending_good_1_0	Mikel. Vete a casa.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
 story/i_ending_good_1_1	¿Dónde estás?	--voz M --tono 0.5 --ritmo 1.02
 story/i_ending_good_1_2	Tienes la puerta abierta. Hay gente ahí fuera. Por favor. No bajes.	--voz M --tono -3 --ritmo 1.2 --radio 0.5

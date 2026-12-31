@@ -85,7 +85,7 @@ La voz de Mikel con la que llaman a su madre sale de lo que él dice en la noche
 
 ## 7. Finales
 
-- **El sótano** (612, 873 y 1404 en orden): se abre la puerta principal y fuera ya se oyen las máquinas. Por el 1590 suena la cinta de Irene, desde abajo. R. suplica que no baje. Mikel baja: «Te dije que no bajaras.» Continúa en el capítulo 3, donde vive El Oyente.
+- **El sótano** (612, 873 y 1404 en orden): se abre la puerta principal y fuera ya se oyen las máquinas. Por el 1590 solo hay una respiración y un fuelle: la cinta original de Irene la tiene R., pero no suena (fran, 31-12-2026). R. suplica que no baje. Mikel baja: «Te dije que no bajaras.» Continúa en el capítulo 3, donde vive El Oyente.
 - **El fémur** (sin los números): última partida al escondite inglés con Kila. Mikel la abre y sale con el hueso. El derribo se paraliza, pero los tres muñecos aparecen intactos. En casa, con Mikel sentado a la mesa, suena el teléfono: «Mamá. Estoy bien. No me busquéis.»
 
 ## 8. Cómo aprende el jugador
