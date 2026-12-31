@@ -52,7 +52,7 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | intro | `-dfintro <carpeta>` | película completa: 11 planos, 2 paradas con clic, 7 voces y 13 sonidos (29-12). Con `-dfintrofalla`, el camino sin vídeo |
 | sotano | `-dfsotano <carpeta>` | sótano con El Oyente: rig, patrulla, oído, investigar, escondites, memoria, conducto, esquinas; mide los fps al empezar (04-12) |
 | carga | `-dfcarga <carpeta>` | pantalla de carga VHS entrando al sótano, 3 capturas (04-12) |
-| menu | `-dfmenu <carpeta>` | menú 1.2: ruleta, giro, silueta, sin frases, versión (04-12) |
+| menu | `-dfmenu <carpeta>` | menú 1.3: ruleta, giro, silueta, sin frases, versión y sin botones de prueba |
 | muerte | `-dfmuerte <carpeta>` | pantalla de muerte: 10 casos (Locutor, Kila, Coro, Oyente, sin energía, señal y los textos más largos), una captura por caso con los botones REINTENTAR/MENÚ encima; comprueba que texto, retrato y botones no se pisan, que nada se sale y que el retrato no está reescalado (05-12) |
 
 Para probar otro build sin tocar el de `Build\Windows` (p. ej. mientras fran juega): compilar con `-dfbuildout Build/WindowsX` (Unity en batch con `-executeMethod DeadFrequencyBuild.BuildWindows -dfbuildout Build/WindowsX`) y pasar `run_tests.ps1 -Exe <exe> -Root <carpeta de resultados>` (05-12).

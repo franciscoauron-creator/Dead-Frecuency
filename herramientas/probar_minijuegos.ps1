@@ -25,7 +25,9 @@ $juegos = @(
   @{id='n8';  t="Noche 8 · La cinta (3D, versión nueva)"; a=@("-dfcabina","-dfsombramedia"); exe=$exeN8; d="Pon la cinta y baja hasta las puertas del auditorio. Kila cuenta de espaldas."},
   @{id='n9';  t='Noche 9 · Transmisor de 3 fases (3D)'; a=@('-dfantena');    d='Calibrar BAJA/MEDIA/ALTA, walkie contra el Locutor, Kila en las válvulas, el Coro (ALTA 1404).'},
   @{id='n10'; t='Noche 10 · DEAD FREQUENCY';           a=@('-dfnight','10'); d='Corrupción, frecuencia muerta que se mueve y PURGAR.'},
-  @{id='n10s'; t='Noche 10 · empezando en el 25 %';    a=@('-dfnight','10','-dfsincalibrar'); d='Igual, como si la noche 9 hubiera quedado sin calibrar.'}
+  @{id='n10s'; t='Noche 10 · empezando en el 25 %';    a=@('-dfnight','10','-dfsincalibrar'); d='Igual, como si la noche 9 hubiera quedado sin calibrar.'},
+  @{id='sotano'; t='Prueba · El sótano con El Oyente'; a=@('-dfpruebas','sotano'); d='Antes era «PRUEBA: SÓTANO» en el menú; desde la 1.3 solo se abre desde aquí.'},
+  @{id='oyente'; t='Prueba · Entorno de El Oyente';    a=@('-dfpruebas','oyente'); d='Antes era «PRUEBA: OYENTE» en el menú.'}
 )
 
 if ($Lista) { $juegos | % { '{0,-6} {1,-46} {2}' -f $_.id, $_.t, ($_.a -join ' ') }; return }

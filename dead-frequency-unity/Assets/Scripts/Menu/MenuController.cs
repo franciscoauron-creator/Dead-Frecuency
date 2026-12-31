@@ -10,7 +10,7 @@ namespace DeadFrequency
 {
     public class MenuController : MonoBehaviour
     {
-        public const string GameVersion = "1.2";
+        public const string GameVersion = "1.3";
 
         /// <summary>1.2: los del escenario ya no hablan en el menú. Las frases (MenuLines) y el código se guardan
         /// para usarlos en otro sitio: basta con poner esto a true.</summary>
@@ -151,6 +151,21 @@ namespace DeadFrequency
         }
 
         static float LabelWidth(string label) => label.Length * 13 + 34;
+
+        /// <summary>1.3: los botones de prueba no salen en el juego normal. Con -dfpruebas se ven; con -dfpruebas sotano u oyente
+        /// se abre esa escena directamente (es lo que usa «Probar minijuegos»).</summary>
+        internal static readonly bool Pruebas = Array.IndexOf(Environment.GetCommandLineArgs(), "-dfpruebas") >= 0;
+        static bool pruebaAbierta;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void AbrirPrueba()
+        {
+            if (!Pruebas || pruebaAbierta) return;
+            pruebaAbierta = true;
+            var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-dfpruebas");
+            string s = i + 1 < a.Length ? a[i + 1] : "", escena = s == "sotano" ? Flow.CellarScene : s == "oyente" ? Flow.OyenteTestScene : null;
+            if (escena != null && Application.CanStreamedLevelBeLoaded(escena)) UnityEngine.SceneManagement.SceneManager.LoadScene(escena);
+        }
 
         /// <summary>Botón TEMPORAL «PRUEBA: SÓTANO» (arriba a la izquierda).</summary>
         static readonly Rect CellarRect = new Rect(18, 18, 182, 30);
@@ -293,13 +308,13 @@ namespace DeadFrequency
             }
 
             // TEMPORAL (04-12-2026): acceso a la prueba del sótano con El Oyente. Quitar cuando el sótano entre en la historia.
-            if (mode == Mode.Main && click && CellarRect.Contains(mouse))
+            if (Pruebas && mode == Mode.Main && click && CellarRect.Contains(mouse))
             {
                 audio.Click();
                 Leave(() => LoadingScreen.Go(Flow.CellarScene, "EL SÓTANO"));
                 return;
             }
-            if (mode == Mode.Main && click && OyenteTestRect.Contains(mouse) && Application.CanStreamedLevelBeLoaded(Flow.OyenteTestScene))
+            if (Pruebas && mode == Mode.Main && click && OyenteTestRect.Contains(mouse) && Application.CanStreamedLevelBeLoaded(Flow.OyenteTestScene))
             {
                 audio.Click();
                 Leave(() => LoadingScreen.Go(Flow.OyenteTestScene, "PRUEBAS DE EL OYENTE"));
@@ -445,9 +460,9 @@ namespace DeadFrequency
             DrawOsd(t);
             DrawDial();
             DrawStations(t);
-            if (mode == Mode.Main && Application.CanStreamedLevelBeLoaded(Flow.CellarScene))
+            if (Pruebas && mode == Mode.Main && Application.CanStreamedLevelBeLoaded(Flow.CellarScene))
                 GuiKit.MinimalButton(CellarRect, "PRUEBA: SÓTANO", 13, CellarRect.Contains(GuiKit.Mouse));
-            if (mode == Mode.Main && Application.CanStreamedLevelBeLoaded(Flow.OyenteTestScene))
+            if (Pruebas && mode == Mode.Main && Application.CanStreamedLevelBeLoaded(Flow.OyenteTestScene))
                 GuiKit.MinimalButton(OyenteTestRect, "PRUEBA: OYENTE", 13, OyenteTestRect.Contains(GuiKit.Mouse));
             if (mode == Mode.Nights) DrawNights();
             if (mode == Mode.Credits) DrawCredits();
@@ -672,7 +687,8 @@ namespace DeadFrequency
                 + (Mathf.Abs(turned - (s0 + 2)) < 0.2f && sel == s0 + 2 ? "PASS" : "FAIL") + $"  la ruleta gira 2 opciones (pos {turned:F2}, elegida {stations[sel].label})\n"
                 + (ghostTex != null ? "PASS" : "FAIL") + "  silueta de El Oyente cargada\n"
                 + (!MenuVoices ? "PASS" : "FAIL") + "  sin frases en el menú\n"
-                + (GameVersion == "1.2" && Application.version == "1.2" ? "PASS" : "FAIL") + $"  versión {GameVersion} (ejecutable {Application.version})\n");
+                + (GameVersion == "1.3" && Application.version == "1.3" ? "PASS" : "FAIL") + $"  versión {GameVersion} (ejecutable {Application.version})\n"
+                + (!Pruebas ? "PASS" : "FAIL") + "  sin botones de prueba en el menú\n");
             log.AppendLine($"errores/excepciones: {errs}");
             if (errs > 0) log.Insert(0, "FAIL  errores en el menú\n");
             System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "estado.txt"), log.ToString());

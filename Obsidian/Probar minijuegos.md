@@ -15,6 +15,7 @@ Doble clic en **`D:\Juego de cloud\Probar minijuegos.lnk`**. Sale una ventana co
 - Las noches de oficina empiezan con la cinta de R.: **SALTAR ▶▶** para ir al grano.
 - Al ganar o perder, la noche se repite sola (no avanza a la siguiente).
 - No hace falta Unity ni recompilar: usa los argumentos de arranque que ya tenía el juego. Si se recompila, el lanzador abre la versión nueva.
+- Desde la 1.3 también están **el sótano con El Oyente** y su **entorno de pruebas**, que ya no salen en el menú del juego.
 - Desde la consola: `herramientas\probar_minijuegos.ps1 -Lista` (lista y argumentos) o `-Abrir n9` (abre uno sin ventana).
 - Script: `herramientas\probar_minijuegos.ps1`.
 

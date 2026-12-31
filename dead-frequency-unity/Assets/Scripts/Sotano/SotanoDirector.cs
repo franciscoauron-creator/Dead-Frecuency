@@ -157,7 +157,7 @@ namespace DeadFrequency.Sotano
             float black = fadeBack > 0f ? Mathf.Clamp01(1f - fadeBack / 1.6f) * 1.2f : 0f;
             if (flash > 0f) GuiKit.Fill(fs, new Color(0.5f, 0f, 0f, flash * 0.55f));
             if (black > 0f) GuiKit.Fill(fs, new Color(0f, 0f, 0f, Mathf.Clamp01(black)));
-            GuiKit.Text(label, fs.xMin + 18f, fs.yMin + 26f, 13, new Color(0.85f, 0.2f, 0.15f, 0.55f), 0, true);
+            if (MenuController.Pruebas) GuiKit.Text(label, fs.xMin + 18f, fs.yMin + 26f, 13, new Color(0.85f, 0.2f, 0.15f, 0.55f), 0, true);
             if (deathT >= 0f)
             {
                 DeathScreen.Draw("oyente", deathT + 0.6f, "sotano");
