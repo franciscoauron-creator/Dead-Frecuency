@@ -39,7 +39,7 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | Nº | Sonido | Archivos | Variantes | Estado | Origen del nuevo |
 |---|---|---|---|---|---|
 | 18 | Pasos de los enemigos por el pasillo | sfx/step_A_0..2 | 3 | Cambiado el 31-12 (sin oír en el juego) | [«Giant Robot Footsteps in Cave», Kuzu420, Pixabay](https://pixabay.com/sound-effects/film-special-effects-giant-robot-footsteps-in-cave-199854/); tres pisadas a 1,5 de velocidad. En la intro (Story/Sfx/step_A_0..2) andan los zapatos de Mikel, número 35 |
-| 19 | Golpes fuertes en la puerta | sfx/bang_0..2 | 3 | Pendiente | |
+| 19 | Golpes fuertes en la puerta | sfx/bang_0..2 | 3 | Cambiado el 31-12 (sin oír en el juego) | [«Large Metal Gate Door Knocking», SoundReality, Pixabay](https://pixabay.com/sound-effects/film-special-effects-large-metal-gate-door-knocking-544742/); tres golpes con casi todo el eco quitado |
 | 20 | Toques en la puerta y pasos de Kila | sfx/knock_0..1 | 2 | Pendiente | |
 | 21 | Golpe metálico lejano | sfx/metal_hit_0..2 | 3 | Pendiente | |
 | 22 | Golpe de tensión al ver a alguien | sfx/sting | 1 | Pendiente | |

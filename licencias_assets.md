@@ -34,6 +34,7 @@ Revisión del 03-12-2026, hecha sobre `dead-frequency-unity\Assets` (solo lo que
 | Acierto (`acierto`, 31-12-2026) | [«Correct» de freesound_community, Pixabay](https://pixabay.com/sound-effects/film-special-effects-correct-38597/), recortado | Licencia de contenido de Pixabay | No (opcional) | Ninguno |
 | Campanas de las 6:00 (`chime`, 31-12-2026) | [«Clock Strike» de freesound_community, Pixabay](https://pixabay.com/sound-effects/household-clock-strike-53739/), recortado | Licencia de contenido de Pixabay | No (opcional) | Ninguno |
 | Pasos de los enemigos (`step_A_0..2` en `sfx`, 31-12-2026) | [«Giant Robot Footsteps in Cave» de Kuzu420, Pixabay](https://pixabay.com/sound-effects/film-special-effects-giant-robot-footsteps-in-cave-199854/), tres recortes acelerados | Licencia de contenido de Pixabay | No (opcional) | Ninguno |
+| Golpes fuertes en la puerta (`bang_0..2`, 31-12-2026) | [«Large Metal Gate Door Knocking» de SoundReality, Pixabay](https://pixabay.com/sound-effects/film-special-effects-large-metal-gate-door-knocking-544742/), tres recortes con menos eco | Licencia de contenido de Pixabay | No (opcional) | Ninguno |
 | Resto de efectos (clics, interruptores, impactos…) | Kenney: «Impact Sounds», «RPG Audio», «Interface Sounds» (según `dead-frequency-web\CREDITOS.txt`) | CC0 | No (opcional) | Ninguno |
 | `sfx\body_thud.wav` y ruidos sintetizados | Generados por script | Propios | No | Ninguno |
 | Música del menú «Menu Arpeggio» y canción oculta «Colores Plasmados» | Del autor del juego | Propias | No | Ninguno |
