@@ -24,7 +24,7 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 14 | Fusible rearmado | sfx/fuse_on | 1 | Pendiente | |
 | 15 | Apagón | sfx/powerdown | 1 | Pendiente | |
 | 16 | Campanilla de acierto y de las 6:00 | sfx/chime | 1 | Pendiente | |
-| 17 | Sintonía corta (combate) | sfx/jingle | 1 | Pendiente | |
+| 17 | Sintonía corta (combate) | sfx/jingle | 1 | No hace falta: se quita la pelea (31-12) | |
 | 67 | Encendido de las luces de la noche 8 y parpadeo de la luz del pasillo que se enciende sola | sfx/light_on | 1 | Pendiente | |
 | 68 | Girarte en las noches 3, 5, 7 y 9 | sfx/cam_0..2 | 3 | Pendiente | |
 
@@ -44,7 +44,7 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 27 | Canto corto del Coro | sfx/coro_canto | 1 | Pendiente | |
 | 28 | Canto gregoriano del Coro (bucle) | loop/coro_gregoriano | 1 | Pendiente | |
 | 29 | Caja de música de Kila (bucle) | loop/musicbox | 1 | Pendiente | |
-| 30 | Puñetazos del combate | sfx/punch_0..4 | 5 | Pendiente | |
+| 30 | Puñetazos del combate | sfx/punch_0..4 | 5 | No hace falta: se quita la pelea (31-12) | |
 
 ## El Operador
 
@@ -105,4 +105,4 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 63 | Cortina (noche 3) | ArchivoNight.cs | 1 | Pendiente | |
 | 64 | Aplausos (noches 5 y 8) | DirectoNight.cs, CabinaNight.cs | 2 | Pendiente | |
 | 65 | Goteo (noche 8) | N8Drips.cs | 1 | Pendiente | |
-| 66 | Música del combate | BattleMusic.cs | 1 | Pendiente | |
+| 66 | Música del combate | BattleMusic.cs | 1 | No hace falta: se quita la pelea (31-12) | |
