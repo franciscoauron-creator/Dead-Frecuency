@@ -324,8 +324,6 @@ namespace DeadFrequency
             if (rollo.volume > 0f && !rollo.isPlaying) rollo.Play(); else if (rollo.volume <= 0f && rollo.isPlaying) rollo.Stop();
         }
 
-        int pisadas;
-        /// <summary>Pisadas 0..2, la pierna buena; 3..5, la que arrastra (31-12, sonido de fran).</summary>
-        void Pisa(bool arrastra) { int k = pisadas++ / 2 % 3 + (arrastra ? 3 : 0); if (SeLeOye) StationFind.PlayOneShot(efectos, Night.Clip("operador/paso_d_" + k), panel != null && panel.IsDown(cctv.Current.room) ? 0.28f : 0.55f); }
+        void Pisa(int k) { if (SeLeOye) StationFind.PlayOneShot(efectos, Night.Clip("operador/paso_d_" + k % 6), panel != null && panel.IsDown(cctv.Current.room) ? 0.16f : 0.3f); }
     }
 }
