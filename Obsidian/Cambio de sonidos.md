@@ -83,7 +83,7 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 44 | Descolgar el teléfono | Story/Sfx/intro_descolgar | 1 | Cambiado el 31-12 (sin oír en el juego) | Archivo de fran, generado con ElevenLabs («Vintage phone receiver lifted from its cradle…»); recortado |
 | 45 | Ruido de la línea telefónica (bucle) | Story/Sfx/intro_linea | 1 | Cambiado el 31-12 (sin oír en el juego) | [«analog_phone_dial_tone», izafi, Pixabay](https://pixabay.com/sound-effects/film-special-effects-analog-phone-dial-tone-431301/); bucle de 8 s, 14 dB más bajo que el anterior |
 | 46 | Buzón | Story/Sfx/intro_buzon | 1 | Cambiado el 31-12 (sin oír en el juego) | [«checking the mailbox, metal box», freesound_community, Pixabay](https://pixabay.com/sound-effects/film-special-effects-checking-the-mailbox-metal-box-35619/); segundos 5,1 a 7 |
-| 47 | Llavero | Story/Sfx/intro_llavero | 1 | Pendiente | |
+| 47 | Llavero | Story/Sfx/intro_llavero | 1 | Cambiado el 31-12 (sin oír en el juego) | [«LLaves/keys», Ellvdr, Pixabay](https://pixabay.com/sound-effects/film-special-effects-llaveskeys-338166/); segundos 0,7 a 1,4 |
 | 48 | Puerta que chirría | Story/Sfx/door_creak | 1 | Pendiente | |
 | 49 | Portazo | Story/Sfx/intro_portazo | 1 | Pendiente | |
 | 50 | Llave en la cerradura | Story/Sfx/intro_llave | 1 | Pendiente | |
