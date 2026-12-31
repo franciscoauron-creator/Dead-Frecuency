@@ -81,7 +81,7 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 42 | Bolígrafo escribiendo | Story/Sfx/intro_boli | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Pen Writing on Paper», freesound_community, Pixabay](https://pixabay.com/sound-effects/film-special-effects-pen-writing-on-paper-71212/); dos trozos que cuadran con lo que se ve escribir (24,2-25,7 y 26,1-29), 5 s, bajo |
 | 43 | Timbre del teléfono | Story/Sfx/intro_timbre | 1 | Cambiado el 31-12 (código sin compilar ni probar en el juego) | [«Sound Effect - Old Phone», ScottishPerson, Pixabay](https://pixabay.com/sound-effects/film-special-effects-sound-effect-old-phone-191761/); un timbrazo de 2,4 s que calla al descolgar |
 | 44 | Descolgar el teléfono | Story/Sfx/intro_descolgar | 1 | Cambiado el 31-12 (sin oír en el juego) | Archivo de fran, generado con ElevenLabs («Vintage phone receiver lifted from its cradle…»); recortado |
-| 45 | Ruido de la línea telefónica (bucle) | Story/Sfx/intro_linea | 1 | Pendiente | |
+| 45 | Ruido de la línea telefónica (bucle) | Story/Sfx/intro_linea | 1 | Cambiado el 31-12 (sin oír en el juego) | [«analog_phone_dial_tone», izafi, Pixabay](https://pixabay.com/sound-effects/film-special-effects-analog-phone-dial-tone-431301/); bucle de 8 s, 14 dB más bajo que el anterior |
 | 46 | Buzón | Story/Sfx/intro_buzon | 1 | Pendiente | |
 | 47 | Llavero | Story/Sfx/intro_llavero | 1 | Pendiente | |
 | 48 | Puerta que chirría | Story/Sfx/door_creak | 1 | Pendiente | |
