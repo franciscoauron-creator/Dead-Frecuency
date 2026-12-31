@@ -10,7 +10,7 @@ def pon(y, x, en, g=1.): i = int(en * SR); n = min(len(x), len(y) - i); y[i:i + 
 def eco(y, g=.18, s=.35): n = int(s * SR); ir = R.standard_normal(n) * np.exp(-np.arange(n) / SR / (s / 5)); ir = banda(ir, 200, 5000); ir /= np.sqrt((ir ** 2).sum()); m = len(y) + n; return y + g * np.fft.irfft(np.fft.rfft(y, m) * np.fft.rfft(ir, m), m)[:len(y)]
 def golpe(s, a, b, d): t = T(s); return ruido(s, a, b) * np.exp(-t / d)
 def guarda(n, y, pico=.8, fin=.03):
-    if n in ('plato',): return   # 31-12: ahora son grabaciones que dio fran (Obsidian «Cambio de sonidos»)
+    if n in ('plato', 'boli'): return   # 31-12: ahora son grabaciones que dio fran (Obsidian «Cambio de sonidos»)
     if fin: k = int(fin * SR); y[-k:] *= np.linspace(1, 0, k); y[:60] *= np.linspace(0, 1, 60)
     y = y / np.abs(y).max() * pico; w = wave.open(D + 'intro_' + n + '.wav', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y * 32767).astype('<i2').tobytes()); w.close(); print(n, round(len(y) / SR, 2), 's')
 y = np.zeros(int(1.1 * SR)); loza = lambda g=1: modos(.7, [1730, 2890, 4210, 5630, 7400], [.09, .06, .045, .03, .02], [1, .7, .5, .35, .2]) * g; pon(y, golpe(.1, 120, 900, .015), 0, .9); pon(y, loza(), .003, .5); pon(y, loza(), .075, .22); pon(y, golpe(.05, 120, 900, .01), .075, .3); guarda('plato', eco(y))
