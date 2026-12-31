@@ -89,7 +89,7 @@ namespace DeadFrequency
             }
             src = gameObject.AddComponent<AudioSource>();
             src.playOnAwake = false; src.spatialBlend = 1f; src.minDistance = 1f; src.maxDistance = 9f; src.volume = 0.18f;
-            click = Night.Clip("sfx/click_3");
+            click = Night.Clip("sfx/fluorescente_tic");
             nextBurst = Time.time + Random.Range(8f, 25f);
         }
 

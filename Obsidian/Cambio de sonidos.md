@@ -16,8 +16,8 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 6 | Monitor de cámaras: estática de fondo y cambio de canal | loop/estatica_camaras, sfx/canal_0..4 (nuevos) | 6 | Cambiado el 31-12 (código sin compilar ni probar en el juego) | [«Old TV with bad signal, static, changing channels», ArtificiallyInspired, Pixabay](https://pixabay.com/sound-effects/film-special-effects-old-tv-with-bad-signal-static-changing-channels-577996/); `herramientas/sonido/tele_camaras.py` |
 | 7 | Interferencias de cámara y radio | sfx/glitch_0..3 | 4 | Cambiado el 31-12 (sin oír en el juego) | [«Glitch transition SFX», khemrajdotin, Pixabay](https://pixabay.com/sound-effects/film-special-effects-glitch-transition-sfx-182152/); cuatro recortes |
 | 8 | Estática de la radio, el menú, los vídeos y las noches 3, 5, 7, 8 y 9 (bucle; la de las cámaras ya va en el 6) | loop/static · Menu/Sfx/static · Story/Sfx/static | 1 | Cambiado el 31-12 (sin oír en el juego) | [«AM radio static», freesound_community, Pixabay](https://pixabay.com/sound-effects/am-radio-static-60183); `herramientas/sonido/estatica_radio.py` |
-| 9 | Teclas: al abrir las cámaras, botones del menú y ordenador de la noche 7 | sfx/click_0..4 · Menu/Sfx · Story/Sfx | 5 | Pendiente | |
-| 10 | Palancas e interruptores pequeños | sfx/toggle_0..1 · Menu/Sfx · Story/Sfx | 2 | Pendiente | |
+| 9 | Teclas: al abrir las cámaras, botones del menú y ordenador de la noche 7 | sfx/click_0..4 · Menu/Sfx · Story/Sfx | 5 | Cambiado el 31-12 (sin oír en el juego) | [«mouse button click», sarthakraj_308, Pixabay](https://pixabay.com/sound-effects/film-special-effects-mouse-button-click-308449/); cinco clics |
+| 10 | Interruptor: monitor al subir y bajar, palanca y botones del panel de atrás, casete y fases de la noche 7 | sfx/toggle_0..1 · Menu/Sfx · Story/Sfx | 2 | Pendiente | |
 | 11 | Aviso de llamada de R. | sfx/incoming | 1 | Pendiente | |
 | 12 | Pitido de acople (micrófono) | sfx/feedback | 1 | Pendiente | |
 | 13 | Fusible que salta | sfx/fuse_pop | 1 | Pendiente | |
@@ -25,7 +25,7 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 15 | Apagón | sfx/powerdown | 1 | Pendiente | |
 | 16 | Campanilla de acierto y de las 6:00 | sfx/chime | 1 | Pendiente | |
 | 17 | Sintonía corta (combate) | sfx/jingle | 1 | No hace falta: se quita la pelea (31-12) | |
-| 67 | Encendido de las luces de la noche 8 y parpadeo de la luz del pasillo que se enciende sola | sfx/light_on | 1 | Pendiente | |
+| 67 | Encendido de las luces de la noche 8 y parpadeo de la luz del pasillo que se enciende sola, y chasquido de los fluorescentes que parpadean | sfx/light_on, sfx/fluorescente_tic | 2 | Pendiente | |
 | 68 | Girarte en las noches 3, 5, 7 y 9 | sfx/cam_0..2 | 3 | Pendiente | |
 
 ## Enemigos y sustos
