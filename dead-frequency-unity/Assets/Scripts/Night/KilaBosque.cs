@@ -115,6 +115,17 @@ namespace DeadFrequency
             V(abejas, juega ? 0.35f * Juego.Zumbido * Juego.Zumbido : 0f, 1.5f); V(portadora, juega ? 0.8f * pel * pel : 0f, juega ? 1.6f : 5f);
         }
 
+        /// <summary>Para las pruebas de las noches 6 y 7: el bot lo juega entero en el ordenador de esa noche.</summary>
+        internal static System.Collections.IEnumerator Prueba(Kilos k, Action<string, bool> check, Action<string> foto)
+        {
+            System.Collections.IEnumerator Real(Func<bool> ok, float max) { for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < max && !ok(); ) yield return null; }
+            var b = k.Bosque; check("el ordenador tiene el minijuego de Kila", b != null); if (b == null) yield break; float reloj = Time.time;
+            k.AbreYa(k.Miel); yield return Real(() => false, 1f); check("se abre y la noche se para", k.Jugando && Time.timeScale == 0f); foto("bosque_titulo"); yield return Real(() => false, 0.5f);
+            b.DebugBot = true; yield return Real(() => b.Juego.Tiene, 120f); check("el bot encuentra el tarro", b.Juego.Tiene); yield return Real(() => b.Encerrado, 150f); check("y lo lleva a casa", b.Encerrado);
+            yield return Real(() => b.Juego.Visibles == b.Juego.niv.numero.Length, 15f); foto("bosque_numero"); yield return Real(() => !k.Jugando, 8f); b.DebugBot = false;
+            check("sale el " + b.Juego.niv.numero + " y todo vuelve a la normalidad", b.Conseguido && !k.Jugando && Time.timeScale > 0f && !AudioListener.pause && Time.time - reloj < 1f);
+        }
+
         // ------------------------------------------------------------------ El icono del escritorio
         static Texture2D icono;
         /// <summary>La cabeza de Kila, del mismo dibujo del juego.</summary>

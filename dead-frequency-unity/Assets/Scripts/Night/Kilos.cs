@@ -1,4 +1,5 @@
-// KILOS (1-1-2027, fran: «que se parezca al Windows XP»): el sistema del ordenador de la sala de control, con escritorio, ventanas, menú
+// KILOS (1-1-2027, fran: «que se parezca al Windows XP»): el sistema de los ordenadores de las noches 6, 7 y 8, cada uno con sus archivos
+// (los de la 6 y la 7, y cómo se mira desde una vista fija, en KilosNoches.cs). Lo que sigue es el de la sala de control (noche 8), con escritorio, ventanas, menú
 // Inicio, explorador, reproductor, visor y panel de control. Solo el aire de familia: dibujos, sonidos y nombres son propios
 // (Arte/nuevo/scripts/kilos_dibujos.py). Solo ratón. Aquí está lo que hay dentro y cómo funciona; el dibujo, en KilosPinta.cs.
 // Hay tres cosas que buscar: la emisión de la matanza (guardada en MUSICA como si fueran aplausos), la cinta entera de Irene (una toma
@@ -12,7 +13,7 @@ namespace DeadFrequency
 {
     public partial class Kilos
     {
-        public enum Que { Carpeta, Texto, Audio, Plano, Luz, Cola, Juego }
+        public enum Que { Carpeta, Texto, Audio, Plano, Luz, Cola, Juego, Programa }
         /// <summary>Una frase (o un sonido) de una grabación. secs manda si no hay voz.</summary>
         public class Paso { public string voz, texto; public float secs, espera, vol = 1f; public string fondo; }
 
@@ -20,11 +21,13 @@ namespace DeadFrequency
         {
             public string nombre, tipo = "", fecha = "", tam = ""; public Que que; public List<Nodo> hijos; public Nodo padre;
             public string[] paginas; public bool imprimible, oculto; public Paso[] pasos; public int logro = -1; public int siguiente;
+            /// <summary>Un programa: se pinta él (ventana, hueco y sufijo de las zonas), con este icono y este tamaño.</summary>
+            internal Action<Ventana, Rect, string> pinta; public string icono; public Vector2 talla; public object dato;
             public Nodo Con(params Nodo[] ns) { hijos = new List<Nodo>(ns); foreach (var n in ns) n.padre = this; return this; }
         }
 
         public const int Matanza = 0, Irene = 1, Diario = 2;
-        public readonly Nodo raiz; Nodo material, registro, programas; readonly Nodo papelera, panel, cola;
+        public readonly int Noche; public readonly Nodo raiz; Nodo material, registro, programas; readonly Nodo papelera, panel, cola;
         public bool PlanosVistos { get; private set; }
         /// <summary>La sala está a oscuras: el ordenador va con la batería.</summary>
         public bool SinLuz { get => sinLuz; set { if (sinLuz == value) return; sinLuz = value; if (raton >= 0) Globo(value ? "No hay corriente en la sala" : "Ha vuelto la corriente", value ? "KILOS sigue con la batería. La luz se reinicia en el Panel de control." : "La sala vuelve a tener luz."); } }
@@ -55,7 +58,8 @@ namespace DeadFrequency
             Bosque = KilaBosque.Pon(host, noche); if (Bosque != null) Bosque.AlConseguir = () => { Rasguea(); };
             voz = StationFind.MakeSource(host, 0f, false); fondo = StationFind.MakeSource(host, 0f, true); disco = StationFind.MakeSource(host, 0f, false);
             foreach (var s in new[] { voz, fondo, disco }) { s.spatialBlend = 0.75f; s.minDistance = 1.6f; s.maxDistance = 14f; }
-            clic = Rasca(); hola = Notas("kilos_hola", 0.22f, 2.4f, 294f, 440f, 392f, 587f); pita = Notas("kilos_aviso", 0.13f, 0.5f, 523f, 392f); raiz = Archivos();
+            Noche = noche; clic = Rasca(); hola = Notas("kilos_hola", 0.22f, 2.4f, 294f, 440f, 392f, 587f); pita = Notas("kilos_aviso", 0.13f, 0.5f, 523f, 392f); raiz = noche == 6 ? Archivos6() : noche == 7 ? Archivos7() : Archivos();
+            if (noche != 8) { papelera = Papelera(noche); return; }
             papelera = C("PAPELERA", "", T("ESCALETA_BORRADOR", "11-83", "LA HORA KILOHERCIO · BORRADOR\n\n23:58  Entrada en directo\n00:10  Concurso\n00:30  Saludos\n00:45  Despedida\n\nA mano: «La despedida se quita. Dice que no hace falta.»"));
             panel = raiz.hijos[5].hijos[0]; cola = new Nodo { nombre = "IMPRESORA", tipo = "COLA", que = Que.Cola };
         }
@@ -176,7 +180,7 @@ namespace DeadFrequency
         public bool LetraEnVentana { get { var v = Encima; return sonando && v != null && v.n == pista; } }
         public static List<Nodo> Dentro(Nodo d) => d.hijos.FindAll(n => !n.oculto);
 
-        static Vector2 Tamano(Que q) => q == Que.Carpeta ? new Vector2(760f, 520f) : q == Que.Texto ? new Vector2(620f, 610f) : q == Que.Audio ? new Vector2(520f, 400f) : q == Que.Plano ? new Vector2(660f, 600f) : new Vector2(540f, 400f);
+        static Vector2 Tamano(Que q) => q == Que.Carpeta ? new Vector2(760f, 520f) : q == Que.Texto ? new Vector2(620f, 610f) : q == Que.Audio ? new Vector2(520f, 400f) : q == Que.Plano ? new Vector2(660f, 600f) : q == Que.Programa ? new Vector2(720f, 560f) : new Vector2(540f, 400f);
         int puestas;
         void Ventanea(Nodo n)
         {
@@ -184,7 +188,7 @@ namespace DeadFrequency
             if (v == null)
             {
                 if (!carpeta && ventanas.FindAll(w => w.n.que != Que.Carpeta).Count >= 4) { var vieja = ventanas.Find(w => w.n.que != Que.Carpeta && w.n != pista); if (vieja != null) ventanas.Remove(vieja); }
-                var t = Tamano(n.que); int k = puestas++ % 4; v = new Ventana { r = carpeta ? new Rect(132f, 34f, t.x, t.y) : new Rect(Mathf.Min(1000f - t.x, 210f + k * 46f), 20f + k * 24f, t.x, t.y) };
+                var t = n.talla.x > 0f ? n.talla : Tamano(n.que); if (n.que == Que.Programa) ventanas.RemoveAll(w => w.n.que == Que.Programa); int k = puestas++ % 4; v = new Ventana { r = carpeta ? new Rect(132f, 34f, t.x, t.y) : new Rect(Mathf.Min(1000f - t.x, 210f + k * 46f), 20f + k * 24f, t.x, t.y) };
                 if (v.r.yMax > 728f) v.r.y = 728f - v.r.height;
             }
             else ventanas.Remove(v);
@@ -267,7 +271,7 @@ namespace DeadFrequency
         void Rarezas(float dt, bool quieto)
         {
             int h = Mathf.FloorToInt((Hora != null ? Hora() : 0f) + 0.001f); if (h != hora) { hora = h; horaAt = ahora; raroAt = ahora + 14f; }
-            if (h < 4) return;
+            if (h < 4 || registro == null) return;
             if (mikel == null) { mikel = new Nodo { nombre = "MIKEL", tipo = "TEXTO", que = Que.Texto, paginas = new[] { "" }, padre = papelera }; papelera.hijos.Add(mikel); registro.paginas[0] = registro.paginas[0].Replace("________", "MIKEL"); regAt = ahora + 9f; }
             if (!regHecho && !quieto && ahora > regAt && !sonando && leyendo <= 0f && !HayAviso && arrastra == null && !Rearmando) { regHecho = true; Ventanea(registro); Rasguea(0.4f); }
         }
@@ -285,6 +289,7 @@ namespace DeadFrequency
         /// <summary>Un fotograma de ratón: dónde está en la imagen (0..1024 × 0..768), si se acaba de pulsar y si sigue pulsado.</summary>
         public void Raton(Vector2 p, bool pulsa, bool sigue)
         {
+            if (!sigue) Cogido = null;
             cursor = new Vector2(Mathf.Clamp(p.x, 0f, An - 2f), Mathf.Clamp(p.y, 0f, Al - 2f)); if (!Listo) return; if (Jugando) { Bosque.Raton(cursor, pulsa, sigue); return; }
             if (!sigue) arrastra = null;
             if (arrastra != null) { var r = arrastra.r; r.x = Mathf.Clamp(cursor.x - asa.x, 60f - r.width, An - 60f); r.y = Mathf.Clamp(cursor.y - asa.y, 0f, 700f); arrastra.r = r; return; }
@@ -293,10 +298,15 @@ namespace DeadFrequency
             if (HayAviso) { if (z.id == "aceptar") z.clic(); return; }
             if (z.v != null && ventanas.Contains(z.v) && Encima != z.v && !z.v.min) { ventanas.Remove(z.v); ventanas.Add(z.v); }
             if (z.tira != null && !z.tira.max) { arrastra = z.tira; asa = p - z.tira.r.position; }
-            if (z.id == "menu") menu = !habia; else z.clic?.Invoke();
+            Cogido = z.id; if (z.id == "menu") menu = !habia; else z.clic?.Invoke();
         }
 
+        /// <summary>Dónde está el ratón en la imagen, y qué se pulsó y sigue pulsado (para arrastrar mandos).</summary>
+        public Vector2 Cursor => cursor; public string Cogido { get; private set; }
         // --- para el bot ---
+        /// <summary>Solo pruebas: abre algo sin esperar al disco.</summary>
+        internal void AbreYa(Nodo n) { raton = Mathf.Max(raton, 0); arranque = 0f; leyendo = 0f; porAbrir = n; Muestra(); }
+        internal Nodo Miel => miel;
         public bool Hay(string id) => zonas.FindLastIndex(z => z.id == id) >= 0;
         /// <summary>Dónde está en la pantalla del juego (unidades de GuiKit) algo de la imagen, ya con la curva del cristal.</summary>
         public Rect Donde(string id) { int i = zonas.FindLastIndex(z => z.id == id); Vector2 c = i < 0 ? new Vector2(-50f, -50f) : zonas[i].r.center, u = new Vector2(c.x / An, c.y / Al), q = u; for (int k = 0; k < 12; k++) q += u - Curva(q); return new Rect(Marco.x + q.x * Marco.width - 1f, Marco.y + q.y * Marco.height - 1f, 2f, 2f); }
