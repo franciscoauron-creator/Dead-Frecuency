@@ -31,6 +31,9 @@ Todo automático, **sin jugar ni escuchar a mano**, 0 excepciones. Compiló a la
 - Corregido en el juego: quedaba un reflejo del cristal con la pantalla a oscuras, la hoja impresa de la 7 tenía la letra doble y el icono de Kila pisaba su nombre.
 - Probador: noches 6 (5) y 7 (9) ganadas a la primera, sin atascos en el ordenador; un tirón de 133 ms en la 7.
 
+## Puerta de la noche 8 (1-1-2027, 17:30)
+Versión `Build\Noche8Puerta` (`75af206`), en el lanzador. `n8_puerta` 5 y `n8_noche` 11, sin fallos ni excepciones. Automático, **sin jugar ni escuchar a mano**; no se han pasado las demás.
+
 ## Sonidos nuevos con la noche 8 (1-1-2027)
 Todo automático y en silencio, **sin jugar ni escuchar a mano**, sin excepciones.
 - `0d0f8a2`, 25 pruebas de tres en tres: 22 en verde a la primera. `operador_suelto`, `operador_1` y `n8_kila` fallaron un punto cada una y pasaron a solas.
