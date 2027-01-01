@@ -605,7 +605,7 @@ namespace DeadFrequency
             coroNext = Time.time + Random.Range(30f, 45f);
             Marcha.IrseA(coro, coroHome + CoroBack(coroDoor));   // vuelve por donde ha venido
             if (eyes != null) foreach (var e in eyes) Destroy(e);
-            StationFind.PlayOneShot(sfxSrc, curtainClip, 0.7f);
+            StationFind.PlayOneShot(sfxSrc, ArchivoNight.CurtainClip(true), 0.7f);
             chantSrc.volume = 0.5f * GameSettings.Music; chantSrc.Play();
             Invoke(nameof(StopChant), 5f);
             Sfx("sfx/door_close", 0.5f);
