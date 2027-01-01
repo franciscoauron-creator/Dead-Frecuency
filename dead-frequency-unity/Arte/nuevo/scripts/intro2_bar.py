@@ -28,7 +28,16 @@ lb = hoja('libreta', .10, .145, imagen('p_lib', 'sobre.png', (.78, .74, .62)) if
 for i in range(6): rod('tanto', V(.375, -.055, ZM + .0042) + Matrix.Rotation(.35, 3, 'Z') @ V(-.030 + (i % 3) * .010, .045 - (i // 3) * .035, 0), V(.375, -.055, ZM + .0042) + Matrix.Rotation(.35, 3, 'Z') @ V(-.028 + (i % 3) * .010, .025 - (i // 3) * .035, 0), .0006, eb, seg=6)
 # jugadores y sillas
 def silla_p(x, y, rz): silla((x, y), rz)
-meshy('jug1', 'jugador_1', (-.16, .93, .0), 0, alto=1.32); meshy('jug2', 'jugador_2', (1.02, .30, 0), radians(-72), alto=1.33)
+_an = set(bpy.data.objects); meshy('jug1', 'jugador_1', (-.16, .93, .0), 0, alto=1.32); J1 = [o for o in bpy.data.objects if o not in _an and o.type == 'MESH']; _an = set(bpy.data.objects); meshy('jug2', 'jugador_2', (1.02, .30, 0), radians(-72), alto=1.33); J2 = [o for o in bpy.data.objects if o not in _an and o.type == 'MESH']
+def vive(obs, cx_, cy_, frente, fase, per):      # respiran, y la cabeza se vence un poco; las manos y las fichas, quietas
+    bpy.context.view_layer.update(); f2 = V(*frente, 0).normalized(); lado = V(0, 0, 1).cross(f2)
+    for o in obs:
+        M_ = o.matrix_world.copy(); I_ = M_.inverted(); co = [M_ @ v.co for v in o.data.vertices]; o.shape_key_add(name='b'); k1, k2 = o.shape_key_add(name='aire'), o.shape_key_add(name='cabeza'); cu = V(cx_, cy_, 1.06); R_ = Matrix.Rotation(radians(3.2), 3, lado)
+        for i, p in enumerate(co):
+            d_ = V(p.x - cx_, p.y - cy_, 0); cerca = 1 - sm((d_.dot(f2) - .20) / .12); w = sm((p.z - .76) / .16) * cerca; pe = w * (1 - sm((p.z - 1.02) / .12)); k1.data[i].co = I_ @ (p + f2 * .0055 * pe + V(0, 0, .0045 * w)); c_ = sm((p.z - 1.02) / .09) * cerca; k2.data[i].co = I_ @ p.lerp(cu + R_ @ (p - cu), c_)
+        for n in range(1, NF + 9, 3):
+            t = n / FPS; a_ = .5 - .5 * mt.cos(2 * pi * (t / per + fase)); k1.value = a_; k1.keyframe_insert('value', frame=n); k2.value = .5 + .5 * mt.sin(t * .9 + fase * 7); k2.keyframe_insert('value', frame=n)
+vive(J1, -.16, .93, (0, -1), .1, 3.7); vive(J2, 1.02, .30, (-.95, -.31), .55, 4.1)
 for x, y, rz in ((-.16, 1.16, 0), (1.26, .37, radians(-72)), (-1.9, 2.2, .5), (-2.8, 2.9, 2.2)): silla_p(x, y, rz)
 torno('mesa2', [(.001, -.028), (.42, -.028), (.428, -.004), (.001, 0)], mar, (-2.4, 2.5, ZM), seg=60); torno('pie', [(.26, 0), (.10, .06), (.04, .12), (.035, .60), (.12, .70), (.001, .715)], hierro, (-2.4, 2.5, 0))
 # barra con botellas, grifo, reloj y el televisor apagado

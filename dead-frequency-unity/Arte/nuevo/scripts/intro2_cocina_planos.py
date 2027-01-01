@@ -64,15 +64,15 @@ VT = tinta(ca.data.materials[0]); MK = mat_mikel(); mk = hacer_mano('mano_mikel'
 boli = empty('boli', (0, 0, 0)); rod('b_c', (0, 0, .012), (0, 0, .138), .0042, material('i_boli', (.02, .06, .3), .25, grime=0, ao=False, coat=.5), parent=boli); rod('b_p', (0, 0, 0), (0, 0, .014), .0008, laton, parent=boli, r2=.004)
 RC = Matrix.Rotation(-.06, 3, 'Z'); en_carta = lambda u, v: V(.09, -.12, Z + .0045) + RC @ V((u - .5) * .26, (v - .5) * .182, 0)
 EJE = V(.092, -.522, .848).normalized(); dl = V(.76, .65, 0).normalized(); Ls = Matrix((dl, V(0, 0, 1).cross(dl), V(0, 0, 1))).transposed(); sw = V(-.80, -.45, .35); sw = (sw + EJE * -sw.dot(EJE)).normalized(); Ws = Matrix((-EJE, sw.cross(-EJE), sw)).transposed(); R_BOLI = RFS((-.56, .74, -.38), (-.66, -.67, -.34))      # hallada por cálculo: el canto de la mano se apoya en la mesa sin entrar
-C_U = [(4.75, (.076, .372)), (6.15, (.150, .372)), (6.65, (.076, .299)), (9.55, (.418, .299)), (10.05, (.076, .226)), (13.3, (.300, .226))]
+T1, T2, T3, T4, T5, T6 = 4.65, 5.65, 6.05, 8.30, 8.70, 12.10      # firma, calle y teléfono entero; luego la mano se aparta y se lee
+C_U = [(T1, (.076, .372)), (T2, (.150, .372)), (T3, (.076, .299)), (T4, (.418, .299)), (T5, (.076, .226)), (T6, (.430, .226))]
 for n in range(fr('C', 0), fr('C', 14) + 1):
-    t = (n - fr('C', 0)) / FPS; uv = curva(C_U, t) if t > 4.75 else V(.076, .372, 0)
-    if t <= 4.75: uv = V(.076, .372, 0)
-    esc = sm((t - 4.75) / .35) * (1 - sm((t - 5.8) / .35)) + sm((t - 6.65) / .35) * (1 - sm((t - 9.2) / .35)) + sm((t - 10.05) / .35) * (1 - sm((t - 13.1) / .35)); pt = en_carta(uv.x, uv.y); tr = V(.0009 * mt.sin(t * 34), .0016 * mt.sin(t * 27 + 1) + .0008 * mt.sin(t * 49), 0) * esc      # el temblor de escribir entra y sale poco a poco: de golpe, la manga daba un tirón
-    alto = .009 * mt.sin(pi * min(1, max(0, (t - 6.15) / .5))) ** 2 + .009 * mt.sin(pi * min(1, max(0, (t - 9.55) / .5))) ** 2 + .035 * (1 - sm((t - 4.2) / .5)) + .012 * sm((t - 13.4) / .6); lejos = 1 - sm((t - 2.6) / 2.0); pt = pt + tr + V(.17 * lejos, -.09 * lejos, alto)
+    t = (n - fr('C', 0)) / FPS; uv = curva(C_U, t) if t > T1 else V(.076, .372, 0)
+    esc = sm((t - T1) / .3) * (1 - sm((t - T2 + .3) / .3)) + sm((t - T3) / .3) * (1 - sm((t - T4 + .3) / .3)) + sm((t - T5) / .3) * (1 - sm((t - T6 + .3) / .3)); pt = en_carta(uv.x, uv.y); tr = V(.0009 * mt.sin(t * 34), .0016 * mt.sin(t * 27 + 1) + .0008 * mt.sin(t * 49), 0) * esc      # el temblor de escribir entra y sale poco a poco: de golpe, la manga daba un tirón
+    alto = .009 * mt.sin(pi * min(1, max(0, (t - T2) / (T3 - T2)))) ** 2 + .009 * mt.sin(pi * min(1, max(0, (t - T4) / (T5 - T4)))) ** 2 + .035 * (1 - sm((t - 4.1) / .5)) + .035 * sm((t - T6 - .1) / .6); lejos = 1 - sm((t - 2.6) / 2.0) + .88 * sm((t - T6 - .25) / 1.25); pt = pt + tr + V(.17 * lejos, -.09 * lejos, alto)
     inc = Matrix.Rotation(.05 * mt.sin(t * 13) * esc, 3, 'Z') @ Matrix.Rotation(-.10 * lejos, 3, 'Z'); e_ = inc @ EJE
     boli.rotation_mode = 'QUATERNION'; clave(boli, 'location', n, pt); clave(boli, 'rotation_quaternion', n, e_.to_track_quat('Z', 'Y')); pon_mano(mk, n, pt + e_ * .0325, inc @ R_BOLI, mk['centros']['boli'])
-    for vl, x in zip(VT, ((0 if t < 4.75 else uv.x if t < 6.2 else 1), (0 if t < 6.65 else uv.x if t < 9.6 else 1), (0 if t < 10.05 else uv.x if t < 13.3 else .300))): vl.outputs[0].default_value = x; vl.outputs[0].keyframe_insert('default_value', frame=n)
+    for vl, x in zip(VT, ((0 if t < T1 else uv.x if t < T2 else 1), (0 if t < T3 else uv.x if t < T4 else 1), (0 if t < T5 else uv.x if t < T6 else 1))): vl.outputs[0].default_value = x; vl.outputs[0].keyframe_insert('default_value', frame=n)
 camara('C', [(0, (-.11, -.24, 1.12)), (3.8, (-.10, -.20, 1.08)), (6.2, (.0, -.40, 1.07)), (14, (.015, -.41, 1.02))], [(0, (-.12, .04, Z)), (3.8, (-.11, .035, Z)), (6, (.035, -.12, Z)), (14, (.03, -.155, Z))], 50, f=5)
 
 # ---- D · suena el teléfono: entra, lo descuelga, escucha y se lo tiende
@@ -151,7 +151,7 @@ for n in range(fr('F', 3.3), fr('F', 7) + 1):
 for d in (-1, 1): box('g_muro', (.1, 4.2, 2.6), (PX + d * .72, Y1 + .14 + 2.1, 1.3), pared)
 box('g_suelo', (1.5, 4.2, .1), (PX, Y1 + 2.2, -.051), suelo); box('g_techo', (1.5, 4.2, .1), (PX, Y1 + 2.2, 2.65), techo)
 exec(compile(open(r'D:\Juego de cloud\dead-frequency-unity\Arte\nuevo\scripts\intro2_puerta.py', encoding='utf-8').read(), 'puerta', 'exec'))
-HJ = V(PX + .45, Y1 - .105, 0); hojap = empty('g_puerta', HJ); box('g_h', (.90, .04, 2.09), (-.45, 0, 1.045), madera, bevel=.005, parent=hojap); [box('g_cu', (.6, .012, .8), (-.45, sy * .022, z), madera, bevel=.01, parent=hojap) for z in (.52, 1.5) for sy in (-1, 1)]
+HJ = V(PX + .45, Y1 - .105, 0); hojap = empty('g_puerta', HJ); box('g_h', (.90, .04, 2.09), (-.45, 0, 1.045), madera_v, bevel=.005, parent=hojap); [box('g_cu', (.6, .012, .8), (-.45, sy * .022, z), madera_v, bevel=.01, parent=hojap) for z in (.52, 1.5) for sy in (-1, 1)]
 for sy in (-1, 1): ell('g_po', (.027, .027, .027), (-.81, sy * .062, 1.02), laton, parent=hojap); rod('g_pv', (-.81, sy * .02, 1.02), (-.81, sy * .05, 1.02), .010, laton, parent=hojap)
 G_PUERTA = lambda t: 100 * (1 - min(1, max(0, (t - 6.05) / 2.20)) ** 1.7)
 G_POS = [(0, (PX - .04, Y1 - .40)), (4.2, (PX - .04, Y1 - .40)), (5.2, (PX - .05, Y1 - .98)), (5.95, (PX + .12, Y1 - 1.13)), (6.85, (PX - .10, Y1 - 1.18)), (7.7, (PX - .12, Y1 - 1.42)), (9, (PX - .12, Y1 - 1.42))]; G_CAB = [(0, (4, 0, 0)), (.7, (9, 6, 2)), (1.5, (2, 0, 0)), (3.0, (1, 2, 4)), (3.6, (3, 0, 3)), (4.5, (13, -4, 2)), (5.4, (8, -12, 0)), (6.2, (4, -10, 0)), (8, (4, 0, 0))]

@@ -46,6 +46,6 @@ P.text('5.000 pesetas por noche, en mano.', 50, 232, 34, 'bold', w=500, align='C
 P.text('Escribir al Apartado de Correos 1030.', 50, 322, 31, 'serif', w=500, align='CENTER')
 P.render(os.path.join(OUT, 'anuncio.png'), 1500)
 
-for k, t in (('carta', 'Apartado de Correos 1030\nSan Martín del Valle\n\nBuenas tardes:\nMe interesa el puesto de vigilante.\nPuedo empezar cuando quieran.\n\nMikel\nCalle del Molino, 7, bajo\nTeléfono: 987 41'), ('sobre', 'Apartado de Correos 1030\nSan Martín del Valle\n(León)')):
+for k, t in (('carta', 'Apartado de Correos 1030\nSan Martín del Valle\n\nBuenas tardes:\nMe interesa el puesto de vigilante.\nPuedo empezar cuando quieran.\n\nMikel\nCalle del Molino, 7, bajo\nTeléfono: 987 00 41 27'), ('sobre', 'Apartado de Correos 1030\nSan Martín del Valle\n(León)')):
     P = _Page(k); P.text(t, 45 if k == 'carta' else 190, 35 if k == 'carta' else 190, 29 if k == 'carta' else 32, 'hand2', line=1.05); P.render(os.path.join(OUT, k + '.png'), 1500)
 print('papeles listos')

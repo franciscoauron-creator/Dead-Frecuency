@@ -39,7 +39,7 @@ P2, P3 = pan_cortado(.66), pan_cortado(.42)
 for i, (dx, dy) in enumerate(((0, 0), (.035, .02), (-.02, .03))):      # los vasos no están siempre en el mismo sitio
     for j, o in enumerate(de('vaso')):
         if i == 0: o['l0'] = list(o.location); clave(o, 'location', 1, o.location)
-        s_ = (1, -1, .6)[j // 2 % 3]; clave(o, 'location', fr('K', NOCHES[i][0]), V(*o['l0']) + V(dx * s_, dy * s_, 0))
+        s_ = (1, -1, .6)[j // 2 % 3]; dd = V(-.055, .025, 0) if i == 2 and j // 2 % 3 == 1 else V(dx * s_, dy * s_, 0); clave(o, 'location', fr('K', NOCHES[i][0]), V(*o['l0']) + dd)      # la tercera noche, el vaso de la madre lejos de su cuchara
 for o in de('vaso'): clave(o, 'location', fr('T', 0), V(*o['l0']))
 plano_a('K', 0, 6.39, lambda t: 6.6 + .0001 * t); plano_a('K', 6.4, 10, lambda t: 4.75 - (t - 6.4) * 1.02)
 for n in range(fr('K', 0), fr('K', 6.4)): clave(grupo, 'location', n, (0, 0, 0))
