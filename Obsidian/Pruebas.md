@@ -52,7 +52,8 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | operador_huesos | `-dfmitad 5` | graba su animación; `herramientas\operador_anim.py` la pinta en Blender |
 | n5_onair | `-dfmode onair` | el directo de la noche 5 |
 | n6_control | `-dfcontrol` | noche 6 en 3D: vistas, tracking del terminal, el Coro y la linterna, el Locutor (walkie) y Kila asomada en el PANEL (que se vea, que la linterna la eche solo desde esa vista) |
-| n8_sala | `-dfsala -dfsombramedia` | noche 8, sala de control, todo seguido menos las muertes: puestos, peticiones, Coro, Kila, KILOS y la noche entera |
+| n8_bosque | `-dfsala -dfparte bosque` | [[Kila y la miel]] en el ordenador de la noche 8: un tarro, la casa, a oscuras sin poder salir, el número y vuelta a la normalidad (1-1-2027, **aún sin pasar**) |
+| n8_sala | `-dfsala` | noche 8, sala de control, todo seguido menos las muertes: puestos, peticiones, Coro, Kila, KILOS y la noche entera |
 | n8_sala_muere | `-dfsala -dfmuere` | lo mismo con las muertes del Locutor y del Coro |
 | n8_puestos, n8_kila, n8_kilos, n8_locutor, n8_coro, n8_noche | `-dfsala -dfparte <nombre>` | la misma prueba por partes, para pasarlas a la vez (1-1-2027). Los fps solo valen con `n8_noche` a solas |
 | n9_antena | `-dfantena` | noche 9 en 3D: calibración de fases, el Coro (ALTA 1404), el Locutor a las 4 AM, Kila en la escalera |
@@ -69,7 +70,7 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | sotano | `-dfsotano <carpeta>` | sótano con El Oyente: rig, patrulla, oído, investigar, escondites, memoria, conducto, esquinas; mide los fps al empezar (04-12) |
 | carga | `-dfcarga <carpeta>` | pantalla de carga VHS entrando al sótano, 3 capturas (04-12) |
 | menu | `-dfmenu <carpeta>` | menú 1.3: ruleta, giro, silueta, sin frases, versión y sin botones de prueba |
-| cadena | `-dfcadena <carpeta>` | de punta a punta: caza la sombra en la noche 4, la gana, el Coro canta el 873 en la 8, y salen los finales con y sin los tres números |
+| cadena | `-dfcadena <carpeta>` | de punta a punta: la noche 8 con el minijuego de Kila y los finales con y sin los tres números (reescrita el 1-1-2027, **aún sin pasar**) |
 | fps | `-dfnight 4 -dfmode perf` | fps en la oficina y las cámaras; solo con `-Paralelo 1` |
 | muerte | `-dfmuerte <carpeta>` | pantalla de muerte: 10 casos (Locutor, Kila, Coro, Oyente, sin energía, señal y los textos más largos), una captura por caso con los botones REINTENTAR/MENÚ encima; comprueba que texto, retrato y botones no se pisan, que nada se sale y que el retrato no está reescalado (05-12) |
 

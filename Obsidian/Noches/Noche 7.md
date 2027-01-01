@@ -9,6 +9,8 @@ tags: [noche]
 ---
 # Noche 7 · La otra voz
 
+> [!warning] 1-1-2027 (fran): el ordenador lleva **KILOS**, como el de la [[Noche 8]], con las mismas carpetas, contraseñas, rompecabezas e impresión de antes, ahora en ventanas. En el escritorio está [[Kila y la miel]], que da el **873**; no hace falta para acabar la noche. El Coro ya no canta el 612: lo de abajo sobre BAJA 612 queda sustituido. Código: `TransmisorPC.cs`, `AntenaNight.cs`, `KilosNoches.cs`. **Sin compilar en Unity, sin pruebas dentro del juego y sin jugar a mano.**
+
 #noche
 
 > [!done] Hecha (04-12-2026, tras la luz verde de las 16:53) · `AntenaNight` en modo noche 7 + `TransmisorPC.cs` · prueba `n7_transmisor` 29/29 (08-12) · **no jugada a mano**

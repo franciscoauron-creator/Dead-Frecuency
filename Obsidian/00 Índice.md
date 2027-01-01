@@ -19,7 +19,7 @@ tags: [indice]
 - [[materiales_hdrp]]
 
 ## Estado del juego
-Notas vivas: [[Estado del proyecto]] · [[Pruebas]] · [[Probar minijuegos]] · [[Pendientes]]
+Notas vivas: [[Estado del proyecto]] · [[Pruebas]] · [[Probar minijuegos]] · [[Kila y la miel]] · [[Pendientes]]
 
 - Noches 1-9 jugables. La 10 está pendiente.
 - Durante la noche solo se juega con el ratón: botones físicos de la oficina y clic. Ni teclado ni notas de ayuda.
