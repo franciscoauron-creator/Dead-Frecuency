@@ -1,5 +1,5 @@
 ---
-actualizado: 2026-12-31
+actualizado: 2027-01-01
 tags: [pruebas]
 ---
 # Pruebas
@@ -11,6 +11,14 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 & 'D:\Juego de cloud\herramientas\u.ps1' -Methods 'DeadFrequencyBuild.BuildWindows' -Tag 'nombre'
 ```
 El log queda en `dead-frequency-unity\Logs\hdrp\<tag>_DeadFrequencyBuild.BuildWindows.log`. Si aparece «error CS», no hay build. Tarda entre 1 y 7 minutos.
+
+## Kila y la miel en las noches 6, 7 y 8 (1-1-2027)
+Todo automático, **sin jugar ni escuchar a mano**, 0 excepciones. Compiló a la primera.
+- Versión final: `n8_bosque` 14 (a solas y con sonido), `n6_control` 28, `n7_transmisor` 37 y `cadena` 10. Con la primera versión: mandos 40 (incluye la libreta), `n8_kilos` 15, `n8_noche` 11 y `sombra_2` 22; no se repitieron tras los arreglos.
+- Con tres juegos a la vez, `n8_bosque` (el número se vio 3,5 s, tope 3,4) y `n6_control` (el bot no encontró el tarro en 120 s) fallaron un punto cada una; a solas pasan.
+- Fallos de las pruebas, no del juego: `n8_bosque` miraba si volvía el sonido con el silenciador puesto (ahora eso solo se mira con sonido) y en `cadena` el bot nunca llegaba a abrir el minijuego.
+- Corregido en el juego: quedaba un reflejo del cristal con la pantalla a oscuras, la hoja impresa de la 7 tenía la letra doble y el icono de Kila pisaba su nombre.
+- Probador: noches 6 (5) y 7 (9) ganadas a la primera, sin atascos en el ordenador; un tirón de 133 ms en la 7.
 
 ## Sonidos nuevos con la noche 8 (1-1-2027)
 Todo automático y en silencio, **sin jugar ni escuchar a mano**, sin excepciones.

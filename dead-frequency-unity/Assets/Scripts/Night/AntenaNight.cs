@@ -961,6 +961,7 @@ namespace DeadFrequency
             Check("la pista está donde dice R. (PAPELERA/NOTA.TXT, al revés)", PC.DebugOpenText != null && PC.DebugOpenText.Contains("S O S U A L P A"));
             PC.DebugOpen("EMISIONES/1983/ESCALETA_13-11.DOC");
             Check("contraseña mal descifrada: no abre", !PC.TryPassword("SOSUALPA"));
+            yield return new WaitForSeconds(0.3f); Shot("n7_contrasena"); yield return new WaitForSeconds(0.3f);
             Check("contraseña bien descifrada (APLAUSOS): abre", PC.TryPassword("APLAUSOS"));
             yield return new WaitForSeconds(0.5f);
             Shot("n7_rompecabezas_ordenar");
@@ -972,6 +973,7 @@ namespace DeadFrequency
             Shot("n7_hoja_impresa");
             yield return new WaitForSeconds(0.3f);
             PC.DebugClosePaper();
+            yield return new WaitForSeconds(0.3f); Shot("n7_hoja_en_pantalla"); yield return new WaitForSeconds(0.3f);
             Check("pasa al expediente 2", PC.Task == 1);
             // 4) Llamada falsa seguida: documento falso («no hay sótano»).
             PC.DebugRing(true); yield return WaitCall();

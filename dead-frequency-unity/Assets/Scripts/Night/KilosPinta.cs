@@ -78,7 +78,7 @@ namespace DeadFrequency
         public void Muestrate()
         {
             if (Tela == null) return; var m = GUI.matrix; GUI.matrix = Matrix4x4.identity; float s = GuiKit.Scale; var o = GuiKit.Offset; var r = new Rect(o.x + Marco.x * s, o.y + Marco.y * s, Marco.width * s, Marco.height * s);
-            if (tubo != null) { tubo.SetFloat("_Alto", Mathf.Min(768f, r.height * 0.5f)); tubo.SetFloat("_Latido", 1f - 0.018f * Mathf.PerlinNoise(ahora * 2.3f, 0.4f) - (SinLuz ? 0.10f + 0.03f * Mathf.PerlinNoise(ahora * 1.1f, 7f) : 0f)); Graphics.DrawTexture(r, Tela, tubo); } else GUI.DrawTexture(r, Tela);
+            if (tubo != null) { tubo.SetFloat("_Alto", Mathf.Min(768f, r.height * 0.5f)); tubo.SetFloat("_Reflejo", Bosque != null && Bosque.Negro ? 0f : 0.035f); tubo.SetFloat("_Latido", 1f - 0.018f * Mathf.PerlinNoise(ahora * 2.3f, 0.4f) - (SinLuz ? 0.10f + 0.03f * Mathf.PerlinNoise(ahora * 1.1f, 7f) : 0f)); Graphics.DrawTexture(r, Tela, tubo); } else GUI.DrawTexture(r, Tela);
             GUI.matrix = m;
         }
 
@@ -96,7 +96,7 @@ namespace DeadFrequency
             var f = fondos[FondoDe]; if (f != null) GUI.DrawTexture(P(new Rect(0f, 0f, An, Al)), f); else Caja(new Rect(0f, 0f, An, Al), AzulOsc);
             Z(new Rect(0f, 0f, An, Al), "fondo", null, null, null, false); var l = Sitios;
             int fila = 0; for (int i = 0; i < l.Length; i++) { var (ic, s, n) = l[i]; var r = new Rect(10f, 14f + fila++ * 104f, 112f, 98f); if (Z(r, "icono:" + n.nombre, () => Abre(n))) Redondo(r, 6f, new Color(0.25f, 0.45f, 0.95f, 0.4f)); Ic(ic, r.center.x - 32f, r.y + 2f, 64f); Sombra(s, new Rect(r.x - 4f, r.y + 66f, r.width + 8f, 30f), 15, TextAnchor.UpperCenter); }
-            if (Bosque != null) { var r = new Rect(10f, 14f + fila * 104f, 112f, 98f); if (Z(r, "icono:" + miel.nombre, () => Abre(miel))) Redondo(r, 6f, new Color(0.25f, 0.45f, 0.95f, 0.4f)); if (KilaBosque.Icono != null) GUI.DrawTexture(P(new Rect(r.center.x - 32f, r.y + 2f, 64f, 64f)), KilaBosque.Icono); Sombra("Kila y la miel", new Rect(r.x - 4f, r.y + 66f, r.width + 8f, 30f), 15, TextAnchor.UpperCenter); }
+            if (Bosque != null) { var r = new Rect(10f, 14f + fila * 104f, 112f, 98f); if (Z(r, "icono:" + miel.nombre, () => Abre(miel))) Redondo(r, 6f, new Color(0.25f, 0.45f, 0.95f, 0.4f)); if (KilaBosque.Icono != null) GUI.DrawTexture(P(new Rect(r.center.x - 32f, r.y - 4f, 64f, 64f)), KilaBosque.Icono); Sombra("Kila y la miel", new Rect(r.x - 4f, r.y + 66f, r.width + 8f, 30f), 15, TextAnchor.UpperCenter); }
         }
 
         /// <summary>Lo que hay en el escritorio, en Inicio y en el panel de cada carpeta.</summary>

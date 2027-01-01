@@ -122,8 +122,8 @@ namespace DeadFrequency
             var b = k.Bosque; check("el ordenador tiene el minijuego de Kila", b != null); if (b == null) yield break; float reloj = Time.time;
             k.AbreYa(k.Miel); yield return Real(() => false, 1f); check("se abre y la noche se para", k.Jugando && Time.timeScale == 0f); foto("bosque_titulo"); yield return Real(() => false, 0.5f);
             b.DebugBot = true; yield return Real(() => b.Juego.Tiene, 120f); check("el bot encuentra el tarro", b.Juego.Tiene); yield return Real(() => b.Encerrado, 150f); check("y lo lleva a casa", b.Encerrado);
-            yield return Real(() => b.Juego.Visibles == b.Juego.niv.numero.Length, 15f); foto("bosque_numero"); yield return Real(() => !k.Jugando, 8f); b.DebugBot = false;
-            check("sale el " + b.Juego.niv.numero + " y todo vuelve a la normalidad", b.Conseguido && !k.Jugando && Time.timeScale > 0f && !AudioListener.pause && Time.time - reloj < 1f);
+            yield return Real(() => b.Juego.Visibles == b.Juego.niv.numero.Length, 15f); yield return Real(() => false, 0.3f); foto("bosque_numero"); yield return Real(() => !k.Jugando, 8f); b.DebugBot = false;
+            check("sale el " + b.Juego.niv.numero + " y todo vuelve a la normalidad", b.Conseguido && !k.Jugando && Time.timeScale > 0f && (DFTestMute.Mudo || !AudioListener.pause) && Time.time - reloj < 1f);
         }
 
         // ------------------------------------------------------------------ El icono del escritorio

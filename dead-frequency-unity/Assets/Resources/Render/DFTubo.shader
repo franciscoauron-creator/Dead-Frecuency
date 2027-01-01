@@ -2,7 +2,7 @@
 // La curva es la misma que usa Kilos.Curva para el ratón: si cambia una, cambia la otra.
 Shader "DF/Tubo"
 {
-    Properties { _MainTex ("Imagen", 2D) = "black" {} _Curva ("Curva", Float) = 0.035 _Alto ("Líneas", Float) = 768 _Latido ("Latido", Float) = 1 }
+    Properties { _MainTex ("Imagen", 2D) = "black" {} _Curva ("Curva", Float) = 0.035 _Alto ("Líneas", Float) = 768 _Latido ("Latido", Float) = 1 _Reflejo ("Reflejo", Float) = 0.035 }
     SubShader
     {
         Tags { "Queue" = "Overlay" } ZTest Always ZWrite Off Cull Off Blend SrcAlpha OneMinusSrcAlpha
@@ -12,7 +12,7 @@ Shader "DF/Tubo"
             #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
-            sampler2D _MainTex; float _Curva, _Alto, _Latido;
+            sampler2D _MainTex; float _Curva, _Alto, _Latido, _Reflejo;
             struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
             v2f vert(appdata_img v) { v2f o; o.pos = UnityObjectToClipPos(v.vertex); o.uv = v.texcoord; return o; }
             float4 frag(v2f i) : SV_Target
@@ -24,7 +24,7 @@ Shader "DF/Tubo"
                 col *= 0.95 + 0.05 * sin(uv.y * _Alto * 3.14159);
                 col *= 1 - 0.30 * pow(saturate(dot(c, c) * 0.5), 2.2);
                 col *= _Latido;
-                float2 r = i.uv - float2(0.17, 0.86); col += 0.035 * float3(0.8, 0.9, 1) * exp(-dot(r * float2(3.2, 7.5), r * float2(3.2, 7.5)));
+                float2 r = i.uv - float2(0.17, 0.86); col += _Reflejo * float3(0.8, 0.9, 1) * exp(-dot(r * float2(3.2, 7.5), r * float2(3.2, 7.5)));
                 return float4(col * borde, 1);
             }
             ENDCG

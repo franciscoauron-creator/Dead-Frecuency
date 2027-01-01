@@ -62,13 +62,15 @@ namespace DeadFrequency
             var bot = new SalaBot(n); yield return bot.Entra(); float t8 = Time.time; var k = n.kilos; var m = k.Bosque; bool jugado = false;
             while (n.phase == SalaControlNight.Phase.Sala && Time.time - t8 < 1500f)
             {
-                if (!jugado && n.modo == SalaControlNight.Modo.Ordenador && n.asiento >= 1f && !bot.Kila && !k.HayExplorador && k.Abierto == null && k.Hay("icono:KILA_Y_LA_MIEL") && !n.sinLuz && n.pide < 0)
-                {   // el minijuego, en mitad de la noche
+                if (!jugado && n.modo == SalaControlNight.Modo.Ordenador && n.asiento >= 1f && !bot.Kila && k.Listo && !k.HayAviso && !k.Sonando && !n.sinLuz && n.pide < 0 && n.coroP < 0.72f)
+                {   // el minijuego, en mitad de la noche (el bot ya ha abierto alguna ventana: se cierran para ver el icono)
+                    if (k.Abierto != null || k.HayExplorador) { yield return bot.Pulsa("cerrar"); continue; } if (!k.Hay("icono:KILA_Y_LA_MIEL")) { yield return null; continue; }
                     Input.VMouse(SalaBot.Px(k.Donde("icono:KILA_Y_LA_MIEL").center)); yield return null; yield return null; Input.VButton(0, true); yield return null; yield return null; Input.VButton(0, false); yield return Until(() => k.Jugando || bot.Kila, 4f); if (!k.Jugando) continue;
                     m.DebugBot = true; yield return Until(() => !k.Jugando, 240f); m.DebugBot = false; jugado = m.Conseguido; Check("el minijuego se acaba y deja el número en la partida", jugado && Flow.HasFlag("coro_alta")); continue;
                 }
                 yield return bot.Paso(); yield return null;
             }
+            if (!jugado) Check("el minijuego se juega en mitad de la noche", false);
             yield return Until(() => n.phase == SalaControlNight.Phase.Won, 40f);
             Check($"la 8 se gana ({n.phase} {n.deathText})", n.phase == SalaControlNight.Phase.Won);
 

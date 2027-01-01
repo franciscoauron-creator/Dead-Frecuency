@@ -356,7 +356,7 @@ namespace DeadFrequency
             GuiKit.Text("HOJA IMPRESA", r.x + 24f, r.y + 34f, 12, GuiKit.Hex("#7a705a"), 0, true, false);
             GuiKit.Text(d.title, r.x + 24f, r.y + 70f, 22, ink, 0, true, false);
             string body = d.body ?? string.Join("\n", d.frags);
-            GuiKit.Wrapped(body, r.x + 24f, r.y + 112f, r.width - 48f, 17, ink);
+            GuiKit.Wrapped(body, r.x + 24f, r.y + 112f, r.width - 48f, 17, ink, 1f, 0, false);
             GuiKit.MinimalButton(PaperClose, "GUARDAR", 14, PaperClose.Contains(GuiKit.Mouse));
         }
 
