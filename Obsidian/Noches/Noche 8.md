@@ -32,6 +32,7 @@ fran (31-12): «Me gusta la mecánica de Kila pero hay que cambiar la manera en 
 - **El ordenador** está modelado en Blender, sin Meshy: `Arte/nuevo/scripts/ordenador_modelo.py` y `ordenador_texturas.py`; los iconos y fondos, `kilos_dibujos.py`.
 - **El 873** se canta solo si se cazó la sombra en la noche 4 (`coro_sombra_media`).
 - **Código**: `SalaControlNight.cs`, `Kilos.cs` (lógica), `KilosPinta.cs` (dibujo), `Render/DFTubo.shader` (cristal), `SalaBot.cs` y `SalaControlTest.cs`. La sala la monta `DFSalas.InstalarControlA` (`Editor/DFControlA.cs`).
+- **Fotos**: ![[noche8_sistema.jpg]] ![[noche8_ordenador.jpg]] ![[noche8_kila.jpg]] ![[noche8_sustos.jpg]] ![[noche8_puestos.jpg]]
 - **Estado**: probado solo con el bot; **sin jugar a mano**. Pendiente de fran: los gritos de R. y el llanto de Irene.
 
 ## Antes (31-12-2026, sustituido): el escondite inglés en el pasillo

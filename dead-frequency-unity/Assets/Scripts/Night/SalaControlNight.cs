@@ -699,7 +699,7 @@ namespace DeadFrequency
         /// <summary>Lo que tiene que verse en cada puesto: las esquinas del panel (y el Locutor, en la mesa).</summary>
         Vector3[] Esquinas(Modo m)
         {
-            if (m == Modo.Ordenador) { var b = pantallaPc.bounds; Vector3 a = b.min, c = b.max; return new[] { new Vector3(a.x - 0.05f, a.y - 0.06f, a.z), new Vector3(c.x + 0.05f, a.y - 0.06f, a.z), new Vector3(a.x - 0.05f, c.y + 0.05f, a.z), new Vector3(c.x + 0.05f, c.y + 0.05f, a.z) }; }
+            if (m == Modo.Ordenador) { var b = pantallaPc.bounds; Vector3 a = b.min, c = b.max; const float l = 0.02f, ab = 0.035f, ar = 0.012f; return new[] { new Vector3(a.x - l, a.y - ab, a.z), new Vector3(c.x + l, a.y - ab, a.z), new Vector3(a.x - l, c.y + ar, a.z), new Vector3(c.x + l, c.y + ar, a.z) }; }      // el cristal entero, lo más grande posible; abajo, sitio para el subtítulo
             if (m == Modo.Coro) return new[] { new Vector3(3.14f, Suelo + 0.95f, 35.35f), new Vector3(3.14f, Suelo + 0.95f, 36.85f), new Vector3(3.14f, Suelo + 1.95f, 35.35f), new Vector3(3.14f, Suelo + 1.95f, 36.85f), new Vector3(2.7f, Suelo + 1.735f, 35.44f), new Vector3(2.7f, Suelo + 1.735f, 36.2f), new Vector3(2.82f, Suelo + 1.1f, 35.44f) };
             var q = Quaternion.Euler(14f, 0f, 0f); var cen = new Vector3(1.37f, Suelo + 0.95f, 33.91f);
             return new[] { cen + q * new Vector3(-1.49f, 0f, 0.45f), cen + q * new Vector3(1.49f, 0f, 0.45f), cen + q * new Vector3(-1.49f, 0.04f, -0.45f), cen + q * new Vector3(1.49f, 0.04f, -0.45f), new Vector3(-0.5f, 0.5f, 22.35f), new Vector3(0.6f, 0.5f, 22.35f), new Vector3(-0.5f, 2.55f, 22.35f), new Vector3(0.6f, 2.55f, 22.35f) };
@@ -860,7 +860,7 @@ namespace DeadFrequency
             bool pc = modo == Modo.Ordenador && asiento >= 1f && !saliendo; if (pc || Time.time > pcAt && modo != Modo.Mesa && modo != Modo.Coro && (pantallaPc.bounds.center - cam.transform.position).sqrMagnitude < 64f) { pcAt = Time.time + 0.25f; kilos.Dibuja(pc); GuiKit.BeginVirtual(); }
             if (pc) kilos.Muestrate();
             if (modo == Modo.Libre && !cazado && !CodeNotebook.IsOpen) GuiKit.Fill(new Rect(cx - 1.5f, GuiKit.H / 2f - 1.5f, 3f, 3f), new Color(0.9f, 0.87f, 0.76f, mirando != null ? 0.95f : 0.35f));
-            if (Time.time < subUntil && !string.IsNullOrEmpty(sub) && !(pc && kilos.LetraEnVentana)) { if (pc) GuiKit.Fill(new Rect(cx - 330f, GuiKit.Bottom - 70f, 660f, 34f), new Color(0f, 0f, 0f, 0.8f)); GuiKit.Wrapped(sub, cx - 420f, GuiKit.Bottom - (pc ? 46f : 96f), 840f, 20, ink, 1f, 1); }
+            if (Time.time < subUntil && !string.IsNullOrEmpty(sub) && !(pc && kilos.LetraEnVentana)) { if (pc) GuiKit.Fill(new Rect(cx - 430f, GuiKit.Bottom - 70f, 860f, 34f), new Color(0f, 0f, 0f, 0.8f)); GuiKit.Wrapped(sub, cx - 420f, GuiKit.Bottom - (pc ? 46f : 96f), 840f, 20, ink, 1f, 1); }
             if (Time.time < kilaSubUntil) GuiKit.Text(kilaSub, cx, GuiKit.Bottom - 236f, 24, ink, 1);
             if (phase == Phase.Walk || pc) return;
             int h = Mathf.FloorToInt(Hour + 0.001f); GuiKit.Text((h == 0 ? 12 : h) + " AM", GuiKit.Right - 36f, GuiKit.Top + 64f, 44, GuiKit.Hex("#e9e6d6"), 2, true);

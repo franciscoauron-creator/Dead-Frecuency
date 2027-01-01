@@ -106,6 +106,11 @@ namespace DeadFrequency
             Flow.SetFlag("coro_baja"); Flow.SetFlag("coro_alta");
             if (!CodeNotebook.HasCodesInOrder(CodeNotebook.Text)) CodeNotebook.DebugType("612\n873\n1404\n");
             yield return Final("con los tres números oídos y apuntados: «El sótano»", "ending_good");
+            // con los papeles falsos de la noche 7: los planos de la 8 lo arreglan; sin haberlos visto, no
+            Flow.SetFlag("n7_sin_sotano"); Flow.Save.flags.Remove("n7_doc1_real"); Check("en la 8 se han visto los planos", Flow.HasFlag("n8_planos"));
+            yield return Final("con el informe falso de la 7 y los planos de la 8: «El sótano»", "ending_good");
+            Flow.Save.flags.Remove("n8_planos"); yield return Final("con el informe falso y sin ver los planos: «El fémur»", "ending_bad");
+            Flow.SetFlag("n8_planos"); Flow.Save.flags.Remove("n7_sin_sotano");
             foreach (var f in new[] { "coro_baja", "coro_media", "coro_alta" })
             {
                 Flow.Save.flags.Remove(f);

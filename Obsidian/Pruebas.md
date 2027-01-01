@@ -159,6 +159,9 @@ Los «agujeros» que marcaba el probador eran de verdad: la ampliación de la sa
 ## Probar a mano
 Para jugar un minijuego concreto sin pasar por la noche entera: `Probar minijuegos.lnk` (ver [[Probar minijuegos]]).
 
+## Tirones del 1-1-2027: cada 13,5 segundos
+De madrugada todas las pruebas daban parones de 0,4 a 0,9 s **cada 13,5 s más o menos**, también en `mandos` y en la noche 9. La versión instalada, sin la noche 8 nueva, hacía lo mismo, y unas horas antes la noche 8 iba a 118 fps con un pico de 80 ms. El ordenador no se para (medido desde fuera con otro programa): se para el proceso del juego. Lo más probable es una capa de otro programa abierto (había NVIDIA Overlay, Discord y Blitz), **sin confirmar**. Para saberlo: cerrarlos de uno en uno y repetir `n8_kilos` a solas. No es lo mismo que los tirones de 25-40 ms del 05-12, que salen la primera vez que se ve algo.
+
 ## Reglas
 - Después de cada cambio: compilar y pasar todas las pruebas.
 - Mientras corren, no tocar la ventana del juego con el ratón, sobre todo la rueda.
