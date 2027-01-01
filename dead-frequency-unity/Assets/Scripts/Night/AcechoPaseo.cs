@@ -153,7 +153,7 @@ namespace DeadFrequency
             Vector3 mira = StationFind.Flat(eye.position - sitio).normalized;
             Quaternion recto = Quaternion.LookRotation(mira);
             m.go.transform.SetPositionAndRotation(sitio, recto);
-            if (Ve(eye.position, desde + Vector3.up * m.alto * 0.9f)) { SalidasALaVista++; encontrado = false; actual = null; Ocupado = false; yield break; }
+            if (Ve(eye.position, desde + Vector3.up * m.alto * 0.9f) || (m.ropa != null && SeVe(m, desde))) { SalidasALaVista++; encontrado = false; actual = null; Ocupado = false; yield break; }
             Marcha.LlegarDesde(m.go, desde, 0f, m.ropa != null ? 1.1f : 0.8f);
             if (m.ropa != null) m.ropa.ResetSim();
             Asomados++; visto1 = perdido = false;

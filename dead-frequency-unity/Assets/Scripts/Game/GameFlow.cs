@@ -83,7 +83,7 @@ namespace DeadFrequency
 
         static void Apply()
         {
-            AudioListener.volume = DFTestMute.Active ? 0f : Master;   // pruebas automáticas en silencio (03-12-2026)
+            AudioListener.volume = DFTestMute.Mudo ? 0f : Master;   // pruebas automáticas en silencio (03-12-2026)
             Changed?.Invoke();
         }
     }
@@ -189,7 +189,7 @@ namespace DeadFrequency
         /// <summary>Carga la escena de la noche; NightDirector lee Flow.CurrentNight si Flow.Active.</summary>
         // Las noches 3 (el archivo: ArchivoNight) y 5 (EN DIRECTO: DirectoNight) son minijuegos en 3D sobre la escena del paseo.
         public static bool IsWalkNight(int n) => n == 3 || n == 6 || n == 7 || n == 8 || n == 9;   // 04-12: la 7 pasa al transmisor (AntenaNight en modo noche 7, con el ordenador)
-        //   // 3D: 3 archivo (ArchivoNight) · 6 sala de control (ControlNight) · 8 cabina del Estudio A (CabinaNight) · 9 transmisor (AntenaNight), 02-12-2026. La noche 5 en 3D (DirectoNight) quedó aparcada el 30-11.
+        //   // 3D: 3 archivo (ArchivoNight) · 6 sala de control (ControlNight) · 8 sala de control del Estudio A (SalaControlNight) · 9 transmisor (AntenaNight), 02-12-2026. La noche 5 en 3D (DirectoNight) quedó aparcada el 30-11.
         public static void StartNight() { Active = true; Time.timeScale = 1f; LoadingScreen.Go(IsWalkNight(CurrentNight) ? WalkScene : NightScene, "NOCHE " + CurrentNight); }   // 1.2: con pantalla de carga
 
         /// <summary>Fin de la intro: el jugador empieza en el vestíbulo y va andando a la oficina (LlegadaOficina); al entrar, StartNight.</summary>
@@ -287,6 +287,7 @@ namespace DeadFrequency
         /// <summary>¿Se quedó con los documentos del falso R. en la noche 7?</summary>
         public static bool FellForFakeR()
         {
+            if (HasFlag("n8_planos")) return false;   // (31-12-2026) en la noche 8 Mikel ve los planos de verdad: ya sabe que hay sótano
             int fakes = 0;
             for (int k = 0; k < 3; k++) if (HasFlag("n7_doc" + k + "_falso")) fakes++;
             return fakes >= 2 || (HasFlag("n7_sin_sotano") && !HasFlag("n7_doc1_real"));

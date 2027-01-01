@@ -50,7 +50,7 @@ Dos voces dicen ser R. y las dos empiezan «¿Me recibes?». Se distinguen pregu
 - **Filtro de suplantación**: cuando hay una llamada de «R.» sintonizada, el osciloscopio de la radio (sobre la rejilla del altavoz) dibuja su portadora. La de 1590 es una onda limpia y quieta; la de cualquier otra frecuencia tiembla y se desvía. No hay texto: hay que mirarla.
 - La persiana falsa (`fantasma_n7`, 1580) ya existía. «Tú no eres R.» enfría los fusibles.
 - La otra voz vuelve: `fantasma_n8` (1570, pide apagar la radio) y `fantasma_n9` (1580, pide abrir la puerta derecha).
-- El Coro canta BAJA 612. El jugador lo tiene que apuntar en su libreta (tecla T); el final «El sótano» mira lo apuntado.
+- El Coro canta BAJA 612 de fondo, si se deshizo su sombra en la [[Noche 2]]. El jugador lo tiene que apuntar en su libreta (tecla T); el final «El sótano» mira lo apuntado.
 - Prueba: `n7_impostor` (8 comprobaciones).
 
 ## Instrucciones de R. (02-12-2026, ampliación pedida por fran)
@@ -59,3 +59,5 @@ Dos voces dicen ser R. y las dos empiezan «¿Me recibes?». Se distinguen pregu
 - 5 instrucciones por noche (`R7Instructions`). Prueba: `n7_instrucciones`.
 ---
 Fuente: [[GUION_GENERAL_definitivo]] · Anterior: [[Noche 6]] · Siguiente: [[Noche 8]] · [[00 Índice]]
+
+> [!warning] 31-12-2026 (fran): el Coro ya no canta el 612 al echarlo. Se oye de fondo, sin que aparezca, solo si se deshizo su sombra en la [[Noche 2]]. Suena dos veces, y mientras no llega nadie.

@@ -77,6 +77,7 @@ namespace DeadFrequency
             return aristas > 0;
         }
 
+        readonly System.Text.StringBuilder movs = new System.Text.StringBuilder("tramo,fotograma,giro_max,pata_cm,avance_cm,yaw\n");
         void Mide(out int estiradas, out float maxCm)
         {
             estiradas = 0; maxCm = 0f;
@@ -97,6 +98,23 @@ namespace DeadFrequency
         Camera cam; Light luz; GameObject go; Marcha ma; string quien, tramo; int n, total; int peorE; float peorCm; string peorDonde = "";
         Vector3 centro; bool lateral;
 
+        // ---- Tirones (31-12, animación de Kila): cuánto gira cada hueso y cuánto patina la pata que pisa, de un fotograma a otro.
+        Transform[] hs; Quaternion[] hq; Transform[] pies; Vector3[] piesA; float peorGiro, peorSitio; string peorGiroEn = "";
+        void Tirones(out float giro, out float desliza)
+        {
+            giro = desliza = 0f;
+            if (hs == null || hs.Length == 0) return;
+            for (int i = 0; i < hs.Length; i++) { float g = Quaternion.Angle(hq[i], hs[i].rotation); hq[i] = hs[i].rotation; if (g > giro) giro = g; }
+            int k = pies[0].position.y < pies[1].position.y ? 0 : 1; Vector3 d = pies[k].position - piesA[k]; d.y = 0f; desliza = d.magnitude;
+            for (int i = 0; i < 2; i++) piesA[i] = pies[i].position;
+        }
+        void Vigila()
+        {
+            Transform m = go.transform.GetChild(0); var l = new List<Transform> { m };
+            foreach (var b in new[] { "spine", "head", "thigh.L", "thigh.R", "foot.L", "foot.R" }) l.Add(StationFind.FindDeep(m, b));
+            hs = l.ToArray(); hq = Array.ConvertAll(hs, t => t.rotation); pies = new[] { hs[5], hs[6] }; piesA = Array.ConvertAll(pies, t => t.position); peorGiro = peorSitio = 0f; peorGiroEn = "-";
+        }
+
         IEnumerator Graba(float secs, Func<bool> hasta = null)
         {
             for (float t = 0f; t < secs && (hasta == null || !hasta()); t += Time.deltaTime)
@@ -112,9 +130,16 @@ namespace DeadFrequency
                 if (e < 0) Check(quien + ": se puede leer la malla", false);
                 if (e > peorE) { peorE = e; peorDonde = tramo + " " + n; }
                 peorCm = Mathf.Max(peorCm, cm);
-                if (n % 3 == 0)
+                if (n % 3 == 0 || hs != null)
                 {
                     var tex = DFFpsLog.ShotTex(); File.WriteAllBytes(Path.Combine(dir, $"{quien}_{n:000}_{tramo}.jpg"), tex.EncodeToJPG(85)); Destroy(tex);
+                }
+                if (hs != null)
+                {
+                    Vector3 q = ma.Now; float av = Vector3.Distance(q, p); Tirones(out float giro, out float des);
+                    movs.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0},{1},{2:F2},{3:F2},{4:F2},{5:F1}", tramo, n, giro, des * 100f, av * 100f, go.transform.GetChild(0).eulerAngles.y));
+                    peorSitio = Mathf.Max(peorSitio, StationFind.Flat(go.transform.GetChild(0).position - q).magnitude);   // el muñeco, siempre donde Marcha dice que está
+                    if (giro > peorGiro) { peorGiro = giro; peorGiroEn = tramo + " " + n; }
                 }
                 n++; total++;
                 yield return null;
@@ -164,6 +189,21 @@ namespace DeadFrequency
                 tramo = "corre"; lateral = true;
                 Marcha.Correr(go, new List<Vector3> { ini + new Vector3(0f, 0f, -3f), ini + new Vector3(2.5f, 0f, -3f), ini + new Vector3(2.5f, 0f, 1f) }, k); yield return Graba(5f, () => !ma.Moving);
                 tramo = "se_va"; Marcha.IrseA(go, go.transform.position + new Vector3(-1.8f, 0f, 0.5f)); yield return Graba(4f, () => !go.activeSelf);
+                if (quien.Contains("mascota"))
+                {
+                    go.SetActive(true); go.transform.SetPositionAndRotation(ini, Quaternion.identity); yield return null; Vigila();
+                    tramo = "parada"; lateral = false; yield return Graba(9f);
+                    tramo = "anda_puerta"; lateral = true; Marcha.LlegarDesde(go, ini + new Vector3(0f, 0f, -1.9f), 0f, 1f); yield return Graba(5f, () => !ma.Moving); yield return Graba(0.8f);
+                    tramo = "anda_n8"; Marcha.Andar(go, new List<Vector3> { ini + new Vector3(0f, 0f, 2.2f) }, 0.6f); yield return Graba(6f, () => !ma.Moving); yield return Graba(0.8f);
+                    tramo = "gira"; lateral = false; float y0 = go.transform.eulerAngles.y; Marcha.Clavar(go, true);
+                    for (float t = 0f; t < 0.5f; t += Time.deltaTime) { go.transform.rotation = Quaternion.Euler(0f, y0 + 180f * Mathf.SmoothStep(0f, 1f, (t + Time.deltaTime) / 0.5f), 0f); yield return Graba(0.001f); }
+                    go.transform.rotation = Quaternion.Euler(0f, y0 + 180f, 0f); yield return Graba(0.25f);
+                    tramo = "clavada"; peorGiro = 0f; yield return Graba(1.2f); Check($"clavada no se mueve (gira {peorGiro:F2}° por fotograma como mucho)", peorGiro < 0.35f); Marcha.Clavar(go, false);
+                    tramo = "salta"; lateral = true; Marcha.LlegarDesde(go, ma.Now + new Vector3(0.6f, 0f, -2.2f), 0.55f, 1f); yield return Graba(5f, () => !ma.Moving); yield return Graba(1f);
+                    tramo = "corre2"; Vector3 c0 = ma.Now; Marcha.Correr(go, new List<Vector3> { c0 + new Vector3(0f, 0f, -3.5f) }, 2f); yield return Graba(5f, () => !ma.Moving); yield return Graba(1f);
+                    Check($"el muñeco está siempre donde dice Marcha (a {peorSitio * 100f:F0} cm como mucho)", peorSitio < 0.25f);
+                    File.WriteAllText(Path.Combine(dir, "kila_mov.csv"), movs.ToString()); hs = null;
+                }
                 // El Coro lleva tela con muelles (30-12): la tapa de debajo de la falda, que no se ve, va del bajo a los tobillos y se estira
                 // hasta 17 cm con la falda al tope; en el juego, al girar corriendo,
                 // la falda se abre y son 503 aristas de 121270 (0,41 %), revisadas en imagen sin roturas. Por eso su límite es más ancho que el de los rígidos.

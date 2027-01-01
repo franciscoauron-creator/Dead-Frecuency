@@ -3,7 +3,7 @@ import sys, os, json; AQ = os.path.dirname(os.path.abspath(__file__)); sys.path.
 from dsp import *; from guion import G; from voces import trata; import efectos as ef
 sys.path.insert(0, os.path.join(RAIZ, r'herramientas\sonido')); import sf
 EL = json.load(open(os.path.join(AQ, 'elegidas.json'))); C = {c: trata(c, EL[c]) for c in G}
-C.update(n8_em_golpe=ef.golpe(), n8_em_aplausos=ef.aplausos(), n8_em_aplausos_iguales=ef.iguales(), n8_em_ruido=ef.ruido_cinta())
+C.update(n8_em_golpe=ef.golpe(), **{k: lee(os.path.join(AUD, 'voice', k + '.wav'))[0] for k in ('n8_em_aplausos', 'n8_em_aplausos_iguales')}, n8_em_ruido=ef.ruido_cinta())
 for c, x in C.items(): graba(os.path.join(E, 'clips', c + '.wav'), x)
 # ---- mezcla: niveles tal cual salen de los clips, una sola ganancia al final
 def ext(p): a, sr = sf.leer(os.path.join(AUD, p)); x = a.mean(1).astype(float); return x if sr == SR else sube(x, sr, SR)

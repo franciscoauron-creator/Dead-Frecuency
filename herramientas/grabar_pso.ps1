@@ -7,7 +7,7 @@ New-Item -ItemType Directory -Force $out | Out-Null
 $runs = [ordered]@{
   'mandos' = @('-dfmode','mandos'); 'n1_controles' = @('-dfmode','controles'); 'n1_ataque' = @('-dfmode','ataque')
   'n2_noche' = @('-dfnight','2','-dfmode','noche'); 'n3_archivo' = @('-dfarchivo'); 'n4_noche' = @('-dfnight','4','-dfmode','noche')
-  'n5_onair' = @('-dfmode','onair'); 'n6_control' = @('-dfcontrol'); 'n7_transmisor' = @('-dfn7'); 'n8_cabina' = @('-dfcabina')
+  'n5_onair' = @('-dfmode','onair'); 'n6_control' = @('-dfcontrol'); 'n7_transmisor' = @('-dfn7'); 'n8_sala' = @('-dfsala')
   'n9_antena' = @('-dfantena'); 'n10_jefe' = @('-dfnight','10','-dfmode','jefe10','-dfsincalibrar')
   'intro' = @('-dfintro','{d}'); 'creditos' = @('-dfcreditos','{d}')
   'sotano' = @('-dfsotano','{d}'); 'oyente' = @('-dfoyente','{d}'); 'carga' = @('-dfcarga','{d}'); 'menu' = @('-dfmenu','{d}')

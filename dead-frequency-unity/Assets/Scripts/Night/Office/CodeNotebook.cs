@@ -26,7 +26,7 @@ namespace DeadFrequency
         static void Ensure()
         {
             bool night = FindAnyObjectByType<OfficeController>() != null
-                         || ControlNight.ShouldRun() || CabinaNight.ShouldRun() || AntenaNight.ShouldRun() || ArchivoNight.ShouldRun();
+                         || ControlNight.ShouldRun() || SalaControlNight.ShouldRun() || AntenaNight.ShouldRun() || ArchivoNight.ShouldRun();
             if (!night || FindAnyObjectByType<CodeNotebook>() != null) return;
             new GameObject("CodeNotebook").AddComponent<CodeNotebook>();
         }
@@ -54,6 +54,11 @@ namespace DeadFrequency
             if (AutoShot.Active || Input.Virtual) return;   // las pruebas no tocan lo apuntado
             try { PlayerPrefs.SetString(Key, text); PlayerPrefs.Save(); } catch { }
         }
+
+        // El diario de R. (noche 8): una pestaña aparte. No es parte de lo apuntado, así que no cuenta para los tres números.
+        bool diario; int hoja;
+        static Rect Pestana(int i) => new Rect(Page.x + 58f + i * 176f, Page.y + 16f, 168f, 28f);
+        static Rect Hoja(int i) => new Rect(i == 0 ? Page.x + 66f : Page.xMax - 166f, Page.yMax - 48f, 146f, 30f);
 
         void Awake() { instance = this; Load(); }
         void OnDestroy() { if (instance == this) instance = null; }
@@ -117,10 +122,28 @@ namespace DeadFrequency
             if (Time.time - openedAt < 0.1f) return;
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1)) { Toggle(); return; }
             if (Input.GetMouseButtonDown(0) && !Page.Contains(GuiKit.Mouse)) { Toggle(); return; }
+            if (!SalaControlNight.TieneDiario) diario = false;
+            else if (Input.GetMouseButtonDown(0))
+            {
+                Vector2 m = GuiKit.Mouse;
+                for (int i = 0; i < 2; i++) if (Pestana(i).Contains(m) && diario != (i == 1)) { diario = i == 1; AmbienceController.PlayClick(0.6f); return; }
+                if (diario) for (int i = 0; i < 2; i++) if (Hoja(i).Contains(m)) { int h = Mathf.Clamp(hoja + (i == 0 ? -1 : 1), 0, Kilos.PaginasDiario().Length - 1); if (h != hoja) { hoja = h; AmbienceController.PlayClick(0.6f); } return; }
+            }
+            if (diario) { if (Input.GetKeyDown(KeyCode.T)) Toggle(); return; }
             foreach (char ch in Input.inputString) TypeChar(ch);
         }
 
         static Rect Page => new Rect(GuiKit.W / 2f - 230f, GuiKit.H / 2f - 260f, 460f, 520f);
+
+        void PintaDiario(Rect page, Color ink)
+        {
+            var p = Kilos.PaginasDiario(); hoja = Mathf.Clamp(hoja, 0, p.Length - 1);
+            GuiKit.Fill(new Rect(page.x + 20f, page.y + 52f, page.width - 40f, page.height - 72f), GuiKit.Hex("#e6e2d2"));   // la hoja impresa, pegada encima
+            var st = new GUIStyle(GuiKit.Style(17, false, TextAnchor.UpperLeft, true)) { richText = false }; st.normal.textColor = GuiKit.Hex("#23282a");
+            GUI.Label(new Rect(page.x + 40f, page.y + 70f, page.width - 80f, page.height - 136f), p[hoja], st);
+            for (int i = 0; i < 2; i++) if (i == 0 ? hoja > 0 : hoja < p.Length - 1) GuiKit.Text(i == 0 ? "< anterior" : "siguiente >", Hoja(i).center.x, Hoja(i).y + 5f, 17, ink, 1, Hoja(i).Contains(GuiKit.Mouse), false);
+            GuiKit.Text((hoja + 1) + " / " + p.Length, page.center.x, page.yMax - 43f, 15, GuiKit.Hex("#23324a", 0.7f), 1, false, false);
+        }
 
         void OnGUI()
         {
@@ -135,6 +158,9 @@ namespace DeadFrequency
             Color rule = GuiKit.Hex("#9fb0c0", 0.6f), ink = GuiKit.Hex("#23324a");
             for (float y = page.y + 70; y < page.yMax - 20; y += 34f) GuiKit.Fill(new Rect(page.x + 20, y, page.width - 40, 1f), rule);
             GuiKit.Fill(new Rect(page.x + 58, page.y + 40, 1f, page.height - 60), GuiKit.Hex("#c06060", 0.5f));
+            if (SalaControlNight.TieneDiario)
+                for (int i = 0; i < 2; i++) { bool on = diario == (i == 1); GuiKit.Fill(Pestana(i), on ? GuiKit.Hex("#c4b892") : GuiKit.Hex("#8f866c", 0.55f)); GuiKit.Text(i == 0 ? "APUNTES" : "DIARIO DE R.", Pestana(i).center.x, Pestana(i).y + 9f, 15, ink, 1, on, false); }
+            if (diario) { PintaDiario(page, ink); return; }
             string[] lines = (text ?? "").Split('\n');
             int first = Mathf.Max(0, lines.Length - 13);
             for (int i = first; i < lines.Length; i++)

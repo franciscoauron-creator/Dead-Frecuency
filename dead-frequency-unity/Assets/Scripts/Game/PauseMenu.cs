@@ -180,7 +180,7 @@ namespace DeadFrequency
         static bool Inside(Vector2 p, Rect r, float m = 0) => p.x >= r.x - m && p.x <= r.xMax + m && p.y >= r.y - m && p.y <= r.yMax + m;
 
         // ---- Página «Gráficos»: filas con ◀ valor ▶ (←→ o clic en las flechas).
-        static readonly string[] GfxLabels = { "Escalado (DLSS)", "Límite de FPS", "Efectos", "Sincronía vertical" };
+        static readonly string[] GfxLabels = { "Escalado", "Límite de FPS", "Efectos", "Sincronía vertical" };
         bool gfx;
         int gsel;
         static Rect GfxRow(int i) => new Rect(GuiKit.W / 2 - 20, GuiKit.H / 2 - 100 + i * 56, 300, 34);
@@ -233,7 +233,7 @@ namespace DeadFrequency
             }
             GuiKit.Stroke(GfxBack, new Color(233 / 255f, 230 / 255f, 214 / 255f, 0.6f), 1);
             GuiKit.Text("VOLVER  [ESC]", GfxBack.center.x, GfxBack.y + 27, 18, fg, 1);
-            GuiKit.Text("DLSS: menos resolución interna y la tarjeta reescala · Efectos Bajo/Medio quitan niebla, reflejos y sombras finas",
+            GuiKit.Text("Escalado: menos resolución interna y la tarjeta reescala · Efectos Bajo/Medio quitan niebla, reflejos y sombras finas",
                 GuiKit.W / 2, GuiKit.H / 2 + 216, 14, GuiKit.Hex("#6d6a5d"), 1);
         }
 

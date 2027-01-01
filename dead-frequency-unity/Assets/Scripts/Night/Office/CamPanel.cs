@@ -59,7 +59,7 @@ namespace DeadFrequency
                 if (seat == null || mon == null) { Debug.LogWarning("[Office] Paseo sin oficina: no pongo el cuadro."); enabled = false; return; }
                 Vector3 toMon = StationFind.Flat(mon.position - seat.position), dir = StationFind.Flat(StationFind.BestAxis(seat, toMon, true));
                 Build(seat.position, (dir.sqrMagnitude < 0.05f ? toMon : dir).normalized);
-                bool power = Flow.CurrentNight >= FirstNight;   // como en la noche: antes de la 4 no tiene corriente
+                bool power = ConCorriente(Flow.CurrentNight);   // como en la noche
                 foreach (var u in units) { Emit(u.lamp, power ? new Color(0.12f, 0.8f, 0.22f) * 0.55f : Color.black); Emit(u.frame, Color.black); }
                 Emit(leverLamp, Color.black);
                 leverPivot.localRotation = Quaternion.Euler(32f, 0f, 0f);
@@ -72,6 +72,8 @@ namespace DeadFrequency
 
         // ------------------------------------------------------------------ Reglas
         public const int FirstNight = 4, MaxDown = 2;
+        /// <summary>Desde la 4, y en la 2, que hace falta para la sombra del Coro (31-12-2026). En la 2 no se cae ninguna cámara sola.</summary>
+        public static bool ConCorriente(int noche) => noche >= FirstNight || SombraCoro.BanderaDe(noche) != null;
         public const float RestartTime = 5f, ChargeTime = 1.5f, Cooldown = 8f;
         const float FaceYaw = 110f;            // a partir de aquí se está de cara al cuadro
         const float FallMin = 45f, FallMax = 75f;
@@ -111,13 +113,13 @@ namespace DeadFrequency
         Material lampBase;
 
         public int NightNo => NightDirector.Instance != null && NightDirector.Instance.Config != null ? NightDirector.Instance.Config.NightNumber : 0;
-        /// <summary>¿Tiene corriente? (desde la noche 4, jugando y sin apagón)</summary>
+        /// <summary>¿Tiene corriente? (ConCorriente, jugando y sin apagón)</summary>
         public bool Live
         {
             get
             {
                 var p = Night.Power as PowerSystem;
-                return built && NightNo >= FirstNight && Night.Clock != null && Night.Clock.Running && (p == null || !p.IsOutage);
+                return built && ConCorriente(NightNo) && Night.Clock != null && Night.Clock.Running && (p == null || !p.IsOutage);
             }
         }
 
@@ -170,7 +172,7 @@ namespace DeadFrequency
             if (office == null) office = Night.Office as OfficeController;
             if (radio == null) radio = Night.Radio as RadioController;
             if (office == null || office.ViewCamera == null) return;
-            if (!built) Build(office.EyePos, office.BaseForward);
+            if (!built) { Build(office.EyePos, office.BaseForward); SombraCoro.Ensure(NightNo, gameObject); }
             // Noche 5: en el directo hace falta la CAM 1A; ahí no se esconde el Coro ni se cae sola.
             AISystem.AvoidHide = NightNo == 5 ? NightData.Estudio : null;
 
@@ -193,7 +195,7 @@ namespace DeadFrequency
         void TickFalls()
         {
             if (nextFall < 0f) nextFall = Time.time + NextGap() * 0.7f;
-            if (!RandomFalls || Time.time < nextFall) return;
+            if (!RandomFalls || NightNo < FirstNight || Time.time < nextFall) return;
             var boss = NightDirector.Instance != null ? NightDirector.Instance.Boss as OnAirBoss : null;
             if (DownCount >= MaxDown || (boss != null && boss.Live)) { nextFall = Time.time + 6f; return; }
             nextFall = Time.time + NextGap();
@@ -239,6 +241,7 @@ namespace DeadFrequency
             var sys = Night.AI as AISystem;
             Play("sfx/bang_1", 0.55f, 1.2f);
             AmbienceController.PlayOneShot("fuse_pop", 0.8f, 0.7f);
+            bool sombra = SombraCoro.Current != null && SombraCoro.Current.Descarga(room);   // antes de tocar la cámara y el fusible
             bool hit = sys != null && sys.Overload(room);
             Drop(room);
             var power = Night.Power as PowerSystem;
@@ -250,8 +253,9 @@ namespace DeadFrequency
                 Toast("Tres voces gritan a la vez. Luego, pasos hacia el archivo.");
                 if (radio != null) radio.SingCoroCode();
             }
+            else if (sombra) { Hits++; Toast("Tres voces cogen aire, muy bajo. Luego, nada."); }
             else Misses++;
-            Debug.Log("[DF] Sobretensión en " + room + (hit ? ": el Coro vuelve a su cabina" : ": allí no había nadie"));
+            Debug.Log("[DF] Sobretensión en " + room + (hit ? ": el Coro vuelve a su cabina" : sombra ? ": se deshace la sombra" : ": allí no había nadie"));
         }
 
         void Toast(string s)

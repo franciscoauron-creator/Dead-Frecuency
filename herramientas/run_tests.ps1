@@ -1,5 +1,5 @@
 ﻿# Uso: run_tests.ps1                 -> batería completa (solo si fran la pide o el cambio es grande)
-#      run_tests.ps1 -Solo mandos,n8_cabina   -> solo las pruebas afectadas (norma del 03-12-2026). Siempre en silencio (-dfmute).
+#      run_tests.ps1 -Solo mandos,n8_cabina   -> solo las pruebas afectadas (norma del 03-12-2026). Si es la única ventana del juego va con sonido; si hay varias, en silencio (fran, 31-12-2026).
 param([string[]]$Solo, [string[]]$Extra, [string]$Exe, [string]$Root, [int]$Paralelo = 3, [int]$Veces = 1)   # -Extra: argumentos más para el juego (p. ej. -force-d3d11)
 # -Paralelo: cuántas pruebas a la vez (29-12-2026). Lo que falle se repite a solas y se dan los dos resultados.
 # Los fps medidos con varias a la vez no valen: para medir tirones, -Paralelo 1.
@@ -17,6 +17,10 @@ $runs = @(
   @{n='n1_victoria'; a=@('-dfmode','victoria')},
   @{n='puertas'; a=@('-dfnight','4','-dfmode','puertas')},   # llegada y salida andando, hueco negro sin luz, notas del corcho (29-12-2026)
   @{n='panel'; a=@('-dfnight','4','-dfmode','panel')},   # cuadro de detrás: darse la vuelta con el ratón, reiniciar cámaras y sobretensión (29-12-2026)
+  @{n='coroentra'; a=@('-dfnight','4','-dfmode','coroentra')},   # el Coro entra y sale andando en cada cámara, menos en la 3B y la 4B (31-12-2026)
+  @{n='sombra_2'; a=@('-dfnight','2','-dfmode','sombra')},   # la sombra del Coro: solo con el fusible de la luz fundido, y se deshace al sobrecargar su sala (31-12-2026)
+  @{n='sombra_4'; a=@('-dfnight','4','-dfmode','sombra')},
+  @{n='sombra_5'; a=@('-dfnight','5','-dfmode','sombra')},
   @{n='coro_salas'; a=@('-dfnight','4','-dfmode','corosalas')},   # el Coro se ve en las diez salas (29-12-2026)
   @{n='oscuras'; a=@('-dfnight','4','-dfmode','oscuras')},   # a oscuras: el Locutor y Kila por las cámaras, y el susto de muerte (30-12-2026)
   @{n='operador_mapa'; a=@('-dfnight','4','-dfmitad','4','-dfoperador','{d}')},   # por dónde puede andar: sitios, caminos y plano; vale con -Extra -batchmode,-nographics (sin tarjeta gráfica)
@@ -32,7 +36,19 @@ $runs = @(
   @{n='n5_onair'; a=@('-dfmode','onair')},
   @{n='n5_directo'; a=@('-dfdirecto')},   # noche 5 en 3D: Kila por las butacas y el Coro en sus puertas (29-12-2026)
   @{n='n6_control'; a=@('-dfcontrol')},   # noche 6 en 3D: sala de control (02-12-2026)
-  @{n='n8_cabina'; a=@('-dfcabina')},   # noche 8 en 3D: cabina del Estudio A (02-12-2026)
+  @{n='n8_sala'; a=@('-dfsala','-dfsombramedia'); max=1500},   # noche 8: la sala de control, el ordenador, el Locutor, Kila y el Coro; una noche entera (31-12-2026)
+  @{n='n8_sala_muere'; a=@('-dfsala','-dfmuere'); max=2000},   # lo mismo y además las muertes por el Locutor y por el Coro
+  @{n='n8_puestos'; a=@('-dfsala','-dfparte','puestos'); max=900},   # la 8 por partes, para pasarlas a la vez (1-1-2027)
+  @{n='n8_kila'; a=@('-dfsala','-dfparte','kila'); max=900},
+  @{n='n8_oscuras'; a=@('-dfsala','-dfparte','oscuras'); max=900},
+  @{n='n8_anim'; a=@('-dfsala','-dfparte','anim'); max=900},
+  @{n='n8_puerta'; a=@('-dfsala','-dfparte','puerta'); max=600},
+  @{n='n8_letrero'; a=@('-dfsala','-dfparte','letrero'); max=300},
+  @{n='n8_techo'; a=@('-dfsala','-dfparte','techo'); max=900},
+  @{n='n8_kilos'; a=@('-dfsala','-dfparte','kilos'); max=900},
+  @{n='n8_locutor'; a=@('-dfsala','-dfparte','locutor'); max=900},
+  @{n='n8_coro'; a=@('-dfsala','-dfparte','coro'); max=900},
+  @{n='n8_noche'; a=@('-dfsala','-dfparte','noche','-dfsombramedia'); max=900},
   @{n='n9_antena'; a=@('-dfantena')},   # noche 9 en 3D: transmisor y calibración de fases (02-12-2026)
   @{n='n7_transmisor'; a=@('-dfn7')},   # noche 7 nueva (04-12-2026): transmisor + ordenador + llamadas de R.
   @{n='n7_instrucciones'; a=@('-dfmode','r7')},   # (noche 7 antigua de oficina, ya fuera de la historia) instrucciones de R. o del imitador
@@ -52,6 +68,8 @@ $runs = @(
   @{n='sotano'; a=@('-dfsotano','{d}')},
   @{n='oyente'; a=@('-dfoyente','{d}')},
   @{n='carga'; a=@('-dfcarga','{d}')},
+  @{n='fps'; a=@('-dfnight','4','-dfmode','perf')},   # fps sin limite en la oficina y las camaras; solo vale con -Paralelo 1 (31-12-2026)
+  @{n='cadena'; a=@('-dfcadena','{d}')},   # de punta a punta: sombra en la 4, el 873 en la 8 y los dos finales (31-12-2026)
   @{n='menu'; a=@('-dfmenu','{d}')},
   @{n='muerte'; a=@('-dfmuerte','{d}')}   # pantalla de muerte de cada personaje: capturas y que nada se pise (05-12-2026)
 )
@@ -78,7 +96,9 @@ function Start-Prueba($r) {
   New-Item -ItemType Directory -Force $d | Out-Null
   Remove-Item "$d\estado.txt" -ErrorAction SilentlyContinue
   $shot = if ($r.a -contains '{d}') { @() } else { @('-dfshot',"`"$d`"") }   # las pruebas con carpeta propia no usan -dfshot (arrancaría la noche)
-  $argv = @('-screen-fullscreen','0','-screen-width',"$($rep.ancho)",'-screen-height',"$($rep.alto)",'-dfmute') + $shot + @('-logFile',"`"$d\player.log`"") + @($Extra | Where-Object { $_ } | ForEach-Object { if ($_ -like "*{d}*") { "`"" + $_.Replace("{d}", $d) + "`"" } else { $_ } }) + ($r.a | ForEach-Object { if ($_ -eq '{d}') { "`"$d`"" } else { $_ } })
+  $sola = ($Paralelo -le 1 -or $runs.Count -le 1) -and -not (Get-Process DeadFrequencyUnity -ErrorAction SilentlyContinue | Where-Object { -not $_.HasExited })
+  $voz = if ($sola) { @('-dfsonido','-dfmute') } else { @('-dfmute') }   # -dfsonido va primero: manda sobre -dfmute
+  $argv = @('-screen-fullscreen','0','-screen-width',"$($rep.ancho)",'-screen-height',"$($rep.alto)") + $voz + $shot + @('-logFile',"`"$d\player.log`"") + @($Extra | Where-Object { $_ } | ForEach-Object { if ($_ -like "*{d}*") { "`"" + $_.Replace("{d}", $d) + "`"" } else { $_ } }) + ($r.a | ForEach-Object { if ($_ -eq '{d}') { "`"$d`"" } else { $_ } })
   $p = Start-Process -FilePath $exe -ArgumentList $argv -PassThru
   $null = $p.Handle
   return @{ r = $r; d = $d; p = $p; t = Get-Date; h = (Get-HuecoLibre $vivas) }
@@ -95,7 +115,7 @@ function Read-Prueba($e, [string]$nota) {   # escribe el resultado y devuelve si
 function Wait-Prueba($e) {   # $true si acabó; pasados 7 minutos cierra solo ese proceso (lo abrió este script)
   if ($e.p.HasExited) { return $true }
   Set-Hueco $rep $e
-  if (((Get-Date) - $e.t).TotalSeconds -gt 420) { $e.p.Kill(); Write-Host "$($e.r.n): TIMEOUT"; return $true }
+  if (((Get-Date) - $e.t).TotalSeconds -gt $(if ($e.r.max) { $e.r.max } else { 420 })) { $e.p.Kill(); Write-Host "$($e.r.n): TIMEOUT"; return $true }
   return $false
 }
 

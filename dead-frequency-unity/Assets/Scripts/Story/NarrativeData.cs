@@ -261,7 +261,6 @@ namespace DeadFrequency
                 Page.TextP(
                     "Cara B",
                     "Le das la vuelta a la cinta. Los golpes se paran. Los aplausos siguen.\n\n" +
-                    "Locutor: «Gracias, R. Desde ahora el programa es mío. No se ha marchado nadie.»\n\n" +
                     "Queda una respiración. Una sola. Cerca del micrófono."),
                 Page.Transmission("R.", "1590 kHz",
                     "«Ahora ya lo sabes. Te lo tenía que haber dicho yo.»",
@@ -287,8 +286,8 @@ namespace DeadFrequency
                 Page.Transmission("612 · 873 · 1404", "1590 kHz",
                     "[La puerta principal se abre. Todavía es de noche. Fuera, motores y faros: ya están descargando las máquinas.]",
                     "Mikel: «Está abierta.»",
-                    "[En el 1590, muy lejos, una chica canta la canción de la caja de música. Se ríe. Es una grabación.]",
-                    "Mikel: «Esa es la cinta. Está sonando ahora.»"),
+                    "[En el 1590, una respiración. Debajo, un fuelle.]",
+                    "Mikel: «La cinta la tienes tú.»"),
                 Page.Call("ESTUDIO A", "1590",
                     "«Mikel. Vete a casa.»",
                     "Mikel: «¿Dónde estás?»",

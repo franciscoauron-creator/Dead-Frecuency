@@ -21,3 +21,6 @@ Cinta: R. cuenta de dónde salió Kila, sin decir cómo pararla. Su caja de mús
 
 ---
 Fuente: [[GUION_GENERAL_definitivo]] · Anterior: [[Noche 1]] · Siguiente: [[Noche 3]] · [[00 Índice]]
+
+## La sombra del Coro (31-12-2026)
+Con el fusible de la luz fundido hay una sombra de tres cabezas en una de las cámaras, difícil de ver. Si se sobrecarga su sala desde el cuadro de detrás, se deshace. Al ganar la noche, eso da el 612 (Alonso) en la [[Noche 7]], que se oye de fondo. El cuadro de cámaras de detrás tiene corriente ya en esta noche, solo para la sobretensión: no se cae ninguna cámara sola.

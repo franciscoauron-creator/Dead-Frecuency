@@ -61,7 +61,7 @@ Cada noche: viñetas o hallazgo · cinta sobre la mesa · turno 00:00-06:00 con 
 | 5 | EN DIRECTO (jefe) | 6 · 6 · 5 | ×1 | Domingo; ON AIR, CAM 1A, códigos de 4 cifras; encierro a las 06:04 |
 | 6 | Retransmisión | 8 · 7 · 6 | ×1,15 | El Coro aguanta más la linterna cada vez; terminal del control y PARA_QUIEN_QUEDE.TXT |
 | 7 | La otra voz | 10 · 9 · 8 | ×1,2 | Trampa en 1580; Coro canta BAJA: 612 |
-| 8 | La cinta | 12 · 11 · 10 | ×1,25 | Emisión del 83 en 880; Coro canta MEDIA: 873; bobina cara B |
+| 8 | La cinta | 12 · 11 · 10 | ×1,25 | Sala de control del Estudio A: la matanza, el audio de Irene y el diario de R. en el ordenador; planos del sótano; Coro canta MEDIA: 873 |
 | 9 | Cierre de emisión | 14 · 13 · 12 | ×1,3 | El parte de Prieto enseña a PURGAR; Coro canta ALTA: 1404; aviso de asalto conjunto |
 | 10 | DEAD FREQUENCY (jefe) | 11 · 11 · 10 | ×1,15 | El transmisor toma a Mikel; corrupción 0-100 %; sintonía y PURGAR |
 
@@ -85,7 +85,7 @@ La voz de Mikel con la que llaman a su madre sale de lo que él dice en la noche
 
 ## 7. Finales
 
-- **El sótano** (612, 873 y 1404 en orden): se abre la puerta principal y fuera ya se oyen las máquinas. Por el 1590 suena la cinta de Irene, desde abajo. R. suplica que no baje. Mikel baja: «Te dije que no bajaras.» Continúa en el capítulo 3, donde vive El Oyente.
+- **El sótano** (612, 873 y 1404 en orden): se abre la puerta principal y fuera ya se oyen las máquinas. Por el 1590 solo hay una respiración y un fuelle: la cinta original de Irene la tiene R., pero no suena (fran, 31-12-2026). R. suplica que no baje. Mikel baja: «Te dije que no bajaras.» Continúa en el capítulo 3, donde vive El Oyente.
 - **El fémur** (sin los números): última partida al escondite inglés con Kila. Mikel la abre y sale con el hueso. El derribo se paraliza, pero los tres muñecos aparecen intactos. En casa, con Mikel sentado a la mesa, suena el teléfono: «Mamá. Estoy bien. No me busquéis.»
 
 ## 8. Cómo aprende el jugador

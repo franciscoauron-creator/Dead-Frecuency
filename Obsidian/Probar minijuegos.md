@@ -15,6 +15,7 @@ Doble clic en **`D:\Juego de cloud\Probar minijuegos.lnk`**. Sale una ventana co
 - Las noches de oficina empiezan con la cinta de R.: **SALTAR ▶▶** para ir al grano.
 - Al ganar o perder, la noche se repite sola (no avanza a la siguiente).
 - No hace falta Unity ni recompilar: usa los argumentos de arranque que ya tenía el juego. Si se recompila, el lanzador abre la versión nueva.
+- Desde la 1.3 también están **el sótano con El Oyente** y su **entorno de pruebas**, que ya no salen en el menú del juego.
 - Desde la consola: `herramientas\probar_minijuegos.ps1 -Lista` (lista y argumentos) o `-Abrir n9` (abre uno sin ventana).
 - Script: `herramientas\probar_minijuegos.ps1`.
 
@@ -28,11 +29,10 @@ Doble clic en **`D:\Juego de cloud\Probar minijuegos.lnk`**. Sale una ventana co
 | Noche 5 · ON AIR | `-dfnight 5` | Hacia los 24 s empieza el directo: solo funciona CAM 1A, sintonizar su frecuencia, oír los 4 dígitos y teclearlos en el panel antes de que acabe el segmento (40 s). Fallo = −5 s; 3 pérdidas de audiencia = ataque. |
 | Noche 6 · Terminal y tracking (3D) | `-dfcontrol` | Clic en cada BLOQUE, arrastrar el TRACKING (o rueda) hasta que la onda cuadre y se lea. Mover el tracking adelanta al Coro; en la PUERTA, linterna sobre él (cada vez aguanta más). 12 s sin echarlo = GAME OVER. Kila se asoma por el rincón del PANEL: linterna (ratón) encima 1,2 s. |
 | Noche 7 · Osciloscopio | `-dfnight 7` | Hacia los 40 s llama «¿R.?» (5 por noche): sintonizarla y mirar la onda (limpia = R. en 1590, tiembla = imitador). Buscar la frecuencia que pide y mantenerla 3 s. El Coro canta BAJA 612; la libreta se abre con la T. La llamada falsa de 1580 («abre la persiana izquierda») llega hacia la mitad de la noche. |
-| Noche 8 · La cinta (3D) | `-dfcabina -dfsombramedia` | Abre `Build\WindowsN8` (la versión nueva, 31-12). Clic en la consola para poner la cinta, salir y bajar paso a paso hasta las puertas. Kila cuenta de espaldas: al girarse, ni mover el ratón ni pulsar. Se abre con la sombra de la noche 4 ya cazada: en la segunda mitad Prieto canta 873 de fondo (apuntarlo con la T). El Coro no se ve. |
+| Noche 8 · La sala de control (3D) | `-dfsala -dfsombramedia` | Abre `Build\WindowsN8` (1-1-2027). WASD y ratón. Clic para sentarse en la mesa, el panel del Coro o el ordenador; clic en la franja de arriba para levantarse. Buscar las tres cosas en el ordenador mientras se atiende al Locutor, se vigila al Coro y se está quieto cuando Kila se asoma. Detalle en [[Noche 8]]. |
 | Noche 9 · Transmisor de 3 fases (3D) | `-dfantena` | Los tres deslizadores BAJA, MEDIA y ALTA hasta la zona verde. El Locutor en la puerta: su frecuencia en el walkie 1,5 s. Kila desajusta una fase: cortarla con su interruptor; si pasa de 20 s roba el walkie (buscarlo con la linterna). El Coro revienta la puerta cerrada; linterna → ALTA 1404. |
 | Noche 10 · DEAD FREQUENCY | `-dfnight 10` | Barra de CORRUPCIÓN arriba; buscar la frecuencia muerta (se mueve 10 kHz cada 2-4 s) y PURGAR encima. Tramos: 30 % cortes de cámara, 50 % botones de persiana cambiados, 75 % la radio se apaga sola. |
 | Noche 10 · en el 25 % | `-dfnight 10 -dfsincalibrar` | Lo mismo, pero empieza en el 25 % (noche 9 sin calibrar). |
-| Extra · La última emisión | `-dfpelea` | El prototipo de pelea por turnos: SINTONIZAR, ACTUAR, OBJETO, CALMAR y la esquiva en el osciloscopio. |
 
 ## Limitaciones
 - Lo que va por horas (la llamada falsa de la noche 7 hacia la mitad, las de 8 y 9, las 6 AM) hay que esperarlo: el lanzador no adelanta el reloj. Si hace falta, se puede añadir un argumento para adelantar eventos (necesita recompilar en Unity).

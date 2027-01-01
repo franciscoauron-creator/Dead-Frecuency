@@ -27,20 +27,6 @@ public static class StoryBuild
         AddToBuildSettings(IntroPath, InterludePath);
         AssetDatabase.SaveAssets();
         Debug.Log("[StoryBuild] Escenas Intro e Interlude creadas y añadidas a Build Settings.");
-        SetupBattle();
-    }
-
-    const string BattlePath = "Assets/Scenes/Pelea.unity";
-
-    /// <summary>Escena de la pelea aparte «La última emisión» (BattleController, todo con OnGUI).</summary>
-    [MenuItem("Dead Frequency/Montar pelea")]
-    public static void SetupBattle()
-    {
-        Directory.CreateDirectory("Assets/Scenes");
-        CreateScene(BattlePath, "Pelea", go => go.AddComponent<BattleController>());
-        AddToBuildSettings(BattlePath);
-        AssetDatabase.SaveAssets();
-        Debug.Log("[StoryBuild] Escena Pelea creada y añadida a Build Settings.");
     }
 
     static void CreateScene(string path, string name, System.Action<GameObject> addDirector)

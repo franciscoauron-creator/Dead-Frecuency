@@ -27,7 +27,7 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
     - IK propio: piernas de dos huesos y brazo largo por CCD. Animation Rigging **no está instalado** (es una descarga, necesita permiso)
     - el óxido y el resto de texturas los hornea `DFSotanoBuild` en `Assets/Sotano/Texturas`
     - IA sin saber dónde estás: patrulla, oye (cada muro le quita un 35 %), escucha, investiga, busca, revisa escondites, memoria de 90 s
-    - entrada TEMPORAL «PRUEBA: SÓTANO» arriba a la izquierda del menú
+    - entrada «PRUEBA: SÓTANO» del menú: desde la 1.3 no se ve; se abre desde [[Probar minijuegos]]
     - [ ] la ventana de pruebas va a ~7 fps aunque no haya nada que dibujar (la GPU tarda 4 ms): es algo del PC, no del sótano (¿límite de fps en segundo plano de NVIDIA?). Comprobar jugando a mano
   - [x] **versión 1.2** (`MenuController.GameVersion` y `bundleVersion` del ejecutable)
     - pantalla de carga VHS con sangre (`LoadingScreen.cs`): al empezar cada noche (`Flow.StartNight`) y al entrar al sótano. Prueba `carga` PASS
@@ -106,3 +106,10 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 ## Después
 - [ ] Noches 6-10 según la [propuesta](https://claude.ai/artifact/67Jngvq5NokNn321Sh83g4): libreta de códigos; [[Noche 10]]; [[Noche 7]]; y las 3D ([[Noche 6]], [[Noche 8]], [[Noche 9]])
 - [ ] Mapa 2 y enemigo nuevo
+
+## Noche 8: por dónde va (1-1-2027)
+
+Hecho y probado **solo con el bot**: sala de control, paneles enteros y salida clicando arriba, Kila escondida en el agujero, muertes con apagón y linterna que falla, sistema KILOS con ventanas y ordenador modelado en Blender. Detalle en [[Noche 8]].
+
+- [ ] Que fran la juegue a mano: dificultad, gritos de R. y llanto de Irene.
+- [ ] Publicar la 1.3: fran dijo «todavía no» (31-12).

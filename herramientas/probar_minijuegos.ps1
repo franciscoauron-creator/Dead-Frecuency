@@ -22,11 +22,12 @@ $juegos = @(
   @{id='n5';  t='Noche 5 · ON AIR (códigos de 4 cifras)'; a=@('-dfnight','5'); d='El primer directo empieza a los ~24 s: sintoniza, CAM 1A y teclea el código.'},
   @{id='n6';  t='Noche 6 · Terminal y tracking (3D)';  a=@('-dfcontrol');    d='Sala de control: descifrar los 4 bloques con el TRACKING y la linterna sobre el Coro en la puerta.'},
   @{id='n7';  t='Noche 7 · Osciloscopio e instrucciones de R.'; a=@('-dfnight','7'); d='Primera llamada de «¿R.?» a los ~40 s: mirar la onda, seguir o no la instrucción. El Coro canta BAJA 612.'},
-  @{id='n8';  t="Noche 8 · La cinta (3D, versión nueva)"; a=@("-dfcabina","-dfsombramedia"); exe=$exeN8; d="Pon la cinta y baja hasta las puertas del auditorio. Kila cuenta de espaldas."},
+  @{id='n8';  t="Noche 8 · La sala de control (3D, versión nueva)"; a=@("-dfsala","-dfsombramedia"); exe=$exeN8; d="WASD y ratón para moverte, clic para todo lo demás y T para la libreta. Busca en el ordenador viejo."},
   @{id='n9';  t='Noche 9 · Transmisor de 3 fases (3D)'; a=@('-dfantena');    d='Calibrar BAJA/MEDIA/ALTA, walkie contra el Locutor, Kila en las válvulas, el Coro (ALTA 1404).'},
   @{id='n10'; t='Noche 10 · DEAD FREQUENCY';           a=@('-dfnight','10'); d='Corrupción, frecuencia muerta que se mueve y PURGAR.'},
   @{id='n10s'; t='Noche 10 · empezando en el 25 %';    a=@('-dfnight','10','-dfsincalibrar'); d='Igual, como si la noche 9 hubiera quedado sin calibrar.'},
-  @{id='pelea'; t='Extra · La última emisión (pelea)'; a=@('-dfpelea');      d='El prototipo de pelea por turnos contra los tres.'}
+  @{id='sotano'; t='Prueba · El sótano con El Oyente'; a=@('-dfpruebas','sotano'); d='Antes era «PRUEBA: SÓTANO» en el menú; desde la 1.3 solo se abre desde aquí.'},
+  @{id='oyente'; t='Prueba · Entorno de El Oyente';    a=@('-dfpruebas','oyente'); d='Antes era «PRUEBA: OYENTE» en el menú.'}
 )
 
 if ($Lista) { $juegos | % { '{0,-6} {1,-46} {2}' -f $_.id, $_.t, ($_.a -join ' ') }; return }

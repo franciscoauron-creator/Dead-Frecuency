@@ -2,8 +2,8 @@
 // noche fuera de la oficina no quiero que aparezcan de la nada, sino que se muevan»).
 // Va en el soporte del muñeco (ArchivoNight.Spawn o AnimatronicPresenter). El soporte se queda SIEMPRE en el sitio final, así
 // que las reglas de cada noche no cambian; lo que anda es el modelo, su hijo:
-//  · Locutor: paso tieso de presentador, con las piernas y pies que no patinan. · Kila: carrerita bamboleándose, o a saltos
-//  entre las butacas. · El Coro no tiene piernas bajo la túnica: se desliza con un vaivén.
+//  · Locutor: paso tieso de presentador, con las piernas y pies que no patinan. · Kila: anda como un oso de peluche pesado,
+//  o a saltos entre las butacas; su postura la lleva KilaAnim (31-12). · El Coro no tiene piernas bajo la túnica: se desliza con un vaivén.
 // 30-12 (fran: «los modelos se deforman»): los brazos ya no se mueven. En las dos mallas el brazo está pegado al cuerpo (el micro, la
 // radio) y al girarlo se estiraba todo. Los pesos se rehicieron con herramientas/pesos_locutor_kila.py; se mide con -dfdeforma.
 // Salen de un punto que no se ve desde donde está el jugador (detrás del marco o de una pared) y se van a otro igual.
@@ -33,6 +33,10 @@ namespace DeadFrequency
         int lastStep;
         const int PasosKila = 33; static int pasoKila;   // las pisadas de la grabación entera, en su orden; siguen donde se quedaron
         AudioSource src;
+        /// <summary>Anda por el techo, cabeza abajo (1-1-2027, noche 8). Los puntos del recorrido son del techo.</summary>
+        public bool techo;
+        Quaternion Cara(float yaw) => Quaternion.Euler(0f, yaw, 0f) * (techo ? Quaternion.Euler(0f, 0f, 180f) : Quaternion.identity);
+        KilaAnim osa; float va;                    // la postura de Kila y a cuánto va ahora (acelera y frena)
 
         public bool Moving => state != State.Quieto;
         /// <summary>Dónde está ahora mismo el muñeco (no su sitio final).</summary>
@@ -77,7 +81,7 @@ namespace DeadFrequency
             if (holder == null) return;
             if (!holder.activeInHierarchy) { if (destroy) Destroy(holder); return; }
             var m = On(holder);
-            m.Go(State.SeVa, m.Now, to, 0f, m.kind == Kind.Kila ? 0.95f : 1.35f);
+            m.Go(State.SeVa, m.Now, to, 0f, m.kind == Kind.Kila ? 1.4f : 1.35f);
             m.destroyAtEnd = destroy;
             Exits++;
         }
@@ -109,6 +113,16 @@ namespace DeadFrequency
             Exits++;
         }
 
+        /// <summary>Kila se queda clavada, sin respirar ni mirar a los lados (true), o vuelve a moverse (false). Termina el gesto en unas décimas.</summary>
+        public static void Clavar(GameObject holder, bool on)
+        {
+            if (holder == null) return;
+            var m = On(holder); if (m.osa != null) m.osa.Fija = on;
+        }
+
+        /// <summary>Kila gira la cabeza de más: cabeceo y guiñada, en grados.</summary>
+        public static void Cabeza(GameObject holder, Vector2 g) { var m = holder != null ? On(holder) : null; if (m != null && m.osa != null) m.osa.Cabeza = g; }
+
         /// <summary>Hacia dónde mira ahora mismo (grados).</summary>
         public float Heading => state == State.Quieto ? transform.eulerAngles.y : heading;
 
@@ -117,7 +131,7 @@ namespace DeadFrequency
         {
             var m = holder != null ? holder.GetComponent<Marcha>() : null;
             if (m == null) return;
-            m.state = State.Quieto; m.run = false; m.stay = false; m.route.Clear(); m.Restore();
+            m.state = State.Quieto; m.run = false; m.stay = false; m.route.Clear(); m.Restore(true);
         }
 
         /// <summary>Punto cercano al que se llega andando y que no se ve desde 'eye'. Si no hay ninguno, el más alejado que quede libre.</summary>
@@ -163,6 +177,12 @@ namespace DeadFrequency
             src.spatialBlend = 1f; src.minDistance = 1.5f; src.maxDistance = 14f;
             if (kind == Kind.Coro) return;   // sus huesos los llevan CoroPoser o la propia noche
             Transform F(string b) => StationFind.FindDeep(model, b);
+            if (kind == Kind.Kila && KilaAnim.Vale(F))
+            {
+                osa = new KilaAnim(transform, model, F);
+                osa.Pisa = (n, corre) => { var c = Night.Clip("sfx/knock_" + (n & 1)); if (c != null) StationFind.PlayOneShot(src, c, corre ? 0.28f : 0.2f); };
+                return;
+            }
             root = F("root"); spine = F("spine"); head = F("head");
             for (int i = 0; i < 2; i++)
             {
@@ -184,10 +204,11 @@ namespace DeadFrequency
             float was = heading; bool cont = state != State.Quieto;
             state = s; a = from; b = to; gone = 0f; hop = hopHeight; destroyAtEnd = false;
             len = Vector3.Distance(from, to);
-            speed = (kind == Kind.Locutor ? 1.15f : kind == Kind.Kila ? 2.1f : 0.95f) * speedK;
+            speed = (kind == Kind.Locutor ? 1.15f : kind == Kind.Kila ? (running || stays || hopHeight > 0f ? 2.1f : 0.95f) : 0.95f) * speedK;   // Kila, al llegar y al irse, al paso que dan sus patas
             // al llegar ya viene de cara a donde va; al irse empieza mirando al frente y se gira
             heading = s == State.SeVa ? (cont ? was : transform.eulerAngles.y) : Yaw(to - from, transform.eulerAngles.y);
             headingV = 0f;
+            if (osa != null) { if (s == State.Llega && hop <= 0f) { va = speed; osa.YaAndando(va); } else if (!cont) va = 0f; }
             if (len < 0.02f) { End(); return; }
             Apply(0f);
             if (LogDir != null) StartCoroutine(Fotos());
@@ -201,7 +222,7 @@ namespace DeadFrequency
             {
                 if (route.Count > 0) { Go(State.SeVa, b, route.Dequeue(), 0f, runK, run, stay); return; }
                 run = false; stay = false; state = State.Quieto;
-                transform.SetPositionAndRotation(b, Quaternion.Euler(0f, heading, 0f));
+                transform.SetPositionAndRotation(b, Cara(heading));
                 Restore();
                 return;
             }
@@ -212,8 +233,9 @@ namespace DeadFrequency
             if (destroyAtEnd) Destroy(gameObject); else gameObject.SetActive(false);
         }
 
-        void Restore()
+        void Restore(bool deGolpe = false)
         {
+            if (osa != null) { if (deGolpe) osa.Reposo(); else osa.Mueve(transform.position, transform.rotation, 0f, 0f, false, -1f, 0f); return; }   // al llegar termina el gesto ella sola; aquí solo se recoloca, que el soporte se acaba de mover
             if (model != null) { model.localPosition = basePos; model.localRotation = baseRot; }
             if (bones != null) for (int i = 0; i < bones.Length; i++) bones[i].localRotation = rest[i];
         }
@@ -259,12 +281,17 @@ namespace DeadFrequency
             Debug.Log($"[MARCHA] {n} {name} {s} llegó en {Time.time - t0:F1} s");
         }
 
-        void OnDisable() { if (state != State.Quieto) { state = State.Quieto; run = false; stay = false; route.Clear(); Restore(); } }
+        void OnDisable() { osa?.Reposo(); if (state != State.Quieto) { state = State.Quieto; run = false; stay = false; route.Clear(); Restore(); } }
 
         void LateUpdate()
         {
             if (model == null) return;
-            if (state == State.Quieto) { if (kind != Kind.Coro) Idle(); return; }
+            if (state == State.Quieto)
+            {
+                if (osa != null) osa.Mueve(transform.position, transform.rotation, 0f, 0f, false, -1f, Mathf.Min(Time.deltaTime, 0.05f));
+                else if (kind != Kind.Coro) Idle();
+                return;
+            }
             Apply(Time.deltaTime);
         }
 
@@ -273,18 +300,32 @@ namespace DeadFrequency
             dt = Mathf.Min(dt, 0.05f);   // un tirón del ordenador no lo hace saltar
             float left = len - gone, turn = Mathf.Abs(Mathf.DeltaAngle(heading, Yaw(b - a, heading)));
             float v = speed * (run ? 1f : Mathf.Clamp(left / 0.45f, 0.3f, 1f));                 // frena al llegar
+            if (osa != null && !run) v = speed * Mathf.Clamp(left / 0.25f, 0.45f, 1f);   // Kila llega a su paso y para en el último, sin arrastrar los pies
             if (state == State.SeVa) v *= Mathf.Clamp01(1.15f - turn / 110f);       // primero se gira, luego anda
+            float salto = -1f;
+            if (osa != null)
+            {
+                if (hop > 0f)
+                {
+                    // Un salto cada 1,2 m: el primer 7 % agachada, casi parada, el resto en el aire.
+                    float n = Mathf.Max(1f, Mathf.Round(len / 1.2f)), u = gone / len * n; u -= Mathf.Floor(u);
+                    salto = u < 0.07f ? 2f : (u - 0.07f) / 0.93f; v = speed * (salto > 1f ? 0.22f : 1.35f);
+                }
+                else { va = Mathf.MoveTowards(va, v, dt * (v < va ? 9f : run ? 12f : 4.5f)); v = va; }
+            }
             float ds = Mathf.Min(v * dt, left);
             gone += ds; Walked += ds; MaxJump = Mathf.Max(MaxJump, ds);
             left = len - gone;
             float want = Yaw(b - a, heading);
             if (state == State.Llega && left < 0.55f) want = transform.eulerAngles.y;   // los últimos pasos ya mirando a su sitio
-            heading = Mathf.SmoothDampAngle(heading, want, ref headingV, run ? 0.1f : kind == Kind.Coro ? 0.28f : 0.17f, 900f, Mathf.Max(dt, 1e-4f));
+            heading = Mathf.SmoothDampAngle(heading, want, ref headingV, run ? 0.1f : kind == Kind.Coro ? 0.28f : osa != null ? 0.22f : 0.17f, osa != null && !run ? 380f : 900f, Mathf.Max(dt, 1e-4f));
             Vector3 pos = Vector3.Lerp(a, b, gone / len);
-            if (hop > 0f) pos.y += hop * Mathf.Abs(Mathf.Sin(Mathf.PI * gone / len * Mathf.Max(1f, Mathf.Round(len / 1.2f))));
+            if (osa != null && salto >= 0f && salto <= 1f) pos.y += hop * 4f * salto * (1f - salto);
+            else if (hop > 0f && osa == null) pos.y += hop * Mathf.Abs(Mathf.Sin(Mathf.PI * gone / len * Mathf.Max(1f, Mathf.Round(len / 1.2f))));
             float amp = Mathf.Clamp01(v / speed);
 
-            Quaternion face = Quaternion.Euler(0f, heading, 0f);
+            Quaternion face = Cara(heading);
+            if (osa != null) { osa.Mueve(pos, face, dt > 0f ? ds / dt : v, ds, run, gone >= len - 0.004f ? -1f : salto, dt); Fin(); return; }
             float lean = 0f, roll = 0f, bob = 0f;
             if (kind == Kind.Coro)
             {
@@ -314,6 +355,11 @@ namespace DeadFrequency
                 }
             }
             PlaceModel(pos, face * Quaternion.Euler(lean, 0f, roll), bob);
+            Fin();
+        }
+
+        void Fin()
+        {
             if (gone >= len - 0.004f && (state == State.SeVa || Mathf.Abs(Mathf.DeltaAngle(heading, transform.eulerAngles.y)) < 1.5f)) End();
         }
 
@@ -340,7 +386,7 @@ namespace DeadFrequency
             Turn(head, Mathf.Sin(phase * 2f) * 1.6f, right);
         }
 
-        static void Turn(Transform t, float deg, Vector3 axis) { if (t != null) t.rotation = Quaternion.AngleAxis(deg, axis) * t.rotation; }
+        internal static void Turn(Transform t, float deg, Vector3 axis) { if (t != null) t.rotation = Quaternion.AngleAxis(deg, axis) * t.rotation; }
 
         /// <summary>Parado también respira: cambia el peso de lado despacio y mueve un poco la cabeza.</summary>
         void Idle()

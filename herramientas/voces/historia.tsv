@@ -95,7 +95,7 @@ story/i_after9_0_1	Vendrán los tres. No les guardes rencor. Dos noches de cada 
 story/i_after9_0_2	Si sales, ve a ver a tu madre. Dile que ella sí entró. Que cantó muy bien aquella tarde.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
 story/i_after9_0_3	Son las seis y cuatro. Aquí R. Cierro.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
 story/i_ending_good_0_1	Está abierta.	--voz M --tono 0.5 --ritmo 1.02
-story/i_ending_good_0_3	Esa es la cinta. Está sonando ahora.	--voz M --tono 0.5 --ritmo 1.02
+story/i_ending_good_0_3	La cinta la tienes tú.	--voz M --tono 0.5 --ritmo 1.02
 story/i_ending_good_1_0	Mikel. Vete a casa.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
 story/i_ending_good_1_1	¿Dónde estás?	--voz M --tono 0.5 --ritmo 1.02
 story/i_ending_good_1_2	Tienes la puerta abierta. Hay gente ahí fuera. Por favor. No bajes.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
@@ -192,3 +192,15 @@ comic/comic_noche9_1	Quise odiarle. Me salió a medias.	--voz M --tono 0.5 --rit
 comic/comic_noche9_2	Cuando se cortó la voz siguió sonando algo, debajo del suelo. Como un fuelle.	--voz M --tono 0.5 --ritmo 1.1
 voice/n1_mikel_musica	Esa música. Yo esa canción la he oído antes.	--voz M --tono 0.5 --ritmo 1.06 --frase 0.5
 voice/n1_mikel_oscuro	Esto está muy oscuro. Tenía que haber traído la linterna.	--voz M --tono 0.5 --ritmo 1.02 --frase 0.35
+voice/n8_irene_mikel	No decía eso. Decía lo contrario.	--voz M --tono 0.5 --ritmo 1.1 --frase 0.45
+voice/n8_diario	Esto se viene conmigo. A la libreta.	--voz M --tono 0.5 --ritmo 1.02
+voice/n8_salta	Ha saltado la luz. El ordenador aguanta.	--voz M --tono 0.5 --ritmo 1.02
+voice/n8_loc_hola	Buenas noches, Kilohercio. Por fin hay alguien en control. No se me vaya.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --frase 0.4 --radio 0.35
+voice/n8_loc_foco	No me ven. Y si no me ven, no estoy. Luz, por favor.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --frase 0.4 --radio 0.35
+voice/n8_loc_micro	¿Se me oye? Al fondo no se me oye.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --frase 0.4 --radio 0.6
+voice/n8_loc_telon	¿Quién ha corrido el telón? El programa no ha terminado.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --frase 0.4 --radio 0.35
+voice/n8_loc_aplausos	Han dejado de aplaudir. ¿Se han marchado?	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --frase 0.5 --radio 0.35
+voice/n8_loc_bien	Así. Gracias. Que no se me vaya nadie.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --frase 0.3 --radio 0.35
+voice/n8_loc_baja	No se molesten. Ya subo yo.	--voz M --tono -1.5 --ritmo 1.08 --viveza 0.9 --frase 0.5 --radio 0.35
+voice/n8_loc_adios	Se nos ha hecho tarde. Buenas noches, Kilohercio. Mañana, a la misma hora, los mismos de siempre.	--voz M --tono -1 --ritmo 1.02 --viveza 0.9 --frase 0.4 --radio 0.35
+voice/n8_kila_pollito	Pollito... inglés.	--voz F --tono 4 --ritmo 1.35 --radio 0.1

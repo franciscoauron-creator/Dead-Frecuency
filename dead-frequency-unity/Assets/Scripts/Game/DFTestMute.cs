@@ -29,11 +29,15 @@ namespace DeadFrequency
             }
         }
 
+        /// <summary>-dfsonido: la única prueba abierta en el PC se oye (fran, 31-12-2026). En lo demás sigue siendo una prueba.</summary>
+        public static bool Mudo => Active && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-dfsonido") < 0;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()
         {
             if (!Active) return;
             Application.runInBackground = true;   // 29-12: sin esto, con varias pruebas a la vez solo avanzaba la que tenía el foco
+            if (!Mudo) return;
             Apply();
             var go = new GameObject("DFTestMute");
             go.hideFlags = HideFlags.HideInHierarchy;

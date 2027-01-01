@@ -12,6 +12,25 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 ```
 El log queda en `dead-frequency-unity\Logs\hdrp\<tag>_DeadFrequencyBuild.BuildWindows.log`. Si aparece «error CS», no hay build. Tarda entre 1 y 7 minutos.
 
+## Noche 8, ajustes de fran (1-1-2027)
+Compilada en la copia 1.3; todo automático, **sin jugar a mano**, 0 errores en el registro.
+- Noche 8: `n8_noche` 12, `n8_puestos` 27, `n8_anim` 15, `n8_kilos` 15, `n8_kila` 13, `n8_coro` 9, `n8_locutor` 8, `n8_oscuras` 6, `n8_puerta` 5, `n8_letrero` 2 y `n8_techo` 1, sin fallos. `n8_kilos`, `n8_coro`, `n8_locutor` y `n8_puerta` se pasaron antes de los últimos cambios de mano, luz y letrero.
+- Otras: mandos 40 y `n5_directo` 11 (Kila de siempre), sin fallos.
+- `n8_puestos` fallaba en «se rearma en el ordenador»: el bot esperaba 6 s y la luz tarda ahora 8. Era la prueba, no el juego.
+- `n8_letrero` es nueva: fotos del letrero y de la cuenta en 16:9, 16:10, 21:9 y 4:3.
+
+## Versión 1.3 (31-12, 21:00)
+Compilada con `compilar_publica.ps1` (sin DLSS) en `D:\Juego de cloud - v1.3\dead-frequency-unity\Build\WindowsPublica`; resultados en `Pruebas_integracion\v1.3` de esa copia. **Todo automático y sin sonido; nada jugado a mano.**
+
+- Batería completa: 48 de 50 pruebas en verde (`coroentra`, al repetirla a solas); las otras dos, `n10_noche` y `sotano`, abajo. mandos 40, menú 6, intro 3, créditos, interludios 33, películas 9, muerte 71, noches 1 a 9, `n10_jefe` 15, sombra 22/21/21, `coroentra` 20, `panel` 50, `oscuras` 7, `n8_cabina` 48, `oyente` 11, `deforma` 9 y `cadena` 13.
+- `n10_noche` (el bot juega la 10 entera): gana 2 de 4 a solas con la versión final; antes de corregir el error perdió 2 de 2 (una con otros dos juegos a la vez). En versiones anteriores ganaba 5 de 8.
+- `sotano`: 16 de 17, 15 de 17 y 17 de 17. Falla algo distinto cada vez (cables 125° con tope 120°; te atrapa antes de revisar un escondite). Solo se abre con `-dfpruebas`.
+- Fallo corregido: excepción en `AnimatronicPresenter.Desliza` cuando al Coro le cambiaban de sala a media salida. No ha vuelto a salir.
+- Fps sin DLSS a 1920×1080 (RTX 4060 Ti, tope 120): oficina 118 de media, cámaras 113 a 120, noche 8 de 108 a 111, sótano 120.
+- Tras la batería solo cambió `AnimatronicPresenter`; se repitieron `coroentra`, `panel`, `sombra_4`, mandos, `n4_noche`, menú y `cadena`. Del zip extraído se han probado menú, `n8_cabina`, `oyente` y `fps`.
+- Probador con el juego sacado del zip: `intro` 6, `llegada` 4, `monitor` 2 y noches 3, 6, 7, 8 y 9 enteras, entrando andando y ganadas a la primera; 0 fallos.
+- El zip se hace con los nombres de las carpetas, no con `.`: con `.` el Explorador de Windows lo enseña vacío. Comprobado con `Expand-Archive`.
+
 ## Pasar las pruebas
 ```powershell
 & 'D:\Juego de cloud\herramientas\run_tests.ps1'
@@ -29,8 +48,10 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | n3_archivo | `-dfarchivo` | las 4 vistas del archivo, los mandos de ratón y la sintonía del Locutor (margen ±35 kHz, señal y pitido; 08-12) |
 | n4_noche | `-dfnight 4 -dfmode noche` | la noche 4 con el bot |
 | panel | `-dfnight 4 -dfmode panel` | cuadro de detrás con clics de ratón: darse la vuelta, los diez pulsadores y la palanca, reinicio, acierto y fallo de la sobretensión, apagón y vuelta de la luz al reiniciar el fusible (29-12) |
+| coroentra | `-dfnight 4 -dfmode coroentra` | el Coro entra y sale andando en cada cámara; en la 3B y la 4B, ni llega ni se va mientras se miran (31-12) |
+| sombra_2, sombra_4, sombra_5 | `-dfnight 2/4/5 -dfmode sombra` | la sombra del Coro: con luz no está, con el fusible fundido sí; captura por sala; fallar no cuenta; acertar la deshace y deja la bandera; con `-Extra -dfniveles` saca una captura de cada sitio para ajustar la luz (31-12) |
 | coro_salas | `-dfnight 4 -dfmode corosalas` | el Coro se ve por la cámara en las diez salas, con luz y a oscuras, una captura de cada una (29-12) |
-| oscuras | `-dfnight 4 -dfmode oscuras` | con el edificio a oscuras, capturas del Locutor y Kila por las cámaras y del susto de muerte; se miran a ojo (30-12) |
+| oscuras | `-dfnight 4 -dfmode oscuras` | con el edificio a oscuras (en la oficina, solo la luz verde del cartel de SALIDA), capturas del Locutor y Kila por las cámaras y del susto de muerte; se miran a ojo (30-12) |
 | panel_paseo | `-dfpanelpaseo` | el cuadro de cámaras de la oficina se ve también al pasear, en el mismo sitio que de noche; capturas (30-12) |
 | operador_mapa | `-dfnight 4 -dfmitad 4 -dfoperador <carpeta>` | el Operador tiene sitio en sus siete salas y se llega andando de cualquiera a cualquiera |
 | operador_1, operador_2 | `-dfmitad 1` y `2` | por la cámara de cada sala: se le ve, gira la cabeza, parpadea el piloto y cae la cámara. Reiniciarla con él dentro no sirve; cuando se ha ido, sí |
@@ -38,7 +59,9 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | operador_huesos | `-dfmitad 5` | graba su animación; `herramientas\operador_anim.py` la pinta en Blender |
 | n5_onair | `-dfmode onair` | el directo de la noche 5 |
 | n6_control | `-dfcontrol` | noche 6 en 3D: vistas, tracking del terminal, el Coro y la linterna, el Locutor (walkie) y Kila asomada en el PANEL (que se vea, que la linterna la eche solo desde esa vista) |
-| n8_cabina | `-dfcabina` | noche 8 en 3D, el escondite inglés de Kila (31-12): poner la cinta y bajar, temblor que no cuenta, los tres fallos (mover, quedarse parado, pulsar) y GAME OVER; luego la gana tras dos fallos sin que Kila y Mikel se toquen, libreta (T), sin Coro ni 873, y paso a la noche 9; y otra vez con `coro_sombra_media`: Prieto canta de fondo sin tapar la cajita y queda `coro_media` |
+| n8_sala | `-dfsala -dfsombramedia` | noche 8, sala de control, todo seguido menos las muertes: puestos, peticiones, Coro, Kila, KILOS y la noche entera |
+| n8_sala_muere | `-dfsala -dfmuere` | lo mismo con las muertes del Locutor y del Coro |
+| n8_puestos, n8_kila, n8_kilos, n8_locutor, n8_coro, n8_noche | `-dfsala -dfparte <nombre>` | la misma prueba por partes, para pasarlas a la vez (1-1-2027). Los fps solo valen con `n8_noche` a solas |
 | n9_antena | `-dfantena` | noche 9 en 3D: calibración de fases, el Coro (ALTA 1404), el Locutor a las 4 AM, Kila en la escalera |
 | n7_transmisor | `-dfn7` | noche 7 (transmisor): llamadas de R. y del falso R. tras 3 pitidos sin sintonizar, preguntas, ordenador, contraseñas, rompecabezas, impresión; el Coro (BAJA 612); el Locutor con más margen que en la 9 (frecuencia de 50 en 50, ±30 kHz, 14 s con la puerta abierta) (08-12) |
 | n7_impostor | `-dfmode impostor` | noche 7: osciloscopio (R. quieto, impostor tiembla), llamadas de la otra voz en 7, 8 y 9, «Tú no eres R.» |
@@ -47,12 +70,14 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | creditos | `-dfcreditos <carpeta>` | créditos del menú y del final (04-12) |
 | interludios | `-dfinterludios <carpeta>` | escenas entre noches (29-12). Desde el 30-12 ve enteros los 9 vídeos: llegan al final y dicen todas sus voces y ruidos; una captura cada 2 s |
 | pausa | `-dfpausa <carpeta>` | camino del archivo (noche 3): pausar y volver 4 veces, y el juego a 3 imágenes por segundo; la cámara no se va al infinito ni la pantalla se queda en negro (29-12) |
-| deforma | `-dfdeforma <carpeta>` | Locutor, Kila y el Coro quietos, llegando, ladeados, corriendo y marchándose: en cada fotograma lee la malla de la tarjeta gráfica y mide cuánto se estira cada arista; deja `medidas.csv` y capturas. Necesita tarjeta gráfica (30-12) |
+| deforma | `-dfdeforma <carpeta>` | Locutor, Kila y el Coro quietos, llegando, ladeados, corriendo y marchándose: en cada fotograma lee la malla de la tarjeta gráfica y mide cuánto se estira cada arista; deja `medidas.csv` y capturas. De Kila además (31-12): 9 s parada, llegar a una puerta, andar como en la noche 8, girar en el sitio, quedarse clavada, saltar y correr, con `kila_mov.csv` (giro de los huesos y resbalón de la pata por fotograma) y la comprobación de que el muñeco está donde dice `Marcha`. Necesita tarjeta gráfica (30-12) |
 | acecho_1, acecho_2, acecho_3 | `-dfmitad 1`, `2` o `3` con `-dfacecho <carpeta>` | acecho en el paseo: 7 sitios del mapa cada una de las dos primeras (se asoma siempre por el marco de una puerta, se le ve, huye por el otro lado, a veces perseguido; no se esfuma a la vista y, si miras a otro lado, desaparece en 2 fotogramas como mucho); la 3 es la noche 3 de verdad. Valen sin tarjeta gráfica con `-Extra -batchmode,-nographics`, pero entonces no hay capturas (30-12) |
 | intro | `-dfintro <carpeta>` | película completa: 11 planos, 2 paradas con clic, 7 voces y 13 sonidos (29-12). Con `-dfintrofalla`, el camino sin vídeo |
 | sotano | `-dfsotano <carpeta>` | sótano con El Oyente: rig, patrulla, oído, investigar, escondites, memoria, conducto, esquinas; mide los fps al empezar (04-12) |
 | carga | `-dfcarga <carpeta>` | pantalla de carga VHS entrando al sótano, 3 capturas (04-12) |
-| menu | `-dfmenu <carpeta>` | menú 1.2: ruleta, giro, silueta, sin frases, versión (04-12) |
+| menu | `-dfmenu <carpeta>` | menú 1.3: ruleta, giro, silueta, sin frases, versión y sin botones de prueba |
+| cadena | `-dfcadena <carpeta>` | de punta a punta: caza la sombra en la noche 4, la gana, el Coro canta el 873 en la 8, y salen los finales con y sin los tres números |
+| fps | `-dfnight 4 -dfmode perf` | fps en la oficina y las cámaras; solo con `-Paralelo 1` |
 | muerte | `-dfmuerte <carpeta>` | pantalla de muerte: 10 casos (Locutor, Kila, Coro, Oyente, sin energía, señal y los textos más largos), una captura por caso con los botones REINTENTAR/MENÚ encima; comprueba que texto, retrato y botones no se pisan, que nada se sale y que el retrato no está reescalado (05-12) |
 
 Para probar otro build sin tocar el de `Build\Windows` (p. ej. mientras fran juega): compilar con `-dfbuildout Build/WindowsX` (Unity en batch con `-executeMethod DeadFrequencyBuild.BuildWindows -dfbuildout Build/WindowsX`) y pasar `run_tests.ps1 -Exe <exe> -Root <carpeta de resultados>` (05-12).
@@ -141,9 +166,12 @@ Los «agujeros» que marcaba el probador eran de verdad: la ampliación de la sa
 ## Probar a mano
 Para jugar un minijuego concreto sin pasar por la noche entera: `Probar minijuegos.lnk` (ver [[Probar minijuegos]]).
 
+## Tirones del 1-1-2027: cada 13,5 segundos
+De madrugada todas las pruebas daban parones de 0,4 a 0,9 s **cada 13,5 s más o menos**, también en `mandos` y en la noche 9. La versión instalada, sin la noche 8 nueva, hacía lo mismo, y unas horas antes la noche 8 iba a 118 fps con un pico de 80 ms. El ordenador no se para (medido desde fuera con otro programa): se para el proceso del juego. Lo más probable es una capa de otro programa abierto (había NVIDIA Overlay, Discord y Blitz), **sin confirmar**. Para saberlo: cerrarlos de uno en uno y repetir `n8_kilos` a solas. No es lo mismo que los tirones de 25-40 ms del 05-12, que salen la primera vez que se ve algo.
+
 ## Reglas
 - Después de cada cambio: compilar y pasar todas las pruebas.
 - Mientras corren, no tocar la ventana del juego con el ratón, sobre todo la rueda.
 - **Norma desde el 03-12-2026**: tras cada cambio se prueba **solo lo afectado** (`run_tests.ps1 -Solo mandos,n8_cabina`, con los nombres de la lista del script). La batería completa solo si fran la pide o si el cambio es grande (p. ej. el mapa v3 entero).
-- Desde el 03-12-2026 van **en silencio**: el script pasa `-dfmute` y el juego (`DFTestMute`) apaga y pausa el audio en cualquier arranque de prueba (`-dfmute`, `-dfshot`, `-dfmode`).
+- **Sonido** (fran, 31-12: «cuando solo haya una prueba, que haya volumen»): una sola ventana va **con sonido**; varias a la vez, en silencio (`-dfmute`, `DFTestMute`).
 - No compilar ni pasar pruebas a la vez desde dos sitios.

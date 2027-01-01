@@ -20,7 +20,7 @@ tags: [noche]
 - **Cuadro de cámaras** en la pared de detrás (`CamPanel`, noches 4, 5 y 10). Llevando el ratón al borde de la pantalla, Mikel se da la vuelta del todo. Diez pulsadores con piloto (verde bien, rojo caída, ámbar reiniciándose) y la palanca SOBRETENSIÓN.
 - **Cámaras caídas**: las tira El Operador (abajo), con aviso sonoro; dos a la vez como mucho. La del generador no se cae. En el monitor sale «SIN SEÑAL» y en el mapa, tachada. Se pulsa su botón y vuelve en 5 s, que solo cuentan mirando al cuadro.
 - **El Coro ya no se calma.** Al echarlo de la puerta con luz huye a cualquiera de las diez salas. Se le busca por las cámaras (lleva una luz que tiembla), se elige su cámara en el cuadro y se baja la palanca: 1,5 s de carga y vuelve al archivo. La sobretensión apaga siempre la cámara de esa sala, y la palanca tarda 8 s en volver. Si no se le encuentra en 12-16 s, sabotea.
-- **Apagón** (fran: «quiero que la luz se vaya en todo el edificio y lo único que ilumine la oficina sean las cámaras»): cada sobretensión, acierte o no, hace saltar el fusible de la luz (`PowerSystem.Trip`). Todo el edificio queda a oscuras hasta reiniciarlo en la CAM 6 (9 s) y a la oficina solo la alumbra el monitor. Las cámaras siguen funcionando, con las salas casi negras; al Coro lo delata su luz, y el Locutor y Kila llevan otra muy tenue solo durante el apagón, para que se les intuya. Lo hace `OfficeDark`, y pasa igual si ese fusible se funde por desgaste, en cualquier noche de oficina.
+- **Apagón** (fran: «quiero que la luz se vaya en todo el edificio y lo único que ilumine la oficina sean las cámaras»): cada sobretensión, acierte o no, hace saltar el fusible de la luz (`PowerSystem.Trip`). Todo el edificio queda a oscuras hasta reiniciarlo en la CAM 6 (9 s) y a la oficina solo la alumbra, tenue y verde, el cartel de SALIDA (31-12, fran; antes era el monitor, que ahora se apaga al bajarlo). Las cámaras siguen funcionando, con las salas casi negras; al Coro lo delata su luz, y el Locutor y Kila llevan otra muy tenue solo durante el apagón, para que se les intuya. Lo hace `OfficeDark`, y pasa igual si ese fusible se funde por desgaste, en cualquier noche de oficina.
 - Para que no se junte todo, los fusibles se gastan menos: ×0,75 en las noches 4 y 5, ×0,7 en la 10. El Coro tarda 40 s en causar el apagón general.
 - Pruebas: `panel`, `coro_salas` y `n4_noche`.
 
@@ -38,3 +38,6 @@ Cinta: quiénes eran Alonso, Prieto y Cubero. Llamada del Coro en 610, con tres 
 
 ---
 Fuente: [[GUION_GENERAL_definitivo]] · Anterior: [[Noche 3]] · Siguiente: [[Noche 5]] · [[00 Índice]]
+
+## La sombra del Coro (31-12-2026)
+Con el fusible de la luz fundido hay una sombra de tres cabezas en una de las cámaras, difícil de ver. Si se sobrecarga su sala desde el cuadro de detrás, se deshace. Al ganar la noche, eso da el 873 (Prieto) en la [[Noche 8]], que se oye de fondo.

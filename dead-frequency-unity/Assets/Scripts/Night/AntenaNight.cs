@@ -6,13 +6,13 @@
 // · El Locutor llega a la puerta: se le echa encontrando SU frecuencia en el walkie y manteniéndola 1,5 s. Con la puerta
 //   cerrada hay tiempo (25 s); abierta, muy poco (8 s). Pero la puerta no puede quedarse cerrada: si llega el Coro con
 //   ella cerrada, la revienta (queda rota un rato) y además hay que echarlo.
-// · El Coro en la puerta abierta: se le echa manteniendo la linterna sobre él (LinternaCoro). La primera vez que se va canta ALTA 1404.
+// · El Coro en la puerta abierta: se le echa manteniendo la linterna sobre él (LinternaCoro). ALTA 1404 se oye de fondo solo si se deshizo su sombra (TickCanto).
 // · Kila: entra riendo desde la puerta y corre hasta un armario de válvulas; desajusta la aguja de una fase. Nunca mata.
 //   Se la echa cortando un momento esa fase con su interruptor (la fase pierde lo avanzado). Si se la deja mucho tiempo,
 //   roba el walkie y lo esconde por la sala: hay que encontrarlo y hacerle clic.
 // · 04-12: la puerta va en el hueco real de la sala; el Locutor se anuncia (pasos, golpes, voz) y el walkie tiene barra SEÑAL.
 // · 04-12: la NOCHE 7 («La otra voz») también va aquí (Mode7): mismas amenazas, sin calibración, y una tercera vista, el
-//   ORDENADOR, con las llamadas de R. por el walkie y los documentos (TransmisorPC). Al echarlo, el Coro canta BAJA 612.
+//   ORDENADOR, con las llamadas de R. por el walkie y los documentos (TransmisorPC). BAJA 612 se oye de fondo solo si se deshizo la sombra del Coro (TickCanto).
 // · 08-12 (fran, noche 7): el Locutor da más margen (llega más tarde, avisa 10 s antes, 40 s con la puerta cerrada y
 //   14 s abierta) y su frecuencia es más fácil de encontrar (redonda de 50 en 50, la barra SEÑAL la nota desde más lejos
 //   y basta con quedarse a ±30 kHz). La noche 9 no cambia.
@@ -458,7 +458,7 @@ namespace DeadFrequency
             cam.transform.rotation = Quaternion.Slerp(cam.transform.rotation, camTarget, dt * 8f);
             Ray ray = shotDir != null ? new Ray(cam.transform.position, camTarget * Vector3.forward) : cam.ScreenPointToRay(Input.mousePosition);
             Vector3 from = cam.transform.position - cam.transform.right * 0.15f - Vector3.up * 0.1f;
-            lamp.transform.SetPositionAndRotation(from, Quaternion.LookRotation(CabinaNight.LampHit(ray, 30f) - from));
+            lamp.transform.SetPositionAndRotation(from, Quaternion.LookRotation(SalaControlNight.LampHit(ray, 30f) - from));
 
             ReadInput(ray);
             if (PC != null) PC.Tick(dt);
@@ -493,6 +493,7 @@ namespace DeadFrequency
             }
             PlaceKilaEyes();
 
+            TickCanto();
             // El Coro en la puerta.
             if (!CoroAtDoor && Time.time >= coroNext) CoroArrives();
             bool facingDoor = CurrentView == View.Puerta || CurrentView == View.PuertaCerca;
@@ -612,7 +613,7 @@ namespace DeadFrequency
             else Say("(Tres voces en la puerta. Vienen a por el generador... y a por ti.)", 4f);
             if (ArchivoNight.CoroPrefab != null && coro == null)
                 coro = ArchivoNight.Spawn(ArchivoNight.CoroPrefab, doorPos - doorNormal * 0.3f, Quaternion.LookRotation(doorNormal));
-            Marcha.Llegar(coro, eye);
+            CoroCamino.Llegar(coro, eye);
             chantSrc.volume = 0.5f * GameSettings.Music; chantSrc.Play();
         }
 
@@ -642,13 +643,59 @@ namespace DeadFrequency
         {
             float eff = luz.Eff;
             CoroAtDoor = false;
-            Marcha.Irse(coro, eye);
+            CoroCamino.Irse(coro, eye);
             chantSrc.Stop();
             AmbienceController.PlayOneShot("coro_canto", 0.6f, 0.7f);
             coroNext = Time.time + Random.Range(30f, 45f) * (0.45f + eff / 0.6f) * (Hour >= 4f ? 0.7f : 1f) * TimerK;
-            if (Mode7) { if (!sangBaja) { sangBaja = true; Say("Alonso (voz grave): «Esta me la sé yo. Seis… uno… dos. ¿He estado bien?»", 7f); StoryTalk.Voice(sfxSrc, "coro_612"); } else Say(eff < 0.3f ? "(Cada vez les cuesta más apartarse de la luz.)" : "(Las tres voces se alejan por el pasillo.)", 3f); }
-            else if (!sangAlta) { sangAlta = true; StoryTalk.Voice(sfxSrc, "coro_1404"); Say("Cubero (voz aguda): «Prevenidos. Uno… cuatro… cero… cuatro. Hemos terminado. Luz de sala, por favor.»" + (Flow.Active && Flow.HasFlag("n7_doc2_real") ? " (Los tres tonos del registro que imprimiste.)" : ""), 7f); }
-            else Say(eff < 0.3f ? "(Cada vez les cuesta más apartarse de la luz.)" : "(Las tres voces se alejan hacia el generador.)", 3f);
+            Say(eff < 0.3f ? "(Cada vez les cuesta más apartarse de la luz.)" : Mode7 ? "(Las tres voces se alejan por el pasillo.)" : "(Las tres voces se alejan hacia el generador.)", 3f);
+        }
+
+        // ------------------------------------------------------------------ El número, de fondo (31-12-2026, fran)
+        // El Coro ya no lo dice al echarlo de la puerta. Si en la noche 2 (para la 7) o en la 5 (para la 9) se deshizo su sombra
+        // (SombraCoro), se le oye cantarlo a lo lejos, sin aparecer, dos veces en la noche y con un rato sin sustos para apuntarlo.
+        int cantos; AudioSource lejosSrc, lejosCoro; float lejosHasta;
+        static readonly float[] HoraCanto = { 1.5f, 3.3f };
+        bool HaySombra => SombraCoro.Encontrada(Mode7 ? "coro_sombra_baja" : "coro_sombra_alta");
+
+        void TickCanto()
+        {
+            if (lejosCoro != null)
+            {
+                float vol = (Time.time < lejosHasta ? 0.2f : 0f) * GameSettings.Music;
+                lejosCoro.volume = Mathf.MoveTowards(lejosCoro.volume, vol, Time.deltaTime * 0.12f);
+                if (lejosCoro.volume <= 0f && Time.time > lejosHasta && lejosCoro.isPlaying) lejosCoro.Stop();
+            }
+            if (cantos >= HoraCanto.Length || Hour < HoraCanto[cantos] || !HaySombra) return;
+            if (CoroAtDoor || LocutorAtDoor || locStepsFrom >= 0f || KilaPhase >= 0 || Time.time < subUntil) return;
+            if (PC != null && (PC.State == TransmisorPC.Call.Ringing || PC.State == TransmisorPC.Call.Talking)) return;
+            cantos++;
+            float libre = Time.time + 13f;   // nadie llega mientras canta
+            coroNext = Mathf.Max(coroNext, libre); locNext = Mathf.Max(locNext, libre + LocWarn); kilaNext = Mathf.Max(kilaNext, libre);
+            if (lejosSrc == null)
+            {
+                var g = new GameObject("coro_lejos"); g.transform.SetParent(transform, false); g.transform.position = doorPos - doorNormal * 6f + Vector3.up * 1.5f;
+                lejosSrc = StationFind.MakeSource(g, 0f, false); lejosSrc.spatialBlend = 0.6f; lejosSrc.minDistance = 7f; lejosSrc.maxDistance = 40f;
+                lejosCoro = StationFind.MakeSource(g, 0f, true); lejosCoro.spatialBlend = 0.6f; lejosCoro.minDistance = 7f; lejosCoro.maxDistance = 40f; lejosCoro.clip = Night.Clip("loop/coro_gregoriano");
+                g.AddComponent<AudioLowPassFilter>().cutoffFrequency = 2600f;
+                g.AddComponent<AudioReverbFilter>().reverbPreset = AudioReverbPreset.Hallway;
+            }
+            lejosHasta = Time.time + 11f; lejosCoro.volume = 0.02f; lejosCoro.Play();
+            StoryTalk.Voice(lejosSrc, Mode7 ? "coro_612" : "coro_1404");
+            if (Mode7) { sangBaja = true; Say("Alonso (lejos, voz grave): «Esta me la sé yo. Seis… uno… dos. ¿He estado bien?»", 9f); }
+            else { sangAlta = true; Say("Cubero (lejos, voz aguda): «Prevenidos. Uno… cuatro… cero… cuatro. Hemos terminado. Luz de sala, por favor.»" + (Flow.Active && Flow.HasFlag("n7_doc2_real") ? " (Los tres tonos del registro que imprimiste.)" : ""), 9f); }
+        }
+
+        /// <summary>Solo pruebas: sin la sombra no canta; con ella canta de fondo, sin que se le vea.</summary>
+        System.Collections.IEnumerator PruebaCanto(string cual, System.Func<bool> canto)
+        {
+            float reloj = clock; subUntil = 0f; if (PC != null) for (float t = Time.time; PC.State == TransmisorPC.Call.Talking && Time.time - t < 1f;) { PC.HangUp(); yield return null; }
+            coroNext = locNext = kilaNext = Time.time + 60f; clock = 1.6f * HourSecs;
+            SombraCoro.Fuerza = false; yield return new WaitForSeconds(1.2f);
+            Check("sin haber deshecho la sombra, " + cual + " no suena", !canto());
+            SombraCoro.Fuerza = true; coroNext = Time.time + 1f; subUntil = 0f; yield return new WaitForSeconds(4f);
+            Check("con la sombra deshecha, " + cual + " suena de fondo", canto() && lejosSrc != null && lejosSrc.isPlaying);
+            Check("y al Coro no se le ve ni llega mientras canta", !CoroAtDoor && (coro == null || !coro.activeInHierarchy || Marcha.On(coro) == null || !Marcha.On(coro).enabled || !CoroCamino.SeVe(new CoroCamino.Ojo { pos = eye }, Marcha.On(coro).Now)));
+            clock = reloj; SombraCoro.Fuerza = null; coroNext = locNext = kilaNext = Time.time + 60f;
         }
 
         /// <summary>Clic en la puerta (estando cerca): cerrar / abrir (rota no cierra).</summary>
@@ -951,7 +998,8 @@ namespace DeadFrequency
             SetView(View.Puerta);
             coroNext = Time.time; yield return null; yield return null;
             testLamp = true; yield return new WaitForSeconds(1.8f); testLamp = false;
-            Check("la linterna echa al Coro: canta BAJA 612", !CoroAtDoor && sangBaja);
+            Check("la linterna echa al Coro y ya no canta el número", !CoroAtDoor && !sangBaja);
+            yield return PruebaCanto("BAJA 612", () => sangBaja);
             int cues0 = LocutorCues;
             locNext = Time.time + 2f; yield return new WaitForSeconds(2.4f);
             Check("el Locutor llega anunciándose (pasos)", LocutorAtDoor && LocutorCues > cues0);
@@ -1029,7 +1077,8 @@ namespace DeadFrequency
             ToggleDoor();
             Check("la puerta rota no cierra", !DoorClosed);
             SetView(View.Puerta); testLamp = true; yield return new WaitForSeconds(1.8f); testLamp = false;
-            Check("la linterna lo echa y canta ALTA 1404", !CoroAtDoor && sangAlta);
+            Check("la linterna echa al Coro y ya no canta el número", !CoroAtDoor && !sangAlta);
+            yield return PruebaCanto("ALTA 1404", () => sangAlta);
             // Locutor con la puerta abierta: poco tiempo.
             locNext = Time.time; yield return null; yield return null;
             float t0 = Time.time;

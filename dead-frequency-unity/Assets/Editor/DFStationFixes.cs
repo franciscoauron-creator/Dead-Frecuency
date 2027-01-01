@@ -43,6 +43,7 @@ public static class DFStationFixes
         if (walk) { StudioTape(all, "v2_cinta_estudio", "CintaEstudio", false); StudioTape(all, "v2_cinta_entrada", "CintaEntrada", true); }
         DFGeneratorRoom.Build(station, walk);   // sala del generador nueva (concepto A), antes de ensuciar y hornear
         DFSalas.Arreglar(station);
+        DFSalas.ControlA(station);   // sala de control del Estudio A (31-12-2026), donde estaba la cabina
         if (walk) Abandon(station);
     }
 

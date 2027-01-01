@@ -63,21 +63,16 @@ namespace DeadFrequency
         /// <summary>Cómo defenderse de cada uno, según dónde se juega.</summary>
         public static string[] Tips(string key, string ctx)
         {
-            if (ctx == "pelea")
-            {
-                if (key == "kila") return new[] { "ACTUAR: «Apartar la vista» y, sin mirarla, girarle la llave.", "No la toques mientras la miras.", "Sus lágrimas solo avanzan si te mueves: quédate quieto." };
-                if (key == "coro") return new[] { "ACTUAR: «Tararear la sintonía» los calma mucho.", "La voz grave avisa despacio; la aguda, casi nada: atento al esquivar.", "SINTONIZAR en 610 les quita señal." };
-                return new[] { "ACTUAR: «Aplaudir» le calma mucho; quiere público.", "SINTONIZAR en 1030 le quita señal.", "Roza las balas sin tocarlas para cargar la SEÑAL y usar REALIMENTAR." };
-            }
             switch (key)
             {
                 case "kila":
                     if (ctx == "noche6") return new[] { "Se esconde bajo la consola del TERMINAL: oirás su risa.", "Mira al TERMINAL y mantén la linterna sobre sus ojos hasta que se vaya.", "Si la dejas mucho rato, ataca." };
-                    if (ctx == "noche8") return new[] { "Avanza solo mientras cuenta o suena su cajita de música.", "Cuando se calle, suelta el ratón: si te ve moverlo o pulsar, se acerca.", "A la tercera te alcanza. Quedarte parado demasiado tiempo también la acerca." };
+                    if (ctx == "noche8") return new[] { "Antes de bajar cae polvo de la placa rota del techo: suéltalo todo.", "Hasta que vuelva a subir no toques ni el ratón ni las teclas.", "A la segunda vez que te vea moverte, te alcanza." };
                     if (ctx == "noche9" || ctx == "noche7") return new[] { "Se mete en un armario y desajusta una fase.", "Corta esa fase con su interruptor (OFF) y se irá.", "Si tardas, te roba el walkie: búscalo por la sala." };
                     return new[] { "Puede venir por cualquiera de las dos puertas.", "Enciende la luz para verla y CIERRA la puerta mientras esté ahí.", "REALIMENTAR en la radio también la aleja, pero con ella gasta más energía." };
                 case "coro":
                     if (ctx == "noche3") return new[] { "Detrás de la cortina hay tres cabezas: una tiene los ojos blancos.", "Mantén la linterna quieta sobre la de ojos blancos para calmarlo.", "La cabeza equivocada lo enfada." };
+                    if (ctx == "noche8") return new[] { "Sale poco a poco de su cortina: míralo en la pantalla de la pared.", "SOBRECARGA lo echa atrás, pero hace saltar la luz.", "La luz se rearma en el ordenador, en la carpeta SISTEMA." };
                     if (ctx == "noche6" || ctx == "noche9" || ctx == "noche7") return new[] { "Llega cantando a la puerta.", "Mira la puerta y mantén la linterna sobre él antes de que acabe la canción.", "Cada vez aguanta un poco más la luz: no la apartes." };
                     return new[] { "Vigila la CAM 2 (Archivo). Cuando llegue a la puerta izquierda, enciéndele la luz.", "Huirá a otra sala: búscalo por las cámaras, date la vuelta, marca esa cámara en el cuadro y tira de SOBRETENSIÓN.", "No le cierres la puerta mucho rato: rompe la persiana." };
                 case "oyente":
@@ -87,6 +82,7 @@ namespace DeadFrequency
                 case "senal":
                     return new[] { "La corrupción sube sola: púrgala a tiempo en el transmisor.", "Sin calibrar el transmisor en la noche 9 empiezas con más corrupción.", "No dejes de vigilar a los tres mientras purgas." };
                 default:
+                    if (ctx == "noche8") return new[] { "Cuando pida algo, la mesa del cristal enciende el piloto del mando que falla.", "FOCO y MICRO se ajustan arrastrando; TELÓN y APLAUSOS, manteniendo pulsado.", "Si ya ha bajado del escenario, todavía puedes arreglarlo antes de que llegue a la puerta." };
                     if (ctx == "directo") return new[] { "Cuando se encienda el cartel ON AIR, mira la CAM 1A.", "Sintoniza su frecuencia, escucha el código de 4 cifras y tecléalo en el panel.", "Si no llegas, cierra la puerta para ganar tiempo." };
                     if (ctx == "noche6") return new[] { "Aparece al otro lado del cristal de la CABINA.", "Busca SU frecuencia en el walkie: la barra de SEÑAL se llena cuanto más cerca estés.", "Mantenla 1,5 s y se irá." };
                     if (ctx == "noche9" || ctx == "noche7") return new[] { "Llega a la puerta: lo oirás acercarse.", "Busca SU frecuencia en el walkie: la barra de SEÑAL se llena cuanto más cerca estés. Mantenla 1,5 s.", "Con la puerta cerrada tienes más tiempo." };
@@ -102,20 +98,19 @@ namespace DeadFrequency
             {
                 case "kila":
                     if (ctx == "noche6") return "Se tapaba los ojos con la luz. Y yo, mirando a otro lado.";
-                    if (ctx == "noche8") return "Se calló, se dio la vuelta y yo seguía moviéndome.";
+                    if (ctx == "noche8") return "Cantaba de espaldas. Y yo, moviéndome.";
                     if (ctx == "noche7" || ctx == "noche9") return "Estaba dentro del armario, enredando con una fase. Esa fase tiene interruptor.";
-                    if (ctx == "pelea") return null;
                     return "Encendí la luz y me alegré de verla. La puerta seguía abierta.";
                 case "coro":
                     if (ctx == "noche3") return "De las tres cabezas, solo una me miraba.";
-                    if (ctx == "pelea") return null;
+                    if (ctx == "noche8") return "La cortina ya estaba abierta. No volví a mirar la pantalla.";
                     if (ctx == "noche6" || ctx == "noche7" || ctx == "noche9") return "Cubero les daba la luz en la cara y se callaban los tres.";
                     return "Cubero encendía la luz de sala y se acababa la función.";
-                case "oyente": return ctx == "pelea" ? null : "No me vio. Me oyó.";
+                case "oyente": return "No me vio. Me oyó.";
                 case "energia": return "El generador es de segunda mano. Se lo pedí todo a la vez.";
                 case "senal": return "Prieto lo dejó escrito: la misma onda, del revés.";
                 default:
-                    if (ctx == "pelea") return null;
+                    if (ctx == "noche8") return "Me pidió una cosa. Una. Y subió él a buscarla.";
                     if (ctx == "directo") return "Cuatro cifras. Las estaban diciendo por la radio.";
                     return "No soporta que le devuelvan su voz. Lo decía la cinta.";
             }
