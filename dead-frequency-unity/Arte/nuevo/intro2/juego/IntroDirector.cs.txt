@@ -53,7 +53,7 @@ namespace DeadFrequency
             new Cue(102.45f, "Sfx/intro_buzon", 0.7f),
             new Cue(106.7f, "Sfx/intro_llavero", 0.7f),
             new Cue(114.9f, "Sfx/intro_puerta_madre", 0.7f),   // trae su propio portazo, a los 1,85 s: cae al cerrarse la hoja
-            new Cue(134.15f, "Sfx/intro_llave", 0.9f),
+            new Cue(134.25f, "Sfx/intro_llave", 0.9f),
             new Cue(138f, "Sfx/door_creak", 1f),
         };
 
@@ -66,12 +66,9 @@ namespace DeadFrequency
             new Bed { sfx = "Sfx/intro_cocina", from = 35f, to = 44.8f, gain = 0.42f, fadeIn = 0.5f, fadeOut = 0.4f },
             new Bed { sfx = "Sfx/intro_bar", from = 45f, to = 52.9f, gain = 0.55f, fadeIn = 0.4f, fadeOut = 0.4f },
             new Bed { sfx = "Sfx/intro_cocina", from = 53f, to = 59.8f, gain = 0.38f, fadeIn = 0.5f, fadeOut = 0.5f },
-            new Bed { sfx = "Sfx/street_rain", from = 60f, to = 66.9f, gain = 0.28f, fadeIn = 0.5f, fadeOut = 0.4f },
+            new Bed { sfx = "Sfx/street_rain", from = 60f, to = 140f, gain = 0.25f, fadeIn = 1.5f, fadeOut = 4f },   // un solo volumen en toda la intro, como pidió fran
             new Bed { sfx = "Sfx/intro_cocina", from = 71f, to = 101.3f, gain = 0.45f, fadeIn = 0.6f, fadeOut = 0.5f },
-            new Bed { sfx = "Sfx/street_rain", from = 71f, to = 101.3f, gain = 0.1f, fadeIn = 1f, fadeOut = 0.4f },
             new Bed { sfx = "Sfx/intro_linea", from = 93.5f, to = 101.4f, gain = 0.55f, fadeIn = 1.2f, fadeOut = 0.15f },   // el ruido de detrás
-            new Bed { sfx = "Sfx/street_rain", from = 101.5f, to = 117.3f, gain = 0.07f, fadeIn = 0.6f, fadeOut = 0.4f },
-            new Bed { sfx = "Sfx/street_rain", from = 117.5f, to = 140f, gain = 0.55f, fadeIn = 0.6f, fadeOut = 4f },
             new Bed { sfx = "Sfx/ambience", from = 139f, to = 999f, gain = 0.42f, fadeIn = 3f, fadeOut = 1f },
         };
 
