@@ -189,7 +189,7 @@ namespace DeadFrequency
         }
 
         /// <summary>Texto con salto de línea dentro de un ancho (como drawWrappedText; y = arriba del bloque).</summary>
-        public static void Wrapped(string text, float x, float y, float width, int size, Color color, float alpha = 1f, int align = 0)
+        public static void Wrapped(string text, float x, float y, float width, int size, Color color, float alpha = 1f, int align = 0, bool shadow = true)
         {
             if (string.IsNullOrEmpty(text)) return;
             TextAnchor anchor = align == 1 ? TextAnchor.UpperCenter : align == 2 ? TextAnchor.UpperRight : TextAnchor.UpperLeft;
@@ -197,7 +197,7 @@ namespace DeadFrequency
             Rect r = new Rect(x, y - size, width, 400f);
             Color prev = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, 0.85f * alpha);
-            GUI.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), text, st);
+            if (shadow) GUI.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), text, st);
             GUI.color = new Color(color.r, color.g, color.b, color.a * alpha);
             GUI.Label(r, text, st);
             GUI.color = prev;

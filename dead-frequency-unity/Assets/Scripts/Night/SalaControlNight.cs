@@ -12,7 +12,8 @@
 // · Mientras Kila está asomada, los otros dos esperan; mientras cuenta, no. Nunca vienen dos a la vez.
 // · Cuando el Locutor deja el escenario, o el Coro su sala, se va la luz de todo el edificio y ya no hay remedio: la linterna falla al momento,
 //   se le oye llegar a oscuras y, el susto. En el apagón de la sobrecarga la linterna no falla.
-// · Con la sombra del Coro cazada en la noche 4 (SombraCazada), Prieto canta el 873 de fondo. La hora va con lo encontrado.
+// · El 1404 sale del minijuego de Kila, en el ordenador (KilaBosque.cs); no hace falta para acabar la noche. La sombra del Coro está
+//   retirada (1-1-2027, fran; SombraCoro.Activa). La hora va con lo encontrado.
 // Va sobre la escena del paseo. La sala la monta DFSalas.InstalarControlA (piezas CA_*). Prueba: SalaControlTest (-dfsala -dfshot <carpeta>).
 using System.Collections;
 using System.Collections.Generic;
@@ -44,7 +45,7 @@ namespace DeadFrequency
         static bool Suelta => Arg("-dfsala") || Arg("-dfcabina");
         public static bool ShouldRun() => Suelta || Flow.Active && Flow.CurrentNight == 8;
         /// <summary>LA condición para que Prieto cante el 873. -dfsombramedia la da por cumplida.</summary>
-        internal static bool SombraCazada => Flow.HasFlag("coro_sombra_media") || Arg("-dfsombramedia");
+        internal static bool SombraCazada => SombraCoro.Activa && Flow.HasFlag("coro_sombra_media") || Arg("-dfsombramedia");
         /// <summary>El diario ya está en la libreta (en esta noche o en la partida).</summary>
         public static bool TieneDiario => enMano || Flow.HasFlag("n8_diario");
         static bool enMano;
@@ -654,7 +655,7 @@ namespace DeadFrequency
         {
             PasaKila(Pollo.Canta); dicho = 0; float d = cuentaDur = Random.Range(Cuenta.x, Cuenta.y); // cada número, cuando le da la gana, pero sin pisar al anterior
             diceEn[0] = Random.Range(0.3f, 1.1f); float libre = d - diceEn[0] - 3f * Hueco1; float a = Random.value, b = Random.Range(0f, 1f - a); diceEn[1] = diceEn[0] + Hueco1 + libre * a; diceEn[2] = diceEn[1] + Hueco1 + libre * b; ruidoEn = Random.Range(1f, 2.5f);
-            if (kilaSorda == null) kilaSorda = kilaSrc.gameObject.AddComponent<AudioLowPassFilter>(); kilaSorda.cutoffFrequency = 1100f; kilaSrc.transform.position = TechoCasa + Vector3.up * 0.5f; if (!oscuraKila) Sfx(sfx, "sfx/toggle_1", 0.5f); oscuraKila = true; AplicaLuz();
+            if (kilaSorda == null) kilaSorda = kilaSrc.gameObject.AddComponent<AudioLowPassFilter>(); kilaSorda.cutoffFrequency = 1100f; kilaSrc.transform.position = TechoCasa + Vector3.up * 0.5f; if (!oscuraKila) Sfx(sfx, "sfx/sala_luz_apaga", 0.5f); oscuraKila = true; AplicaLuz();
         }
         const float Hueco1 = 1.15f;                        // lo menos que pasa entre un número y el siguiente
         void Dice(int i) { StationFind.PlayOneShot(kilaSrc, Night.Clip("voice/" + Cancion[i].id), Mathf.Clamp01(GameSettings.Voices)); kilaSub = Cancion[i].t; kilaSubUntil = Time.time + 1.3f; }
@@ -815,9 +816,9 @@ namespace DeadFrequency
             asiento = Mathf.MoveTowards(asiento, saliendo ? 0f : 1f, dt / 0.7f); Vista(out var p, out var r, out float fov); float k = Mathf.SmoothStep(0f, 1f, asiento);
             cam.transform.SetPositionAndRotation(Vector3.Lerp(camPos, p, k), Quaternion.Slerp(camRot, r, k)); cam.fieldOfView = Mathf.Lerp(camFov, fov, k);
             if (saliendo && asiento <= 0f) { modo = Modo.Libre; saliendo = false; if (!cazado && phase != Phase.Dead) walker.enabled = true; return; }
-            if (saliendo || Quieta || CodeNotebook.IsOpen) return;
-            if (EnSalida && Input.GetMouseButtonDown(0)) { AmbienceController.PlayClick(0.4f); Levanta(); return; }
-            if (Input.GetMouseButtonDown(1) || Mathf.Abs(Input.GetAxisRaw("Horizontal")) + Mathf.Abs(Input.GetAxisRaw("Vertical")) > 0.3f) { Levanta(); return; }
+            bool juega = modo == Modo.Ordenador && kilos.Jugando; if (saliendo || Quieta || CodeNotebook.IsOpen) return;
+            if (!(juega && kilos.Bosque.Encerrado) && EnSalida && Input.GetMouseButtonDown(0)) { AmbienceController.PlayClick(0.4f); Levanta(); return; }
+            if (!juega && (Input.GetMouseButtonDown(1) || Mathf.Abs(Input.GetAxisRaw("Horizontal")) + Mathf.Abs(Input.GetAxisRaw("Vertical")) > 0.3f)) { Levanta(); return; }
             if (modo == Modo.Coro && asiento >= 1f)
             {   // en el panel del Coro el botón se pulsa con el cursor
                 var s = cosas.Find(q => q.id == "sobrecarga"); bool sobre = false; if (s != null) { var rayo = cam.ScreenPointToRay(Input.mousePosition); foreach (var c in s.col) sobre |= c.Raycast(rayo, out _, 6f); s.linea.Set(sobre, true); if (sobre && Input.GetMouseButtonDown(0)) Sobrecarga(); }
@@ -874,7 +875,7 @@ namespace DeadFrequency
             yield return new WaitForSeconds(1.2f); aplausoFijo = 0.45f;
             yield return new WaitForSeconds(Frase(locSrc, "n8_loc_adios", "Locutor: «Se nos ha hecho tarde. Buenas noches, Kilohercio. Mañana, a la misma hora, los mismos de siempre.»") + 0.4f);
             aplausoFijo = 0f;
-            for (int i = 2; i >= 0; i--) { focosOn = i; Sfx(locSrc, "sfx/toggle_1", 0.8f); yield return new WaitForSeconds(0.7f); }
+            for (int i = 2; i >= 0; i--) { focosOn = i; Sfx(locSrc, "sfx/sala_luz_apaga", 0.8f); yield return new WaitForSeconds(0.7f); }
             while (telon > 0f) { telon = Mathf.MoveTowards(telon, 0f, Time.deltaTime * 0.45f); PonTelon(); yield return null; }
             Sfx(puertaSrc, "sfx/metal_hit_1", 0.7f); yield return new WaitForSeconds(0.5f); puertaMeta = -98f; Sfx(puertaSrc, "sfx/door_open", 0.8f);
             yield return new WaitForSeconds(2.6f); while (CodeNotebook.IsOpen) yield return null;
@@ -923,7 +924,8 @@ namespace DeadFrequency
             }
             if (phase == Phase.Walk && metaT > 30f) Objetivo.Pintar("Ve a la sala de control, al fondo del Estudio A");   // solo si tarda en encontrarla
             bool pc = modo == Modo.Ordenador && asiento >= 1f && !saliendo; if (pc || Time.time > pcAt && modo != Modo.Mesa && modo != Modo.Coro && (pantallaPc.bounds.center - cam.transform.position).sqrMagnitude < 64f) { pcAt = Time.time + 0.25f; kilos.Dibuja(pc); GuiKit.BeginVirtual(); }
-            if (pc) kilos.Muestrate();
+            bool juega = pc && kilos.Jugando; if (juega && kilos.Bosque.Negro) GuiKit.Fill(GuiKit.FullScreen, Color.black);      // a oscuras todo, no solo la pantalla
+            if (pc) kilos.Muestrate(); if (juega) return;
             if (modo == Modo.Libre && !cazado && !CodeNotebook.IsOpen) GuiKit.Fill(new Rect(cx - 1.5f, GuiKit.H / 2f - 1.5f, 3f, 3f), new Color(0.9f, 0.87f, 0.76f, mirando != null ? 0.95f : 0.35f));
             if (Time.time < subUntil && !string.IsNullOrEmpty(sub) && !(pc && kilos.LetraEnVentana)) { if (pc) GuiKit.Fill(new Rect(cx - 430f, GuiKit.Bottom - 70f, 860f, 34f), new Color(0f, 0f, 0f, 0.8f)); GuiKit.Wrapped(sub, cx - 420f, GuiKit.Bottom - (pc ? 46f : 96f), 840f, 20, ink, 1f, 1); }
             if (Time.time < kilaSubUntil) GuiKit.Text(kilaSub, cx, GuiKit.Bottom - 236f, 24, ink, 1);

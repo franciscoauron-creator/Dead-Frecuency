@@ -1,6 +1,6 @@
 // Cuerpo del Operador (modelo de fran, Meshy; lo prepara herramientas/operador_meshy.py). Todo el movimiento es por código:
-//  · Pies: cada pie se queda clavado donde pisa y da pasos de verdad, así que no patina ni al andar de lado ni al girarse. La
-//    pierna derecha arrastra: pasos más bajos y lentos, y el cuerpo cae hacia ese lado.
+//  · Pies: cada pie se queda clavado donde pisa y da pasos de verdad, así que no patina ni al andar de lado ni al girarse. Desde
+//    el 31-12 no cojea (fran): las dos piernas pisan igual, lentas y a ritmo regular.
 //  · La cámara de su cara va siempre recta aunque el cuerpo se tambalee. Los carretes y la manivela no paran, el ojo busca y la
 //    mano izquierda ajusta el foco en el aire, delante del objetivo.
 //  · Al encontrarte se queda quieto, gira despacio solo la cabeza, la ladea y el piloto rojo parpadea.
@@ -13,7 +13,12 @@ namespace DeadFrequency
     public class OperadorCuerpo : MonoBehaviour
     {
         const string Ruta = "Props/Operador/operador";
-        const float Velocidad = 0.78f;            // m/s
+        const float Velocidad = 0.665f;           // m/s (al dejar de cojear ya no se frena en un paso sí y otro no: de media va igual que antes)
+        // 31-12 (fran: «los pasos son muy rápidos»): a la vista da pasos más lentos y más largos (uno cada 0,65 s; antes, cada
+        // 0,4) y tarda lo mismo en llegar. Donde nadie lo ve sigue con el paso de antes.
+        float Umbral => mirable ? 0.2f : 0.12f;                      // cuánto se queda atrás un pie antes de levantarse
+        float Adelanto => mirable ? 0.4f : 0.2f;                     // cuánto por delante apoya (s)
+        float Dura => mirable ? 0.62f : 0.37f;
         const float DeLado = 38f;                 // cuánto se vuelve el cuerpo respecto a hacia dónde anda
         const float Agachado = 0.045f;            // baja la cadera para que las piernas tengan juego
 
@@ -31,9 +36,9 @@ namespace DeadFrequency
         class Pierna
         {
             public Transform muslo, tibia, pie; public Vector3 casa; public Quaternion pieRel; public float alto;   // reposo, respecto al cuerpo
-            public Vector3 a, b, pos; public float ya, yb, yaw, t = 1f, dura; public bool cojea;
+            public Vector3 a, b, pos; public float ya, yb, yaw, t = 1f, dura;
         }
-        readonly Pierna[] P = { new Pierna(), new Pierna { cojea = true } };
+        readonly Pierna[] P = { new Pierna(), new Pierna() };
 
         Transform modelo, cadera, columna, pecho, cuello, cabeza, hombroI, brazoI, anteI, manoI, brazoD, anteD, manoD, carreteA, carreteB, manivela, ojo;
         Transform[] huesos, dedos; Quaternion[] reposo, dedosR;
@@ -161,7 +166,6 @@ namespace DeadFrequency
                 if (!mirable) want *= 3f;                                                          // nadie puede verlo: por ahí pasa deprisa
                 float estira = 0f; foreach (var p in P) if (p.t >= 1f) estira = Mathf.Max(estira, StationFind.Flat(p.pos - transform.position - transform.rotation * p.casa).magnitude);
                 want *= Mathf.Clamp(1.9f - estira / 0.24f, 0.12f, 1f);                             // no deja atrás el pie que apoya
-                if (P[1].t < 1f) want *= 0.72f;                                                    // cojea: se frena mientras arrastra la derecha
                 v = Mathf.MoveTowards(v, want, dt * (want < v ? 5f : mirable ? 1.6f : 5f)); hecho += v * dt;
                 pos = En(Mathf.Min(hecho, total), out dir);
                 // el cuerpo, algo de lado hacia el centro de lo que filma; por las puertas pasa casi de frente
@@ -188,20 +192,20 @@ namespace DeadFrequency
                 if (p.t < 1f)
                 {
                     p.t = Mathf.Min(1f, p.t + dt / p.dura); alguno = true;
-                    if (p.t < 0.75f) { p.b = Pisar(p, (1f - p.t) * p.dura + 0.2f); p.yb = rumbo; }      // corrige el sitio mientras está en el aire
-                    float k = S(p.cojea ? Mathf.Pow(p.t, 0.8f) : p.t);
-                    p.pos = Vector3.Lerp(p.a, p.b, k) + Vector3.up * Mathf.Sin(Mathf.PI * p.t) * (p.cojea ? 0.028f : 0.085f) * Mathf.Clamp01(0.35f + StationFind.Flat(p.b - p.a).magnitude * 1.8f);
+                    if (p.t < 0.75f) { p.b = Pisar(p, (1f - p.t) * p.dura + Adelanto); p.yb = rumbo; }      // corrige el sitio mientras está en el aire
+                    float k = S(p.t);
+                    p.pos = Vector3.Lerp(p.a, p.b, k) + Vector3.up * Mathf.Sin(Mathf.PI * p.t) * 0.085f * Mathf.Clamp01(0.35f + StationFind.Flat(p.b - p.a).magnitude * 1.8f);
                     p.yaw = Mathf.LerpAngle(p.ya, p.yb, k);
-                    if (p.t >= 1f) { p.pos = p.b; Pasos++; caidaV -= p.cojea ? 0.34f : 0.2f; Paso?.Invoke(Pasos); }
+                    if (p.t >= 1f) { p.pos = p.b; Pasos++; caidaV -= 0.2f; Paso?.Invoke(Pasos); }
                     continue;
                 }
-                float e = StationFind.Flat(Pisar(p, 0f) - p.pos).magnitude / (v > 0.12f ? 0.12f : 0.075f) + Mathf.Abs(Mathf.DeltaAngle(p.yaw, rumbo)) / (v > 0.12f ? 45f : 24f);
-                if (i == turno) e *= 1.25f;                                                        // alterna
+                float e = StationFind.Flat(Pisar(p, 0f) - p.pos).magnitude / (v > 0.12f ? Umbral : 0.075f) + Mathf.Abs(Mathf.DeltaAngle(p.yaw, rumbo)) / (v > 0.12f ? 45f : 24f);
+                if (i == turno) e *= Andando ? 2f : 1.25f;                                                        // alterna
                 if (e > peor) { peor = e; cual = i; }
             }
             if (!alguno && cual >= 0 && peor > 1f)
             {
-                var p = P[cual]; p.a = p.pos; p.ya = p.yaw; p.t = 0f; p.dura = (p.cojea ? 0.42f : 0.32f) * (v > 0.12f ? 1f : 1.3f) * Mathf.Clamp(Velocidad / Mathf.Max(v, 0.01f), 0.5f, 1f); p.b = Pisar(p, p.dura + 0.2f); p.yb = rumbo; turno = 1 - cual;
+                var p = P[cual]; p.a = p.pos; p.ya = p.yaw; p.t = 0f; p.dura = Dura * (v > 0.12f || mirable ? 1f : 1.3f) * Mathf.Clamp(Velocidad / Mathf.Max(v, 0.01f), 0.5f, 1f); p.b = Pisar(p, p.dura + Adelanto); p.yb = rumbo; turno = 1 - cual;
             }
             // el peso va al pie que apoya
             Vector3 apoyo = alguno ? (P[0].t < 1f ? P[1].pos : P[0].pos) : (P[0].pos + P[1].pos) / 2f;
@@ -226,7 +230,7 @@ namespace DeadFrequency
 
             modelo.localPosition = peso + new Vector3(Mathf.Sin(t * 0.55f) * 0.012f * quieto * (1f - anda), -Agachado + caida + resp * 0.004f, 0f);
             // cadera y tronco: la cadera cae al lado de la pierna que va por el aire y el tronco lo compensa a medias
-            float ladoAire = P[0].t < 1f ? -Mathf.Sin(Mathf.PI * P[0].t) : P[1].t < 1f ? Mathf.Sin(Mathf.PI * P[1].t) * 1.5f : 0f;
+            float ladoAire = P[0].t < 1f ? -Mathf.Sin(Mathf.PI * P[0].t) : P[1].t < 1f ? Mathf.Sin(Mathf.PI * P[1].t) : 0f;
             Girar(cadera, -ladoAire * 3.2f, fre); Girar(cadera, (P[1].t < 1f ? 1f : -1f) * Mathf.Sin(Mathf.PI * Mathf.Min(P[0].t, P[1].t)) * 5f * anda, Vector3.up);
             Girar(columna, ladoAire * 5.5f - peso.x * 42f + Mathf.Sin(t * 0.55f) * 1.4f * quieto, fre);
             Girar(columna, 5f * anda + caida * -60f, der); Girar(pecho, 3f + resp * 1.5f, der);
@@ -247,9 +251,9 @@ namespace DeadFrequency
                 float k = p.t < 1f ? Mathf.Sin(Mathf.PI * p.t) : 0f; Quaternion y = Quaternion.Euler(0f, p.yaw, 0f);
                 Vector3 obj = p.pos + Vector3.up * p.alto;
                 IK(p.muslo, p.tibia, p.pie, obj, y * new Vector3(p.casa.x > 0f ? 0.16f : -0.16f, 0f, 1f));
-                p.pie.rotation = Quaternion.AngleAxis(p.cojea ? 14f * k : 20f * k * (p.t < 0.5f ? 1f : -0.35f), y * Vector3.right) * y * p.pieRel;
+                p.pie.rotation = Quaternion.AngleAxis(20f * k * (p.t < 0.5f ? 1f : -0.35f), y * Vector3.right) * y * p.pieRel;
                 float mal = (p.pie.position - obj).magnitude;
-                if (p.t >= 1f && mirable && dt < 0.12f && mal > Patinazo) { Patinazo = mal; PeorPie = $"v={v:F2} cojea={p.cojea} pie-casa={StationFind.Flat(p.pos - transform.position - transform.rotation * p.casa).magnitude:F2} cede={cede:F2} caida={caida:F2} alturas pie={p.pos.y:F2} cuerpo={transform.position.y:F2} giro={Mathf.DeltaAngle(p.yaw, rumbo):F0} dt={dt:F3}"; }
+                if (p.t >= 1f && mirable && dt < 0.12f && mal > Patinazo) { Patinazo = mal; PeorPie = $"v={v:F2} pie-casa={StationFind.Flat(p.pos - transform.position - transform.rotation * p.casa).magnitude:F2} cede={cede:F2} caida={caida:F2} alturas pie={p.pos.y:F2} cuerpo={transform.position.y:F2} giro={Mathf.DeltaAngle(p.yaw, rumbo):F0} dt={dt:F3}"; }
             }
 
             // cámara de su cara: siempre recta; barre la sala a trozos o, si te encuentra, va despacio hasta tu cámara

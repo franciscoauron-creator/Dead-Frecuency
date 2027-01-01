@@ -566,7 +566,7 @@ namespace DeadFrequency
             return false;
         }
 
-        void ToggleWalkie() { walkie = !walkie; Sfx("sfx/toggle_" + (walkie ? 0 : 1), 0.5f); }
+        void ToggleWalkie() { walkie = !walkie; Sfx(walkie ? "sfx/walkie_saca" : "sfx/walkie_guarda", 0.5f); }
 
         void ReadClicks()
         {
@@ -618,7 +618,7 @@ namespace DeadFrequency
                     AudioClip v = Night.Clip("cintas/" + Docs[open].id + "_" + tapeSpoken);
                     if (v != null) StationFind.PlayOneShot(lineSrc, v, Mathf.Clamp01(1.1f * GameSettings.Voices));
                 }
-                if (openFor >= Docs[open].secs && done.Add(open)) Sfx("sfx/chime", 0.25f);
+                if (openFor >= Docs[open].secs && done.Add(open)) Sfx("sfx/acierto", 0.25f);
                 if (Docs[open].kind >= 2 && openFor >= Docs[open].secs + 0.5f) CloseDoc();
             }
 
@@ -870,7 +870,7 @@ namespace DeadFrequency
         {
             coroOpenedAt = -1f;
             coroNext = Time.time + Random.Range(35f, 55f) * Pace;
-            StationFind.PlayOneShot(sfxSrc, curtainClip, 0.7f);
+            StationFind.PlayOneShot(sfxSrc, CurtainClip(true), 0.7f);
             if (eyes != null) foreach (var e in eyes) Destroy(e);
             voiceSrc.volume = 0.6f * GameSettings.Music;
             voiceSrc.Play();
@@ -888,26 +888,8 @@ namespace DeadFrequency
 
         AudioClip curtainClip;
 
-        /// <summary>Cortina que se corre: ruido de tela con el traqueteo de las anillas por la barra (sintetizado).</summary>
-        internal static AudioClip CurtainClip()
-        {
-            const int rate = 44100;
-            const float len = 1.6f;
-            var d = new float[(int)(rate * len)];
-            var rnd = new System.Random(7);
-            float lp = 0f;
-            for (int i = 0; i < d.Length; i++)
-            {
-                float t = i / (float)rate, env = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / len)) * (0.7f + 0.3f * Mathf.Sin(t * 9f));
-                lp += ((float)rnd.NextDouble() * 2f - 1f - lp) * 0.08f;   // tela: ruido grave
-                float ring = 0f, ph = (t * 14f) % 1f;                      // anillas: ~14 golpecitos por segundo
-                if (ph < 0.03f) ring = Mathf.Sin(t * 2f * Mathf.PI * 3100f) * (1f - ph / 0.03f) * 0.35f;
-                d[i] = (lp * 1.6f + ring) * env * 0.6f;
-            }
-            var c = AudioClip.Create("cortina", d.Length, 1, rate, false);
-            c.SetData(d, 0);
-            return c;
-        }
+        /// <summary>Cortina que se corre: al abrirse, más lenta; al cerrarse, de un tirón.</summary>
+        internal static AudioClip CurtainClip(bool cierra = false) => Night.Clip(cierra ? "sfx/cortina_cierra" : "sfx/cortina_abre");
 
         // ------------------------------------------------------------------ Locutor
         // Dificultad: cuanto más has revisado, antes vuelven (de ×1 al principio a ×0,6 al final).
@@ -1061,7 +1043,7 @@ namespace DeadFrequency
             dieAt = byCoro && coro != null ? MaskCenter(1)
                   : locutor != null ? locutor.transform.position + Vector3.up * 1.55f : cam.transform.position + cam.transform.forward * 2f;
             if (byCoro && coro != null) ShowCoro(true);
-            Sfx(byCoro ? "sfx/stinger_coro" : "sfx/stinger_locutor", 1f);
+            Susto.Sonar(Night.Clip(byCoro ? "sfx/stinger_coro" : "sfx/stinger_locutor"));
         }
 
         Vector3 dieFrom, dieAt;

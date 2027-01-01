@@ -1,5 +1,5 @@
 ---
-actualizado: 2026-12-31
+actualizado: 2027-01-01
 tags: [pruebas]
 ---
 # Pruebas
@@ -11,6 +11,22 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 & 'D:\Juego de cloud\herramientas\u.ps1' -Methods 'DeadFrequencyBuild.BuildWindows' -Tag 'nombre'
 ```
 El log queda en `dead-frequency-unity\Logs\hdrp\<tag>_DeadFrequencyBuild.BuildWindows.log`. Si aparece «error CS», no hay build. Tarda entre 1 y 7 minutos.
+
+## Kila y la miel en las noches 6, 7 y 8 (1-1-2027)
+Todo automático, **sin jugar ni escuchar a mano**, 0 excepciones. Compiló a la primera.
+- Versión final: `n8_bosque` 14 (a solas y con sonido), `n6_control` 28, `n7_transmisor` 37 y `cadena` 10. Con la primera versión: mandos 40 (incluye la libreta), `n8_kilos` 15, `n8_noche` 11 y `sombra_2` 22; no se repitieron tras los arreglos.
+- Con tres juegos a la vez, `n8_bosque` (el número se vio 3,5 s, tope 3,4) y `n6_control` (el bot no encontró el tarro en 120 s) fallaron un punto cada una; a solas pasan.
+- Fallos de las pruebas, no del juego: `n8_bosque` miraba si volvía el sonido con el silenciador puesto (ahora eso solo se mira con sonido) y en `cadena` el bot nunca llegaba a abrir el minijuego.
+- Corregido en el juego: quedaba un reflejo del cristal con la pantalla a oscuras, la hoja impresa de la 7 tenía la letra doble y el icono de Kila pisaba su nombre.
+- Probador: noches 6 (5) y 7 (9) ganadas a la primera, sin atascos en el ordenador; un tirón de 133 ms en la 7.
+
+## Sonidos nuevos con la noche 8 (1-1-2027)
+Todo automático y en silencio, **sin jugar ni escuchar a mano**, sin excepciones.
+- `0d0f8a2`, 25 pruebas de tres en tres: 22 en verde a la primera. `operador_suelto`, `operador_1` y `n8_kila` fallaron un punto cada una y pasaron a solas.
+- `001177c`: mandos 40, menú 6, `cadena` 16, `panel` 50 y `n8_kila` 13 (esta, a solas).
+- `n8_kila` falla en «se queda clavada en Mikel» con varios juegos a la vez. Parece la espera fija de `SalaControlTest` (con menos de unos 35 fps no llega), no el juego; sin corregir.
+- Operador: 385 pasos, patinazo 0,0 cm; en capturas va derecho. Falta verlo en movimiento.
+- Partida aparte comprobada: con una prueba abierta se cambió a mano la partida de fran y la prueba, que guardó 9 veces los ajustes gráficos, no la pisó.
 
 ## Noche 8, ajustes de fran (1-1-2027)
 Compilada en la copia 1.3; todo automático, **sin jugar a mano**, 0 errores en el registro.
@@ -37,6 +53,8 @@ Compilada con `compilar_publica.ps1` (sin DLSS) en `D:\Juego de cloud - v1.3\dea
 ```
 Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt`, `player.log` y sus capturas en `dead-frequency-unity\Pruebas_integracion\<prueba>\`. El límite es de 7 minutos por prueba. Con `-Paralelo 3` (lo normal) cada ventana se coloca en su hueco de la pantalla principal, sin taparse (`herramientas\ventanas.ps1`, 30-12, lo pidió fran); tres es el tope por la memoria de la gráfica. No pasar dos lanzadores a la vez: se pisarían la copia de la partida.
 
+**Partida aparte (1-1-2027, pedido para que fran pueda jugar mientras tanto):** las pruebas ya no escriben en la partida de fran. Guardan en claves acabadas en «.prueba» (`PartidaAparte.cs`), que `run_tests.ps1` borra al empezar y al acabar. Vale para los juegos compilados desde esta versión (llevan `StreamingAssets\partida_aparte.txt`). Con uno anterior el script avisa: usa la partida de fran y no debe jugar hasta que acabe.
+
 | Prueba | Argumentos | Qué mira |
 |---|---|---|
 | mandos | `-dfmode mandos` | botones físicos, apuntar con el ratón, contornos, fusibles al 55 % y al 75 % |
@@ -59,7 +77,8 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | operador_huesos | `-dfmitad 5` | graba su animación; `herramientas\operador_anim.py` la pinta en Blender |
 | n5_onair | `-dfmode onair` | el directo de la noche 5 |
 | n6_control | `-dfcontrol` | noche 6 en 3D: vistas, tracking del terminal, el Coro y la linterna, el Locutor (walkie) y Kila asomada en el PANEL (que se vea, que la linterna la eche solo desde esa vista) |
-| n8_sala | `-dfsala -dfsombramedia` | noche 8, sala de control, todo seguido menos las muertes: puestos, peticiones, Coro, Kila, KILOS y la noche entera |
+| n8_bosque | `-dfsala -dfparte bosque` | [[Kila y la miel]] en el ordenador de la noche 8: un tarro, la casa, a oscuras sin poder salir, el número y vuelta a la normalidad (1-1-2027, **aún sin pasar**) |
+| n8_sala | `-dfsala` | noche 8, sala de control, todo seguido menos las muertes: puestos, peticiones, Coro, Kila, KILOS y la noche entera |
 | n8_sala_muere | `-dfsala -dfmuere` | lo mismo con las muertes del Locutor y del Coro |
 | n8_puestos, n8_kila, n8_kilos, n8_locutor, n8_coro, n8_noche | `-dfsala -dfparte <nombre>` | la misma prueba por partes, para pasarlas a la vez (1-1-2027). Los fps solo valen con `n8_noche` a solas |
 | n9_antena | `-dfantena` | noche 9 en 3D: calibración de fases, el Coro (ALTA 1404), el Locutor a las 4 AM, Kila en la escalera |
@@ -76,7 +95,7 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | sotano | `-dfsotano <carpeta>` | sótano con El Oyente: rig, patrulla, oído, investigar, escondites, memoria, conducto, esquinas; mide los fps al empezar (04-12) |
 | carga | `-dfcarga <carpeta>` | pantalla de carga VHS entrando al sótano, 3 capturas (04-12) |
 | menu | `-dfmenu <carpeta>` | menú 1.3: ruleta, giro, silueta, sin frases, versión y sin botones de prueba |
-| cadena | `-dfcadena <carpeta>` | de punta a punta: caza la sombra en la noche 4, la gana, el Coro canta el 873 en la 8, y salen los finales con y sin los tres números |
+| cadena | `-dfcadena <carpeta>` | de punta a punta: la noche 8 con el minijuego de Kila y los finales con y sin los tres números (reescrita el 1-1-2027, **aún sin pasar**) |
 | fps | `-dfnight 4 -dfmode perf` | fps en la oficina y las cámaras; solo con `-Paralelo 1` |
 | muerte | `-dfmuerte <carpeta>` | pantalla de muerte: 10 casos (Locutor, Kila, Coro, Oyente, sin energía, señal y los textos más largos), una captura por caso con los botones REINTENTAR/MENÚ encima; comprueba que texto, retrato y botones no se pisan, que nada se sale y que el retrato no está reescalado (05-12) |
 

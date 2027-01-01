@@ -9,6 +9,8 @@ tags: [noche]
 ---
 # Noche 8 · La cinta
 
+> [!warning] 1-1-2027 (fran): en el escritorio del ordenador está [[Kila y la miel]], que da el **1404**; no hace falta para acabar la noche. El Coro ya no canta el 873: lo de abajo sobre la sombra de la noche 4 queda sustituido. Compilado y con las pruebas automáticas pasadas ([[Pruebas]]); **sin jugar a mano.**
+
 #noche
 
 - **Locutor · Kila · Coro:** 12 · 11 · 10

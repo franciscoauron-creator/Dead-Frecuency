@@ -99,7 +99,7 @@ place(b, static_burst(), 0, 0.6)
 place(b, pitch(glitch, 0.7), 0.05, 0.5)
 place(b, screech(), 0.02, 0.5)
 place(b, tinnitus(), 0.9, 1.0)
-save('stinger_locutor', b)
+# save('stinger_locutor', b)   # 31-12: ahora sale de herramientas/sonido/susto_locutor.py (grito que dio fran)
 
 # Kila: la caja de música desafinada y rota bajo un grito agudo, chirrido metálico.
 b = np.zeros(int(R * L), np.float32)
@@ -112,7 +112,7 @@ place(b, pitch(chime, 0.53), 0.01, 0.5)                       # dos cajas desafi
 place(b, screech(f0=700, f1=3200), 0, 0.55)
 place(b, pitch(metal, 1.3), 0, 0.5)
 place(b, tinnitus(f=4200), 0.9, 1.0)
-save('stinger_mascota', b)
+# save('stinger_mascota', b)   # 31-12: ahora sale de herramientas/sonido/susto_kila.py (grito que dio fran)
 
 # Coro: un acorde de voces graves y disonantes (canto a tres tonos) bajo el grito y el golpe.
 b = np.zeros(int(R * L), np.float32)
@@ -124,4 +124,4 @@ place(b, pitch(scream, 0.72), 0, 0.9)
 place(b, pitch(scream, 0.95), 0.06, 0.4)
 place(b, screech(f0=260, f1=1400), 0.03, 0.4)
 place(b, tinnitus(f=3500), 1.0, 1.0)
-save('stinger_coro', b)
+# save('stinger_coro', b)   # 31-12: ahora sale de herramientas/sonido/susto_coro.py (multitud que dio fran)

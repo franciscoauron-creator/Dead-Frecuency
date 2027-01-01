@@ -251,8 +251,9 @@ namespace DeadFrequency
             var dec = Get<bool[]>(night, "decoded"); int b = System.Array.IndexOf(dec, false);
             if (b < 0) { yield return ViewTo(1); yield break; }   // todo leído: a vigilar la puerta
             yield return ViewTo(0);
-            if (Get<int>(night, "openBlock") != b) yield return Click(Mid("BlockRow", b));
-            Rect tr = Get<Rect>(night, "TrackRect");
+            var k6 = Get<Kilos>(night, "kilos"); if (Get<int>(night, "openBlock") != b) { yield return PasoKilos(k6, "KILOS", "CINTA_13-11-83", "BLOQUE_" + (b + 1)); yield break; }
+            if (k6.Abierto != k6.EnMarcha || !k6.Hay("tracking")) { yield return Click(k6.Donde("cerrar").center); yield break; }
+            Vector2 tc = k6.Donde("tracking").center; float an = Get<Rect>(night, "pista").width / Kilos.An * k6.Marco.width; Rect tr = new Rect(tc.x - an / 2f, tc.y - 4f, an, 8f);
             Mouse(new Vector2(tr.x + tr.width * Get<float>(night, "tracking"), tr.center.y)); yield return null;
             Input.VButton(0, true); yield return null;
             float t1 = Time.time;
@@ -399,8 +400,8 @@ namespace DeadFrequency
             }
             if (Get<float>(pc, "printing") > 0f || pc.Task >= 3 || string.IsNullOrEmpty(pc.Instruction)) yield break;
             string[] path = RealDocs[pc.Task];
-            object open = Raw(pc, "open");
-            if (open != null && Str(open, "name") == path[2])
+            object open = Raw(pc, "open"); var k7 = pc.K;
+            if (open != null && k7.EnMarcha != null && k7.Abierto == k7.EnMarcha && k7.EnMarcha.nombre == path[2])
             {
                 object doc = Raw(open, "doc");
                 if (!Get<bool>(open, "unlocked"))
@@ -435,13 +436,17 @@ namespace DeadFrequency
                 else { yield return PhotoOnce("documento" + pc.Task); yield return Click(Get<Rect>(pc, "PrintRect").center); }
                 yield break;
             }
-            // moverse por las carpetas
-            object cwd = Raw(pc, "cwd"); var chain = new List<string>();
-            for (object x = cwd; x != null && Raw(x, "parent") != null; x = Raw(x, "parent")) chain.Insert(0, Str(x, "name"));
-            int depth = 0; while (depth < chain.Count && depth < 2 && chain[depth] == path[depth]) depth++;
-            var list = Get<IList>(pc, "Listing"); int rowI = 0;   // 0 = «..»
-            if (depth == chain.Count) for (int i = 0; i < list.Count; i++) if (list[i] != null && Str(list[i], "name") == path[depth]) rowI = i;
-            yield return Click(Get<Rect>(pc, "Row", rowI).center);
+            yield return PasoKilos(k7, "KILOS", path[0], path[1], path[2]);
+        }
+
+        /// <summary>Un clic hacia un documento de KILOS, como lo buscaría una persona.</summary>
+        IEnumerator PasoKilos(Kilos k, params string[] ruta)
+        {
+            if (!k.Listo) { yield return WaitGame(0.5f); yield break; }
+            if (k.Jugando) { k.Bosque.Cierra(); yield break; }
+            int nivel = k.HayExplorador ? System.Array.IndexOf(ruta, k.Dir.nombre) : -1; string id = k.HayAviso ? "aceptar" : k.Abierto != null ? "cerrar" : !k.HayExplorador ? "icono:KILOS" : nivel >= 0 && nivel + 1 < ruta.Length ? "fila:" + ruta[nivel + 1] : "atras";
+            if (!k.Hay(id)) { Find("NO SE VE", "KILOS: " + id, Vector3.zero, 0.3f); yield return WaitGame(0.5f); yield break; }
+            yield return Click(k.Donde(id).center); yield return WaitGame(0.9f);
         }
 
         static int FirstLight(bool[] l)

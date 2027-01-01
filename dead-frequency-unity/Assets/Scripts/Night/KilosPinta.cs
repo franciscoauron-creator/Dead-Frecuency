@@ -9,7 +9,7 @@ namespace DeadFrequency
     public partial class Kilos
     {
         static readonly string[] Ico = "carpeta texto sonido plano luz panel equipo papelera papelera_llena impresora aviso info error bateria enchufe atras subir apagar flecha reloj_arena logo".Split(' ');
-        static readonly Color Azul = GuiKit.Hex("#1f5fd0"), AzulOsc = GuiKit.Hex("#123f9a"), AzulCl = GuiKit.Hex("#5b97f2"), Apagado = GuiKit.Hex("#7d95c4"), Crema = GuiKit.Hex("#eceadb"), Tinta = GuiKit.Hex("#1b1b22"), Gris = GuiKit.Hex("#6a6d78"), Sel = GuiKit.Hex("#2f66c9"), Verde = GuiKit.Hex("#3f9a35"), Rojo = GuiKit.Hex("#d5432a");
+        internal static readonly Color Azul = GuiKit.Hex("#1f5fd0"), AzulOsc = GuiKit.Hex("#123f9a"), AzulCl = GuiKit.Hex("#5b97f2"), Apagado = GuiKit.Hex("#7d95c4"), Crema = GuiKit.Hex("#eceadb"), Tinta = GuiKit.Hex("#1b1b22"), Gris = GuiKit.Hex("#6a6d78"), Sel = GuiKit.Hex("#2f66c9"), Verde = GuiKit.Hex("#3f9a35"), Rojo = GuiKit.Hex("#d5432a");
         Texture2D[] fondos; Texture2D iconos, disco16, degrada; Material tubo; float K = 1f; bool listoTela;
         public RenderTexture Tela { get; private set; }
 
@@ -33,27 +33,27 @@ namespace DeadFrequency
 
         // ---- trazos, en unidades de la imagen
         Rect P(Rect r) => new Rect(r.x * K, r.y * K, r.width * K, r.height * K);
-        void Caja(Rect r, Color c) => GuiKit.Fill(P(r), c);
-        void Tira(Rect r, Color c, bool arriba = true) { var p = GUI.color; GUI.color = c; GUI.DrawTextureWithTexCoords(P(r), degrada, arriba ? new Rect(0f, 0f, 1f, 1f) : new Rect(0f, 1f, 1f, -1f)); GUI.color = p; }
-        void Redondo(Rect r, float q, Color c, bool abajo = true)
+        internal void Caja(Rect r, Color c) => GuiKit.Fill(P(r), c);
+        internal void Tira(Rect r, Color c, bool arriba = true) { var p = GUI.color; GUI.color = c; GUI.DrawTextureWithTexCoords(P(r), degrada, arriba ? new Rect(0f, 0f, 1f, 1f) : new Rect(0f, 1f, 1f, -1f)); GUI.color = p; }
+        internal void Redondo(Rect r, float q, Color c, bool abajo = true)
         {
             var p = GUI.color; GUI.color = c; var w = GuiKit.White; void E(float x, float y, float u, float v) => GUI.DrawTextureWithTexCoords(P(new Rect(x, y, q, q)), disco16, new Rect(u, v, 0.5f, 0.5f));
             E(r.x, r.y, 0f, 0.5f); E(r.xMax - q, r.y, 0.5f, 0.5f); GUI.DrawTexture(P(new Rect(r.x + q, r.y, r.width - 2f * q, q)), w);
             if (abajo) { E(r.x, r.yMax - q, 0f, 0f); E(r.xMax - q, r.yMax - q, 0.5f, 0f); GUI.DrawTexture(P(new Rect(r.x + q, r.yMax - q, r.width - 2f * q, q)), w); }
             GUI.DrawTexture(P(new Rect(r.x, r.y + q, r.width, r.height - (abajo ? 2f : 1f) * q)), w); GUI.color = p;
         }
-        void Ic(string id, float x, float y, float s, float a = 1f) { int i = Array.IndexOf(Ico, id); if (i < 0 || iconos == null) return; var p = GUI.color; GUI.color = new Color(1f, 1f, 1f, a); GUI.DrawTextureWithTexCoords(P(new Rect(x, y, s, s)), iconos, new Rect(i % 8 / 8f, 1f - (i / 8 + 1) / 6f, 1f / 8f, 1f / 6f)); GUI.color = p; }
+        internal void Ic(string id, float x, float y, float s, float a = 1f) { int i = Array.IndexOf(Ico, id); if (i < 0 || iconos == null) return; var p = GUI.color; GUI.color = new Color(1f, 1f, 1f, a); GUI.DrawTextureWithTexCoords(P(new Rect(x, y, s, s)), iconos, new Rect(i % 8 / 8f, 1f - (i / 8 + 1) / 6f, 1f / 8f, 1f / 6f)); GUI.color = p; }
         static readonly Dictionary<int, GUIStyle> letras = new Dictionary<int, GUIStyle>();
-        void Tx(string s, Rect r, int tam, Color c, TextAnchor a = TextAnchor.MiddleLeft, bool negra = false, bool parte = false)
+        internal void Tx(string s, Rect r, int tam, Color c, TextAnchor a = TextAnchor.MiddleLeft, bool negra = false, bool parte = false)
         {
             int px = Mathf.Max(8, Mathf.RoundToInt(tam * K)), k = px * 100 + (int)a * 4 + (negra ? 2 : 0) + (parte ? 1 : 0);
             if (!letras.TryGetValue(k, out var st)) letras[k] = st = new GUIStyle { font = GuiKit.Font, fontSize = px, alignment = a, fontStyle = negra ? FontStyle.Bold : FontStyle.Normal, wordWrap = parte, richText = false, clipping = TextClipping.Overflow };
             st.normal.textColor = c; GUI.Label(P(r), s, st);
         }
         void Sombra(string s, Rect r, int tam, TextAnchor a, bool negra = false) { Tx(s, new Rect(r.x + 1.2f, r.y + 1.4f, r.width, r.height), tam, new Color(0f, 0f, 0f, 0.75f), a, negra, true); Tx(s, r, tam, Color.white, a, negra, true); }
-        bool Z(Rect r, string id, Action clic, Ventana v = null, Ventana tira = null, bool mano = true) { zonas.Add(new Zona { r = r, id = id, clic = clic, v = v, tira = tira, mano = mano }); return sobre == id && r.Contains(cursor); }
+        internal bool Z(Rect r, string id, Action clic, Ventana v = null, Ventana tira = null, bool mano = true) { zonas.Add(new Zona { r = r, id = id, clic = clic, v = v, tira = tira, mano = mano }); return sobre == id && r.Contains(cursor); }
         string sobre;                                       // lo que estaba debajo del ratón en el dibujo anterior
-        void Boton(Rect r, string s, string id, Action clic, Ventana v, bool vale = true, string icono = null)
+        internal void Boton(Rect r, string s, string id, Action clic, Ventana v, bool vale = true, string icono = null)
         {
             bool h = Z(r, id, vale ? clic : null, v) && vale; Redondo(r, 5f, vale ? GuiKit.Hex("#3b5a94") : GuiKit.Hex("#a9adb8")); var d = new Rect(r.x + 1.2f, r.y + 1.2f, r.width - 2.4f, r.height - 2.4f); Redondo(d, 4f, h ? GuiKit.Hex("#fff3d2") : GuiKit.Hex("#f4f3ec")); Tira(new Rect(d.x + 3f, d.yMax - 12f, d.width - 6f, 10f), new Color(0.35f, 0.4f, 0.55f, 0.16f), false);
             float x = icono != null ? 30f : 0f; if (icono != null) Ic(icono, r.x + 8f, r.center.y - 12f, 24f, vale ? 1f : 0.4f); Tx(s, new Rect(r.x + x, r.y, r.width - x, r.height), 17, vale ? Tinta : Gris, TextAnchor.MiddleCenter);
@@ -66,6 +66,7 @@ namespace DeadFrequency
             RenderTexture.active = t; GUI.matrix = Matrix4x4.identity;      // al cambiar de destino, la proyección de la GUI ya es la de la textura
             int b = Bajo(cursor); sobre = sentado && b >= 0 ? zonas[b].id : null; bool mano = b >= 0 && zonas[b].mano && zonas[b].clic != null; zonas.Clear();
             if (!Listo) PintaArranque();
+            else if (Jugando) { GUI.DrawTexture(P(new Rect(0f, 0f, An, Al)), Bosque.Imagen); if (sentado && !Bosque.Encerrado) Ic("flecha", cursor.x - 3.6f, cursor.y - 3f, 32f); }
             else
             {
                 Escritorio(); foreach (var v in ventanas) if (!v.min) PintaVentana(v, v == Encima); Barra(); if (menu) Menu(); PintaGlobo(); if (HayAviso) PintaAviso();
@@ -77,7 +78,7 @@ namespace DeadFrequency
         public void Muestrate()
         {
             if (Tela == null) return; var m = GUI.matrix; GUI.matrix = Matrix4x4.identity; float s = GuiKit.Scale; var o = GuiKit.Offset; var r = new Rect(o.x + Marco.x * s, o.y + Marco.y * s, Marco.width * s, Marco.height * s);
-            if (tubo != null) { tubo.SetFloat("_Alto", Mathf.Min(768f, r.height * 0.5f)); tubo.SetFloat("_Latido", 1f - 0.018f * Mathf.PerlinNoise(ahora * 2.3f, 0.4f) - (SinLuz ? 0.10f + 0.03f * Mathf.PerlinNoise(ahora * 1.1f, 7f) : 0f)); Graphics.DrawTexture(r, Tela, tubo); } else GUI.DrawTexture(r, Tela);
+            if (tubo != null) { tubo.SetFloat("_Alto", Mathf.Min(768f, r.height * 0.5f)); tubo.SetFloat("_Reflejo", Bosque != null && Bosque.Negro ? 0f : 0.035f); tubo.SetFloat("_Latido", 1f - 0.018f * Mathf.PerlinNoise(ahora * 2.3f, 0.4f) - (SinLuz ? 0.10f + 0.03f * Mathf.PerlinNoise(ahora * 1.1f, 7f) : 0f)); Graphics.DrawTexture(r, Tela, tubo); } else GUI.DrawTexture(r, Tela);
             GUI.matrix = m;
         }
 
@@ -93,10 +94,13 @@ namespace DeadFrequency
         void Escritorio()
         {
             var f = fondos[FondoDe]; if (f != null) GUI.DrawTexture(P(new Rect(0f, 0f, An, Al)), f); else Caja(new Rect(0f, 0f, An, Al), AzulOsc);
-            Z(new Rect(0f, 0f, An, Al), "fondo", null, null, null, false); (string, string, Nodo)[] l = { ("equipo", "Equipo KILOS", raiz), ("panel", "Panel de control", panel), ("impresora", "Impresora", cola), (papelera.hijos.Count > 0 ? "papelera_llena" : "papelera", "Papelera", papelera) };
-            for (int i = 0; i < l.Length; i++) { var (ic, s, n) = l[i]; var r = new Rect(10f, 14f + i * 104f, 112f, 98f); if (Z(r, "icono:" + n.nombre, () => Abre(n))) Redondo(r, 6f, new Color(0.25f, 0.45f, 0.95f, 0.4f)); Ic(ic, r.center.x - 32f, r.y + 2f, 64f); Sombra(s, new Rect(r.x - 4f, r.y + 66f, r.width + 8f, 30f), 15, TextAnchor.UpperCenter); }
+            Z(new Rect(0f, 0f, An, Al), "fondo", null, null, null, false); var l = Sitios;
+            int fila = 0; for (int i = 0; i < l.Length; i++) { var (ic, s, n) = l[i]; var r = new Rect(10f, 14f + fila++ * 104f, 112f, 98f); if (Z(r, "icono:" + n.nombre, () => Abre(n))) Redondo(r, 6f, new Color(0.25f, 0.45f, 0.95f, 0.4f)); Ic(ic, r.center.x - 32f, r.y + 2f, 64f); Sombra(s, new Rect(r.x - 4f, r.y + 66f, r.width + 8f, 30f), 15, TextAnchor.UpperCenter); }
+            if (Bosque != null) { var r = new Rect(10f, 14f + fila * 104f, 112f, 98f); if (Z(r, "icono:" + miel.nombre, () => Abre(miel))) Redondo(r, 6f, new Color(0.25f, 0.45f, 0.95f, 0.4f)); if (KilaBosque.Icono != null) GUI.DrawTexture(P(new Rect(r.center.x - 32f, r.y - 4f, 64f, 64f)), KilaBosque.Icono); Sombra("Kila y la miel", new Rect(r.x - 4f, r.y + 66f, r.width + 8f, 30f), 15, TextAnchor.UpperCenter); }
         }
 
+        /// <summary>Lo que hay en el escritorio, en Inicio y en el panel de cada carpeta.</summary>
+        (string, string, Nodo)[] Sitios => Noche == 8 ? new[] { ("equipo", "Equipo KILOS", raiz), ("panel", "Panel de control", panel), ("impresora", "Impresora", cola), ("papelera_llena", "Papelera", papelera) } : new[] { ("equipo", "Equipo KILOS", raiz), ("carpeta", Acceso.nombre, Acceso), ("papelera_llena", "Papelera", papelera) };
         const float BarraY = 732f;
         void Barra()
         {
@@ -112,8 +116,8 @@ namespace DeadFrequency
         {
             var r = new Rect(0f, BarraY - 404f, 322f, 404f); Redondo(r, 9f, AzulOsc, false); Z(r, "menu_caja", null, null, null, false); Ic("logo", 12f, r.y + 9f, 44f); Sombra("Radio Kilohercio", new Rect(66f, r.y, 240f, 62f), 21, TextAnchor.MiddleLeft, true);
             Caja(new Rect(3f, r.y + 62f, 316f, 292f), Color.white); Caja(new Rect(3f, r.y + 62f, 316f, 3f), GuiKit.Hex("#e78a3a"));
-            (string, string, string, Action)[] l = { ("equipo", "Equipo KILOS", "equipo", () => Abre(raiz)), ("panel", "Panel de control", "panel", () => Abre(panel)), ("impresora", "Impresora", "impresora", () => Abre(cola)), ("papelera_llena", "Papelera", "papelera", () => Abre(papelera)) };
-            for (int i = 0; i < l.Length; i++) { var (ic, s, id, a) = l[i]; var q = new Rect(7f, r.y + 72f + i * 68f, 308f, 64f); bool h = Z(q, "menu:" + id, a); if (h) Redondo(q, 5f, Sel); Ic(ic, q.x + 10f, q.y + 9f, 46f); Tx(s, new Rect(q.x + 70f, q.y, 230f, q.height), 19, h ? Color.white : Tinta); }
+            var l = Sitios;
+            for (int i = 0; i < l.Length; i++) { var (ic, s, no) = l[i]; string id = no == raiz ? "equipo" : no == panel ? "panel" : no == cola ? "impresora" : no == papelera ? "papelera" : no.nombre; Action a = () => Abre(no); var q = new Rect(7f, r.y + 72f + i * 68f, 308f, 64f); bool h = Z(q, "menu:" + id, a); if (h) Redondo(q, 5f, Sel); Ic(ic, q.x + 10f, q.y + 9f, 46f); Tx(s, new Rect(q.x + 70f, q.y, 230f, q.height), 19, h ? Color.white : Tinta); }
             var ap = new Rect(190f, r.yMax - 43f, 124f, 37f); bool ha = Z(ap, "apagar", () => Avisa("Apagar", "No se puede apagar. Hay una emisión en curso.", "error")); if (ha) Redondo(ap, 5f, AzulCl); Ic("apagar", ap.x + 6f, ap.y + 4f, 29f); Sombra("Apagar", new Rect(ap.x + 42f, ap.y, 80f, ap.height), 17, TextAnchor.MiddleLeft);
         }
 
@@ -136,7 +140,7 @@ namespace DeadFrequency
         }
         static string Corta(string s, int n) => s.Length <= n ? s : s.Substring(0, n - 1) + "…";
         string Titulo(Nodo n) => n == raiz ? "Equipo KILOS" : n == papelera ? "Papelera" : n == panel ? "Panel de control" : n == cola ? "Impresora" : Nombre(n);
-        string IconoDe(Nodo n) => n == raiz ? "equipo" : n == papelera ? "papelera_llena" : n.que == Que.Carpeta ? "carpeta" : n.que == Que.Texto ? "texto" : n.que == Que.Audio ? "sonido" : n.que == Que.Plano ? "plano" : n.que == Que.Cola ? "impresora" : "panel";
+        string IconoDe(Nodo n) => n.icono != null ? n.icono : n == raiz ? "equipo" : n == papelera ? "papelera_llena" : n.que == Que.Carpeta ? "carpeta" : n.que == Que.Texto ? "texto" : n.que == Que.Audio ? "sonido" : n.que == Que.Plano ? "plano" : n.que == Que.Cola ? "impresora" : "panel";
 
         void PintaVentana(Ventana v, bool act)
         {
@@ -150,7 +154,7 @@ namespace DeadFrequency
             }
             Cuadro(92f, "minimizar", AzulCl, () => v.min = true, 0); Cuadro(62f, "maximizar", AzulCl, () => { if (v.max) { v.max = false; v.r = v.antes; } else { v.antes = v.r; v.max = true; } }, 1); Cuadro(32f, "cerrar", Rojo, () => Cierra(v), 2);
             var d = new Rect(r.x + 4f, r.y + 33f, r.width - 8f, r.height - 37f);
-            switch (n.que) { case Que.Carpeta: PintaCarpeta(v, d, q); break; case Que.Texto: PintaTexto(v, d, q); break; case Que.Audio: PintaAudio(v, d, q); break; case Que.Plano: PintaPlano(v, d); break; case Que.Cola: PintaCola(d); break; default: PintaPanel(v, d, q); break; }
+            switch (n.que) { case Que.Carpeta: PintaCarpeta(v, d, q); break; case Que.Texto: PintaTexto(v, d, q); break; case Que.Audio: PintaAudio(v, d, q); break; case Que.Plano: PintaPlano(v, d); break; case Que.Cola: PintaCola(d); break; case Que.Programa: Caja(d, Crema); n.pinta?.Invoke(v, d, q); break; default: PintaPanel(v, d, q); break; }
         }
 
         void PintaCarpeta(Ventana v, Rect d, string q)
@@ -161,10 +165,10 @@ namespace DeadFrequency
             string ruta = ""; for (var x = n; x != null; x = x.padre) ruta = Nombre(x) + (ruta == "" ? "" : "\\" + ruta); var dr = new Rect(d.x, d.y + 46f, d.width, 32f); Caja(dr, GuiKit.Hex("#e6e3d2")); Tx("Dirección", new Rect(dr.x + 10f, dr.y, 80f, 32f), 15, Gris); Caja(new Rect(dr.x + 88f, dr.y + 3f, dr.width - 96f, 26f), GuiKit.Hex("#8fa3c8")); Caja(new Rect(dr.x + 89f, dr.y + 4f, dr.width - 98f, 24f), Color.white); Ic(IconoDe(n), dr.x + 92f, dr.y + 5f, 22f); Tx(ruta, new Rect(dr.x + 120f, dr.y, dr.width - 130f, 32f), 16, Tinta);
             var c = new Rect(d.x, d.y + 78f, d.width, d.height - 78f); Caja(c, Color.white); const float iz = 196f; Caja(new Rect(c.x, c.y, iz, c.height), GuiKit.Hex("#7ba2e7")); Tira(new Rect(c.x, c.y, iz, c.height), new Color(0.25f, 0.4f, 0.78f, 0.75f), false);
             void Panelito(float y, float h, string s) { var b = new Rect(c.x + 11f, c.y + y, iz - 22f, h); Redondo(b, 6f, GuiKit.Hex("#dbe5fb")); Redondo(new Rect(b.x, b.y, b.width, 27f), 6f, Color.white, false); Tx(s, new Rect(b.x + 10f, b.y, b.width, 27f), 15, AzulOsc, TextAnchor.MiddleLeft, true); }
-            Panelito(12f, 148f, "Otros sitios"); (string, string, Nodo)[] l = { ("equipo", "Equipo KILOS", raiz), ("panel", "Panel de control", panel), ("impresora", "Impresora", cola), ("papelera_llena", "Papelera", papelera) };
-            for (int i = 0; i < 4; i++) { var (ic, s, no) = l[i]; var b = new Rect(c.x + 15f, c.y + 43f + i * 28f, iz - 30f, 27f); bool h = Z(b, "sitio:" + no.nombre + q, () => Abre(no), v); Ic(ic, b.x + 2f, b.y + 2f, 23f); Tx(s, new Rect(b.x + 30f, b.y, b.width, 27f), 14, h ? Rojo : AzulOsc); }
+            Panelito(12f, 148f, "Otros sitios"); var l = Sitios;
+            for (int i = 0; i < l.Length; i++) { var (ic, s, no) = l[i]; var b = new Rect(c.x + 15f, c.y + 43f + i * 28f, iz - 30f, 27f); bool h = Z(b, "sitio:" + no.nombre + q, () => Abre(no), v); Ic(ic, b.x + 2f, b.y + 2f, 23f); Tx(s, new Rect(b.x + 30f, b.y, b.width, 27f), 14, h ? Rojo : AzulOsc); }
             var hijos = Dentro(n); Nodo sel = hijos.Find(x => sobre == "fila:" + x.nombre + q) ?? n; Panelito(174f, 126f, "Detalles"); Tx(Corta(Titulo(sel), 19), new Rect(c.x + 21f, c.y + 206f, iz - 40f, 24f), 14, Tinta, TextAnchor.MiddleLeft, true);
-            Tx((sel.que == Que.Carpeta ? sel == raiz ? "Disco del archivo" : "Carpeta" : sel.que == Que.Audio ? "Sonido" : sel.que == Que.Plano ? "Plano" : sel.que == Que.Luz ? "Programa" : "Texto") + "\n" + (sel.que == Que.Carpeta ? Dentro(sel).Count + " elementos" : sel.que == Que.Audio ? "Duración: " + sel.tam : "Tamaño: " + sel.tam) + "\n" + (sel.fecha == "" || sel.fecha == "--" ? "Sin fecha" : "Fecha: " + sel.fecha), new Rect(c.x + 21f, c.y + 230f, iz - 36f, 70f), 14, Tinta, TextAnchor.UpperLeft);
+            Tx((sel.que == Que.Carpeta ? sel == raiz ? "Disco del archivo" : "Carpeta" : sel.que == Que.Audio ? "Sonido" : sel.que == Que.Plano ? "Plano" : sel.que == Que.Luz ? "Programa" : sel.que == Que.Programa ? sel.tipo : "Texto") + "\n" + (sel.que == Que.Carpeta ? Dentro(sel).Count + " elementos" : sel.que == Que.Audio ? "Duración: " + sel.tam : "Tamaño: " + sel.tam) + "\n" + (sel.fecha == "" || sel.fecha == "--" ? "Sin fecha" : "Fecha: " + sel.fecha), new Rect(c.x + 21f, c.y + 230f, iz - 36f, 70f), 14, Tinta, TextAnchor.UpperLeft);
             float x0 = c.x + iz, w = c.width - iz; Caja(new Rect(x0, c.y, w, 26f), GuiKit.Hex("#ebe9da")); Caja(new Rect(x0, c.y + 25f, w, 1.3f), GuiKit.Hex("#b9b6a2")); float cT = x0 + w * 0.53f, cF = x0 + w * 0.76f; Tx("Nombre", new Rect(x0 + 14f, c.y, 120f, 26f), 14, Gris); Tx("Duración / tamaño", new Rect(cT, c.y, 130f, 26f), 14, Gris); Tx("Fecha", new Rect(cF + 14f, c.y, 90f, 26f), 14, Gris);
             for (int i = 0; i < hijos.Count; i++)
             {

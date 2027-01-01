@@ -22,15 +22,8 @@ namespace DeadFrequency
         public bool Playing { get; private set; }
 
         Action pending;
-        AudioSource scream;
         Transform rig;
         float flash;
-
-        void Awake()
-        {
-            scream = StationFind.MakeSource(gameObject, 0f, false);
-            scream.priority = 0;
-        }
 
         public void Play(CharId c, Action done)
         {
@@ -219,7 +212,7 @@ namespace DeadFrequency
         {
             SfxPlayed?.Invoke(path, vol);
             AudioClip clip = Night.Clip(path);
-            if (clip != null && scream != null) scream.PlayOneShot(clip, vol);
+            Susto.Sonar(clip, vol);
         }
 
         void OnGUI()

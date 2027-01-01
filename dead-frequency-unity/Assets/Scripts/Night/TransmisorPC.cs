@@ -5,7 +5,8 @@
 //   y mantenerla; ya no). El walkie queda solo para el Locutor.
 // · Antes de seguir una instrucción se le hace una pregunta, elegida de una lista. El R. de verdad contesta seguro y
 //   bien; el falso R. duda o se equivoca (y jura que no existe ningún sótano). Se le sigue o se le cuelga.
-// · El ORDENADOR: carpetas, archivos con contraseña (R. dice dónde está la pista; la pista va cifrada y hay que
+// · El ORDENADOR lleva KILOS, como el de la noche 8 (1-1-2027, fran; los archivos, en KilosNoches.cs), con el minijuego de Kila en el
+//   escritorio (da el 873; no hace falta para acabar la noche). Carpetas, archivos con contraseña (R. dice dónde está la pista; la pista va cifrada y hay que
 //   descifrarla; se puede apuntar en la libreta, T), un rompecabezas sencillo para reparar el archivo, e IMPRIMIR.
 //   Tres expedientes, cada uno con un documento verdadero y uno falso. El falso R. te lleva a los falsos.
 // · Lo impreso deja banderas (n7_docK_real / n7_docK_falso, n7_sin_sotano) que cambian frases de las noches 8 y 9,
@@ -28,15 +29,8 @@ namespace DeadFrequency
             public string[] frags;        // para el puzzle 0, en su orden correcto
         }
 
-        class Node
-        {
-            public string name; public List<Node> kids; public Node parent;
-            public string text;           // archivo de texto
-            public Doc doc;               // documento imprimible (con contraseña y puzle)
-            public bool unlocked, repaired;
-            public bool Folder => kids != null;
-            public Node Add(Node n) { n.parent = this; kids.Add(n); return n; }
-        }
+        /// <summary>Cómo va cada documento.</summary>
+        class Estado { public Doc doc; public bool unlocked, repaired; }
 
         public static readonly Doc[] Docs =
         {
@@ -82,45 +76,21 @@ namespace DeadFrequency
 
         readonly Func<float> walkie;
         readonly Action<string, float> say, sfx;
-        Node root, cwd, open;
+        public Kilos K { get; } Estado open; readonly Estado[] estados = new Estado[6];
 
-        public TransmisorPC(Func<float> walkie, Action<string, float> say, Action<string, float> sfx)
+        public TransmisorPC(Func<float> walkie, Action<string, float> say, Action<string, float> sfx, GameObject host, Func<float> hora)
         {
             this.walkie = walkie; this.say = say; this.sfx = sfx;
-            BuildFiles();
+            K = new Kilos(host, 7) { Di = say, Hora = hora };
+            string[] rutas = { "EMISIONES/1983/ESCALETA_13-11.DOC", "EMISIONES/1983/ESCALETA_FINAL.DOC", "PERSONAL/R/PLANO_ESTUDIO_A.IMG", "MANTENIMIENTO/INFORME_OBRAS_1979.DOC", "MANTENIMIENTO/TRANSMISOR/REGISTRO_FASES.LOG", "EMISIONES/1991/CIERRE.DOC" };
+            for (int i = 0; i < 6; i++) { var n = K.Busca(rutas[i]); var e = estados[i] = new Estado { doc = Docs[i] }; n.dato = e; n.talla = new Vector2(740f, 600f); n.pinta = (v, d, q) => PintaDoc(e, v, d, q); }
             // Al menos una llamada falsa por noche; el resto, a suertes.
             for (int i = 0; i < 3; i++) fakeFor[i] = UnityEngine.Random.value < 0.4f;
             if (!fakeFor[0] && !fakeFor[1] && !fakeFor[2]) fakeFor[UnityEngine.Random.Range(0, 3)] = true;
         }
 
-        void BuildFiles()
-        {
-            Node F(string n) => new Node { name = n, kids = new List<Node>() };
-            Node T(string n, string t) => new Node { name = n, text = t };
-            Node D(string n, int i) => new Node { name = n, doc = Docs[i] };
-            root = F("C:");
-            var em = root.Add(F("EMISIONES"));
-            var y83 = em.Add(F("1983"));
-            y83.Add(D("ESCALETA_13-11.DOC", 0));
-            y83.Add(D("ESCALETA_FINAL.DOC", 1));
-            y83.Add(T("AUDIENCIA.TXT", "Programa del 13/11/1983.\nEntradas vendidas: 64.\nSala llena. Público de todas las edades."));
-            var y91 = em.Add(F("1991"));
-            y91.Add(D("CIERRE.DOC", 5));
-            var pe = root.Add(F("PERSONAL"));
-            var r = pe.Add(F("R"));
-            r.Add(D("PLANO_ESTUDIO_A.IMG", 2));
-            r.Add(T("RECORDATORIO.TXT", "Clave del plano: TPUBOP\n(cada letra, una hacia atrás en el abecedario)"));
-            pe.Add(T("MIKEL.TXT", "Vigilante nocturno. Turno de 00:00 a 06:00.\nNo tocar el transmisor sin instrucciones.\nNo bajar al... [ilegible]"));
-            var ma = root.Add(F("MANTENIMIENTO"));
-            ma.Add(D("INFORME_OBRAS_1979.DOC", 3));
-            var tx = ma.Add(F("TRANSMISOR"));
-            tx.Add(D("REGISTRO_FASES.LOG", 4));
-            tx.Add(T("CLAVE.TXT", "Clave del registro: día y mes del último directo.\nFormato DDMM."));
-            var pa = root.Add(F("PAPELERA"));
-            pa.Add(T("NOTA.TXT", "No la olvides otra vez:\n\nS O S U A L P A"));
-            pa.Add(T("NOTA_2.TXT", "Contraseña de la escaleta final: DIRECTO"));
-            cwd = root;
-        }
+        /// <summary>El documento abierto en KILOS: al cambiar, contraseña vacía y rompecabezas nuevo.</summary>
+        void Sincroniza() { var e = K.EnMarcha?.dato as Estado; if (e == open) return; open = e; pw = ""; pwMsg = null; if (e != null) SetupPuzzle(e); }
 
         // ------------------------------------------------------------------ Llamadas de R.
         public enum Call { Waiting, Ringing, Talking, Done }
@@ -149,7 +119,7 @@ namespace DeadFrequency
 
         public void Tick(float dt)
         {
-            now += dt;
+            now += dt; Sincroniza();
             if (printing > 0f) { printing -= dt; if (printing <= 0f) FinishPrint(); }
             if (Task >= 3) { if (State != Call.Done) { State = Call.Done; say("R.: «Ya está. Guarda los papeles. Y aguanta hasta las seis.»", 5f); } return; }
             switch (State)
@@ -237,43 +207,19 @@ namespace DeadFrequency
         int[] order; int sel = -1;
         bool[] lights;
         float printing;
-        Node printingNode;
+        Estado printingNode;
         public Doc Paper { get; private set; }    // hoja recién impresa (se muestra hasta cerrarla)
 
-        public static Rect ScreenRect => new Rect(GuiKit.Left + 24f, GuiKit.Top + 74f, Mathf.Min(900f, GuiKit.W - 380f), 552f);
         public static Rect PanelRect => new Rect(GuiKit.Right - 330f, GuiKit.Top + 90f, 306f, 440f);
-        Rect ListRect => new Rect(ScreenRect.x + 14f, ScreenRect.y + 56f, 250f, ScreenRect.height - 100f);
-        Rect ViewRect => new Rect(ScreenRect.x + 278f, ScreenRect.y + 56f, ScreenRect.width - 292f, ScreenRect.height - 100f);
-        Rect Row(int i) => new Rect(ListRect.x, ListRect.y + 8f + i * 34f, ListRect.width, 30f);
-        Rect KeyRect(int i)
-        {
-            const string keys = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-            int row = i < 13 ? 0 : i < 26 ? 1 : 2, col = i < 13 ? i : i < 26 ? i - 13 : i - 26;
-            _ = keys;
-            float kw = Mathf.Min(40f, (ViewRect.width - 20f) / 13f);
-            return new Rect(ViewRect.x + 10f + col * kw, ViewRect.y + 150f + row * 40f, kw - 4f, 34f);
-        }
-        static char KeyChar(int i) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[i];
-        Rect DelRect => new Rect(ViewRect.x + 10f + 10 * Mathf.Min(40f, (ViewRect.width - 20f) / 13f), ViewRect.y + 230f, 100f, 34f);
-        Rect OkRect => new Rect(DelRect.xMax + 8f, DelRect.y, 120f, 34f);
-        Rect FragRect(int i) => new Rect(ViewRect.x + 10f, ViewRect.y + 70f + i * 46f, ViewRect.width - 20f, 40f);
-        Rect TileRect(int i) => new Rect(ViewRect.center.x - 150f + (i % 3) * 102f, ViewRect.y + 70f + (i / 3) * 102f, 96f, 96f);
-        Rect PrintRect => new Rect(ViewRect.center.x - 110f, ViewRect.yMax - 60f, 220f, 46f);
+        // Dónde está cada cosa en la pantalla del juego (las pruebas hacen clic ahí).
+        Rect KeyRect(int i) => K.Donde("tecla_" + Teclas[i]);
+        Rect DelRect => K.Donde("borrar"); Rect OkRect => K.Donde("aceptar_clave"); Rect FragRect(int i) => K.Donde("trozo_" + i); Rect TileRect(int i) => K.Donde("celda_" + i); Rect PrintRect => K.Donde("imprimir_doc");
+        const string Teclas = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
         Rect PaperRect => new Rect(GuiKit.W / 2f - 300f, GuiKit.Top + 70f, 600f, 520f);
         Rect PaperClose => new Rect(PaperRect.center.x - 90f, PaperRect.yMax - 54f, 180f, 40f);
         Rect QRect(int i) => new Rect(PanelRect.x + 12f, PanelRect.y + 150f + i * 44f, PanelRect.width - 24f, 40f);
         Rect FollowRect => new Rect(PanelRect.x + 12f, PanelRect.yMax - 98f, PanelRect.width - 24f, 40f);
         Rect HangRect => new Rect(PanelRect.x + 12f, PanelRect.yMax - 52f, PanelRect.width - 24f, 40f);
-
-        List<Node> Listing()
-        {
-            var l = new List<Node>();
-            if (cwd.parent != null) l.Add(null);   // «..»
-            l.AddRange(cwd.kids);
-            return l;
-        }
-
-        string PathOf(Node n) { string p = ""; for (var x = n; x != null; x = x.parent) p = x.name + (p.Length > 0 ? "\\" + p : ""); return p; }
 
         /// <summary>Clic en el panel de la llamada (en cualquier vista). Devuelve true si lo ha usado.</summary>
         public bool ClickPanel(Vector2 m)
@@ -286,47 +232,15 @@ namespace DeadFrequency
             return true;
         }
 
-        /// <summary>Clic en la pantalla del ordenador (vista ORDENADOR).</summary>
-        public void ClickScreen(Vector2 m)
-        {
-            if (printing > 0f) return;
-            var list = Listing();
-            for (int i = 0; i < list.Count; i++)
-                if (Row(i).Contains(m))
-                {
-                    sfx("sfx/click_" + UnityEngine.Random.Range(0, 3), 0.3f);
-                    Node n = list[i];
-                    if (n == null) { cwd = cwd.parent; open = null; }
-                    else if (n.Folder) { cwd = n; open = null; }
-                    else { open = n; pw = ""; pwMsg = null; SetupPuzzle(n); }
-                    return;
-                }
-            if (open == null || open.doc == null) return;
-            if (!open.unlocked)
-            {
-                for (int i = 0; i < 36; i++) if (KeyRect(i).Contains(m)) { if (pw.Length < 10) pw += KeyChar(i); sfx("sfx/click_0", 0.25f); return; }
-                if (DelRect.Contains(m) && pw.Length > 0) { pw = pw.Substring(0, pw.Length - 1); return; }
-                if (OkRect.Contains(m)) TryPassword(pw);
-                return;
-            }
-            if (!open.repaired)
-            {
-                if (open.doc.puzzle == 0) { for (int i = 0; i < order.Length; i++) if (FragRect(i).Contains(m)) { SelectFrag(i); return; } }
-                else for (int i = 0; i < 9; i++) if (TileRect(i).Contains(m)) { PressTile(i); return; }
-                return;
-            }
-            if (PrintRect.Contains(m)) StartPrint();
-        }
-
         public bool TryPassword(string guess)
         {
             if (open == null || open.doc == null || open.unlocked) return false;
-            if (guess == open.doc.password) { open.unlocked = true; pwMsg = null; sfx("sfx/chime", 0.4f); SetupPuzzle(open); return true; }
+            if (guess == open.doc.password) { open.unlocked = true; pwMsg = null; sfx("sfx/acierto", 0.4f); SetupPuzzle(open); return true; }
             pwMsg = "CONTRASEÑA INCORRECTA"; pwMsgT = now; pw = ""; sfx("sfx/click_4", 0.5f);
             return false;
         }
 
-        void SetupPuzzle(Node n)
+        void SetupPuzzle(Estado n)
         {
             if (n.doc == null || n.repaired) return;
             sel = -1;
@@ -372,7 +286,7 @@ namespace DeadFrequency
             if (Array.TrueForAll(lights, b => b)) Repaired();
         }
 
-        void Repaired() { open.repaired = true; sfx("sfx/chime", 0.45f); }
+        void Repaired() { open.repaired = true; sfx("sfx/acierto", 0.45f); }
 
         void StartPrint()
         {
@@ -387,7 +301,7 @@ namespace DeadFrequency
             Doc d = printingNode.doc;
             printed[d.task] = true; printedReal[d.task] = d.real;
             Paper = d;
-            sfx("sfx/toggle_1", 0.6f);
+            sfx("sfx/impresora_hoja", 0.6f);
             if (d.task == Task)
             {
                 Task++;
@@ -398,7 +312,6 @@ namespace DeadFrequency
         }
 
         // ------------------------------------------------------------------ Dibujo
-        static readonly Color Green = new Color(0.55f, 0.95f, 0.62f), DimG = new Color(0.3f, 0.6f, 0.36f), Bg = new Color(0.02f, 0.06f, 0.03f, 0.96f);
 
         /// <summary>Panel de la llamada de R. (y la hoja impresa), en cualquier vista.</summary>
         public void DrawPanel()
@@ -443,86 +356,41 @@ namespace DeadFrequency
             GuiKit.Text("HOJA IMPRESA", r.x + 24f, r.y + 34f, 12, GuiKit.Hex("#7a705a"), 0, true, false);
             GuiKit.Text(d.title, r.x + 24f, r.y + 70f, 22, ink, 0, true, false);
             string body = d.body ?? string.Join("\n", d.frags);
-            GuiKit.Wrapped(body, r.x + 24f, r.y + 112f, r.width - 48f, 17, ink);
+            GuiKit.Wrapped(body, r.x + 24f, r.y + 112f, r.width - 48f, 17, ink, 1f, 0, false);
             GuiKit.MinimalButton(PaperClose, "GUARDAR", 14, PaperClose.Contains(GuiKit.Mouse));
         }
 
-        /// <summary>Pantalla del ordenador (vista ORDENADOR).</summary>
-        public void DrawScreen()
+        /// <summary>Un documento en su ventana de KILOS: la contraseña, el arreglo o la hoja.</summary>
+        void PintaDoc(Estado e, Kilos.Ventana v, Rect d, string q)
         {
-            Rect s = ScreenRect;
-            GuiKit.Fill(new Rect(s.x - 10f, s.y - 10f, s.width + 20f, s.height + 20f), GuiKit.Hex("#2b2a26"));
-            GuiKit.Fill(s, Bg);
-            GuiKit.Text("KILOHERCIO-OS 2.1 · TERMINAL DE EMISIÓN", s.x + 14f, s.y + 24f, 14, Green, 0, true, false);
-            GuiKit.Text(PathOf(open ?? cwd), s.x + 14f, s.y + 46f, 13, DimG, 0, false, false);
-            GuiKit.Text("IMPRESOS " + PrintedCount + "/3", s.xMax - 14f, s.y + 24f, 13, Green, 2, true, false);
-            var list = Listing();
-            for (int i = 0; i < list.Count; i++)
+            Color tinta = GuiKit.Hex("#1b1b22"), gris = GuiKit.Hex("#6a6d78"), rojo = GuiKit.Hex("#c03a24"); var izq = TextAnchor.MiddleLeft; var doc = e.doc; var b = new Rect(d.x + 16f, d.y + 12f, d.width - 32f, d.height - 24f);
+            K.Tx("Impresos: " + PrintedCount + " de 3", new Rect(b.x, b.y, b.width, 28f), 15, gris, TextAnchor.MiddleRight);
+            if (printing > 0f) { K.Ic("impresora", b.center.x - 32f, b.y + 150f, 64f); K.Tx("Imprimiendo" + new string('.', 1 + Mathf.FloorToInt(now * 3f) % 3), new Rect(b.x, b.y + 226f, b.width, 40f), 22, tinta, TextAnchor.MiddleCenter, true); return; }
+            if (!e.unlocked)
             {
-                Rect r = Row(i);
-                Node n = list[i];
-                bool hot = r.Contains(GuiKit.Mouse), isOpen = n != null && n == open;
-                if (hot || isOpen) GuiKit.Fill(r, new Color(Green.r, Green.g, Green.b, isOpen ? 0.25f : 0.12f));
-                string label = n == null ? "‹ .." : n.Folder ? "▸ " + n.name : (n.doc != null ? (n.unlocked ? "  " : "▪ ") : "  ") + n.name;
-                GuiKit.Text(label, r.x + 8f, r.y + 21f, 14, Green, 0, n != null && n.Folder, false);
+                K.Ic("aviso", b.x, b.y, 44f); K.Tx("Este archivo está protegido", new Rect(b.x + 56f, b.y + 4f, 420f, 36f), 20, tinta, izq, true); K.Tx("Contraseña:", new Rect(b.x, b.y + 62f, 200f, 28f), 17, tinta);
+                var c = new Rect(b.x, b.y + 94f, 380f, 44f); K.Redondo(c, 5f, GuiKit.Hex("#8fa3c8")); K.Redondo(new Rect(c.x + 1.5f, c.y + 1.5f, c.width - 3f, c.height - 3f), 4f, Color.white); K.Tx(pw + (GuiKit.Blink(now, 2f) ? "|" : ""), new Rect(c.x + 12f, c.y, c.width - 20f, c.height), 24, tinta, izq, true);
+                if (pwMsg != null && now - pwMsgT < 2.5f) K.Tx("Contraseña incorrecta", new Rect(c.xMax + 14f, c.y, 280f, c.height), 17, rojo, izq, true);
+                float kw = b.width / 13f; for (int i = 0; i < 36; i++) { int row = i < 13 ? 0 : i < 26 ? 1 : 2, col = i - row * 13; char t = Teclas[i]; K.Boton(new Rect(b.x + col * kw, b.y + 176f + row * 54f, kw - 6f, 46f), t.ToString(), "tecla_" + t + q, () => { if (pw.Length < 10) pw += t; sfx("sfx/click_0", 0.25f); }, v); }
+                K.Boton(new Rect(b.x, b.y + 350f, 150f, 44f), "Borrar", "borrar" + q, () => { if (pw.Length > 0) pw = pw.Substring(0, pw.Length - 1); }, v); K.Boton(new Rect(b.x + 166f, b.y + 350f, 170f, 44f), "Aceptar", "aceptar_clave" + q, () => TryPassword(pw), v); return;
             }
-            GuiKit.Fill(new Rect(ViewRect.x - 8f, ViewRect.y, 1f, ViewRect.height), DimG);
-            if (printing > 0f)
+            if (!e.repaired)
             {
-                GuiKit.Text("IMPRIMIENDO" + new string('.', 1 + Mathf.FloorToInt(now * 3f) % 3), ViewRect.center.x, ViewRect.center.y, 20, Green, 1, true, false);
-                return;
-            }
-            if (open == null) { GuiKit.Wrapped("Elige una carpeta o un archivo de la lista.", ViewRect.x + 10f, ViewRect.y + 30f, ViewRect.width - 20f, 15, DimG); return; }
-            if (open.doc == null) { GuiKit.Wrapped(open.text, ViewRect.x + 10f, ViewRect.y + 30f, ViewRect.width - 20f, 16, Green); return; }
-            Doc d = open.doc;
-            if (!open.unlocked)
-            {
-                GuiKit.Text("ARCHIVO PROTEGIDO", ViewRect.x + 10f, ViewRect.y + 30f, 16, Green, 0, true, false);
-                GuiKit.Text("Contraseña:", ViewRect.x + 10f, ViewRect.y + 70f, 14, DimG, 0, false, false);
-                var box = new Rect(ViewRect.x + 10f, ViewRect.y + 82f, 300f, 40f);
-                GuiKit.Fill(box, new Color(0f, 0f, 0f, 0.6f));
-                GuiKit.Text(pw + (GuiKit.Blink(now, 2f) ? "_" : ""), box.x + 10f, box.y + 28f, 22, Green, 0, true, false);
-                if (pwMsg != null && now - pwMsgT < 2.5f) GuiKit.Text(pwMsg, box.xMax + 14f, box.y + 26f, 13, GuiKit.Hex("#e06050"), 0, true, false);
-                for (int i = 0; i < 36; i++) DrawKey(KeyRect(i), KeyChar(i).ToString());
-                DrawKey(DelRect, "BORRAR");
-                DrawKey(OkRect, "ACEPTAR");
-                return;
-            }
-            if (!open.repaired)
-            {
-                GuiKit.Text("ARCHIVO DAÑADO · REPÁRALO", ViewRect.x + 10f, ViewRect.y + 30f, 16, Green, 0, true, false);
-                if (d.puzzle == 0)
+                K.Ic("error", b.x, b.y, 44f); K.Tx("El archivo está dañado", new Rect(b.x + 56f, b.y + 4f, 420f, 36f), 20, tinta, izq, true);
+                if (doc.puzzle == 0)
                 {
-                    GuiKit.Wrapped("Los fragmentos están desordenados. Haz clic en dos para cambiarlos de sitio hasta que vayan en orden.", ViewRect.x + 10f, ViewRect.y + 52f, ViewRect.width - 20f, 12, DimG);
-                    for (int i = 0; i < order.Length; i++)
-                    {
-                        Rect r = FragRect(i);
-                        GuiKit.Fill(r, new Color(Green.r, Green.g, Green.b, i == sel ? 0.35f : r.Contains(GuiKit.Mouse) ? 0.18f : 0.08f));
-                        GuiKit.Text(Corrupt(d.frags[order[i]], order[i] * 7 + i), r.x + 10f, r.y + 26f, 14, Green, 0, false, false);
-                    }
+                    K.Tx("Los trozos están desordenados. Haz clic en dos para cambiarlos de sitio.", new Rect(b.x, b.y + 50f, b.width, 28f), 16, gris);
+                    for (int i = 0; i < order.Length; i++) { int k = i; var f = new Rect(b.x, b.y + 90f + i * 62f, b.width, 54f); bool h = K.Z(f, "trozo_" + i + q, () => SelectFrag(k), v); K.Redondo(f, 5f, GuiKit.Hex("#8fa3c8")); K.Redondo(new Rect(f.x + 1.5f, f.y + 1.5f, f.width - 3f, f.height - 3f), 4f, i == sel ? GuiKit.Hex("#bcd3fb") : h ? GuiKit.Hex("#e6eefc") : Color.white); K.Tx(Corrupt(doc.frags[order[i]], order[i] * 7 + i), new Rect(f.x + 14f, f.y, f.width - 24f, f.height), 17, tinta); }
                 }
                 else
                 {
-                    GuiKit.Wrapped("Enciende las nueve celdas. Cada clic cambia esa celda y las de al lado.", ViewRect.x + 10f, ViewRect.y + 52f, ViewRect.width - 20f, 12, DimG);
-                    for (int i = 0; i < 9; i++)
-                    {
-                        Rect r = TileRect(i);
-                        GuiKit.Fill(r, lights[i] ? new Color(Green.r, Green.g, Green.b, r.Contains(GuiKit.Mouse) ? 0.9f : 0.7f) : new Color(0.1f, 0.2f, 0.12f, r.Contains(GuiKit.Mouse) ? 0.9f : 0.7f));
-                    }
+                    K.Tx("Enciende las nueve celdas. Cada clic cambia esa celda y las de al lado.", new Rect(b.x, b.y + 50f, b.width, 28f), 16, gris);
+                    for (int i = 0; i < 9; i++) { int k = i; var f = new Rect(b.center.x - 180f + i % 3 * 122f, b.y + 92f + i / 3 * 122f, 114f, 114f); bool h = K.Z(f, "celda_" + i + q, () => PressTile(k), v); K.Redondo(f, 7f, GuiKit.Hex("#3b5a94")); Color c = lights[i] ? GuiKit.Hex("#ffd75e") : GuiKit.Hex("#31405f"); K.Redondo(new Rect(f.x + 2f, f.y + 2f, f.width - 4f, f.height - 4f), 6f, h ? Color.Lerp(c, Color.white, 0.25f) : c); }
                 }
                 return;
             }
-            GuiKit.Text(d.title, ViewRect.x + 10f, ViewRect.y + 30f, 17, Green, 0, true, false);
-            GuiKit.Wrapped(d.body ?? string.Join("\n", d.frags), ViewRect.x + 10f, ViewRect.y + 70f, ViewRect.width - 20f, 14, Green);
-            if (pwMsg != null && now - pwMsgT < 2.5f) GuiKit.Text(pwMsg, ViewRect.center.x, PrintRect.y - 12f, 13, GuiKit.Hex("#e06050"), 1, true, false);
-            GuiKit.MinimalButton(PrintRect, printed[d.task] ? "YA IMPRESO" : "IMPRIMIR", 16, PrintRect.Contains(GuiKit.Mouse));
-        }
-
-        static void DrawKey(Rect r, string s)
-        {
-            bool hot = r.Contains(GuiKit.Mouse);
-            GuiKit.Fill(r, new Color(Green.r, Green.g, Green.b, hot ? 0.3f : 0.12f));
-            GuiKit.Text(s, r.center.x, r.y + r.height * 0.7f, 14, Green, 1, true, false);
+            K.Boton(new Rect(b.x, b.y - 2f, 170f, 40f), printed[doc.task] ? "Ya impreso" : "Imprimir", "imprimir_doc" + q, StartPrint, v, !printed[doc.task], "impresora");
+            var hoja = new Rect(b.x, b.y + 48f, b.width, b.height - 48f); K.Caja(hoja, GuiKit.Hex("#8b93a5")); var w = new Rect(hoja.x + 14f, hoja.y + 12f, hoja.width - 28f, hoja.height - 24f); K.Caja(w, GuiKit.Hex("#fdfcf5")); K.Tx(doc.title, new Rect(w.x + 26f, w.y + 16f, w.width - 50f, 34f), 21, tinta, izq, true); K.Tx(doc.body ?? string.Join("\n\n", doc.frags), new Rect(w.x + 26f, w.y + 66f, w.width - 52f, w.height - 80f), 18, tinta, TextAnchor.UpperLeft, false, true);
         }
 
         /// <summary>Los fragmentos se ven algo rotos, pero la hora del principio se lee entera.</summary>
@@ -536,20 +404,8 @@ namespace DeadFrequency
 
         // ------------------------------------------------------------------ Para las pruebas
         public void DebugRing(bool fake) { fakeFor[Mathf.Min(Task, 2)] = fake; nextCall = now; State = Call.Waiting; Tick(0f); }
-        public bool DebugOpen(string path)
-        {
-            Node n = root;
-            foreach (string part in path.Split('/'))
-            {
-                Node next = null;
-                if (n.kids != null) foreach (var k in n.kids) if (k.name == part) next = k;
-                if (next == null) return false;
-                n = next;
-            }
-            if (n.Folder) { cwd = n; open = null; } else { cwd = n.parent; open = n; pw = ""; SetupPuzzle(n); }
-            return true;
-        }
-        public string DebugOpenText => open != null ? open.text : null;
+        public bool DebugOpen(string path) { var n = K.Busca(path); if (n == null) return false; K.AbreYa(n); Sincroniza(); return true; }
+        public string DebugOpenText => K.Abierto != null && K.Abierto.paginas != null ? K.Abierto.paginas[0] : null;
         public bool DebugUnlocked => open != null && open.unlocked;
         public bool DebugRepaired => open != null && open.repaired;
         public void DebugSolve()

@@ -1,8 +1,8 @@
 ﻿// Ambiente de la oficina (bucles de audio.json) y ayudantes estáticos para efectos de sonido.
 // Equivale a AudioEngine.startOfficeAmbience / startBuzz / startGregorian / startMusicBox / play*() de la web.
 // Además reacciona solo a la noche (como el cableado de NightScene.ts):
-//  - apagón (NightDirector.OutageStage): golpe de "powerdown", se apaga el zumbido, la caja de música de Kilo en la
-//    puerta derecha y luego silencio;
+//  - apagón (NightDirector.OutageStage): golpe de "powerdown", se apagan los zumbidos, la caja de música de Kilo en la
+//    puerta derecha y luego silencio (hasta entonces sigue la lluvia);
 //  - fusible rearmado (fuse_on), generador a punto de reventar (sting);
 //  - encender la luz y encontrarte a alguien en la puerta, o que alguien llegue a la puerta iluminada (sting);
 //  - señales de la IA que NightGlue no suena: la risita de Kilo, el canto corto del Coro, el gregoriano y los golpes
@@ -19,7 +19,7 @@ namespace DeadFrequency
         public static AmbienceController Instance { get; private set; }
 
         [Header("Ambiente")]
-        [Tooltip("Arranca el zumbido de la oficina (loop/ambience) al empezar.")]
+        [Tooltip("Arranca el ambiente de la oficina (loop/ambience: lluvia desde dentro) al empezar.")]
         public bool playOnStart = true;
         [Range(0f, 1f)] public float ambienceVolume = 0.55f;
         public float ambienceFadeIn = 2f;
@@ -58,7 +58,7 @@ namespace DeadFrequency
             { "jingle", new[] { "sfx/jingle" } },
             { "chime", new[] { "sfx/chime" } },
             { "coro_canto", new[] { "sfx/coro_canto" } },
-            { "fuse_pop", new[] { "sfx/fuse_pop" } },
+            { "fuse_pop", new[] { "sfx/fuse_pop", "sfx/fuse_pop_1" } },
             { "fuse_on", new[] { "sfx/fuse_on" } },
         };
 
@@ -137,16 +137,35 @@ namespace DeadFrequency
             switch (Random.Range(0, 4))
             {
                 case 0: PlayFootsteps(pan, 0.18f, 2); break;                                      // alguien cerca... y nadie
-                case 1: PlayOneShot("sfx/metal_hit_" + Random.Range(0, 3), 0.18f, 0.55f, pan); break;   // golpe en otra sala
+                case 1: PlayOneShot("sfx/metal_hit_" + Random.Range(0, 3), 0.18f, 0.92f + Random.value * 0.14f, pan); break;   // golpe en otra sala
                 case 2: PlayOneShot("glitch", 0.25f, 0.6f, pan); break;                             // la radio susurra
-                default: PlayOneShot("sfx/chime", 0.12f, 0.5f + Random.value * 0.1f, pan); break;   // la caja de Kila, lejos
+                default: PlayOneShot("sfx/caja_lejos", 0.12f, 0.5f + Random.value * 0.1f, pan); break;   // la caja de Kila, lejos
             }
+        }
+
+        // Truenos (31-12, sonidos de fran): fuera del bucle de lluvia, a ratos al azar, para que no caigan siempre a la misma
+        // hora. El 0 es el que cae cerca (uno de cada cuatro); los otros dos son lejanos y no se repiten seguidos.
+        float nextThunder = -1f;
+        int lastThunder = -1;
+
+        void UpdateThunder()
+        {
+            var d = NightDirector.Instance;
+            if (ambience == null || d == null || !d.Playing) return;
+            if (nextThunder < 0f) { nextThunder = Time.time + Random.Range(20f, 60f); return; }
+            if (Time.time < nextThunder) return;
+            nextThunder = Time.time + Random.Range(50f, 130f);
+            int k = Random.value < 0.25f ? 0 : Random.Range(1, 3);
+            if (k == lastThunder) k = k == 1 ? 2 : 1;
+            lastThunder = k;
+            PlayOneShot("sfx/trueno_" + k, Random.Range(0.2f, 0.3f), Random.Range(0.88f, 1.06f), Random.Range(-0.5f, 0.5f));
         }
 
         void Update()
         {
             Hook();
             UpdateDread();
+            UpdateThunder();
             IOffice office = Night.Office;
             // OfficeController ya tiene su zumbido y su light_on: no los duplicamos.
             if (autoLightBuzz && office != null && !(office is OfficeController))
@@ -261,8 +280,7 @@ namespace DeadFrequency
             switch (stage)
             {
                 case "dark":
-                    PlayPowerDown();
-                    StopAmbience(0.6f);
+                    PlayPowerDown();   // la lluvia de fuera sigue: no depende de la luz (31-12)
                     StopLoop(buzzLeft, 0.05f);
                     StopLoop(buzzRight, 0.05f);
                     buzzLeft = buzzRight = null;
@@ -276,13 +294,14 @@ namespace DeadFrequency
                 case "silence":
                     StopLoop(musicBox, 0.3f);
                     musicBox = null;
+                    StopAmbience(2f);
                     break;
             }
         }
 
         // ------------------------------------------------------------------ API de bucles
 
-        /// <summary>Zumbido de la oficina (loop/ambience), con fundido de entrada.</summary>
+        /// <summary>Ambiente de la oficina (loop/ambience: lluvia oída desde dentro), con fundido de entrada.</summary>
         public void StartAmbience()
         {
             if (ambience != null) return;
@@ -521,7 +540,13 @@ namespace DeadFrequency
         public static void PlayFeedback() { PlayOneShot("feedback", 0.55f); }
         public static void PlayJingle() { PlayOneShot("jingle", 0.8f); }
         public static void PlayFusePop() { PlayOneShot("fuse_pop", 0.9f); }
-        public static void PlayFuseOn() { PlayOneShot("fuse_on", 0.8f); }
+        static AudioSource fuseOnSrc;
+        /// <summary>Fusible rearmado. Su zumbido dura 5 s: si se rearma otro seguido, la cola del anterior se corta bajo el golpe nuevo.</summary>
+        public static void PlayFuseOn()
+        {
+            if (fuseOnSrc != null && fuseOnSrc.isPlaying && fuseOnSrc.clip == Load("sfx/fuse_on")) fuseOnSrc.Stop();
+            fuseOnSrc = PlayOneShot("fuse_on", 0.8f);
+        }
         public static void PlayPowerDown() { PlayOneShot("powerdown", 0.9f); }
         public static void PlayScream() { PlayOneShot("scream", 1f); }
         public static void PlayCamSwitch() { PlayOneShot("cam", 0.5f, 0.95f + Random.value * 0.1f); }

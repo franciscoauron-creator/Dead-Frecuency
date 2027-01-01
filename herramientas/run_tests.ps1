@@ -36,7 +36,7 @@ $runs = @(
   @{n='n5_onair'; a=@('-dfmode','onair')},
   @{n='n5_directo'; a=@('-dfdirecto')},   # noche 5 en 3D: Kila por las butacas y el Coro en sus puertas (29-12-2026)
   @{n='n6_control'; a=@('-dfcontrol')},   # noche 6 en 3D: sala de control (02-12-2026)
-  @{n='n8_sala'; a=@('-dfsala','-dfsombramedia'); max=1500},   # noche 8: la sala de control, el ordenador, el Locutor, Kila y el Coro; una noche entera (31-12-2026)
+  @{n='n8_sala'; a=@('-dfsala'); max=1500},   # noche 8: la sala de control, el ordenador, el Locutor, Kila y el Coro; una noche entera (31-12-2026)
   @{n='n8_sala_muere'; a=@('-dfsala','-dfmuere'); max=2000},   # lo mismo y además las muertes por el Locutor y por el Coro
   @{n='n8_puestos'; a=@('-dfsala','-dfparte','puestos'); max=900},   # la 8 por partes, para pasarlas a la vez (1-1-2027)
   @{n='n8_kila'; a=@('-dfsala','-dfparte','kila'); max=900},
@@ -47,9 +47,10 @@ $runs = @(
   @{n='n8_letrero'; a=@('-dfsala','-dfparte','letrero'); max=300},
   @{n='n8_techo'; a=@('-dfsala','-dfparte','techo'); max=900},
   @{n='n8_kilos'; a=@('-dfsala','-dfparte','kilos'); max=900},
+  @{n='n8_bosque'; a=@('-dfsala','-dfparte','bosque'); max=900},   # «Kila y la miel» en el ordenador (1-1-2027)
   @{n='n8_locutor'; a=@('-dfsala','-dfparte','locutor'); max=900},
   @{n='n8_coro'; a=@('-dfsala','-dfparte','coro'); max=900},
-  @{n='n8_noche'; a=@('-dfsala','-dfparte','noche','-dfsombramedia'); max=900},
+  @{n='n8_noche'; a=@('-dfsala','-dfparte','noche'); max=900},
   @{n='n9_antena'; a=@('-dfantena')},   # noche 9 en 3D: transmisor y calibración de fases (02-12-2026)
   @{n='n7_transmisor'; a=@('-dfn7')},   # noche 7 nueva (04-12-2026): transmisor + ordenador + llamadas de R.
   @{n='n7_instrucciones'; a=@('-dfmode','r7')},   # (noche 7 antigua de oficina, ya fuera de la historia) instrucciones de R. o del imitador
@@ -70,7 +71,7 @@ $runs = @(
   @{n='oyente'; a=@('-dfoyente','{d}')},
   @{n='carga'; a=@('-dfcarga','{d}')},
   @{n='fps'; a=@('-dfnight','4','-dfmode','perf')},   # fps sin limite en la oficina y las camaras; solo vale con -Paralelo 1 (31-12-2026)
-  @{n='cadena'; a=@('-dfcadena','{d}')},   # de punta a punta: sombra en la 4, el 873 en la 8 y los dos finales (31-12-2026)
+  @{n='cadena'; a=@('-dfcadena','{d}')},   # de punta a punta: la 8 con el minijuego de Kila y los finales (1-1-2027)
   @{n='menu'; a=@('-dfmenu','{d}')},
   @{n='muerte'; a=@('-dfmuerte','{d}')}   # pantalla de muerte de cada personaje: capturas y que nada se pise (05-12-2026)
 )
@@ -78,7 +79,15 @@ if ($Solo) { $runs = $runs | Where-Object { $Solo -contains $_.n } }
 if ($Veces -gt 1) { $runs = @(foreach ($r in $runs) { foreach ($v in 1..$Veces) { @{n="$($r.n)_$v"; a=$r.a} } }) }   # para medir dificultad: la misma noche varias veces
 
 $prefsKey = 'Software\DefaultCompany\dead-frequency-unity'
-$protect = '^(deadfrequency\.(save|libreta|settings)\.v1|Screenmanager .*|UnitySelectMonitor)_h'   # y el tamaño de ventana de fran
+# Desde el 01-01-2027 las pruebas guardan en claves «.prueba» (PartidaAparte.cs) y fran puede jugar mientras corren: su partida ni se copia ni se restaura.
+# Un juego anterior no lleva partida_aparte.txt: con ese se sigue copiando y restaurando, y fran no debe jugar a la vez.
+$aparte = Test-Path (Join-Path (Split-Path $exe) 'DeadFrequencyUnity_Data\StreamingAssets\partida_aparte.txt')
+$protect = if ($aparte) { '^(Screenmanager .*|UnitySelectMonitor)_h' } else { '^(deadfrequency\.(save|libreta|settings)\.v1|Screenmanager .*|UnitySelectMonitor)_h' }   # y el tamaño de ventana de fran
+function Clear-PartidaPrueba {
+  $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($prefsKey, $true)
+  if ($k) { foreach ($n in $k.GetValueNames()) { if ($n -match '^deadfrequency\..*\.prueba_h') { $k.DeleteValue($n) } }; $k.Close() }
+}
+Write-Host $(if ($aparte) { 'Partida de prueba aparte: fran puede jugar mientras tanto.' } else { 'AVISO: este juego usa la partida de fran; que no juegue hasta que acabe.' })
 . (Join-Path $PSScriptRoot 'ventanas.ps1'); $rep = Get-Reparto $Paralelo
 function Save-Partida {
   $copia = @{}
@@ -120,7 +129,7 @@ function Wait-Prueba($e) {   # $true si acabó; pasados 7 minutos cierra solo es
   return $false
 }
 
-$copia = Save-Partida
+$copia = Save-Partida; Clear-PartidaPrueba
 $vivas = @(); $repetir = @()
 try {
   $cola = New-Object System.Collections.Queue
@@ -141,6 +150,6 @@ try {
   }
 } finally {
   foreach ($e in $vivas) { if (-not $e.p.HasExited) { $e.p.Kill() } }
-  Restore-Partida $copia
-  Write-Host 'Partida guardada restaurada.'
+  Restore-Partida $copia; Clear-PartidaPrueba
+  Write-Host $(if ($aparte) { 'Partida de fran sin tocar.' } else { 'Partida guardada restaurada.' })
 }

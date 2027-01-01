@@ -95,6 +95,7 @@ namespace DeadFrequency
         Light fill;
         RenderTexture rt;
         AudioSource staticSource;
+        AudioSource caidaSource;   // 31-12: el fallo que suena mientras se mira una cámara que no funciona
         AudioSource switchSource;
 
         Transform[] nodes;
@@ -172,8 +173,11 @@ namespace DeadFrequency
             office = GetComponent<OfficeController>();
             current = Mathf.Clamp(startIndex, 0, CctvMap.Cameras.Length - 1);
             staticSource = StationFind.MakeSource(gameObject, 0f, true);
-            staticSource.clip = Night.Clip("loop/static");
+            staticSource.clip = Night.Clip("loop/estatica_camaras");
             staticSource.volume = 0f;
+            caidaSource = StationFind.MakeSource(gameObject, 0f, true);
+            caidaSource.clip = Night.Clip("loop/camara_caida");
+            caidaSource.volume = 0.22f;   // bajo: no debe tapar las pistas de los enemigos
             switchSource = StationFind.MakeSource(gameObject, 0f, false);
         }
 
@@ -473,15 +477,18 @@ namespace DeadFrequency
             if (raise >= 1f) StealOfficeMask();
             else RestoreOfficeMask();
 
-            // Siseo de estática según interferencia.
+            // Estática de fondo mientras se miran las cámaras (31-12, sonido de fran); sube con la interferencia. Baja a
+            // propósito: no debe tapar pasos ni golpes.
             float vol = 0f;
-            if (raise > 0f) vol = Blown || Fallen ? 0.18f : 0.03f + 0.15f * InterferenceLevel;
+            if (raise > 0f) vol = 0.16f + (Blown || Fallen ? 0f : 0.08f * InterferenceLevel);
             if (staticSource.clip != null)
             {
                 if (vol > 0f && !staticSource.isPlaying) staticSource.Play();
                 else if (vol <= 0f && staticSource.isPlaying) staticSource.Stop();
                 staticSource.volume = vol;
             }
+            bool caida = raise > 0f && (Blown || Fallen);
+            if (caidaSource.clip != null && caida != caidaSource.isPlaying && !AudioListener.pause) { if (caida) caidaSource.Play(); else caidaSource.Stop(); }
         }
 
         // ------------------------------------------------------------------ Tele y teclado de la mesa (oficina v1)
@@ -704,7 +711,7 @@ namespace DeadFrequency
             if (index < 0 || index >= CctvMap.Cameras.Length || index == current) return;
             current = index;
             if (office != null && office.CamerasUp)
-                StationFind.PlayOneShot(switchSource, StationFind.RandomClip("sfx/cam", 3), 0.7f);
+                StationFind.PlayOneShot(switchSource, StationFind.RandomClip("sfx/canal", 5), 0.7f);
             Interfere(0.3f);
             PlaceCamera();
         }

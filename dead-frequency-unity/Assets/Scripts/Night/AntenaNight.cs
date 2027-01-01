@@ -12,7 +12,7 @@
 //   roba el walkie y lo esconde por la sala: hay que encontrarlo y hacerle clic.
 // · 04-12: la puerta va en el hueco real de la sala; el Locutor se anuncia (pasos, golpes, voz) y el walkie tiene barra SEÑAL.
 // · 04-12: la NOCHE 7 («La otra voz») también va aquí (Mode7): mismas amenazas, sin calibración, y una tercera vista, el
-//   ORDENADOR, con las llamadas de R. por el walkie y los documentos (TransmisorPC). BAJA 612 se oye de fondo solo si se deshizo la sombra del Coro (TickCanto).
+//   ORDENADOR (KILOS, como en la 8), con las llamadas de R. por el walkie y los documentos (TransmisorPC). Los números ya no los canta el Coro (1-1-2027; SombraCoro.Activa): el 873 sale del minijuego de Kila.
 // · 08-12 (fran, noche 7): el Locutor da más margen (llega más tarde, avisa 10 s antes, 40 s con la puerta cerrada y
 //   14 s abierta) y su frecuencia es más fácil de encontrar (redonda de 50 en 50, la barra SEÑAL la nota desde más lejos
 //   y basta con quedarse a ±30 kHz). La noche 9 no cambia.
@@ -195,8 +195,8 @@ namespace DeadFrequency
             Mode7 = IsMode7();
             if (Mode7)
             {
-                PC = new TransmisorPC(() => HasWalkie ? Walkie : -9999f, Say, (id, v) => Sfx(id, v));
-                BuildComputer();
+                BuildComputer(); var gk = new GameObject("n7_kilos"); gk.transform.position = pcScreen;
+                PC = new TransmisorPC(() => HasWalkie ? Walkie : -9999f, Say, (id, v) => Sfx(id, v), gk, () => Hour);
                 Say("Mikel: «Hay dos voces y una de ellas me quiere aquí dentro.»", 6f);
                 StoryTalk.Voice(sfxSrc, "n7_mikel");
             }
@@ -269,15 +269,15 @@ namespace DeadFrequency
             Box("n7_monitor", new Vector3(0.44f, 0.36f, 0.4f), mon + Vector3.up * 0.2f, dark);
             var screen = Box("n7_pantalla", new Vector3(0.34f, 0.26f, 0.01f), mon + Vector3.up * 0.21f + face * 0.205f, null);
             var sm = new Material(screen.GetComponent<Renderer>().sharedMaterial);
-            sm.color = new Color(0.1f, 0.4f, 0.15f);
-            if (sm.HasProperty("_EmissiveColor")) { sm.EnableKeyword("_EMISSIVE_COLOR_MAP"); sm.SetColor("_EmissiveColor", new Color(0.2f, 1f, 0.35f) * 6f); }
+            sm.color = new Color(0.12f, 0.25f, 0.5f);
+            if (sm.HasProperty("_EmissiveColor")) { sm.EnableKeyword("_EMISSIVE_COLOR_MAP"); sm.SetColor("_EmissiveColor", new Color(0.3f, 0.55f, 1f) * 6f); }
             screen.GetComponent<Renderer>().material = sm;
             Box("n7_teclado", new Vector3(0.42f, 0.03f, 0.15f), mon + face * 0.33f + Vector3.up * 0.015f, dark);
             Box("n7_impresora", new Vector3(0.42f, 0.16f, 0.32f), mon - side * 0.9f + Vector3.up * 0.08f, dark);
             var glow = new GameObject("n7_pantalla_luz");
             glow.transform.position = mon + Vector3.up * 0.25f + face * 0.4f;
             Light gl = DFLight.Add(glow, LightType.Point, 0.25f);
-            gl.color = new Color(0.4f, 1f, 0.5f); gl.range = 2.5f; gl.shadows = LightShadows.None;
+            gl.color = new Color(0.55f, 0.72f, 1f); gl.range = 2.5f; gl.shadows = LightShadows.None;
             pcScreen = mon + Vector3.up * 0.21f + face * 0.2f;
             pcEye = pcScreen + face * 0.75f + Vector3.up * 0.18f;
         }
@@ -378,7 +378,7 @@ namespace DeadFrequency
         }
 
 
-        void OnDestroy() { DFBrightness.ExtraEV = 0f; Application.logMessageReceived -= OnLog; }
+        void OnDestroy() { PC?.K.Suelta(); DFBrightness.ExtraEV = 0f; Application.logMessageReceived -= OnLog; }
         void Say(string s, float secs) { sub = s; subUntil = Time.time + secs; }
         void Sfx(string id, float v = 1f) { if (AmbienceController.IsKeyClick(id)) return; StationFind.PlayOneShot(sfxSrc, Night.Clip(id), v); }
 
@@ -439,11 +439,12 @@ namespace DeadFrequency
 
         void SetView(View v)
         {
+            if (CurrentView == View.Ordenador && v != View.Ordenador) PC?.K.Aparta();
             CurrentView = v;
             camPos = v == View.PuertaCerca ? doorEye : v == View.Ordenador ? pcEye : eye;
             Vector3 target = v == View.Transmisor ? fases : v == View.Ordenador ? pcScreen : doorPos + Vector3.up * 1.3f;
             camTarget = Quaternion.LookRotation(target - camPos);
-            Sfx(v == View.PuertaCerca ? "sfx/step_A_0" : "sfx/cam_" + Random.Range(0, 3), 0.35f);
+            Sfx(v == View.PuertaCerca ? "sfx/pasos/tile_0" : "sfx/cam_" + Random.Range(0, 3), 0.35f);
         }
 
         float Drift(int i) => 0.15f + 0.7f * Mathf.PerlinNoise(seed[i], Time.time * (0.05f + 0.02f * i)) + kilaOffset[i];
@@ -452,6 +453,7 @@ namespace DeadFrequency
 
         void UpdateStatic()
         {
+            if (PC != null && PC.K.Jugando) { if (!CodeNotebook.IsOpen) PC.K.VistaFija(Input.GetMouseButtonDown(0), Input.GetMouseButton(0)); return; }      // la noche está parada
             float dt = Time.deltaTime;
             clock += dt;
             cam.transform.position = Vector3.Lerp(cam.transform.position, camPos, dt * 6f);
@@ -461,7 +463,7 @@ namespace DeadFrequency
             lamp.transform.SetPositionAndRotation(from, Quaternion.LookRotation(SalaControlNight.LampHit(ray, 30f) - from));
 
             ReadInput(ray);
-            if (PC != null) PC.Tick(dt);
+            if (PC != null) { PC.Tick(dt); PC.K.Tick(dt, CurrentView != View.Ordenador || CodeNotebook.IsOpen); }
             if (talk != null && shotDir == null) talk.Tick(dt, LocutorAtDoor || CoroAtDoor || KilaPhase >= 0 || !HasWalkie);
 
             // Calibración y mandos 3D.
@@ -471,7 +473,7 @@ namespace DeadFrequency
             {
                 greenFor = 0f; Calibrations++;
                 for (int i = 0; i < 3; i++) seed[i] = Random.value * 100f;
-                Sfx("sfx/chime", 0.5f);
+                Sfx("sfx/acierto", 0.5f);
                 Say(Calibrations >= CalibrationsNeeded ? "(Las tres fases en verde. El transmisor zumba limpio.)" : "(Fases en verde. Las agujas vuelven a irse.)", 4f);
             }
             for (int i = 0; i < 3; i++)
@@ -714,24 +716,24 @@ namespace DeadFrequency
         {
             cut[i] = true; greenFor = 0f;
             Slider[i] = Mathf.Clamp01(Slider[i] + (Random.value < 0.5f ? -0.3f : 0.3f));
-            Sfx("sfx/toggle_0", 0.6f);
+            Sfx("sfx/fase_corta", 0.6f);
             Invoke(nameof(Restore), 0.8f);
             if (KilaPhase == i) { kilaOffset[i] = 0f; KilaLeaves(); }
         }
 
-        void Restore() { for (int i = 0; i < 3; i++) cut[i] = false; Sfx("sfx/toggle_1", 0.4f); }
+        void Restore() { for (int i = 0; i < 3; i++) cut[i] = false; Sfx("sfx/fase_vuelve", 0.4f); }
 
         void Die(string text)
         {
             if (phase == Phase.Dead) return;
-            phase = Phase.Dead; phaseT = 0f; deathText = text;
+            phase = Phase.Dead; phaseT = 0f; deathText = text; PC?.K.Callar(); Cursor.visible = true;
             chantSrc.Stop(); staticSrc.Stop();
-            Sfx(text.Contains("CORO") ? "sfx/stinger_coro" : "sfx/stinger_locutor", 1f);
+            Susto.Sonar(Night.Clip(text.Contains("CORO") ? "sfx/stinger_coro" : "sfx/stinger_locutor"));
         }
 
         void Win()
         {
-            phase = Phase.Won; phaseT = 0f;
+            phase = Phase.Won; phaseT = 0f; PC?.K.Callar(); Cursor.visible = true;
             chantSrc.Stop();
             Sfx("sfx/chime", 0.8f);
             if (Flow.Active && !AutoShot.Active && Mode7)
@@ -762,7 +764,7 @@ namespace DeadFrequency
 
         void ReadInput(Ray ray)
         {
-            if (shotDir != null || CodeNotebook.IsOpen) return;
+            if (shotDir != null || CodeNotebook.IsOpen) { if (shotDir != null && CurrentView == View.Ordenador) PC.K.Enciende(); else if (PC != null) Cursor.visible = true; return; }
             Vector2 m = GuiKit.Mouse;
             bool down = Input.GetMouseButtonDown(0), held = Input.GetMouseButton(0);
             if (down && PC != null && PC.ClickPanel(m)) return;   // llamada de R. / hoja impresa
@@ -778,10 +780,10 @@ namespace DeadFrequency
                 float w = Input.mouseScrollDelta.y;
                 if (Mathf.Abs(w) > 0.01f && CurrentView != View.Transmisor) Walkie = Mathf.Clamp(Mathf.Round((Walkie + w * 10f) / 10f) * 10f, 600f, 1600f);
             }
+            if (CurrentView == View.Ordenador) PC.K.VistaFija(down && PC.Paper == null, held);
             if (down)
             {
                 for (int i = 0; i < Tabs; i++) if (TabRect(i).Contains(m)) { SetView(TabViews[i]); return; }
-                if (CurrentView == View.Ordenador) { if (TransmisorPC.ScreenRect.Contains(m)) PC.ClickScreen(m); return; }
                 if (CurrentView == View.Transmisor)
                 {
                     for (int i = 0; i < 3; i++) if (SwitchRect(i).Contains(m)) { CutPhase(i); return; }
@@ -817,12 +819,12 @@ namespace DeadFrequency
                 return;
             }
             if (phase == Phase.Walk) Objetivo.Pintar("Ve a la sala del transmisor");
-            if (phase == Phase.Static && CurrentView == View.Ordenador && PC != null) PC.DrawScreen();
+            bool enPc = phase == Phase.Static && CurrentView == View.Ordenador && PC != null; if (enPc && PC.K.PintaFija()) return;
             if (Time.time < subUntil && !string.IsNullOrEmpty(sub))
             {
-                float sy = CurrentView == View.Ordenador ? GuiKit.Bottom - 150f : GuiKit.Bottom - 340f;   // en el ordenador, abajo para no tapar la pantalla
-                if (CurrentView == View.Ordenador) GuiKit.Fill(new Rect(cx - 430f, sy - 24f, 860f, 16f + GuiKit.WrappedHeight(sub, 840f, 20)), new Color(0f, 0f, 0f, 0.75f));
-                GuiKit.Wrapped(sub, cx - 420f, sy, 840f, 20, ink, 1f, 1);
+                float sy = enPc ? GuiKit.Bottom - 56f : GuiKit.Bottom - 340f, sx = enPc ? Kilos.Hueco.center.x : cx, sw = enPc ? 800f : 840f;   // en el ordenador, abajo y centrado en su pantalla
+                if (enPc) GuiKit.Fill(new Rect(sx - 410f, sy - 24f, 820f, 16f + GuiKit.WrappedHeight(sub, sw, 20)), new Color(0f, 0f, 0f, 0.75f));
+                GuiKit.Wrapped(sub, sx - sw / 2f, sy, sw, 20, ink, 1f, 1);
             }
             if (phase != Phase.Static) return;
             int h = Mathf.FloorToInt(Hour);
@@ -959,6 +961,7 @@ namespace DeadFrequency
             Check("la pista está donde dice R. (PAPELERA/NOTA.TXT, al revés)", PC.DebugOpenText != null && PC.DebugOpenText.Contains("S O S U A L P A"));
             PC.DebugOpen("EMISIONES/1983/ESCALETA_13-11.DOC");
             Check("contraseña mal descifrada: no abre", !PC.TryPassword("SOSUALPA"));
+            yield return new WaitForSeconds(0.3f); Shot("n7_contrasena"); yield return new WaitForSeconds(0.3f);
             Check("contraseña bien descifrada (APLAUSOS): abre", PC.TryPassword("APLAUSOS"));
             yield return new WaitForSeconds(0.5f);
             Shot("n7_rompecabezas_ordenar");
@@ -970,6 +973,7 @@ namespace DeadFrequency
             Shot("n7_hoja_impresa");
             yield return new WaitForSeconds(0.3f);
             PC.DebugClosePaper();
+            yield return new WaitForSeconds(0.3f); Shot("n7_hoja_en_pantalla"); yield return new WaitForSeconds(0.3f);
             Check("pasa al expediente 2", PC.Task == 1);
             // 4) Llamada falsa seguida: documento falso («no hay sótano»).
             PC.DebugRing(true); yield return WaitCall();
@@ -994,6 +998,7 @@ namespace DeadFrequency
             yield return new WaitForSeconds(0.4f);
             Shot("n7_carpetas");
             yield return new WaitForSeconds(0.3f);
+            yield return KilaBosque.Prueba(PC.K, Check, f => Shot("n7_" + f));
             // 6) Amenazas de la noche 9: el Coro canta BAJA 612 al echarlo; el Locutor se anuncia.
             SetView(View.Puerta);
             coroNext = Time.time; yield return null; yield return null;

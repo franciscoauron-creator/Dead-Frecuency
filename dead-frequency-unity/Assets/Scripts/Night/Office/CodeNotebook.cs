@@ -46,13 +46,13 @@ namespace DeadFrequency
             if (text != null) return;
             text = "";
             if (AutoShot.Active || Input.Virtual) return;
-            try { text = PlayerPrefs.GetString(Key, ""); } catch { text = ""; }
+            try { text = PartidaAparte.Get(Key); } catch { text = ""; }
         }
 
         static void Save()
         {
             if (AutoShot.Active || Input.Virtual) return;   // las pruebas no tocan lo apuntado
-            try { PlayerPrefs.SetString(Key, text); PlayerPrefs.Save(); } catch { }
+            try { PartidaAparte.Set(Key, text); PlayerPrefs.Save(); } catch { }
         }
 
         // El diario de R. (noche 8): una pestaña aparte. No es parte de lo apuntado, así que no cuenta para los tres números.
@@ -67,7 +67,7 @@ namespace DeadFrequency
         {
             if (instance == null) return;
             instance.open = !instance.open;
-            instance.openedAt = Time.time;
+            instance.openedAt = Time.unscaledTime;
             AmbienceController.PlayClick(0.8f);
             if (!instance.open) Save();
         }
@@ -117,9 +117,9 @@ namespace DeadFrequency
             var office = Night.Office as OfficeController;
             if (open && office != null && (office.Locked || office.IsDisabled)) { Close(); return; }
             // T abre y cierra (la única tecla de la noche, aprobada por fran). Con la libreta abierta, la T se escribe.
-            if (!open && Input.GetKeyDown(KeyCode.T)) { Toggle(); return; }
+            if (!open && Input.GetKeyDown(KeyCode.T)) { if (!KilaBosque.SinLibreta) Toggle(); return; }
             if (!open) return;
-            if (Time.time - openedAt < 0.1f) return;
+            if (Time.unscaledTime - openedAt < 0.1f) return;
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1)) { Toggle(); return; }
             if (Input.GetMouseButtonDown(0) && !Page.Contains(GuiKit.Mouse)) { Toggle(); return; }
             if (!SalaControlNight.TieneDiario) diario = false;

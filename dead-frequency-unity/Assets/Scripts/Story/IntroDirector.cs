@@ -38,8 +38,8 @@ namespace DeadFrequency
             new Cue(24.2f, "Sfx/intro_boli", 0.45f),
             new Cue(30.4f, "Sfx/intro_timbre", 0.75f), new Cue(32.1f, "Sfx/intro_timbre", 0.6f), new Cue(34.55f, "Sfx/intro_descolgar", 0.8f),
             new Cue(49.8f, "Sfx/intro_buzon", 0.7f), new Cue(54.2f, "Sfx/intro_llavero", 0.7f),
-            new Cue(62.0f, "Sfx/door_creak", 0.55f), new Cue(63.85f, "Sfx/intro_portazo", 0.8f),
-            new Cue(75.2f, "Sfx/intro_llave", 0.9f), new Cue(78.5f, "Sfx/door_creak", 1f),
+            new Cue(62.0f, "Sfx/intro_puerta_madre", 0.7f),   // trae su propio portazo, a los 1,85 s: cae al cerrarse la hoja (63,85)
+            new Cue(74.65f, "Sfx/intro_llave", 0.9f), new Cue(78.5f, "Sfx/door_creak", 1f),
         };
 
         class Bed { public float from, to, gain, fadeIn, fadeOut; public string sfx; public StorySound s; public bool done; }
@@ -69,6 +69,7 @@ namespace DeadFrequency
         float _shownT;
         StorySound _voice;
         StoryAudio _audio;
+        StorySound _timbre;
         InterludePlayer _pages;
         bool _pagesDone, _preload;
 
@@ -189,7 +190,7 @@ namespace DeadFrequency
 
         void RunCues()
         {
-            while (_cue < Cues.Length && _v >= Cues[_cue].t) { _audio.Play(Cues[_cue].sfx, Cues[_cue].gain); _cue++; }
+            while (_cue < Cues.Length && _v >= Cues[_cue].t) { _timbre = StoryAudio.Timbre(_timbre, Cues[_cue].sfx, _audio.Play(Cues[_cue].sfx, Cues[_cue].gain)); _cue++; }
             while (_line < Lines.Length && _v >= Lines[_line].t)
             {
                 _shown = Lines[_line++]; _shownT = 0f;

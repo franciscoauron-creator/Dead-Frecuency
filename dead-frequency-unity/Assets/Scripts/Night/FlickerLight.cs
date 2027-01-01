@@ -1,5 +1,5 @@
 // Bombilla que parpadea a veces (pedido de fran, 02-12-2026): casi siempre encendida y, cada 8-25 s al azar, una ráfaga
-// de 1 a 4 apagones breves (0,05-0,3 s) con un clic eléctrico suave. Reutilizable: FlickerLight.Attach(bombilla, luz).
+// de apagones breves (0,05-0,3 s) que dura lo que la grabación del fluorescente (2,2 s; fran, 01-01-2027: entera, sin cortar). Reutilizable: FlickerLight.Attach(bombilla, luz).
 // En el archivo se monta en la bombilla del centro (ar_bulb_main) en todas las escenas donde está la estación: la noche 3
 // (paseo y vistas fijas) y las demás noches, donde el archivo se ve por su cámara (las cámaras renderizan en vivo).
 // Su luz horneada (arch_bulb) no puede apagarse en ejecución, así que se añade una luz en tiempo real en la bombilla que
@@ -64,12 +64,13 @@ namespace DeadFrequency
         Color baseEm;
         bool hasEm;
         AudioSource src;
-        AudioClip click;
+        internal const float Parpadeo = 2.2f;   // lo que dura la grabación
+        internal static AudioClip Sonido() => Night.Clip("sfx/fluorescente_parpadeo");
 
         // Ráfagas: siguiente ráfaga, apagones que quedan y cuándo cambia el estado.
         float nextBurst, switchAt;
-        int blinksLeft;
-        bool off;
+        float burstEnd;
+        bool off, burst, zumba;
 
         /// <summary>Intensidad mínima y máxima vistas desde que empezó (para las pruebas).</summary>
         public float MinSeen { get; private set; } = float.MaxValue;
@@ -89,7 +90,6 @@ namespace DeadFrequency
             }
             src = gameObject.AddComponent<AudioSource>();
             src.playOnAwake = false; src.spatialBlend = 1f; src.minDistance = 1f; src.maxDistance = 9f; src.volume = 0.18f;
-            click = Night.Clip("sfx/click_3");
             nextBurst = Time.time + Random.Range(8f, 25f);
         }
 
@@ -114,18 +114,17 @@ namespace DeadFrequency
         {
             float u = t - dyingAt;
             if (u < 0f) return 1f - 0.05f * Mathf.PerlinNoise(t * 6f, 2.1f);
-            if (u < 1.4f)
+            if (u < Parpadeo)
             {   // zumbido: parpadeo rápido y cada vez más débil
-                if (!off && Random.value < 0.25f && click != null) src.PlayOneShot(click, Random.Range(0.3f, 0.7f));
+                if (!zumba) { zumba = true; StationFind.PlayOneShot(src, Sonido(), 1f); }
                 float on = Mathf.PerlinNoise(t * 28f, 4.7f) > 0.45f ? 1f : 0.08f;
                 off = on < 0.5f;
-                return on * Mathf.Lerp(1f, 0.35f, u / 1.4f);
+                return on * Mathf.Lerp(1f, 0.35f, u / Parpadeo);
             }
-            if (u < 1.4f + 0.6f) { off = true; return 0.03f; }   // a oscuras
-            if (u < 1.4f + 0.6f + 0.15f) { off = false; return 1.35f; }   // fogonazo al volver
-            off = false; Bursts++;
+            if (u < Parpadeo + 0.6f) { off = true; return 0.03f; }   // a oscuras
+            if (u < Parpadeo + 0.6f + 0.15f) { off = false; return 1.35f; }   // fogonazo al volver
+            off = false; zumba = false; Bursts++;
             dyingAt = t + dyingPeriod * Random.Range(0.85f, 1.15f);
-            if (click != null) src.PlayOneShot(click, 1f);
             return 1f;
         }
 
@@ -141,22 +140,18 @@ namespace DeadFrequency
                 if (hasEm) mat.SetColor("_EmissiveColor", baseEm * Mathf.Max(0.03f, kd));
                 return;
             }
-            if (!off && blinksLeft == 0 && t >= nextBurst)
+            if (!burst && t >= nextBurst)
             {
-                blinksLeft = Random.Range(1, 5);
+                burst = true; burstEnd = t + Parpadeo;
                 Bursts++;
                 switchAt = t;
+                StationFind.PlayOneShot(src, Sonido(), 1f);
             }
-            if (blinksLeft > 0 && t >= switchAt)
+            if (burst && t >= switchAt)
             {
-                off = !off;
-                if (off) { switchAt = t + Random.Range(0.05f, 0.3f); if (click != null) src.PlayOneShot(click, Random.Range(0.5f, 1f)); }
-                else
-                {
-                    blinksLeft--;
-                    switchAt = t + Random.Range(0.04f, 0.15f);
-                    if (blinksLeft == 0) nextBurst = t + Random.Range(8f, 25f);
-                }
+                off = !off && t < burstEnd;
+                switchAt = t + (off ? Random.Range(0.05f, 0.3f) : Random.Range(0.04f, 0.3f));
+                if (!off && t >= burstEnd) { burst = false; nextBurst = t + Random.Range(8f, 25f); }
             }
             float k = off ? 0.04f : 1f - 0.04f * Mathf.PerlinNoise(t * 7f, 1.3f);
             if (lamp != null)

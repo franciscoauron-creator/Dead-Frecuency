@@ -1,6 +1,8 @@
 ﻿// Noche 6 · Retransmisión, en 3D (02-12-2026, propuesta de las noches 6-10): Mikel pasa la noche en la sala de control
 // (11_sala_de_control) con cuatro vistas fijas: el TERMINAL (la pletina del 13/11/83), la PUERTA vigilada, el PANEL de
 // señales y la CABINA (el cristal de la sala de grabación). Va sobre la escena del paseo, como la noche 3 (ArchivoNight).
+// · (1-1-2027, fran) El terminal es un ordenador con KILOS, como el de la noche 8 (KilosNoches.cs): los bloques están en la carpeta
+//   CINTA_13-11-83 y el minijuego de Kila, en el escritorio (da el 612; no hace falta para acabar la noche).
 // · Auditoría del terminal: cada bloque del expediente sale corrupto; arrastrando el mando de TRACKING hasta que la onda
 //   cuadra se lee. Mover el tracking hace ruido: el Coro viene antes.
 // · El Coro llega desde el archivo por la puerta. Se le echa manteniendo la linterna sobre él (29-12: ya no hay CALMAR);
@@ -11,7 +13,7 @@
 // · 08-12 (fran: «en la noche 6 no se puede echar a Kila porque no se la ve»): Kila ya no son dos puntitos bajo el
 //   terminal; es su modelo, que se asoma por el rincón del extremo del PANEL de señales (vista PANEL), con los ojos
 //   brillando. Se la echa igual: linterna (el ratón) sobre ella 1,2 s con la vista PANEL.
-// Solo ratón: flechas y pestañas para las vistas, clic en los bloques, arrastre o rueda en el tracking, walkie.
+// Solo ratón: flechas y pestañas para las vistas, el ordenador con su puntero, arrastre o rueda en el tracking, walkie.
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -79,9 +81,10 @@ namespace DeadFrequency
             "01:17 — Fin de los aplausos. Sin respuesta del auditorio. 08:40 — Cuerpos retirados: 63.",
         };
         readonly bool[] decoded = new bool[4];
-        int openBlock = -1;
+        Kilos kilos; int ultimo = -1;
+        /// <summary>El bloque que está abierto en el ordenador (−1 si ninguno).</summary>
+        int openBlock { get { var n = kilos?.EnMarcha; return n != null && view == 0 ? (int)n.dato : -1; } }
         float tracking = 0.5f, trackTarget, lockedFor;
-        bool dragging;
 
         // El Coro.
         GameObject coro;
@@ -135,7 +138,7 @@ namespace DeadFrequency
             eye = room + StationFind.Flat(room - console).normalized * 0.4f + Vector3.up * 1.4f;
             targets = new[] { console, doorPos + Vector3.up * 1.4f, C("console_panel", console + Vector3.up * 0.3f), C("gr_cristal_control", room + Vector3.forward * 2f) };
             targets[3].y = eye.y - 0.25f;   // 04-12: la vista CABINA mira a través del cristal a la altura de una persona (antes, al suelo)
-            trackTarget = Random.Range(0.15f, 0.85f);
+            trackTarget = Random.Range(0.15f, 0.85f); MontaOrdenador(console);
             Say("Mikel: «Si grabó aquella noche, grabó también quién cerró las puertas.»", 6f);
             StoryTalk.Voice(sfxSrc, "n6_mikel");
             talk = new StoryTalk(gameObject, "n6_charla", 5f, Say, new[]
@@ -163,7 +166,13 @@ namespace DeadFrequency
             if (i >= 0 && i + 1 < args.Length) { shotDir = args[i + 1]; Application.logMessageReceived += OnLog; }
         }
 
-        void OnDestroy() { DFBrightness.ExtraEV = 0f; Application.logMessageReceived -= OnLog; }
+        void MontaOrdenador(Vector3 en)
+        {
+            var g = new GameObject("n6_kilos"); g.transform.position = en; kilos = new Kilos(g, 6) { Di = Say, Hora = () => Hour };
+            for (int i = 0; i < Blocks.Length; i++) { int k = i; kilos.Busca("CINTA_13-11-83/BLOQUE_" + (i + 1)).pinta = (v, d, q) => PintaBloque(k, v, d, q); }
+        }
+
+        void OnDestroy() { kilos?.Suelta(); DFBrightness.ExtraEV = 0f; Application.logMessageReceived -= OnLog; }
 
         void Say(string s, float secs) { sub = s; subUntil = Time.time + secs; }
         void Sfx(string id, float v = 1f) { if (AmbienceController.IsKeyClick(id)) return; StationFind.PlayOneShot(sfxSrc, Night.Clip(id), v); }
@@ -249,6 +258,7 @@ namespace DeadFrequency
 
         void SetView(int v)
         {
+            if (view == 0) kilos?.Aparta();
             view = (v + 4) % 4;
             camTarget = Quaternion.LookRotation(targets[view] - eye);
             Sfx("sfx/cam_" + Random.Range(0, 3), 0.35f);
@@ -256,6 +266,7 @@ namespace DeadFrequency
 
         void UpdateStatic()
         {
+            if (kilos.Jugando) { if (!CodeNotebook.IsOpen) kilos.VistaFija(Input.GetMouseButtonDown(0), Input.GetMouseButton(0)); return; }      // la noche está parada
             clock += Time.deltaTime;
             cam.transform.position = eye;
             cam.transform.rotation = Quaternion.Slerp(cam.transform.rotation, camTarget, Time.deltaTime * 8f);
@@ -268,13 +279,14 @@ namespace DeadFrequency
             ReadInput();
             if (shotDir == null) talk.Tick(Time.deltaTime, coroAtDoor || LocutorIn || KilaIn);
 
+            kilos.Tick(Time.deltaTime, view != 0 || CodeNotebook.IsOpen); if (openBlock != ultimo) { ultimo = openBlock; lockedFor = 0f; }
             // Tracking: el bloque abierto se descifra al sostener la onda cuadrada 1,5 s.
             if (openBlock >= 0 && !decoded[openBlock])
             {
                 if (Mathf.Abs(tracking - trackTarget) < 0.04f) lockedFor += Time.deltaTime; else lockedFor = 0f;
                 if (lockedFor >= 1.5f)
                 {
-                    decoded[openBlock] = true; Sfx("sfx/chime", 0.3f); trackTarget = Random.Range(0.15f, 0.85f); lockedFor = 0f;
+                    decoded[openBlock] = true; Sfx("sfx/acierto", 0.3f); trackTarget = Random.Range(0.15f, 0.85f); lockedFor = 0f;
                     luz.Reset(); if (!coroAtDoor) coroNext += 12f;   // el terminal sirve: cada bloque descifrado calla un rato al Coro
                     Say("(Bloque descifrado. En el archivo, las tres voces se callan de golpe.)", 4f);
                 }
@@ -316,9 +328,9 @@ namespace DeadFrequency
 
         void ReadInput()
         {
-            if (shotDir != null) return;
-            Vector2 m = GuiKit.Mouse;
-            if (Input.GetMouseButtonDown(0)) { if (talk.Click(m)) return; ClickAt(m); }
+            if (shotDir != null) { if (view == 0) kilos.Enciende(); return; }
+            if (CodeNotebook.IsOpen) { Cursor.visible = true; return; }
+            Vector2 m = GuiKit.Mouse; bool clic = Input.GetMouseButtonDown(0); if (clic) { if (talk.Click(m)) return; ClickAt(m); }
             // walkie: ◀ ▶ mantenidos; la rueda afina de 10 en 10 (salvo con el tracking abierto en el terminal)
             if (Input.GetMouseButton(0) && DialDown.Contains(m)) Walkie = Mathf.Max(600f, Walkie - 120f * Time.deltaTime);
             if (Input.GetMouseButton(0) && DialUp.Contains(m)) Walkie = Mathf.Min(1600f, Walkie + 120f * Time.deltaTime);
@@ -326,10 +338,13 @@ namespace DeadFrequency
                 Walkie = Mathf.Clamp(Mathf.Round((Walkie + Input.mouseScrollDelta.y * 10f) / 10f) * 10f, 600f, 1600f);
             if (view == 0 && openBlock >= 0)
             {
-                if (Input.GetMouseButton(0) && (dragging || TrackRect.Contains(m))) { dragging = true; SetTracking((m.x - TrackRect.x) / TrackRect.width); }
-                if (!Input.GetMouseButton(0)) dragging = false;
                 float w = Input.mouseScrollDelta.y;
                 if (Mathf.Abs(w) > 0.01f) SetTracking(tracking + w * 0.01f);
+            }
+            if (view == 0)
+            {
+                kilos.VistaFija(clic, Input.GetMouseButton(0));
+                if (openBlock >= 0 && kilos.Cogido == "tracking") SetTracking((kilos.Cursor.x - pista.x) / pista.width);
             }
         }
 
@@ -521,13 +536,13 @@ namespace DeadFrequency
         {
             if (phase == Phase.Dead) return;
             phase = Phase.Dead; phaseT = 0f; deathText = text;
-            chantSrc.Stop(); staticSrc.Stop();
-            Sfx(text.Contains("CORO") ? "sfx/stinger_coro" : text.Contains("KILA") ? "sfx/stinger_mascota" : "sfx/stinger_locutor", 1f);
+            chantSrc.Stop(); staticSrc.Stop(); kilos.Callar(); Cursor.visible = true;
+            Susto.Sonar(Night.Clip(text.Contains("CORO") ? "sfx/stinger_coro" : text.Contains("KILA") ? "sfx/stinger_mascota" : "sfx/stinger_locutor"));
         }
 
         void Win()
         {
-            phase = Phase.Won; phaseT = 0f;
+            phase = Phase.Won; phaseT = 0f; kilos.Callar(); Cursor.visible = true;
             chantSrc.Stop();
             Sfx("sfx/chime", 0.8f);
             if (Flow.Active && !AutoShot.Active && System.Array.TrueForAll(decoded, d => d)) Flow.SetFlag("n6_auditoria");
@@ -538,8 +553,7 @@ namespace DeadFrequency
             ? new Rect(GuiKit.Left + 12f, GuiKit.H / 2f - 55f, 58f, 110f)
             : new Rect(GuiKit.Right - 70f, GuiKit.H / 2f - 55f, 58f, 110f);
         static Rect TabRect(int i) => new Rect(GuiKit.W / 2f - 2f * 182f + i * 182f + 2f, GuiKit.Top + 34f, 178f, 26f);
-        static Rect BlockRow(int i) => new Rect(GuiKit.Left + 24f, GuiKit.Top + 96f + i * 30f - 22f, 330f, 28f);
-        static Rect TrackRect => new Rect(GuiKit.W / 2f - 200f, GuiKit.Bottom - 150f, 400f, 26f);
+        Rect pista;      // el mando de tracking, en la imagen de KILOS
         static Rect WalkieRect => new Rect(GuiKit.Right - 270f, GuiKit.Bottom - 132f, 246f, 108f);
         static Rect DialDown => new Rect(WalkieRect.x + 10f, WalkieRect.y + 68f, 108f, 32f);
         static Rect DialUp => new Rect(WalkieRect.x + 128f, WalkieRect.y + 68f, 108f, 32f);
@@ -549,9 +563,6 @@ namespace DeadFrequency
             if (ArrowRect(-1).Contains(m)) { SetView(view - 1); return; }
             if (ArrowRect(1).Contains(m)) { SetView(view + 1); return; }
             for (int i = 0; i < 4; i++) if (TabRect(i).Contains(m)) { if (i != view) SetView(i); return; }
-            if (view == 0)
-                for (int i = 0; i < Blocks.Length; i++)
-                    if (BlockRow(i).Contains(m)) { openBlock = openBlock == i ? -1 : i; lockedFor = 0f; Sfx("sfx/click_1", 0.4f); return; }
         }
 
         static void DrawButton(Rect r, string label, int size, bool active = false)
@@ -605,7 +616,8 @@ namespace DeadFrequency
                 return;
             }
             if (phase == Phase.Walk) Objetivo.Pintar("Ve a la sala de control");
-            if (Time.time < subUntil && !string.IsNullOrEmpty(sub)) GuiKit.Wrapped(sub, cx - 420f, GuiKit.Bottom - 120f, 840f, 20, ink, 1f, 1);
+            bool pc = phase == Phase.Static && view == 0; if (pc && kilos.PintaFija()) return;
+            if (Time.time < subUntil && !string.IsNullOrEmpty(sub)) { float sx = pc ? Kilos.Hueco.center.x : cx, sy = GuiKit.Bottom - (pc ? 56f : 120f); if (pc) GuiKit.Fill(new Rect(sx - 410f, sy - 24f, 820f, 16f + GuiKit.WrappedHeight(sub, 800f, 20)), new Color(0f, 0f, 0f, 0.8f)); GuiKit.Wrapped(sub, sx - (pc ? 400f : 420f), sy, pc ? 800f : 840f, 20, ink, 1f, 1); }
             if (phase != Phase.Static) return;
             int h = Mathf.FloorToInt(Hour);
             GuiKit.Text((h == 0 ? 12 : h) + " AM", GuiKit.Right - 36f, GuiKit.Top + 64f, 44, GuiKit.Hex("#e9e6d6"), 2, true);
@@ -615,36 +627,18 @@ namespace DeadFrequency
             DrawButton(ArrowRect(1), "▶", 30);
             DrawWalkie(ink, dim, red);
             talk.Draw();
-            if (view == 0)
-            {
-                for (int i = 0; i < Blocks.Length; i++)
-                {
-                    Rect r = BlockRow(i);
-                    if (r.Contains(GuiKit.Mouse) || i == openBlock) GuiKit.Fill(r, new Color(1f, 1f, 1f, 0.08f));
-                    GuiKit.Text("BLOQUE " + (i + 1) + (decoded[i] ? "  ✓" : ""), r.x + 8f, r.y + 20f, 15, i == openBlock ? ink : dim);
-                }
-                if (openBlock >= 0)
-                {
-                    var r = new Rect(cx - 250f, GuiKit.Top + 96f, 700f, 260f);
-                    GuiKit.Fill(r, new Color(0.02f, 0.06f, 0.03f, 0.93f));
-                    float noise = decoded[openBlock] ? 0f : Mathf.Clamp01(Mathf.Abs(tracking - trackTarget) * 3f + 0.05f);
-                    GuiKit.Wrapped(Corrupt(Blocks[openBlock], noise), r.x + 26f, r.y + 34f, r.width - 52f, 20, GuiKit.Hex("#8cf0a0"));
-                    // Mando de TRACKING y la onda: cuadrada cuando está en su sitio.
-                    GuiKit.Fill(TrackRect, new Color(0f, 0f, 0f, 0.6f));
-                    GuiKit.Stroke(TrackRect, new Color(ink.r, ink.g, ink.b, 0.6f), 1f);
-                    GuiKit.Fill(new Rect(TrackRect.x + TrackRect.width * tracking - 6f, TrackRect.y - 4f, 12f, TrackRect.height + 8f), ink);
-                    GuiKit.Text("TRACKING", TrackRect.x, TrackRect.y - 8f, 12, dim, 0, true);
-                    float off = Mathf.Abs(tracking - trackTarget);
-                    var wave = new Rect(TrackRect.x, TrackRect.y - 70f, TrackRect.width, 50f);
-                    GuiKit.Fill(wave, GuiKit.Hex("#06140c"));
-                    for (int i = 0; i < 40; i++)
-                    {
-                        float u = i / 40f, hi = (i % 8 < 4) ? 1f : -1f;
-                        float y = wave.center.y - hi * 16f + Mathf.Sin(u * 40f + Time.time * 9f) * off * 60f;
-                        GuiKit.Fill(new Rect(wave.x + u * wave.width, y, wave.width / 40f, 2f), GuiKit.Hex("#8cf0a0"));
-                    }
-                }
-            }
+        }
+
+        /// <summary>Un bloque de la cinta, en su ventana: el texto torcido, la onda y el mando de TRACKING. La onda es cuadrada cuando está en su sitio.</summary>
+        void PintaBloque(int i, Kilos.Ventana v, Rect d, string q)
+        {
+            bool va = openBlock == i; Color verde = GuiKit.Hex("#8cf0a0"); var t = new Rect(d.x + 12f, d.y + 12f, d.width - 24f, d.height - 186f); kilos.Redondo(t, 6f, GuiKit.Hex("#07150c"));
+            float off = Mathf.Abs(tracking - trackTarget), noise = decoded[i] ? 0f : va ? Mathf.Clamp01(off * 3f + 0.05f) : 0.9f;
+            kilos.Tx(Corrupt(Blocks[i], noise), new Rect(t.x + 22f, t.y + 18f, t.width - 44f, t.height - 30f), 21, verde, TextAnchor.UpperLeft, false, true);
+            var onda = new Rect(d.x + 12f, t.yMax + 12f, d.width - 24f, 74f); kilos.Redondo(onda, 6f, GuiKit.Hex("#07150c"));
+            for (int k = 0; k < 64; k++) { float u = k / 64f, hi = k % 8 < 4 ? 1f : -1f, y = onda.center.y - hi * 20f + (decoded[i] ? 0f : Mathf.Sin(u * 64f + Time.time * 9f) * off * 70f); kilos.Caja(new Rect(onda.x + 6f + u * (onda.width - 12f), Mathf.Clamp(y, onda.y + 4f, onda.yMax - 6f), (onda.width - 12f) / 64f, 2.5f), verde); }
+            kilos.Tx(decoded[i] ? "Leído" : "Tracking", new Rect(d.x + 16f, onda.yMax + 6f, 200f, 26f), 16, GuiKit.Hex("#1b1b22"), TextAnchor.MiddleLeft, true); pista = new Rect(d.x + 24f, onda.yMax + 40f, d.width - 48f, 30f); kilos.Z(pista, "tracking" + q, () => { }, v);
+            kilos.Redondo(new Rect(pista.x - 8f, pista.center.y - 5f, pista.width + 16f, 10f), 5f, GuiKit.Hex("#8a93a8")); float x = pista.x + pista.width * (va && !decoded[i] ? tracking : 0.5f); kilos.Redondo(new Rect(x - 10f, pista.y - 2f, 20f, 34f), 5f, GuiKit.Hex("#3b5a94")); kilos.Redondo(new Rect(x - 8.5f, pista.y - 0.5f, 17f, 31f), 4f, GuiKit.Hex("#f4f3ec"));
         }
 
         // ------------------------------------------------------------------ Pruebas (-dfcontrol -dfshot <dir>)
@@ -695,12 +689,14 @@ namespace DeadFrequency
             int v0 = view;
             ClickAt(ArrowRect(1).center); Check("flecha ▶ cambia a la vista siguiente", view == (v0 + 1) % 4);
             ClickAt(TabRect(0).center); Check("pestaña TERMINAL", view == 0);
-            ClickAt(BlockRow(0).center); Check("clic en un bloque lo abre", openBlock == 0);
+            var bq = kilos.Busca("CINTA_13-11-83/BLOQUE_1"); kilos.AbreYa(bq.padre); yield return new WaitForSeconds(0.3f); DeadFrequency.DFFpsLog.Shot(System.IO.Path.Combine(shotDir, "control_kilos.png")); yield return new WaitForSeconds(0.2f);
+            kilos.AbreYa(bq); yield return null; Check("el terminal es KILOS y el bloque se abre en su ventana", openBlock == 0);
             SetTracking(trackTarget);
             yield return new WaitForSeconds(1.8f);
             Check("el tracking en su sitio descifra el bloque", decoded[0]);
             DeadFrequency.DFFpsLog.Shot(System.IO.Path.Combine(shotDir, "control_terminal.png"));
             yield return new WaitForSeconds(0.3f);
+            yield return KilaBosque.Prueba(kilos, Check, f => DeadFrequency.DFFpsLog.Shot(System.IO.Path.Combine(shotDir, "control_" + f + ".png")));
             ClickAt(TabRect(1).center); Check("pestaña PUERTA", view == 1);
             coroNext = Time.time; yield return null; yield return null;
             Check("el Coro llega a la puerta", coroAtDoor);

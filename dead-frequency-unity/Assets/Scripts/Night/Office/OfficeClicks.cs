@@ -69,8 +69,8 @@ namespace DeadFrequency
                 Transform bA = StationFind.Find("door_btn_subir" + suffix), bB = StationFind.Find("door_btn_bajar" + suffix);
                 Renderer rA = bA != null ? bA.GetComponent<Renderer>() : null, rB = bB != null ? bB.GetComponent<Renderer>() : null;
                 if (rA != null && rB != null && rB.bounds.center.y > rA.bounds.center.y + 0.02f) { var tr = rA; rA = rB; rB = tr; }
-                Target top = AddR(PanelTop(name), () => { if (DeadFrequencyBoss.DoorsSwapped) office.PressLight(s); else office.PressDoor(s); }, inward, rA);
-                Target bottom = AddR(PanelBottom(name), () => { if (DeadFrequencyBoss.DoorsSwapped) office.PressDoor(s); else office.PressLight(s); }, inward, rB);
+                Target top = AddR(PanelTop(name), () => { if (DeadFrequencyBoss.DoorsSwapped) PressLight(s); else office.PressDoor(s); }, inward, rA);
+                Target bottom = AddR(PanelBottom(name), () => { if (DeadFrequencyBoss.DoorsSwapped) office.PressDoor(s); else PressLight(s); }, inward, rB);
                 if (top != null && bottom != null) SplitZones(top, bottom, rA.bounds, rB.bounds);
                 foreach (string n in new[] { "light_switch" + suffix, "light_switch_toggle" + suffix, "light_switch_label" + suffix })
                 {
@@ -155,6 +155,10 @@ namespace DeadFrequency
             return false;
         }
 
+        Side? lightHeld;   // botón de la luz que se está pulsando: al soltar el ratón suena su segundo clic
+
+        void PressLight(Side s) { office.PressLight(s); lightHeld = s; }
+
         void OpenRadio()
         {
             if (radio == null || radio.Open || !radio.CanToggle()) return;
@@ -168,6 +172,7 @@ namespace DeadFrequency
             if (office == null) return;
             if (!built) Build();
             AnimateParts();
+            if (lightHeld.HasValue && !Input.GetMouseButton(0)) { office.ReleaseLight(lightHeld.Value); lightHeld = null; }
 
             hovered = CanInteract() ? Pick(Input.mousePosition) : null;
             UpdateOutlines();

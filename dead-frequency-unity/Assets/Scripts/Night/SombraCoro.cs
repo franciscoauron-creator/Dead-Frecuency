@@ -18,7 +18,10 @@ namespace DeadFrequency
     {
         /// <summary>En qué noche se busca y qué bandera deja en la partida.</summary>
         public static readonly (int noche, string bandera)[] Voces = { (2, "coro_sombra_baja"), (4, "coro_sombra_media"), (5, "coro_sombra_alta") };
-        public static string BanderaDe(int noche) { foreach (var v in Voces) if (v.noche == noche) return v.bandera; return null; }
+        /// <summary>Retirada por ahora (1-1-2027, fran): los números salen del minijuego de Kila (KilaBosque.cs). El modelo y el código se guardan.
+        /// Solo vuelve en sus propias pruebas (-dfmode sombra) o con -dfconsombra.</summary>
+        public static bool Activa { get { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-dfmode"); return System.Array.IndexOf(a, "-dfconsombra") >= 0 || i >= 0 && i + 1 < a.Length && a[i + 1] == "sombra"; } }
+        public static string BanderaDe(int noche) { if (!Activa) return null; foreach (var v in Voces) if (v.noche == noche) return v.bandera; return null; }
 
         /// <summary>Solo pruebas: true/false = como si se hubiera encontrado o no, sin tocar la partida. (-dfsombra = encontrada.)</summary>
         public static bool? Fuerza;
@@ -26,7 +29,7 @@ namespace DeadFrequency
         {
             if (Fuerza.HasValue) return Fuerza.Value;
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-dfsombra") >= 0) return true;
-            return Flow.Active && Flow.HasFlag(bandera);
+            return Activa && Flow.Active && Flow.HasFlag(bandera);
         }
 
         public static SombraCoro Current { get; private set; }
