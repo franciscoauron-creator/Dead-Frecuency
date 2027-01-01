@@ -877,7 +877,7 @@ namespace DeadFrequency
             aplausoFijo = 0f;
             for (int i = 2; i >= 0; i--) { focosOn = i; Sfx(locSrc, "sfx/sala_luz_apaga", 0.8f); yield return new WaitForSeconds(0.7f); }
             while (telon > 0f) { telon = Mathf.MoveTowards(telon, 0f, Time.deltaTime * 0.45f); PonTelon(); yield return null; }
-            Sfx(puertaSrc, "sfx/metal_hit_1", 0.7f); yield return new WaitForSeconds(0.5f); puertaMeta = -98f; Sfx(puertaSrc, "sfx/door_open", 0.8f);
+            Sfx(puertaSrc, "sfx/n8_puerta_abre", 0.85f); yield return new WaitForSeconds(0.25f); puertaMeta = -98f;   // primero cede el pomo y luego se mueve la hoja
             yield return new WaitForSeconds(2.6f); while (CodeNotebook.IsOpen) yield return null;
             Win();
         }
