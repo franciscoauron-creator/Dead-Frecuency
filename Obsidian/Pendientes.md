@@ -89,7 +89,7 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
   - [ ] en Unity: `CabinaNight.cs` (línea 273) separa los ojos de Kila 0,9 m por fila; con las filas nuevas debería ser 1,15
   - [ ] pasar a Unity (copiar, SetupAll, DFMinimapBake) y colgar gotas y sonido de los `N8_Gotera_*`
 
-- [x] **Intro nueva entera** (29-12): `Assets\StreamingAssets\Intro\intro.mp4`, 90 s; sustituye a la del 04-12
+- [x] **Intro nueva entera** (29-12, ya sustituida por la intro larga): `Assets\StreamingAssets\Intro\intro.mp4`, 90 s; sustituye a la del 04-12
   - [ ] que fran la vea en el juego, con sonido
 - [x] **Vídeo de la intro rehecho** (04-12, ya sustituido): `Assets\StreamingAssets\Intro\puerta.mp4` con el mapa v3 y EEVEE (11 s, 24 fps, 1280×720, H.264, sin audio; el último segundo quieto). La puerta de la fachada se abre y se entra hasta el centro del vestíbulo, mirando al pasillo este. Original en `herramientas\backup_mapa\puerta_v2.mp4`; fotogramas en `dead-frequency-unity\Capturas\intro\`. `intro_door.json`: título a los 7 s (antes 8) y pasos de 0,8 a 9,2 s. Se rehace con `DF_INTRO_EEVEE=1` y el modo `intro_door` de `build_art.py`
   - [ ] verlo en el juego (título, pasos y fundido)

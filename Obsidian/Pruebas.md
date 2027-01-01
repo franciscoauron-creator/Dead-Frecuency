@@ -16,7 +16,7 @@ El log queda en `dead-frequency-unity\Logs\hdrp\<tag>_DeadFrequencyBuild.BuildWi
 Versión `Build\IntroLarga` (en `D:\Juego de cloud - sonidos`). Todo automático, **sin jugar a mano ni oír**, 0 excepciones.
 - Pasan: `intro` 3 (18 planos, 2 paradas con clic, 12 voces y 16 sonidos), `peliculas` 9, `interludios` 33, menú 6, mandos 40, `n1_reposo` 1, `n1_controles` 28, `n1_ataque` 4, `n1_victoria` 4, `n2_noche` 5, `n3_archivo` 16, `n4_noche` 5, `n5_noche` 5, `n5_onair` 20 y `n5_directo` 11.
 - `n5_noche`: la primera vez, con tres juegos a la vez, el bot murió; repetida a solas, 5 de 5.
-- Probador: `llegada` 4 (del vestíbulo a la oficina andando) e `intro` 6, sin hallazgos. Hechas antes de cambiar la sombra del rótulo.
+- Probador: `llegada` 4 (del vestíbulo a la oficina andando) e `intro` 6, sin hallazgos. `intro`, mandos y las noches 1 a 5 se repitieron con la versión final; `peliculas`, `interludios`, menú y `llegada` son de antes de la sombra de los rótulos, lo único que cambió.
 - El vestíbulo del final de la película coincide con el del juego (capturas aclaradas).
 - Un tirón de 215 ms a los 8,7 s, mientras carga el mapa de fondo.
 
@@ -113,7 +113,7 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | pausa | `-dfpausa <carpeta>` | camino del archivo (noche 3): pausar y volver 4 veces, y el juego a 3 imágenes por segundo; la cámara no se va al infinito ni la pantalla se queda en negro (29-12) |
 | deforma | `-dfdeforma <carpeta>` | Locutor, Kila y el Coro quietos, llegando, ladeados, corriendo y marchándose: en cada fotograma lee la malla de la tarjeta gráfica y mide cuánto se estira cada arista; deja `medidas.csv` y capturas. De Kila además (31-12): 9 s parada, llegar a una puerta, andar como en la noche 8, girar en el sitio, quedarse clavada, saltar y correr, con `kila_mov.csv` (giro de los huesos y resbalón de la pata por fotograma) y la comprobación de que el muñeco está donde dice `Marcha`. Necesita tarjeta gráfica (30-12) |
 | acecho_1, acecho_2, acecho_3 | `-dfmitad 1`, `2` o `3` con `-dfacecho <carpeta>` | acecho en el paseo: 7 sitios del mapa cada una de las dos primeras (se asoma siempre por el marco de una puerta, se le ve, huye por el otro lado, a veces perseguido; no se esfuma a la vista y, si miras a otro lado, desaparece en 2 fotogramas como mucho); la 3 es la noche 3 de verdad. Valen sin tarjeta gráfica con `-Extra -batchmode,-nographics`, pero entonces no hay capturas (30-12) |
-| intro | `-dfintro <carpeta>` | película completa: 11 planos, 2 paradas con clic, 7 voces y 13 sonidos (29-12). Con `-dfintrofalla`, el camino sin vídeo |
+| intro | `-dfintro <carpeta>` | película completa: 18 planos, 2 paradas con clic, 12 voces y 16 sonidos (1-1-2027). Con `-dfintrofalla`, el camino sin vídeo |
 | sotano | `-dfsotano <carpeta>` | sótano con El Oyente: rig, patrulla, oído, investigar, escondites, memoria, conducto, esquinas; mide los fps al empezar (04-12) |
 | carga | `-dfcarga <carpeta>` | pantalla de carga VHS entrando al sótano, 3 capturas (04-12) |
 | menu | `-dfmenu <carpeta>` | menú 1.3: ruleta, giro, silueta, sin frases, versión y sin botones de prueba |

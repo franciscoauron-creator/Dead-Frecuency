@@ -307,6 +307,21 @@ namespace DeadFrequency
             Subtitulo.Draw(_shown.text, _shown.who, StoryAudio.Clip("Comic/Voz/" + _shown.voice), _shownT, _shown.len);
         }
 
+        const float SombraAlto = 260f;
+        static Texture2D _sombra;
+        /// <summary>Sombra que sube desde abajo, detrás de los rótulos: sobre el periódico las letras se mezclaban con las suyas.</summary>
+        static Texture2D Sombra
+        {
+            get
+            {
+                if (_sombra != null) return _sombra;
+                _sombra = new Texture2D(1, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+                for (int y = 0; y < 64; y++) { float k = 1f - y / 63f; _sombra.SetPixel(0, y, new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(k * 1.5f)))); }
+                _sombra.Apply();
+                return _sombra;
+            }
+        }
+
         void DrawRotulo()
         {
             foreach (var r in Rotulos)
@@ -314,6 +329,8 @@ namespace DeadFrequency
                 float t = _v - r.t;
                 if (t < 0f || t > r.len) continue;
                 float a = Mathf.Clamp01(t / 0.9f) * Mathf.Clamp01((r.len - t) / 0.7f);
+                StoryGui.Alpha = 1f;
+                StoryGui.Tex(new Rect(0, StoryGui.H - SombraAlto, StoryGui.W, SombraAlto), Sombra, new Color(0, 0, 0, 0.88f * a));
                 Subtitulo.Put(r.a, 70, StoryGui.H - 104, 30, StoryGui.Hex("#efe7d0"), 0, true, a);
                 Subtitulo.Put(r.b, 70, StoryGui.H - 72, 20, StoryGui.Hex("#d8cfb4"), 0, false, a * 0.9f);
             }
@@ -385,6 +402,7 @@ namespace DeadFrequency
             if (_testDir == null) return;
             if (_voice != null && _shown != _testLast) { _testLast = _shown; _testVoices++; }
             if (_phase == Phase.Play && _shotN < ShotTimes.Length && _v >= ShotTimes[_shotN]) TestShot($"plano_{++_shotN:00}");
+            if (_phase == Phase.Play && _v >= 73.5f) TestShot("rotulo_2");
             if (_phase == Phase.Hold)
             {
                 if (_t > 1.9f) TestShot("lectura_" + _stop);

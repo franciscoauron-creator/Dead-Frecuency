@@ -33,7 +33,14 @@ for b in voces:
     t, d = campo(b, 't'), campo(b, 'len'); suena('Comic/Voz/' + texto(b, 'voice'), t, 1)
     rotulo(texto(b, 'text'), t, d, .5, .1, 30, CL, 'CENTER')
     if texto(b, 'who'): rotulo(texto(b, 'who'), t, d, .5, .19, 18, (.85, .69, .25, 1), 'CENTER')
+som = bpy.data.images.new('sombra', 16, 720, alpha=True); px = []
+for y in range(720): k = max(0, min(1, (1 - y / 260) * 1.5)); px += [0, 0, 0, .88 * k * k * (3 - 2 * k)] * 16
+som.pixels = px; som.filepath_raw = os.path.splitext(sal)[0] + '_sombra.png'; som.file_format = 'PNG'; som.save()
+def sombra(t, d):
+    k = S.new_image('s', som.filepath_raw, 55, fr(t)); k.frame_final_duration = int(d * FPS); k.transform.scale_x = 80; k.transform.scale_y = 1; k.blend_type = 'ALPHA_OVER'
+    for f, a in ((0, 0), (20, 1), (int(d * FPS) - 17, 1), (int(d * FPS) - 1, 0)): k.blend_alpha = a; k.keyframe_insert('blend_alpha', frame=fr(t) + f)
 for b in re.findall(r'new Rotulo \{(.*?)\}', cs):
+    sombra(campo(b, 't'), campo(b, 'len'))
     rotulo(texto(b, 'a'), campo(b, 't'), campo(b, 'len'), .055, .15, 34, CL, 'LEFT'); rotulo(texto(b, 'b'), campo(b, 't'), campo(b, 'len'), .055, .1, 22, CL, 'LEFT')
 rotulo('ESTACIÓN KILOHERCIO', F(re.search(r'TitleAt = ([\d.]+)f', cs).group(1)), 5.8, .5, .25, 58, (.9, .87, .77, 1), 'CENTER')
 for t, n, g in cues: suena(n, F(t), F(g))
