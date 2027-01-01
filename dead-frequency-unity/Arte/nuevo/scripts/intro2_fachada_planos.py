@@ -3,7 +3,7 @@ from mathutils import Quaternion
 import math as mt
 OUT, QUE, PCT = a[2], a[3], int(a[4]) if len(a) > 4 else 100; PAP = r'D:\Juego de cloud\dead-frequency-unity\Arte\nuevo\intro2'; PROPS = r'D:\Juego de cloud\dead-frequency-unity\Assets\Resources\Props'
 FPS = 24; PLANOS = [('H', 0, 8), ('I', 8, 13), ('J', 13, 25)]; INI = {k: i for k, i, f in PLANOS}; FIN = {k: f for k, i, f in PLANOS}
-exec(compile(open(AQUI + r'\intro2_comun.py', encoding='utf-8').read(), 'comun', 'exec')); exec(compile(open(AQUI + r'\intro2_mano_llave.py', encoding='utf-8').read(), 'mano_llave', 'exec'))
+exec(compile(open(AQUI + r'\intro2_comun.py', encoding='utf-8').read(), 'comun', 'exec')); exec(compile(open(AQUI + r'\intro2_figuras.py', encoding='utf-8').read(), 'figuras', 'exec')); exec(compile(open(AQUI + r'\intro2_mano_llave.py', encoding='utf-8').read(), 'mano_llave', 'exec'))
 [scene.timeline_markers.remove(m) for m in list(scene.timeline_markers)]
 H1 = next(o for o in bpy.data.objects if o.name.startswith('hoja_') and o.matrix_world.translation.y > vy); H2 = next(o for o in bpy.data.objects if o.name.startswith('hoja_') and o.matrix_world.translation.y < vy)
 for o in (H1, H2): o.animation_data_clear(); o.rotation_euler = (0, 0, 0)

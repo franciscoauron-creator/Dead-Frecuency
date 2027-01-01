@@ -18,8 +18,8 @@ class Dedos:
         M = np.array(muneca, float); ade = np.array(dedos, float); ade /= np.linalg.norm(ade); g0 = s.geo(int(np.argmin(np.linalg.norm(s.co - M, axis=1))), .40); ok = (g0 < 9) & ((s.co - M) @ ade > .05); top = []
         for i in np.argsort(-np.where(ok, g0, 0)):      # las yemas: los máximos de distancia a la muñeca por la piel (la manga no cuenta)
             if not ok[i] or len(top) == 4: break
-            v_ = s.geo(int(i), .014)
-            if g0[v_ < 9].max() <= g0[i] + 1e-9 and all(np.linalg.norm(s.co[i] - s.co[j]) > .016 for j in top): top.append(int(i))
+            if any(g0[v] > g0[i] for v, _ in s.ad[i]) or any(np.linalg.norm(s.co[i] - s.co[j]) <= .016 for j in top): continue
+            if g0[s.geo(int(i), .014) < 9].max() <= g0[i] + 1e-9: top.append(int(i))
         if len(top) != 4: raise RuntimeError('yemas encontradas: %d' % len(top))
         lado = np.cross(palma, ade); lado /= np.linalg.norm(lado); x = (s.co - M) @ lado; ix = sorted(top, key=lambda i: x[i])
         al = (s.co - M) @ ade; zona = (g0 < 9) & (al > .05) & (al < .12); a_, b_ = [x[zona].min(), x[zona].max()]      # el pulgar sobresale por un lado
@@ -64,14 +64,14 @@ class Dedos:
         w = np.zeros(s.n)
         for k in ang: w = np.maximum(w, sum(4 * f * (1 - f) for f in s.frac(k)))
         w = s.media(np.clip(w * 1.5, 0, 1), 3)
-        for _ in range(14): P = s.media(P, 1, .50 * w); P = s.media(P, 1, -.52 * w)
+        for _ in range(14 if s.n < 50000 else 40): P = s.media(P, 1, .50 * w); P = s.media(P, 1, -.52 * w)
         return P
     def pesos(s):      # hueso -> peso por vértice (para el esqueleto del juego)
         W = {}; mano = np.ones(s.n)
         for k in ORDEN:
             a, b, c = s.frac(k); W[k + '1'] = a - b; W[k + '2'] = b - c; W[k + '3'] = c; mano -= a
         return W, np.clip(mano, 0, 1)
-def afina(ob):      # un nivel más de subdivisión en la mano recta: con los anillos tan separados, al doblar un dedo salían picos; la forma no cambia
+def afina(ob, n=1):      # un nivel más de subdivisión en la mano recta: con los anillos tan separados, al doblar un dedo salían picos; la forma no cambia
     import bpy
     bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active = ob; ob.select_set(True)
-    m = ob.modifiers.new('fino', 'SUBSURF'); m.levels = m.render_levels = 1; bpy.ops.object.modifier_move_to_index(modifier='fino', index=0); bpy.ops.object.modifier_apply(modifier='fino'); ob.data.shade_smooth()
+    m = ob.modifiers.new('fino', 'SUBSURF'); m.levels = m.render_levels = n; bpy.ops.object.modifier_move_to_index(modifier='fino', index=0); bpy.ops.object.modifier_apply(modifier='fino'); ob.data.shade_smooth()

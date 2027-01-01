@@ -3,45 +3,33 @@
 # Madre: un solo cuerpo con esqueleto; brazos de largo fijo resueltos hasta la muñeca, pasos con balanceo y cabeza que va por delante del cuerpo.
 import numpy as np, heapq
 # ------------------------------------------------------------------ manos. Ejes: +X dedos, +Y palma, +Z pulgar; origen en la muñeca
+# 01-01-2027 («los dedos de Mikel están bugeados y deformados»): la mano sale recta y limpia de mikel_mano_recta.blend y los cinco dedos se doblan por sus articulaciones (herramientas/mikel_dedos.py).
+import sys as _sys
+_sys.path.insert(0, r'D:\Juego de cloud\herramientas')
+from mikel_dedos import Dedos, rot as _rot
 _MANO = {}
 def _mano_base():
     if _MANO: return _MANO
-    p, arm, mesh = mano('mano_molde', manga=True); bpy.context.view_layer.update()
-    ev = mesh.evaluated_get(bpy.context.evaluated_depsgraph_get()).data; co = np.array([mesh.matrix_world @ v.co for v in ev.vertices])
-    q = (co - np.array(R0)) @ np.array([F0, N0, F0.cross(N0)]).T; key = {}; rep = np.array([key.setdefault(tuple(np.round(c, 5)), i) for i, c in enumerate(q)]); ad = {}
-    for e in mesh.data.edges:
-        a_, b_ = int(rep[e.vertices[0]]), int(rep[e.vertices[1]])
-        if a_ != b_: d_ = float(np.linalg.norm(q[a_] - q[b_])); ad.setdefault(a_, []).append((b_, d_)); ad.setdefault(b_, []).append((a_, d_))
-    def geo(c):
-        s = int(rep[np.argmin(np.linalg.norm(q - np.array(c), axis=1))]); D = {s: 0.}; h = [(0., s)]
-        while h:
-            d, u = heapq.heappop(h)
-            if d > D[u]: continue
-            for v, w in ad.get(u, ()):
-                if d + w < D.get(v, 9) and d + w < .16: D[v] = d + w; heapq.heappush(h, (d + w, v))
-        return np.array([D.get(int(r), 9.) for r in rep])
-    mesh.modifiers.clear(); mesh.parent = None; mesh.matrix_world = Matrix.Identity(4); bpy.data.objects.remove(arm); bpy.data.objects.remove(p)
-    if mesh.data.shape_keys: mesh.shape_key_clear()
-    mesh.hide_render = True; m2 = bpy.data.materials['i_mano_mano_molde']; m2.name = 'i_piel_madre'
-    _MANO.update(q=q, mesh=mesh, di=geo((.1571, -.011, .0326)), dp=geo((.0898, -.0075, .0629)), lana=m2); return _MANO
-def postura(idx=(38, 58, 30), sep=.0042, pulgar=True, giro_pulgar=None):      # devuelve los puntos y el centro de la pinza
-    b = _mano_base(); q, di, dp = b['q'], b['di'], b['dp']; r = q.copy()
-    paso = lambda d, c, w: (lambda x: x * x * (3 - 2 * x))(np.clip((c + w - d) / (2 * w), 0, 1))
-    rot = lambda eje, g: np.array(Matrix.Rotation(radians(g), 3, V(*eje)))
-    def dobla(r, d, dist, ancho, eje, g, piv):
-        k = np.clip((paso(d, dist, ancho) * 40).round().astype(int), 0, 40); out = r.copy()
-        for n in range(1, 41):
-            s = k == n; out[s] = (r[s] - piv) @ rot(eje, g * n / 40).T + piv
-        return out
-    for dist, ancho, g in ((.078, .016, idx[0]), (.047, .011, idx[1]), (.026, .008, idx[2])): r = dobla(r, di, dist, ancho, (0, 0, 1), g, r[np.abs(di - dist) < .004].mean(0))
+    p, arm, vieja = mano('mano_molde', manga=True); m2 = vieja.data.materials[0]; [bpy.data.objects.remove(o, do_unlink=True) for o in (vieja, arm, p)]
+    with bpy.data.libraries.load(r'D:\Juego de cloud\dead-frequency-unity\Arte\nuevo\intro2\mikel_mano_recta.blend') as (de_, a_): a_.objects = ['mano_recta']
+    mesh = link(a_.objects[0]); mesh.matrix_world = Matrix.Identity(4); mesh.data.materials.clear(); mesh.data.materials.append(m2); mesh.hide_render = True; m2.name = 'i_piel_madre'
+    E = np.array([F0, N0, F0.cross(N0)]); q = (np.array([v.co for v in mesh.data.vertices]) - np.array(R0)) @ E.T; D = Dedos(q, [tuple(e.vertices) for e in mesh.data.edges], (0, 0, 0), (1, 0, 0), E @ np.array(mesh['palma'])); cerca = lambda c: D.geo(int(np.argmin(np.linalg.norm(q - np.array(c), axis=1))), .16)
+    _MANO.update(q=q, mesh=mesh, D=D, di=cerca((.1571, -.011, .0326)), dp=cerca((.0898, -.0075, .0629)), lana=m2); return _MANO
+OTROS = {'pinza': ((40, 50, 26), (38, 52, 28), (34, 58, 30)), 'suelta': ((14, 24, 13), (18, 28, 15), (20, 30, 16)), 'puno': ((48, 62, 34), (50, 64, 34), (50, 62, 34))}
+def postura(idx=(38, 58, 30), sep=.0042, pulgar=True, giro_pulgar=None, otros='pinza'):      # devuelve los puntos y el centro de la pinza
+    b = _mano_base(); D, di, dp = b['D'], b['di'], b['dp']; an = dict(zip(('corazon', 'anular', 'menique'), OTROS[otros])); an['indice'] = idx; r = D.dobla(an, alisar=False); J0 = D.J['pulgar'][0]; fp = D.frac('pulgar')[0]
+    gira = lambda r, eje, g: np.einsum('nij,nj->ni', _rot(np.array(eje, float), np.radians(g) * fp), r - J0) + J0
     lado = r[np.abs(di - .036) < .006]; obj = lado.mean(0); obj[2] = lado[:, 2].max()
-    if giro_pulgar: r = dobla(r, dp, .070, .022, giro_pulgar[0], giro_pulgar[1], r[np.abs(dp - .072) < .005].mean(0))
+    if giro_pulgar: r = gira(r, *giro_pulgar)
     elif pulgar:
-        base_p = r[np.abs(dp - .072) < .005].mean(0); yema = r[dp < .020]; c = yema.mean(0); baja = c[2] - yema[:, 2].min(); meta = obj + np.array([-.002, 0, sep + baja])
-        u, v = c - base_p, meta - base_p; eje = np.cross(u, v); ang = np.degrees(np.arccos(np.clip(np.dot(u, v) / np.linalg.norm(u) / np.linalg.norm(v), -1, 1))); r = dobla(r, dp, .070, .022, eje / np.linalg.norm(eje), ang, base_p)
-    y_ = r[dp < .016].mean(0); org = np.array([y_[0] + .0035, y_[1] * .6 + obj[1] * .4, obj[2] + sep / 2]); return r, org
-PINZA = lambda sep: postura(sep=sep); SUELTA_ = lambda: postura((10, 18, 12), pulgar=False, giro_pulgar=((0, 1, 0), 14))
-PUNO = lambda: postura((42, 62, 48), pulgar=False, giro_pulgar=((.55, .75, -.2), 34))
+        yema = r[dp < .020]; c = yema.mean(0); baja = c[2] - yema[:, 2].min(); meta = obj + np.array([-.002, 0, sep + baja])
+        for _ in range(3):      # la yema va a la meta; se repite porque al girar cambia qué parte apoya
+            u, v = r[dp < .020].mean(0) - J0, meta - J0; eje = np.cross(u, v); ang = np.degrees(np.arccos(np.clip(np.dot(u, v) / np.linalg.norm(u) / np.linalg.norm(v), -1, 1)))
+            if ang < .3: break
+            r = gira(r, eje / np.linalg.norm(eje), ang)
+    r = D.alisa(r, {**an, 'pulgar': 0}); y_ = r[dp < .016].mean(0); org = np.array([y_[0] + .0035, y_[1] * .6 + obj[1] * .4, obj[2] + sep / 2]); return r, org
+PINZA = lambda sep: postura(sep=sep); SUELTA_ = lambda: postura((10, 18, 12), pulgar=False, giro_pulgar=((0, 1, 0), 14), otros='suelta')
+PUNO = lambda: postura((44, 62, 34), pulgar=False, giro_pulgar=((.55, .75, -.2), 34), otros='puno')
 def hacer_mano(nombre, posturas, izquierda=False, corte=None, mat=None, escala=1.):   # posturas: dict nombre -> (puntos, centro); la primera es la base
     b = _mano_base(); me = b['mesh'].data.copy(); o = link(bpy.data.objects.new(nombre, me)); ks = list(posturas); S = np.array([1, 1, -1 if izquierda else 1]) * escala
     me.vertices.foreach_set('co', (posturas[ks[0]][0] * S).astype('f').ravel()); me.update()
