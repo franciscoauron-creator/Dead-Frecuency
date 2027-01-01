@@ -169,7 +169,7 @@ namespace DeadFrequency
         void TocaPuerta()
         {
             if (phase == Phase.Walk) { cerrada = false; puertaMeta = -98f; Sfx(puertaSrc, "sfx/door_open", 0.8f); return; }
-            Sfx(puertaSrc, "sfx/knock_0", 0.8f);
+            Sfx(puertaSrc, "sfx/n8_puerta_toca", 0.7f);
             if (Time.time > subUntil) Say("(No se abre. Al otro lado, nadie empuja.)", 2.6f);
         }
 
@@ -184,7 +184,7 @@ namespace DeadFrequency
         void CierraSola(float dt)
         {
             if (cerrada) return; Vector3 p = walker.transform.position; bool dentro = p.z > 34.15f && p.x > -6.6f && p.x < 3.4f && p.y > 0.2f, libre = dentro && StationFind.Flat(p - puerta.position).magnitude > 1.43f;
-            if (puertaMeta != 0f) { if (!libre) { dentroT = 0f; dentroDura = Random.Range(1.5f, 2.5f); } else if ((dentroT += dt) >= dentroDura && puertaAng <= -97f) { puertaMeta = 0f; cierraV = 0f; Sfx(puertaSrc, "sfx/door_open", 0.45f); } return; }
+            if (puertaMeta != 0f) { if (!libre) { dentroT = 0f; dentroDura = Random.Range(1.5f, 2.5f); } else if ((dentroT += dt) >= dentroDura && puertaAng <= -97f) { puertaMeta = 0f; cierraV = 0f; Sfx(puertaSrc, "sfx/n8_puerta_cierra", 0.6f); } return; }
             if (p.z < 33.2f) { puertaMeta = -98f; dentroT = 0f; return; }
             if (!libre) { cierraV = 0f; return; }
             cierraV = Mathf.MoveTowards(cierraV, 120f, dt * 170f); puertaAng = Mathf.MoveTowards(puertaAng, 0f, cierraV * dt); if (puertaAng >= 0f) EntraMikel();
@@ -193,7 +193,7 @@ namespace DeadFrequency
 
         void EntraMikel()
         {
-            phase = Phase.Sala; phaseT = 0f; bloqueada = cerrada = true; puertaMeta = 0f; Sfx(puertaSrc, "sfx/door_close", 1f); Sfx(puertaSrc, "sfx/metal_hit_1", 0.5f);
+            phase = Phase.Sala; phaseT = 0f; bloqueada = cerrada = true; puertaMeta = 0f; Sfx(puertaSrc, "sfx/n8_puerta_golpe", 1f);
             DFBrightness.ExtraEV = EvSala;
             StartCoroutine(Abre());
         }
