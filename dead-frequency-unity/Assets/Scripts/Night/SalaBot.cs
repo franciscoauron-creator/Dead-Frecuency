@@ -102,7 +102,7 @@ namespace DeadFrequency
             Input.VButton(0, false); yield return null; yield return null;
         }
 
-        public IEnumerator Rearma() { yield return Modo(SalaControlNight.Modo.Ordenador); if (Kila || n.modo != SalaControlNight.Modo.Ordenador) yield break; yield return Abre("PANEL_CONTROL"); if (!Kila && Abierto(new[] { "PANEL_CONTROL" }) && n.sinLuz && !n.kilos.Rearmando) yield return Pulsa("accion"); for (float t = 0f; t < 6f && n.sinLuz && Viva && !Kila; t += Time.deltaTime) yield return null; }
+        public IEnumerator Rearma() { yield return Modo(SalaControlNight.Modo.Ordenador); if (Kila || n.modo != SalaControlNight.Modo.Ordenador) yield break; yield return Abre("PANEL_CONTROL"); if (!Kila && Abierto(new[] { "PANEL_CONTROL" }) && n.sinLuz && !n.kilos.Rearmando) yield return Pulsa("accion"); for (float t = 0f; t < Kilos.Rearme + 2f && n.sinLuz && Viva && !Kila; t += Time.deltaTime) yield return null; }
         public IEnumerator Echa() { yield return Modo(SalaControlNight.Modo.Libre); yield return Hasta(SitioCoro); yield return Toca("coro", new Vector3(2.86f, 1.75f, 35.82f)); for (float t = 0f; t < 1.2f && n.asiento < 1f; t += Time.deltaTime) yield return null; if (n.modo == SalaControlNight.Modo.Coro && !Kila) yield return ClicEn(new Vector3(3.07f, 1.64f, 36.52f)); yield return new WaitForSeconds(0.6f); }
         IEnumerator ClicEn(Vector3 p) { if (Kila) yield break; Input.VMouse(n.cam.WorldToScreenPoint(p)); yield return null; yield return null; if (!Kila) yield return Clic(); }
 

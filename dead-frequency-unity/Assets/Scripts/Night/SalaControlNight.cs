@@ -598,7 +598,7 @@ namespace DeadFrequency
                     if (polloT > 1.1f && polloT - dt <= 1.1f) { Techea(1f); StartCoroutine(Polvo()); }
                     if (polloT > 2.1f)
                     {
-                        if (kila == null) { kila = ArchivoNight.Spawn(Resources.Load<GameObject>("Props/Kila8/kila8"), Boca + Vector3.up * Dentro, Reves(0f)); Marcha.On(kila).techo = true; manos = KilaManos.On(kila); manos.Golpe = i => { Sfx(techoSrc, "sfx/n8_kila_palma_" + i, 0.9f); Sfx(kilaSrc, "sfx/knock_" + i, 0.5f); StartCoroutine(Polvo()); mece = Mathf.Max(mece, 0.5f); }; kilaCabeza = StationFind.FindDeep(kila.transform, "head"); var g = new GameObject("n8_luz_kila"); kilaLuz = DFLight.Add(g, LightType.Spot, 0.5f); kilaLuz.spotAngle = 60f; kilaLuz.range = 5f; kilaLuz.color = new Color(0.62f, 0.72f, 0.95f); kilaLuz.shadows = LightShadows.None; }
+                        if (kila == null) { kila = ArchivoNight.Spawn(Resources.Load<GameObject>("Props/Kila8/kila8"), Boca + Vector3.up * Dentro, Reves(0f)); Marcha.On(kila).techo = true; manos = KilaManos.On(kila); manos.Golpe = i => { Sfx(techoSrc, "sfx/n8_kila_palma_" + i, 0.9f); StartCoroutine(Polvo()); mece = Mathf.Max(mece, 0.5f); }; kilaCabeza = StationFind.FindDeep(kila.transform, "head"); var g = new GameObject("n8_luz_kila"); kilaLuz = DFLight.Add(g, LightType.Spot, 0.16f); kilaLuz.spotAngle = 60f; kilaLuz.range = 5f; kilaLuz.color = new Color(0.62f, 0.72f, 0.95f); kilaLuz.shadows = LightShadows.None; }
                         kila.SetActive(false); kilaLuz.enabled = false; vuelta = 0; vueltas = soloVisita ? 1 : Random.Range(2, 5); Canta();
                     }
                     break;
@@ -848,7 +848,7 @@ namespace DeadFrequency
             if (pollo != Pollo.Lanza) TickAsiento(dt); if (fin1 != Fin1.No) return; LuzSentado(); TickMira();
             if (phase == Phase.Walk) { CierraSola(dt); return; }
             kilos.Tick(dt, Quieta || cantando || modo != Modo.Ordenador);
-            walker.Fallo = Mathf.MoveTowards(walker.Fallo, pollo == Pollo.Asoma && kila.activeSelf ? 0.2f : 1f, dt * 5f);      // de cerca, la linterna le quemaba la cara
+            walker.Fallo = Mathf.MoveTowards(walker.Fallo, pollo == Pollo.Asoma && kila.activeSelf ? 0.07f : 1f, dt * 7f);      // de cerca, la linterna le quemaba la cara: se tienen que ver las grietas y las lágrimas
             TickKila(dt); TickMesa(dt); if (!Quieta && !libreta) TickLocutor(dt); TickCoro(libreta ? 0f : dt);
             if (phase != Phase.Sala || fatal || kilaEsta || pollo == Pollo.Aviso) return;
             bool calma = Time.time > subUntil + 0.6f && !kilos.Sonando && !sinLuz && loc != Loc.Baja;
@@ -909,27 +909,28 @@ namespace DeadFrequency
                 if (phaseT > 2.5f) GuiKit.Text("Haz clic para " + (phase == Phase.Won ? "continuar" : "reintentar la noche"), cx, GuiKit.Bottom - 48f, 18, dim, 1);
                 return;
             }
-            if (phase == Phase.Walk) Objetivo.Pintar("Ve a la sala de control, al fondo del Estudio A");
+            if (phase == Phase.Walk && metaT > 30f) Objetivo.Pintar("Ve a la sala de control, al fondo del Estudio A");   // solo si tarda en encontrarla
             bool pc = modo == Modo.Ordenador && asiento >= 1f && !saliendo; if (pc || Time.time > pcAt && modo != Modo.Mesa && modo != Modo.Coro && (pantallaPc.bounds.center - cam.transform.position).sqrMagnitude < 64f) { pcAt = Time.time + 0.25f; kilos.Dibuja(pc); GuiKit.BeginVirtual(); }
             if (pc) kilos.Muestrate();
             if (modo == Modo.Libre && !cazado && !CodeNotebook.IsOpen) GuiKit.Fill(new Rect(cx - 1.5f, GuiKit.H / 2f - 1.5f, 3f, 3f), new Color(0.9f, 0.87f, 0.76f, mirando != null ? 0.95f : 0.35f));
             if (Time.time < subUntil && !string.IsNullOrEmpty(sub) && !(pc && kilos.LetraEnVentana)) { if (pc) GuiKit.Fill(new Rect(cx - 430f, GuiKit.Bottom - 70f, 860f, 34f), new Color(0f, 0f, 0f, 0.8f)); GuiKit.Wrapped(sub, cx - 420f, GuiKit.Bottom - (pc ? 46f : 96f), 840f, 20, ink, 1f, 1); }
             if (Time.time < kilaSubUntil) GuiKit.Text(kilaSub, cx, GuiKit.Bottom - 236f, 24, ink, 1);
-            if (phase != Phase.Walk) PintaMeta(pc);
+            if (!LoadingScreen.Busy) PintaMeta(pc);
         }
 
-        // ------------------------------------------------------------------ El objetivo, en el sitio de la hora (fran, 1-1-2027)
+        // ------------------------------------------------------------------ Las pruebas (fran, 1-1-2027: «en mayúsculas, solo en grande al empezar la noche, y arriba solo las pruebas encontradas»)
         internal int Pruebas => (oidoMatanza ? 1 : 0) + (oidaIrene ? 1 : 0) + (diario ? 1 : 0);
-        int pruebasAntes; float pruebaAt = -99f;
-        /// <summary>Al ordenador solo sale un momento, cuando se encuentra una. No dice cuáles son ni dónde están.</summary>
+        int pruebasAntes; float pruebaAt = -99f; internal float metaT;      // metaT: segundos desde que Mikel se puede mover
+        internal const float MetaDura = 5.4f;
         void PintaMeta(bool pc)
         {
+            metaT += Time.deltaTime; float g = Mathf.Clamp01((metaT - 0.6f) / 0.7f) * Mathf.Clamp01((MetaDura - metaT) / 0.7f);
+            if (g > 0f) GuiKit.Text("ENCUENTRA LAS TRES PRUEBAS", GuiKit.W / 2f, GuiKit.H * 0.42f, Mathf.RoundToInt(Mathf.Min(54f, GuiKit.W * 0.05f)), new Color(0.91f, 0.90f, 0.84f, Mathf.SmoothStep(0f, 1f, g)), 1, true);
             if (Pruebas != pruebasAntes) { pruebasAntes = Pruebas; pruebaAt = Time.time; }
-            float hace = Time.time - pruebaAt, a = pc ? Mathf.Clamp01(hace / 0.4f) * Mathf.Clamp01(5f - hace) : 1f; if (a <= 0f) return;
-            float x = GuiKit.Right - 36f, y = GuiKit.Top + 36f; if (pc) GuiKit.Fill(new Rect(x - 330f, y - 16f, 346f, 66f), new Color(0f, 0f, 0f, 0.8f * a));
-            Color letra = Color.Lerp(new Color(0.96f, 0.78f, 0.36f), new Color(0.91f, 0.90f, 0.84f), Mathf.Clamp01((hace - 2f) / 2f)); letra.a = a;
-            GuiKit.Text("OBJETIVO", x, y, 13, new Color(0.72f, 0.62f, 0.36f, a), 2, true);
-            GuiKit.Text($"Encuentra las 3 pruebas   {Pruebas}/3", x, y + 27f, 24, letra, 2, true);
+            float hace = Time.time - pruebaAt, a = pc ? Mathf.Clamp01(hace / 0.4f) * Mathf.Clamp01(5f - hace) : Mathf.Clamp01((metaT - MetaDura) / 0.6f); if (a <= 0f) return;      // en el ordenador, solo un momento al encontrar una
+            float x = GuiKit.Right - 36f, y = GuiKit.Top + 48f; if (pc) GuiKit.Fill(new Rect(x - 190f, y - 32f, 206f, 46f), new Color(0f, 0f, 0f, 0.8f * a));
+            float late = hace < 2.4f ? 0.5f - 0.5f * Mathf.Cos(hace * Mathf.PI * 2.5f) : 0f; Color letra = Color.Lerp(new Color(0.91f, 0.90f, 0.84f), new Color(1f, 0.78f, 0.30f), hace < 2.4f ? 0.35f + 0.65f * late : Mathf.Clamp01(0.35f - (hace - 2.4f)));
+            letra.a = a; GuiKit.Text($"PRUEBAS {Pruebas}/3", x, y, 26, letra, 2, true);
         }
     }
 }

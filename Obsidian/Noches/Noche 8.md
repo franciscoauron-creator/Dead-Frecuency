@@ -28,6 +28,14 @@ fran (31-12): «Me gusta la mecánica de Kila pero hay que cambiar la manera en 
 - **El Coro** sale de su cortina en ~100 s; se ve en la pantalla de su panel. La sobrecarga lo devuelve y deja la sala sin luz: se reinicia en el «Panel de control» del ordenador, que va con batería.
 - **Kila** (fran, 1-1): cuenta «un… dos… tres…» **escondida en el agujero del techo**, de 9 a 14 s por ronda (antes, 2,35 s hasta «pollito» y 3,7 s la ronda entera; un solo valor, `SalaControlNight.Cuenta`), con la luz apagada y la voz sorda. Mientras cuenta uno se puede mover. Al decir «pollito inglés» se asoma de golpe boca abajo, sin salir del todo, y se enciende la luz: entonces, ni moverse ni tocar el ratón. De 2 a 4 rondas y se va por encima del pladur. Con ella asomada, el Locutor y el Coro se paran. Un solo fallo y se lanza.
 - **Las muertes del Locutor y del Coro** (fran, 1-1): en el instante en que salen a por ti se va la luz de todo el edificio; queda la linterna, que al momento falla; 5-8 s a oscuras oyéndolo acercarse, susto y pantalla de muerte. No tiene remedio desde que se va la luz.
+- **Ajustes de fran (1-1-2027)**:
+	- Al empezar sale en grande «ENCUENTRA LAS TRES PRUEBAS» unos 5 s; arriba a la derecha solo queda «PRUEBAS 0/3», que parpadea al encontrar una. En el ordenador, la cuenta solo sale al encontrarla.
+	- La puerta espera de 1,5 a 2,5 s después de entrar y se cierra despacio. Si Mikel la cruza, se para.
+	- Kila sigue aunque haya saltado la luz. Cuenta un tiempo al azar; sale del agujero, se agarra al techo por fuera con las manos, mira a los lados y vuelve a contar.
+	- La luz tarda 8 s en volver (antes 4). Cuando alguien llega hasta Mikel, tarda de 1 a 3 s en matarlo.
+	- De cerca, la linterna ya no le quema la cara a Kila: se ven las grietas y las lágrimas.
+	- Mikel coge la linterna justo detrás del cabezal, con los cinco dedos alrededor (`herramientas/mikel_brazos.py`). Vale para todas las noches con linterna.
+	- Fotos: ![[noche8_ajustes.jpg]] ![[noche8_mano_agarre.jpg]]
 - **KILOS** es el sistema del ordenador: arranque, escritorio en color, «Inicio», ventanas que se arrastran, se guardan y se cierran, explorador, reproductor, visor, papelera e impresora. Aire de los sistemas de ventanas de principios de los 2000, con **todo propio** (nombre, logo, iconos, fondo y sonidos). A partir de las 2 AM se va torciendo un poco. Aviso: un sistema así en 1991, con archivos de 1980-83, es un anacronismo que fran ya conoce.
 - **El ordenador** está modelado en Blender, sin Meshy: `Arte/nuevo/scripts/ordenador_modelo.py` y `ordenador_texturas.py`; los iconos y fondos, `kilos_dibujos.py`.
 - **El 873** se canta solo si se cazó la sombra en la noche 4 (`coro_sombra_media`).
