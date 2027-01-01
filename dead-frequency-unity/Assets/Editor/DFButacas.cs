@@ -49,6 +49,9 @@ public static class DFButacas
         var me = AssetDatabase.LoadAssetAtPath<Mesh>(Dir + "numeros.asset"); bool nuevo = me == null; if (nuevo) me = new Mesh(); me.Clear(); me.SetVertices(v); me.SetUVs(0, uv); me.SetTriangles(tr, 0); me.RecalculateNormals(); me.RecalculateTangents(); me.RecalculateBounds(); if (nuevo) AssetDatabase.CreateAsset(me, Dir + "numeros.asset"); else EditorUtility.SetDirty(me);
         var g = new GameObject("butacas_numeros"); g.transform.SetParent(root, false); g.AddComponent<MeshFilter>().sharedMesh = me; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = Material("numeros", "numeros.png", null, null); r.shadowCastingMode = ShadowCastingMode.Off;
         viejas.enabled = false;
+        // los abrigos eran láminas planas pegadas al respaldo recto de las de antes: en estos, curvos, lo atravesaban y parecían tablas
+        int ab = 0; foreach (var a in station.GetComponentsInChildren<MeshRenderer>(true)) if (a.name.StartsWith("st2_coat")) { a.enabled = false; ab++; }
+        Debug.Log($"[DF] Butacas: {ab} abrigos escondidos");
         Debug.Log($"[DF] Butacas: {n} puestas y {rem} remates; viejas {b.min:F2}..{b.max:F2}, nuevas {Total(root).min:F2}..{Total(root).max:F2}; normal del número {me.normals[0]}");
     }
     static Bounds Total(Transform t) { var r = t.GetComponentsInChildren<Renderer>(); var b = r[0].bounds; foreach (var q in r) b.Encapsulate(q.bounds); return b; }
