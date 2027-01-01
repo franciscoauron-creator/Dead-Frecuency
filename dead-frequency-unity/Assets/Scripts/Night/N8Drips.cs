@@ -1,6 +1,5 @@
 ﻿// Goteras del Estudio A en la noche 8 (04-12-2026): en cada vacío N8_Gotera_i del mapa cae una gota cada pocos segundos
-// hasta el suelo (charco n8_charco_i) y suena un «plic» en 3D. El sonido se sintetiza aquí (no hay clip de goteo en el
-// proyecto). Sin textos ni interacción: solo ambiente.
+// hasta el suelo (charco n8_charco_i) y suena un «plic» en 3D. El sonido, sfx/gota_n8_0..7. Sin textos ni interacción: solo ambiente.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -11,7 +10,8 @@ namespace DeadFrequency
         class Drip { public Transform from; public float floorY; public GameObject drop; public AudioSource src; public float next, t; public bool falling; }
 
         readonly List<Drip> drips = new List<Drip>();
-        static AudioClip plip;
+        const int Gotas = 8;        // sfx/gota_n8_0..7: grabaciones que dio fran (01-01-2027)
+        int ultima = -1;
         public int Count => drips.Count;
         public int Falls { get; private set; }
         /// <summary>Punto de vista fijo (el ojo de la cabina): las gotas a menos de 1,2 m no se dibujan, porque pegadas a la
@@ -27,7 +27,6 @@ namespace DeadFrequency
 
         void Start()
         {
-            if (plip == null) plip = MakePlip();
             Material mat = null;
             for (int i = 0; i < 32; i++)
             {
@@ -86,34 +85,14 @@ namespace DeadFrequency
                 if (y <= d.floorY)
                 {
                     d.falling = false; d.drop.SetActive(false); Falls++;
-                    d.src.pitch = Random.Range(0.85f, 1.2f);
-                    d.src.PlayOneShot(plip, Random.Range(0.35f, 0.6f));
+                    d.src.pitch = Random.Range(0.94f, 1.06f);
+                    ultima = ultima < 0 ? Random.Range(0, Gotas) : (ultima + Random.Range(1, Gotas)) % Gotas;   // nunca la misma dos veces seguidas
+                    StationFind.PlayOneShot(d.src, Night.Clip("sfx/gota_n8_" + ultima), Random.Range(0.35f, 0.6f));
                     d.next = Time.time + Random.Range(1.8f, 5.5f);
                     continue;
                 }
                 d.drop.transform.position = new Vector3(d.from.position.x, y, d.from.position.z);
             }
-        }
-
-        /// <summary>«Plic» de gota: un seno corto que sube de tono y se apaga rápido, con un poco de ruido al principio.</summary>
-        static AudioClip MakePlip()
-        {
-            const int rate = 44100; int n = rate / 6;
-            var data = new float[n];
-            var rnd = new System.Random(8);
-            double ph = 0;
-            for (int i = 0; i < n; i++)
-            {
-                float t = i / (float)rate;
-                float f = 900f + 1900f * Mathf.Clamp01(t / 0.03f);
-                ph += 2 * Mathf.PI * f / rate;
-                float env = Mathf.Exp(-t * 38f);
-                float noise = i < rate / 200 ? (float)(rnd.NextDouble() * 2 - 1) * 0.3f : 0f;
-                data[i] = (Mathf.Sin((float)ph) * 0.8f + noise) * env;
-            }
-            var c = AudioClip.Create("n8_plic", n, 1, rate, false);
-            c.SetData(data, 0);
-            return c;
         }
 
         void OnDestroy()
