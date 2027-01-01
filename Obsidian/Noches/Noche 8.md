@@ -70,3 +70,10 @@ fran: «quiero cambiar las noches de minijuego […] que sea diferente a las noc
 
 ---
 Fuente: [[GUION_GENERAL_definitivo]] · Anterior: [[Noche 7]] · Siguiente: [[Noche 9]] · [[00 Índice]]
+
+## Retoques del 1-1-2027 por la tarde (en obras, sin compilar)
+
+- **Linterna** (fran: «baja el hombro… que lo cojo de un punto medio»): el antebrazo entra como antes de la mañana; la mano va a mitad del mango. La manga ya no sale mordida. ![[noche8_agarre_medio.jpg]]
+- **Coro** (fran: «que se le escuche solo cuando está ya en la última fase y a lo lejos»): el panel es mudo. Canta en el archivo desde `coroP` 0,75 (quedan 25 s para que salga), entra poco a poco y se corta al sobrecargar. Calla mientras suena el canto del 873. Prueba nueva: `n8_lejos`.
+- **Pasillo de azulejos** (pasillo este, de la oficina al archivo): una luz más en el tubo encendido, `PasilloLuz.cs`.
+- **Butacas del Estudio A**: propuesta en `herramientas/butacas.py`, hecha en Blender, **pendiente de que fran la vea**. Cuatro variantes. ![[noche8_butacas_cerca.jpg]] ![[noche8_butacas_variantes.jpg]] ![[noche8_butacas_linterna.jpg]]
