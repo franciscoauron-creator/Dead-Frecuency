@@ -169,11 +169,16 @@ voice/n5_fallo	Oh. ¿Lo oyen? Es el ruido de una butaca al quedarse vacía. No l
 voice/n2_mikel	Un, dos, tres, al escondite inglés.	--voz M --tono 0.5 --ritmo 1.02
 comic/comic_intro_1	Mi madre ponía tres platos en la mesa. Éramos dos.	--voz M --tono 0.5 --ritmo 1.1
 comic/comic_intro_2	El periódico decía que el día 22 tiraban Kilohercio. Ella le dio la vuelta y siguió cenando.	--voz M --tono 0.5 --ritmo 1.1
-comic/comic_intro_3	Yo había contestado a un anuncio hacía una semana. Puse mi nombre y la dirección. Teléfono, no.	--voz M --tono 0.5 --ritmo 1.1
+comic/comic_intro_3	Encontré el trabajo en un anuncio. Contesté esa misma noche. Puse mi nombre, la dirección y el teléfono.	--voz M --tono 0.5 --ritmo 1.1 --frase 0.35
 comic/comic_intro_4	Y sonó el teléfono. Lo cogió ella. Escuchó un momento y me lo pasó sin decir nada.	--voz M --tono 0.5 --ritmo 1.1
 comic/comic_intro_5	¿Mikel? El puesto es suyo. Esta noche, a las doce. Tiene la llave en el buzón.	--voz M --tono -2.2 --ritmo 1.08 --radio 0.85
 comic/comic_intro_6	Le dije a mi madre que era por el dinero.	--voz M --tono 0.5 --ritmo 1.1
 comic/comic_intro_7	Esa voz no la conozco. Pero el ruido de detrás, ese ruido ya lo he oído yo.	--voz F --tono -3 --ritmo 1.15
+comic/comic_intro_8	La eché antes de que abriera la panadería.	--voz M --tono 0.5 --ritmo 1.1 --frase 0.35
+comic/comic_intro_9	El jueves no llamó nadie. El viernes tampoco.	--voz M --tono 0.5 --ritmo 1.1 --frase 0.35
+comic/comic_intro_10	En el bar pregunté por la finca del anuncio. Nadie levantó la vista de las fichas.	--voz M --tono 0.5 --ritmo 1.1 --frase 0.35
+comic/comic_intro_11	Mi madre nunca se alejaba mucho del teléfono.	--voz M --tono 0.5 --ritmo 1.1 --frase 0.35
+comic/comic_intro_12	Desde mi cuarto se veía la antena de Kilohercio. Algunas noches se encendía la luz.	--voz M --tono 0.5 --ritmo 1.1 --frase 0.35
 comic/comic_noche2_1	Mi hermana tarareaba esa canción fregando los platos.	--voz M --tono 0.5 --ritmo 1.1
 comic/comic_noche2_2	Al escondite inglés siempre ganaba yo. Tardé años en saber que se dejaba.	--voz M --tono 0.5 --ritmo 1.1
 comic/comic_noche2_3	No le conté a mi madre lo de los planos. Le dije que aquello estaba lleno de ratas.	--voz M --tono 0.5 --ritmo 1.1
