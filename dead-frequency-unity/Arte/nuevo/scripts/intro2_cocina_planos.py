@@ -25,8 +25,10 @@ def plano_a(k, t0, t1, tiempo):      # tiempo(t) -> segundo del gesto; al revés
         def aparta(s): g = PF + U_F * (ARR + .05) + V(.02, .0, .12); tg = V(0, 0, 1).cross(U_F); return mun(MD, 'suelta', g, RFS(-U_F * .10 - tg * .36 - V(0, 0, .93), -U_F * .91 + tg * .41 - V(0, 0, .06)))
         def recoge(s): return s.M @ V(-.17, -.17, .985), s.M.to_3x3() @ base_mano((.45, -.75, -.30), (.75, .45, -.2))      # la mano vuelve por encima de la mesa, no a través
         def apoya(s): R_ = base_mano((-.25, -.95, -.10), (0, .12, -1)); return alza(MI, 'suelta', V(.70, .575, Z + .02), R_), R_
+        def lado(s): return s.M @ V(.37, -.24, .93), s.M.to_3x3() @ base_mano((.10, -.75, -.62), (-.45, .2, -.85))      # por fuera de la cadera
+        def sobre(s): R_ = base_mano((-.25, -.95, -.25), (0, .25, -1)); W_, _ = mun(MI, 'suelta', V(.73, .66, Z + .085), R_); return W_, R_      # sube por encima del canto de la mesa antes de apoyarse
         MA.cuadro(n, t, curva(A_POS, t), curva(A_GIRO, t).x, curva(A_INCL, t).x, curva(A_ENC, t).x, tuple(curva(A_CAB, t)), {'R': 3 * sm((t - 1.6) / 1) * (1 - sm((t - 3.2) / .8))},
-            {'R': lambda s: mezcla([(3.15, coge), (3.75, aparta), (4.6, recoge), (5.7, recoge), (6.6, COLG)], t, s), 'L': lambda s: mezcla([(1.7, COLG), (2.5, apoya), (3.35, apoya), (4.3, COLG)], t, s)}, {'R': (.95, .20, .55), 'L': (.95, .30, .55)}, tope={'R': 75, 'L': 75}, mesa={'R': 'plato', 'L': 'suelta'})
+            {'R': lambda s: mezcla([(3.15, coge), (3.75, aparta), (4.6, recoge), (5.7, recoge), (6.6, COLG)], t, s), 'L': lambda s: mezcla([(.55, COLG), (1.35, lado), (2.05, sobre), (2.7, apoya), (3.35, apoya), (3.95, sobre), (4.6, lado), (5.7, COLG)], t, s)}, {'R': (.95, .20, .55), 'L': (.95, .30, .55)}, tope={'R': 75, 'L': 75}, mesa={'R': 'plato', 'L': 'suelta'})
         clave(grupo, 'location', n, box_['p'] - PF if t <= 3.15 else (0, 0, 0)); cierra(MD, n, suelta=sm((t - 3.0) / .3), puno=0)
 plano_a('A', 0, 8, lambda t: t)
 

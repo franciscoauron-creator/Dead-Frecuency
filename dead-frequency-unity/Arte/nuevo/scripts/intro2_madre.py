@@ -30,9 +30,10 @@ class MadreMeshy(Madre):
         co += mueve; o.parent = None; o.modifiers.clear(); o.matrix_world = Matrix.Identity(4); me.vertices.foreach_set('co', co.astype('f').ravel()); me.update()
         for x in me.materials[0].node_tree.nodes:
             if x.type == 'TEX_IMAGE' and x.image and x.image.size[0] > 2048: x.image.scale(2048, 2048)
-        bs_ = next(x for x in me.materials[0].node_tree.nodes if x.type == 'BSDF_PRINCIPLED').inputs['Base Color']; br_ = (sum(w(k + p) for k in ('Right', 'Left') for p in ('Arm', 'ForeArm')) > .10) & ~fuera; nd_ = bs_.links[0].from_node
-        while nd_.type != 'TEX_IMAGE': nd_ = next(l.from_node for i in nd_.inputs for l in i.links)
-        limpia_mangas(o, nd_.image, br_); pb_ = bs_.node; [o_links.remove(l) for o_links in (me.materials[0].node_tree.links,) for l in list(pb_.inputs['Metallic'].links)]; pb_.inputs['Metallic'].default_value = 0; pb_.inputs['Specular IOR Level'].default_value = .16; tr_ = me.materials[0].node_tree; mr_ = tr_.nodes.new('ShaderNodeMath'); mr_.operation = 'MAXIMUM'; mr_.inputs[1].default_value = .62; tr_.links.new(pb_.inputs['Roughness'].links[0].from_socket, mr_.inputs[0]); tr_.links.new(mr_.outputs[0], pb_.inputs['Roughness'])
+        if 'madre' in os.path.basename(GLB_MADRE):      # a Mikel, que usa esta misma clase en correos, no le hace falta
+            bs_ = next(x for x in me.materials[0].node_tree.nodes if x.type == 'BSDF_PRINCIPLED').inputs['Base Color']; br_ = (sum(w(k + p) for k in ('Right', 'Left') for p in ('Arm', 'ForeArm')) > .10) & ~fuera; nd_ = bs_.links[0].from_node
+            while nd_.type != 'TEX_IMAGE': nd_ = next(l.from_node for i in nd_.inputs for l in i.links)
+            limpia_mangas(o, nd_.image, br_); pb_ = bs_.node; [o_links.remove(l) for o_links in (me.materials[0].node_tree.links,) for l in list(pb_.inputs['Metallic'].links)]; pb_.inputs['Metallic'].default_value = 0; pb_.inputs['Specular IOR Level'].default_value = .16; tr_ = me.materials[0].node_tree; mr_ = tr_.nodes.new('ShaderNodeMath'); mr_.operation = 'MAXIMUM'; mr_.inputs[1].default_value = .62; tr_.links.new(pb_.inputs['Roughness'].links[0].from_socket, mr_.inputs[0]); tr_.links.new(mr_.outputs[0], pb_.inputs['Roughness'])
         bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.where(fuera)[0]], context='VERTS'); bm.to_mesh(me); bm.free()
         try: bpy.context.view_layer.objects.active = o; bpy.ops.mesh.customdata_custom_splitnormals_clear()
         except RuntimeError: pass
