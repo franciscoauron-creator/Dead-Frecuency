@@ -62,3 +62,4 @@ Audio/voice/code_*.wav y las voces de la historia del 29-12-2026 (Audio/voice, A
 01-01-2027: cinta_rasga_0..2.wav — «Duct Tape Rip» de kai_audio (https://pixabay.com/sound-effects/duct-tape-rip-471490/), licencia de contenido de Pixabay (no obliga a citar), montado.
 01-01-2027: loop/pantalla_carga.wav — «Tape Noisy» de SoundReality (https://pixabay.com/sound-effects/film-special-effects-tape-noisy-367658/), licencia de contenido de Pixabay (no obliga a citar), recortado en bucle.
 01-01-2027: cortina_abre.wav, cortina_cierra.wav — «Curtain Closing» del usuario 49603404 (https://pixabay.com/sound-effects/film-special-effects-curtain-closing-323254/), licencia de contenido de Pixabay (no obliga a citar), retocado.
+01-01-2027: aplausos_tramo.wav, aplausos_final.wav — «Applause, cheer» de Driken5482 (https://pixabay.com/sound-effects/people-applause-cheer-236786/), licencia de contenido de Pixabay (no obliga a citar), recortado.

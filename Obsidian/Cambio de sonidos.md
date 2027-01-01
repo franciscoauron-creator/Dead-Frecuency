@@ -111,6 +111,6 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 61 | Pantalla de carga (bucle) | loop/pantalla_carga (nuevo; lo pone LoadingScreen.cs) | 1 | Cambiado el 01-01 (código sin compilar ni probar en el juego) | [«Tape Noisy», SoundReality, Pixabay](https://pixabay.com/sound-effects/film-special-effects-tape-noisy-367658/); bucle de 15 s, muy bajo |
 | 62 | Pitido del walkie (noche 3) | ArchivoNight.cs | 1 | Se queda como está (fran, 01-01) | síntesis propia |
 | 63 | Cortina del Coro al abrirse y al cerrarse (noches 3 y 5) | sfx/cortina_abre, cortina_cierra (nuevos; los ponen ArchivoNight.cs y DirectoNight.cs) | 2 | Cambiado el 01-01 (código sin compilar ni probar en el juego) | [«Curtain Closing», usuario 49603404, Pixabay](https://pixabay.com/sound-effects/film-special-effects-curtain-closing-323254/); al abrir, más lenta y algo más grave |
-| 64 | Aplausos (noches 5 y 8) | DirectoNight.cs, CabinaNight.cs | 2 | Pendiente | |
+| 64 | Aplausos de la noche 5: al acabar una parte y al ganar (la noche 8 nueva tiene los suyos) | sfx/aplausos_tramo, aplausos_final (nuevos; los pone DirectoNight.cs) | 2 | Cambiado el 01-01 (código sin compilar ni probar en el juego) | [«Applause, cheer», Driken5482, Pixabay](https://pixabay.com/sound-effects/people-applause-cheer-236786/) |
 | 65 | Goteo (noche 8) | N8Drips.cs | 1 | Pendiente | |
 | 66 | Música del combate | BattleMusic.cs | 1 | No hace falta: se quita la pelea (31-12) | |

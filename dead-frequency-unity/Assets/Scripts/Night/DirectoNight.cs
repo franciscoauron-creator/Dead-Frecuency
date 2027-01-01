@@ -103,7 +103,7 @@ namespace DeadFrequency
         float bodyYaw, bodyLean, bodyYawT, bodyLeanT;
         readonly float[] headYaw = new float[3], headPitch = new float[3], headYawT = new float[3], headPitchT = new float[3];
         Vector3 coroHome;
-        AudioClip curtainClip, applause;
+        AudioClip curtainClip;
         const float CoroWindow = 10f;
         static readonly string[] CoroLines =
         {
@@ -143,7 +143,6 @@ namespace DeadFrequency
             chantSrc = StationFind.MakeSource(gameObject, 0f, true);
             chantSrc.clip = Night.Clip("loop/coro_gregoriano");
             curtainClip = ArchivoNight.CurtainClip();
-            applause = ApplauseClip();
             Say("Mikel: «El invitado. Me ha guardado el asiento del invitado.» (Ve al Estudio A.)", 6f);
             Transform entrada = StationFind.Find("Spawn_vestibulo_s") ?? StationFind.Find("Spawn_vestibulo");
             if (entrada != null && walker != null) Teleport(entrada.position + Vector3.up * 0.05f, new Vector3(0f, 0f, 30f));
@@ -357,7 +356,7 @@ namespace DeadFrequency
             if (ok)
             {
                 seg++;
-                StationFind.PlayOneShot(sfxSrc, applause, 0.6f);
+                StationFind.PlayOneShot(sfxSrc, Night.Clip("sfx/aplausos_tramo"), 0.6f);
                 Say(LocOk[Random.Range(0, LocOk.Length)], 4f);
                 if (seg >= Segments) { Win(); return; }
             }
@@ -647,29 +646,7 @@ namespace DeadFrequency
             phase = Phase.Won; phaseT = 0f;
             staticSrc.Stop(); boxSrc.Stop();
             SetOnAir(false);
-            StationFind.PlayOneShot(sfxSrc, applause, 0.8f);
-        }
-
-        /// <summary>Aplausos sintetizados: palmadas de ruido filtrado a destiempo, que se apagan (nadie del público aplaude).</summary>
-        static AudioClip ApplauseClip()
-        {
-            const int rate = 44100; const float len = 3f;
-            var d = new float[(int)(rate * len)];
-            var rnd = new System.Random(83);
-            for (int c = 0; c < 140; c++)
-            {
-                int at = (int)(rnd.NextDouble() * (len - 0.2f) * rate);
-                float amp = (float)(0.25 + rnd.NextDouble() * 0.5) * (1f - at / (len * rate)) ;
-                float lp = 0f;
-                for (int i = 0; i < 2200 && at + i < d.Length; i++)
-                {
-                    lp += (((float)rnd.NextDouble() * 2f - 1f) - lp) * 0.35f;
-                    d[at + i] += lp * amp * Mathf.Exp(-i / 380f);
-                }
-            }
-            var clip = AudioClip.Create("aplausos", d.Length, 1, rate, false);
-            clip.SetData(d, 0);
-            return clip;
+            StationFind.PlayOneShot(sfxSrc, Night.Clip("sfx/aplausos_final"), 0.8f);
         }
 
         // ------------------------------------------------------------------ Interfaz
