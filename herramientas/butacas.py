@@ -1,5 +1,7 @@
 # Butacas del Estudio A (1-1-2027, fran: «mejora las butacas»). Hechas aquí, sin Meshy.
-#   blender -b -P butacas.py -- <carpeta> [cerca|variantes|fila|cuenta]   → fotos para que fran las vea; todavía no van al juego.
+#   blender -b -P butacas.py -- <carpeta> [cerca|variantes|fila|cuenta]   → fotos (fran las aprobó el 1-1-2027, para todas las noches).
+#   blender -b -P butacas.py -- <carpeta> juego <sana|rajada|levantada|rota|remate>   → FBX con tres detalles y sus texturas horneadas
+#   (base, normal y máscara HDRP: R metal, G oclusión, A suavidad). En Unity las pone DFButacas.cs.
 # Cada butaca lleva su montante izquierdo; el de la derecha es el de la siguiente, y el último de cada tramo es «remate» (como en un teatro).
 # Medidas de las de antes (st2_seats): 0,56 m entre butacas, 0,87 de alto, brazo a 0,68, asiento a 0,49. Mira hacia +y; origen en el suelo.
 import bpy, bmesh, math, os, sys, random
@@ -109,15 +111,15 @@ def respaldo(M, N, var, rnd):
     for j in range(nv):
         for i in range(nu):
             x = (i / (nu - 1) - .5); x = math.copysign(abs(2 * x) ** .8, x) * ANCHO / 2; H = alto_resp(x); h = (j / (nv - 1)); h = (.5 + math.copysign(abs(2 * h - 1) ** .8, h - .5) / 2) * H
-            p = bulto(x, h, H); n = V((-.0 - .36 * x / ANCHO, 1, .2)).normalized(); r = 1.
+            p = bulto(x, h, H); p = p if nu > 20 else max(p, .014 * (0 < i < nu - 1 and 0 < j < nv - 1)); n = V((-.0 - .36 * x / ANCHO, 1, .2)).normalized(); r = 1.
             if var == 'rota':
                 r = raja_d(x, h, ((-.06, .33), (.02, .27), (.05, .19), (.12, .13)), .016); p -= .020 * suave(.004, -.008, r) - .006 * math.exp(-((r - .006) / .006) ** 2)
             v.append(eje_resp(x, h) + n * p); raja.append(r)
             uso.append(.75 * suave(.10, .0, abs(h - H + .03)) + .45 * math.exp(-(x / .13) ** 2 - ((h - .27) / .13) ** 2) + .25 * suave(.2, .25, abs(x)))
     M.pon(v, rejilla(nu, nv), 'terciopelo', uso, raja)
     for k, (x, h) in enumerate(BOT):      # botones forrados (falta alguno)
-        if k in falta or N['bu'] < 10: continue
-        H = alto_resp(x); c = eje_resp(x, h) + V((-.36 * x / ANCHO, 1, .2)).normalized() * (bulto(x, h, H) + .001); M.pon(*disco(c, (-.36 * x / ANCHO, 1, .2), .0095, .006, 10 if N['bu'] > 20 else 6, .6), 'terciopelo', .55)
+        if k in falta or N['bu'] < 20: continue
+        H = alto_resp(x); c = eje_resp(x, h) + V((-.36 * x / ANCHO, 1, .2)).normalized() * (bulto(x, h, H) + .001); M.pon(*disco(c, (-.36 * x / ANCHO, 1, .2), .0095, .006, 10, .6), 'terciopelo', .55)
     # marco de madera moldurada alrededor, y tablero de atrás
     n = N['perf']; cont = []
     for k in range(n):
@@ -337,9 +339,65 @@ def suelo(sc, pared=None):
     if pared is not None: plano('pared', (-30, pared, 0), (30, pared, 0), (30, pared, 9), (-30, pared, 9), (.060, .052, .045), .9)
 
 
+
+# ------------------------------------------------ para el juego
+def png(f, a):
+    import zlib, struct
+    a = (np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)[::-1]; h, w, c = a.shape; cru = np.concatenate([np.zeros((h, 1), np.uint8), a.reshape(h, -1)], 1).tobytes()
+    def tr(k, d): return struct.pack('>I', len(d)) + k + d + struct.pack('>I', zlib.crc32(k + d))
+    open(f, 'wb').write(b'\x89PNG\r\n\x1a\n' + tr(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, {3: 2, 4: 6}[c], 0, 0, 0)) + tr(b'IDAT', zlib.compress(cru, 6)) + tr(b'IEND', b''))
+
+
+def rellena(a, falta):
+    """Los huecos (donde el modelo sencillo no encontró nada del detallado) toman el color de alrededor, de lo más fino a lo más grueso."""
+    niv = [(np.where(falta[..., None], 0, a), (~falta).astype(np.float32)[..., None])]
+    while niv[-1][0].shape[0] > 1: c, w = niv[-1]; s = c.shape[0] // 2; f = lambda q: q.reshape(s, 2, s, 2, -1).sum((1, 3)); W = f(w); niv.append((f(c * w) / np.maximum(W, 1e-6), np.minimum(W, 1)))
+    c = niv[-1][0]
+    for a_, w in niv[-2::-1]: c = np.repeat(np.repeat(c, 2, 0), 2, 1); c = np.where(w > 0, a_, c)
+    return c
+
+
+def juego(var):      # unos 3 min cada una, con 4 hilos
+    mats = materiales(); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.render.threads_mode = 'FIXED'; sc.render.threads = max(2, (os.cpu_count() or 8) // 3); sc.cycles.use_denoising = False
+    sc.world = bpy.data.worlds.new('w'); N = [remate(n, mats) if var == 'remate' else butaca(var, n, mats) for n in NIV]; otros = [remate(0, mats)] if var != 'remate' else []
+    for o in N + otros:
+        sc.collection.objects.link(o); bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free()
+    sale = {}       # por material: nudo de salida, el de siempre, el del color y el de (metal, 0, suavidad)
+    for k in MATS:
+        t = mats[k].node_tree; p = t.nodes['Principled BSDF']; out = next(n for n in t.nodes if n.type == 'OUTPUT_MATERIAL'); c = {}
+        for q, ent in (('base', 'Base Color'), ('metal', 'Metallic'), ('rug', 'Roughness')): c[q] = (p.inputs[ent].links[0].from_socket if p.inputs[ent].links else None, p.inputs[ent].default_value)
+        e1, e2 = t.nodes.new('ShaderNodeEmission'), t.nodes.new('ShaderNodeEmission'); co = t.nodes.new('ShaderNodeCombineColor'); su = t.nodes.new('ShaderNodeMath'); su.operation = 'SUBTRACT'; su.inputs[0].default_value = 1
+        for (s, v), dst in ((c['base'], e1.inputs[0]), (c['metal'], co.inputs[0]), (c['rug'], su.inputs[1])):
+            if s: t.links.new(s, dst)
+            else: dst.default_value = v
+        t.links.new(su.outputs[0], co.inputs[2]); t.links.new(co.outputs[0], e2.inputs[0]); sale[k] = (t, out, p.outputs[0], e1.outputs[0], e2.outputs[0])
+    def pon(i): [t.links.new((a, b, c)[i], out.inputs['Surface']) for t, out, a, b, c in sale.values()]
+    vl = bpy.context.view_layer
+    for n, o in enumerate(N):
+        tam = (2048, 1024, 256)[n]; vl.objects.active = o; [q.select_set(q is o) for q in sc.objects]
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=(.0015, .003, .008)[n], area_weight=.3); bpy.ops.object.mode_set(mode='OBJECT')
+        im = bpy.data.images.new(f'h{n}', tam, tam, alpha=False, float_buffer=True, is_data=True)
+        if n: # los sencillos reciben lo del detallado
+            hoj = bpy.data.materials.new('h'); hoj.use_nodes = True; o.data.materials.clear(); o.data.materials.append(hoj); o.data.polygons.foreach_set('material_index', [0] * len(o.data.polygons)); dest = [hoj]; N[0].select_set(True); o.select_set(True)
+        else: dest = list(mats[k] for k in MATS)
+        for m in dest: q = m.node_tree.nodes.new('ShaderNodeTexImage'); q.image = im; m.node_tree.nodes.active = q
+        for q in N + otros: q.hide_render = not (q is o or q is N[0] or q in otros)
+        def hornea(tipo, i, mu):
+            pon(i); sc.cycles.samples = mu; bpy.ops.object.bake(type=tipo, margin=max(2, tam // 200), use_clear=True, use_selected_to_active=n > 0, cage_extrusion=(0, .022, .035)[n], max_ray_distance=(0, .06, .10)[n]); a = np.empty(tam * tam * 4, np.float32); im.pixels.foreach_get(a); return a.reshape(tam, tam, 4)[:, :, :3].copy()
+        if n == 0 and os.path.exists(f'{OUT}/butaca_{var}_L0_mask.png'): continue      # ya hecho
+        b = hornea('EMIT', 1, 4); falta = b.sum(2) < 1e-5; b = rellena(b, falta); b = np.where(b <= .0031308, b * 12.92, 1.055 * np.clip(b, 0, 1) ** (1 / 2.4) - .055); png(f'{OUT}/butaca_{var}_L{n}_base.png', b)
+        e = hornea('EMIT', 2, 4); nn = hornea('NORMAL', 0, 4); ao = rellena(hornea('AO', 0, 24), falta); e = rellena(e, falta); nn = rellena(nn, falta); png(f'{OUT}/butaca_{var}_L{n}_normal.png', nn); png(f'{OUT}/butaca_{var}_L{n}_mask.png', np.dstack([e[:, :, 0], ao[:, :, 0], np.zeros((tam, tam)), e[:, :, 2]])); print('[BUTACA]', var, n, tris(o), 'color', b.mean((0, 1)).round(3), 'ao', ao.mean().round(3), flush=True)
+    for n, o in enumerate(N):
+        m = bpy.data.materials.new(f'butaca_{var}_L{n}'); o.data.materials.clear(); o.data.materials.append(m); o.data.polygons.foreach_set('material_index', [0] * len(o.data.polygons)); [o.data.attributes.remove(o.data.attributes[k]) for k in ('uso', 'raja')]
+    [q.select_set(q in N) for q in sc.objects]
+    for o in N: o.hide_render = False
+    bpy.ops.export_scene.fbx(filepath=f'{OUT}/butaca_{var}.fbx', use_selection=True, object_types={'MESH'}, use_tspace=False, apply_scale_options='FBX_SCALE_UNITS', bake_space_transform=True, mesh_smooth_type='OFF', path_mode='STRIP')
+
+
 if __name__ == '__main__':
-    bpy.ops.wm.read_factory_settings(use_empty=True); mats = materiales()
-    if QUE == 'cuenta':
+    bpy.ops.wm.read_factory_settings(use_empty=True); mats = materiales() if QUE != 'juego' else None
+    if QUE == 'juego': juego(ARG[2])
+    elif QUE == 'cuenta':
         T = {(v, n): tris(butaca(v, n, mats)) for v in VARIANTES for n in NIV}; R = {n: tris(remate(n, mats)) for n in NIV}
         for v in VARIANTES: print('[BUTACA]', v, [T[v, n] for n in NIV])
         print('[BUTACA] remate', [R[n] for n in NIV]); o = butaca('sana', 0, mats); q = np.array([p.co for p in o.data.vertices]); print('[BUTACA] medidas', q.min(0).round(3), q.max(0).round(3))

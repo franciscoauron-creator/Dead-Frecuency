@@ -81,6 +81,7 @@ public static class DeadFrequencyBuild
         DFStationFixes.Apply(station, walk: true);
         DeadFrequencyLook.ConfigureScene(station, cam);
         DFLuces.Poner(station);   // menos lámparas encendidas con la misma iluminación (30-12-2026)
+        DFButacas.Poner(station); // butacas nuevas del Estudio A (1-1-2027)
         OpenWalkDoors(station);
 
         // De pie en el suelo (el punto de salida caía sobre la silla/mesa: el jugador aparecía subido a 85 cm),
@@ -282,6 +283,7 @@ public static class DeadFrequencyBuild
 
         DFStationFixes.Apply(station, walk: false);
         DeadFrequencyLook.ConfigureScene(station, cam);
+        DFButacas.Poner(station);
         EditorSceneManager.SaveScene(scene, NightScenePath);
         if (!System.Environment.GetCommandLineArgs().Contains("-dfnobake")) DeadFrequencyLook.Bake();
         EditorSceneManager.SaveScene(scene, NightScenePath);
