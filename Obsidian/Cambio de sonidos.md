@@ -88,20 +88,20 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 48B | Puerta de la emisora al abrirse, dos hojas (intro 78,5; unos 2,4 s) | Story/Sfx/door_creak | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Opening Door», DRAGON-STUDIO, Pixabay](https://pixabay.com/sound-effects/film-special-effects-opening-door-450444/); más lento (2,5 s) y un poco más grave |
 | 49 | Golpes en la puerta que no abre (vídeo de antes de la noche 5; ya no suena en la intro) | Story/Sfx/intro_portazo | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Cerrar puerta», freesound_community, Pixabay](https://pixabay.com/sound-effects/household-cerrar-puerta-81438/); solo el golpe, con más graves y un poco de eco |
 | 50 | Llave en la cerradura | Story/Sfx/intro_llave | 1 | Cambiado el 31-12 (sin oír en el juego) | [«Locked Door (1)», Yodguard, Pixabay](https://pixabay.com/sound-effects/film-special-effects-locked-door-1-540169/); repartido: la llave entra (74,7 a 75,2) y el cerrojo cede (76,6) |
-| 51 | Lluvia en la calle (bucle) | Story/Sfx/street_rain | 1 | Pendiente | |
+| 51 | Lluvia en la calle (bucle) | Story/Sfx/street_rain | 1 | Cambiado el 01-01 (sin oír en el juego; falta que fran lo apruebe) | La misma lluvia del 5 sin apagar: [«Relaxing Rain 3», DRAGON-STUDIO, Pixabay](https://pixabay.com/sound-effects/nature-relaxing-rain-3-364446/); bucle de 18 s |
 
 ## Sótano y El Oyente
 
 | Nº | Sonido | Archivos | Variantes | Estado | Origen del nuevo |
 |---|---|---|---|---|---|
-| 52 | Ambiente del sótano (bucle) | sotano/ambiente | 1 | Pendiente | |
-| 53 | Pasos de El Oyente | sotano/paso_0..4 | 5 | Pendiente | |
-| 54 | Nudillos de El Oyente | sotano/nudillos_0..3 | 4 | Pendiente | |
-| 55 | Tropiezo | sotano/tropiezo_0..1 | 2 | Pendiente | |
-| 56 | Pisar cristales | sotano/cristales_0..2 | 3 | Pendiente | |
-| 57 | Gotas de agua | sotano/gota_0..3 | 4 | Pendiente | |
-| 58 | Radio del sótano (bucle) | sotano/radio | 1 | Pendiente | |
-| 59 | Grito de El Oyente | sotano/grito | 1 | Pendiente | |
+| 52 | Ambiente del sótano (bucle) | sotano/ambiente | 1 | Aplazado: fran se salta el sótano (01-01) | |
+| 53 | Pasos de El Oyente | sotano/paso_0..4 | 5 | Aplazado: fran se salta el sótano (01-01) | |
+| 54 | Nudillos de El Oyente | sotano/nudillos_0..3 | 4 | Aplazado: fran se salta el sótano (01-01) | |
+| 55 | Tropiezo | sotano/tropiezo_0..1 | 2 | Aplazado: fran se salta el sótano (01-01) | |
+| 56 | Pisar cristales | sotano/cristales_0..2 | 3 | Aplazado: fran se salta el sótano (01-01) | |
+| 57 | Gotas de agua | sotano/gota_0..3 | 4 | Aplazado: fran se salta el sótano (01-01) | |
+| 58 | Radio del sótano (bucle) | sotano/radio | 1 | Aplazado: fran se salta el sótano (01-01) | |
+| 59 | Grito de El Oyente | sotano/grito | 1 | Aplazado: fran se salta el sótano (01-01) | |
 
 ## Hechos por código (no tienen archivo; al cambiarlos hay que tocar el código)
 
