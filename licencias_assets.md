@@ -62,6 +62,7 @@ Revisión del 03-12-2026, hecha sobre `dead-frequency-unity\Assets` (solo lo que
 | Golpes en la puerta que no abre (`Story/Sfx/intro_portazo`, 31-12-2026) | [«Cerrar puerta», freesound_community, Pixabay](https://pixabay.com/sound-effects/household-cerrar-puerta-81438/), retocado | Licencia de contenido de Pixabay: uso y modificación libres | No | Ninguno |
 | Llave en la cerradura (`Story/Sfx/intro_llave`, 31-12-2026) | [«Locked Door (1)», Yodguard, Pixabay](https://pixabay.com/sound-effects/film-special-effects-locked-door-1-540169/), montado | Licencia de contenido de Pixabay: uso y modificación libres | No | Ninguno |
 | Lluvia en la calle (`Story/Sfx/street_rain`, 01-01-2027) | [«Relaxing Rain 3», DRAGON-STUDIO, Pixabay](https://pixabay.com/sound-effects/nature-relaxing-rain-3-364446/), recortado en bucle | Licencia de contenido de Pixabay: uso y modificación libres | No | Ninguno |
+| Cinta policial al romperse (`sfx/cinta_rasga_0..2`, 01-01-2027) | [«Duct Tape Rip», kai_audio, Pixabay](https://pixabay.com/sound-effects/duct-tape-rip-471490/), montado | Licencia de contenido de Pixabay: uso y modificación libres | No | Ninguno |
 | Resto de efectos (clics, interruptores, impactos…) | Kenney: «Impact Sounds», «RPG Audio», «Interface Sounds» (según `dead-frequency-web\CREDITOS.txt`) | CC0 | No (opcional) | Ninguno |
 | `sfx\body_thud.wav` y ruidos sintetizados | Generados por script | Propios | No | Ninguno |
 | Música del menú «Menu Arpeggio» y canción oculta «Colores Plasmados» | Del autor del juego | Propias | No | Ninguno |

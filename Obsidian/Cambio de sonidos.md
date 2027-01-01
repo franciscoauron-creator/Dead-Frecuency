@@ -107,7 +107,7 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 
 | Nº | Sonido | Archivos | Variantes | Estado | Origen del nuevo |
 |---|---|---|---|---|---|
-| 60 | Cinta policial al romperse | PoliceTape.cs | 1 | Pendiente | |
+| 60 | Cinta policial al romperse | sfx/cinta_rasga_0..2 (nuevos; los pone PoliceTape.cs) | 3 | Cambiado el 01-01 (código sin compilar ni probar en el juego) | [«Duct Tape Rip», kai_audio, Pixabay](https://pixabay.com/sound-effects/duct-tape-rip-471490/); tres desgarros distintos, por turnos |
 | 61 | Zumbido de la pantalla de carga | LoadingScreen.cs | 1 | Pendiente | |
 | 62 | Pitido del walkie (noche 3) | ArchivoNight.cs | 1 | Pendiente | |
 | 63 | Cortina (noche 3) | ArchivoNight.cs | 1 | Pendiente | |

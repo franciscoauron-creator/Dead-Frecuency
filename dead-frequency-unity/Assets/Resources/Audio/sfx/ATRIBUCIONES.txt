@@ -59,3 +59,4 @@ Audio/voice/code_*.wav y las voces de la historia del 29-12-2026 (Audio/voice, A
 31-12-2026: Story/Sfx/intro_portazo.wav — «Cerrar puerta» de freesound_community (https://pixabay.com/sound-effects/household-cerrar-puerta-81438/), licencia de contenido de Pixabay (no obliga a citar), retocado.
 31-12-2026: Story/Sfx/intro_llave.wav — «Locked Door (1)» de Yodguard (https://pixabay.com/sound-effects/film-special-effects-locked-door-1-540169/), licencia de contenido de Pixabay (no obliga a citar), montado.
 01-01-2027: Story/Sfx/street_rain.wav — «Relaxing Rain 3» de DRAGON-STUDIO (https://pixabay.com/sound-effects/nature-relaxing-rain-3-364446/), licencia de contenido de Pixabay (no obliga a citar), recortado en bucle.
+01-01-2027: cinta_rasga_0..2.wav — «Duct Tape Rip» de kai_audio (https://pixabay.com/sound-effects/duct-tape-rip-471490/), licencia de contenido de Pixabay (no obliga a citar), montado.
