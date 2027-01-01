@@ -51,7 +51,7 @@ namespace DeadFrequency
             new Cue(84.6f, "Sfx/intro_timbre", 0.6f),
             new Cue(87.05f, "Sfx/intro_descolgar", 0.8f),
             new Cue(102.45f, "Sfx/intro_buzon", 0.7f),
-            new Cue(106.7f, "Sfx/intro_llavero", 0.7f),
+            new Cue(106.4f, "Sfx/intro_llavero", 0.7f),
             new Cue(114.9f, "Sfx/intro_puerta_madre", 0.7f),   // trae su propio portazo, a los 1,85 s: cae al cerrarse la hoja
             new Cue(134.25f, "Sfx/intro_llave", 0.9f),
             new Cue(138f, "Sfx/door_creak", 1f),
