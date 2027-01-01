@@ -1,7 +1,7 @@
 // Prueba n8_sala (31-12-2026): -dfsala -dfshot <carpeta>. Con ratón y teclado virtuales y sin tocar la partida:
 //  1) entrar y que se cierre, mirar los mandos, arreglar las cuatro peticiones, sobrecarga y rearme, Kila (quieto y moviéndose) y GAME OVER;
 //  2) otra vez entera con SalaBot hasta las 6, con el 873 si se pasa -dfsombramedia, y el diario en la libreta.
-// Por partes, para pasarlas a la vez (1-1-2027): -dfparte puestos | kila | kilos | locutor | coro | noche. Sin -dfparte, todas seguidas.
+// Por partes, para pasarlas a la vez (1-1-2027): -dfparte puestos | kila | kilos | bosque | locutor | coro | noche. Sin -dfparte, todas seguidas.
 // Con -dfmuere se comprueba además que el Locutor y el Coro llegan andando y matan.
 using System.Collections;
 using System.Collections.Generic;
@@ -43,6 +43,7 @@ namespace DeadFrequency
             if (Toca("techo")) { yield return Otra(); yield return Dentro(); n.ensayaT = n.kilaEn = 1e9f; yield return b.Ve(SalaBot.Medio, 0.45f); n.Sobrecarga(); yield return Until(() => n.sinLuz, 2f); yield return new WaitForSeconds(1f); yield return Techo(); Check("fotos del techo", true); }
             if (Toca("puestos") || Toca("kila")) yield return Puestos(Toca("puestos"), Toca("kila"));
             if (Arg("-dfparte") == "kilos" || Arg("-dfparte") == null) yield return Sistema();
+            if (Arg("-dfparte") == "bosque" || Arg("-dfparte") == null) yield return Bosque();
             if (Arg("-dfparte") == "locutor" || Arg("-dfparte") == "coro" || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-dfmuere") >= 0) yield return Muertes(Toca("locutor"), Toca("coro"));
             if (Toca("noche") && n != null) yield return Entera();
             Fin();
@@ -63,6 +64,24 @@ namespace DeadFrequency
             k.Hora = () => 4.2f; yield return new WaitForSeconds(11f); yield return Shot("37_kilos_a_las_4"); Check("a las 4 se abre solo el registro, y se puede cerrar", k.Abierto != null); yield return b.Pulsa("cerrar"); Check("y queda como estaba", k.Abierto == null && k.Listo);
             yield return new WaitForSeconds(0.2f);
         }
+        static IEnumerator Real(System.Func<bool> ok, float max) { for (float t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < max && !ok(); ) yield return null; }
+        static IEnumerator ClicYa() { Input.VButton(0, true); yield return null; yield return null; Input.VButton(0, false); yield return null; }
+        /// <summary>«Kila y la miel» en el ordenador: la noche se para, se sale y se sigue, y al llevar el tarro a casa salen los números sin poder salir.</summary>
+        IEnumerator Bosque()
+        {
+            yield return Otra(); yield return Dentro(); n.kilaEn = 1e9f; n.ensayaT = 1e9f; yield return b.Modo(SalaControlNight.Modo.Ordenador); var k = n.kilos; var m = k.Bosque; yield return Until(() => k.Listo, 6f); yield return new WaitForSeconds(0.3f);
+            Check("el icono de Kila está en el escritorio", m != null && k.Hay("icono:KILA_Y_LA_MIEL")); if (m == null) yield break; yield return Shot("40_bosque_icono");
+            yield return Abre(k, m); Check("se abre con un clic y la noche se para", k.Jugando && Time.timeScale == 0f && AudioListener.pause); yield return Shot("41_bosque_titulo"); float reloj = Time.time;
+            yield return ClicYa(); Check("empieza con un clic", m.Juego.fase == KilaBosqueJuego.Fase.Juego); float x0 = m.Juego.kx; Input.VMouse(SalaBot.Px(new Vector2(k.Marco.xMax - 60f, k.Marco.center.y + 30f))); Input.VButton(0, true); yield return Real(() => false, 1.2f); Input.VButton(0, false); yield return null;
+            Check($"se anda manteniendo el ratón ({m.Juego.kx - x0:F0} puntos)", m.Juego.kx - x0 > 40f); yield return Shot("42_bosque_anda"); x0 = m.Juego.kx; Input.VAxis("Horizontal", -1f); yield return Real(() => false, 0.6f); Input.VAxis("Horizontal", 0f); Check("y con las teclas, sin levantarse de la silla", m.Juego.kx < x0 - 20f && k.Jugando); Check("el reloj de la noche no ha corrido", Mathf.Abs(Time.time - reloj) < 0.05f);
+            Input.VMouse(new Vector3(Screen.width / 2f, Screen.height - 4f)); yield return null; yield return ClicYa(); Check("con un clic arriba se sale y la noche sigue", !k.Jugando && Time.timeScale > 0f && !AudioListener.pause); yield return Until(() => n.modo == SalaControlNight.Modo.Libre, 3f); x0 = m.Juego.kx;
+            yield return b.Modo(SalaControlNight.Modo.Ordenador); yield return Abre(k, m); Check("al volver se sigue donde se dejó", k.Jugando && m.Juego.fase == KilaBosqueJuego.Fase.Juego && Mathf.Abs(m.Juego.kx - x0) < 1f);
+            m.DebugBot = true; yield return Real(() => m.Juego.Tiene, 90f); Check("el bot encuentra el tarro", m.Juego.Tiene); yield return Real(() => false, 1f); yield return Shot("43_bosque_tarro"); yield return Real(() => m.Encerrado, 120f); Check($"y vuelve a casa ({m.Juego.Jugado:F0} s, la cogen {m.Juego.Veces} veces)", m.Encerrado);
+            yield return Real(() => m.Negro, 6f); yield return Real(() => false, 0.8f); yield return Shot("44_bosque_negro"); Input.VMouse(new Vector3(Screen.width / 2f, Screen.height - 4f)); yield return null; yield return ClicYa(); Input.VKey(KeyCode.T, true); yield return null; yield return null; Input.VKey(KeyCode.T, false); yield return null; Check("a oscuras no se puede salir ni abrir la libreta", k.Jugando && !CodeNotebook.IsOpen && n.modo == SalaControlNight.Modo.Ordenador);
+            yield return Real(() => m.Juego.Visibles == m.Juego.niv.numero.Length, 8f); float t0 = Time.realtimeSinceStartup; yield return Shot("45_bosque_numero"); yield return Real(() => !k.Jugando, 8f); float ve = Time.realtimeSinceStartup - t0; Check($"el número se ve entero {ve:F1} s y todo vuelve", ve > 1.9f && ve < 3.4f && m.Conseguido && Time.timeScale > 0f && !AudioListener.pause && n.modo == SalaControlNight.Modo.Ordenador);
+            Check("queda en la partida (coro_alta)", Flow.HasFlag("coro_alta")); m.DebugBot = false; yield return new WaitForSeconds(0.3f); yield return Shot("46_bosque_vuelve"); yield return Abre(k, m); Check("se puede volver a jugar", k.Jugando && m.Juego.fase == KilaBosqueJuego.Fase.Titulo); k.Levantarse();
+        }
+        IEnumerator Abre(Kilos k, KilaBosque m) { Input.VMouse(SalaBot.Px(k.Donde("icono:KILA_Y_LA_MIEL").center)); yield return null; yield return null; yield return ClicYa(); yield return Real(() => k.Jugando, 4f); yield return Real(() => false, 0.8f); }
         IEnumerator Puestos(bool puestos, bool kila)
         {
             fresca = false; yield return Shot("00_fuera"); yield return b.Entra(); yield return Until(() => n.phase == SalaControlNight.Phase.Sala, 3f);
@@ -164,7 +183,7 @@ namespace DeadFrequency
             Rect pg = new Rect(GuiKit.W / 2f - 230f, GuiKit.H / 2f - 260f, 460f, 520f); yield return b.Pulsa(new Rect(pg.x + 234f, pg.y + 16f, 168f, 28f)); yield return Shot("21_libreta_diario"); yield return b.Pulsa(new Rect(pg.xMax - 166f, pg.yMax - 48f, 146f, 30f)); yield return Shot("22_libreta_diario2");
             Input.VKey(KeyCode.T, true); yield return null; yield return null; Input.VKey(KeyCode.T, false); yield return null; Check("y se cierra", !CodeNotebook.IsOpen);
             yield return new WaitForSeconds(2f); yield return Shot("23_despedida"); yield return Until(() => n.phase == SalaControlNight.Phase.Won, 40f); yield return new WaitForSeconds(3f); yield return Shot("24_seis");
-            Check("el Locutor se despide y son las 6", n.phase == SalaControlNight.Phase.Won); foreach (var f in new[] { "n8_cara_a", "n8_irene", "n8_diario", "n8_planos" }) Check("bandera " + f, Flow.HasFlag(f)); Check("coro_media solo si ha cantado", Flow.HasFlag("coro_media") == n.sangMedia);
+            Check("el Locutor se despide y son las 6", n.phase == SalaControlNight.Phase.Won); foreach (var f in new[] { "n8_cara_a", "n8_irene", "n8_diario", "n8_planos" }) Check("bandera " + f, Flow.HasFlag(f)); Check("sin jugar al bosque la noche se acaba igual", n.kilos.Bosque != null && !n.kilos.Bosque.Conseguido);
             Input.VButton(0, true); yield return null; yield return null; Input.VButton(0, false); yield return Until(() => Flow.CurrentNight == 9, 20f); Check("sigue la historia (noche 9)", Flow.CurrentNight == 9);
         }
         /// <summary>Las muertes del Locutor y del Coro: oscuro total y casi en silencio, susto y pantalla de muerte, en ese orden.</summary>

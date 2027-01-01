@@ -12,7 +12,7 @@ namespace DeadFrequency
 {
     public partial class Kilos
     {
-        public enum Que { Carpeta, Texto, Audio, Plano, Luz, Cola }
+        public enum Que { Carpeta, Texto, Audio, Plano, Luz, Cola, Juego }
         /// <summary>Una frase (o un sonido) de una grabación. secs manda si no hay voz.</summary>
         public class Paso { public string voz, texto; public float secs, espera, vol = 1f; public string fondo; }
 
@@ -46,8 +46,13 @@ namespace DeadFrequency
         float ahora, leyendo, rearme, imprime, pasoFin; Nodo porAbrir, pista; bool sonando;
         readonly AudioClip clic, hola, pita;
 
-        public Kilos(GameObject host)
+        /// <summary>«Kila y la miel», de donde sale el número de esta noche (null si no lo hay).</summary>
+        public readonly KilaBosque Bosque; readonly Nodo miel = new Nodo { nombre = "KILA_Y_LA_MIEL", tipo = "PROGRAMA", que = Que.Juego };
+        public bool Jugando => Bosque != null && Bosque.Abierto;
+
+        public Kilos(GameObject host, int noche = 8)
         {
+            Bosque = KilaBosque.Pon(host, noche); if (Bosque != null) Bosque.AlConseguir = () => { Rasguea(); };
             voz = StationFind.MakeSource(host, 0f, false); fondo = StationFind.MakeSource(host, 0f, true); disco = StationFind.MakeSource(host, 0f, false);
             foreach (var s in new[] { voz, fondo, disco }) { s.spatialBlend = 0.75f; s.minDistance = 1.6f; s.maxDistance = 14f; }
             clic = Rasca(); hola = Notas("kilos_hola", 0.22f, 2.4f, 294f, 440f, 392f, 587f); pita = Notas("kilos_aviso", 0.13f, 0.5f, 523f, 392f); raiz = Archivos();
@@ -216,13 +221,13 @@ namespace DeadFrequency
         string subt = "";
 
         /// <summary>Al levantarse, la grabación se corta; al volver sigue desde la última frase.</summary>
-        public void Levantarse() { Para(); menu = false; arrastra = null; raton = 0; }
+        public void Levantarse() { Bosque?.Cierra(); Para(); menu = false; arrastra = null; raton = 0; }
         public void Para()
         {
             if (!sonando) return;
             sonando = false; voz.Stop(); fondo.Stop(); if (pista != null && pista.siguiente > 0) pista.siguiente--;
         }
-        public void Callar() { sonando = false; voz.Stop(); fondo.Stop(); disco.Stop(); }
+        public void Callar() { Bosque?.Cierra(); sonando = false; voz.Stop(); fondo.Stop(); disco.Stop(); }
 
         void Rasguea(float v = 0.5f) => StationFind.PlayOneShot(disco, clic, v);
 
@@ -238,11 +243,11 @@ namespace DeadFrequency
         void Abre(Nodo n)
         {
             if (n.nombre == "MIKEL") { Avisa("MIKEL", "No se puede abrir. Lo está usando otra persona."); return; }
-            porAbrir = n; leyendo = n.que == Que.Carpeta ? 0.35f : 0.7f; Rasguea();
+            porAbrir = n; leyendo = n.que == Que.Juego ? 1.1f : n.que == Que.Carpeta ? 0.35f : 0.7f; Rasguea();
         }
         void Muestra()
         {
-            var n = porAbrir; porAbrir = null; if (n == null) return; Ventanea(n);
+            var n = porAbrir; porAbrir = null; if (n == null) return; if (n.que == Que.Juego) { Para(); menu = false; Bosque?.Abre(); return; } Ventanea(n);
             if (n.que == Que.Plano && !PlanosVistos) { PlanosVistos = true; material.oculto = false; AlVerPlanos?.Invoke(); }
         }
         void Atras() { var v = Explorador; if (v == null || v.n.padre == null) return; v.n = v.n.padre; Rasguea(0.25f); }
@@ -280,7 +285,7 @@ namespace DeadFrequency
         /// <summary>Un fotograma de ratón: dónde está en la imagen (0..1024 × 0..768), si se acaba de pulsar y si sigue pulsado.</summary>
         public void Raton(Vector2 p, bool pulsa, bool sigue)
         {
-            cursor = new Vector2(Mathf.Clamp(p.x, 0f, An - 2f), Mathf.Clamp(p.y, 0f, Al - 2f)); if (!Listo) return;
+            cursor = new Vector2(Mathf.Clamp(p.x, 0f, An - 2f), Mathf.Clamp(p.y, 0f, Al - 2f)); if (!Listo) return; if (Jugando) { Bosque.Raton(cursor, pulsa, sigue); return; }
             if (!sigue) arrastra = null;
             if (arrastra != null) { var r = arrastra.r; r.x = Mathf.Clamp(cursor.x - asa.x, 60f - r.width, An - 60f); r.y = Mathf.Clamp(cursor.y - asa.y, 0f, 700f); arrastra.r = r; return; }
             if (!pulsa || leyendo > 0f) return;

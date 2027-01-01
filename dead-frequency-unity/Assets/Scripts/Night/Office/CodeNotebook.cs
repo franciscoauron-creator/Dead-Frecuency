@@ -67,7 +67,7 @@ namespace DeadFrequency
         {
             if (instance == null) return;
             instance.open = !instance.open;
-            instance.openedAt = Time.time;
+            instance.openedAt = Time.unscaledTime;
             AmbienceController.PlayClick(0.8f);
             if (!instance.open) Save();
         }
@@ -117,9 +117,9 @@ namespace DeadFrequency
             var office = Night.Office as OfficeController;
             if (open && office != null && (office.Locked || office.IsDisabled)) { Close(); return; }
             // T abre y cierra (la única tecla de la noche, aprobada por fran). Con la libreta abierta, la T se escribe.
-            if (!open && Input.GetKeyDown(KeyCode.T)) { Toggle(); return; }
+            if (!open && Input.GetKeyDown(KeyCode.T)) { if (!KilaBosque.SinLibreta) Toggle(); return; }
             if (!open) return;
-            if (Time.time - openedAt < 0.1f) return;
+            if (Time.unscaledTime - openedAt < 0.1f) return;
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1)) { Toggle(); return; }
             if (Input.GetMouseButtonDown(0) && !Page.Contains(GuiKit.Mouse)) { Toggle(); return; }
             if (!SalaControlNight.TieneDiario) diario = false;

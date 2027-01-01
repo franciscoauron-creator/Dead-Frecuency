@@ -66,6 +66,7 @@ namespace DeadFrequency
             RenderTexture.active = t; GUI.matrix = Matrix4x4.identity;      // al cambiar de destino, la proyección de la GUI ya es la de la textura
             int b = Bajo(cursor); sobre = sentado && b >= 0 ? zonas[b].id : null; bool mano = b >= 0 && zonas[b].mano && zonas[b].clic != null; zonas.Clear();
             if (!Listo) PintaArranque();
+            else if (Jugando) { GUI.DrawTexture(P(new Rect(0f, 0f, An, Al)), Bosque.Imagen); if (sentado && !Bosque.Encerrado) Ic("flecha", cursor.x - 3.6f, cursor.y - 3f, 32f); }
             else
             {
                 Escritorio(); foreach (var v in ventanas) if (!v.min) PintaVentana(v, v == Encima); Barra(); if (menu) Menu(); PintaGlobo(); if (HayAviso) PintaAviso();
@@ -95,6 +96,7 @@ namespace DeadFrequency
             var f = fondos[FondoDe]; if (f != null) GUI.DrawTexture(P(new Rect(0f, 0f, An, Al)), f); else Caja(new Rect(0f, 0f, An, Al), AzulOsc);
             Z(new Rect(0f, 0f, An, Al), "fondo", null, null, null, false); (string, string, Nodo)[] l = { ("equipo", "Equipo KILOS", raiz), ("panel", "Panel de control", panel), ("impresora", "Impresora", cola), (papelera.hijos.Count > 0 ? "papelera_llena" : "papelera", "Papelera", papelera) };
             for (int i = 0; i < l.Length; i++) { var (ic, s, n) = l[i]; var r = new Rect(10f, 14f + i * 104f, 112f, 98f); if (Z(r, "icono:" + n.nombre, () => Abre(n))) Redondo(r, 6f, new Color(0.25f, 0.45f, 0.95f, 0.4f)); Ic(ic, r.center.x - 32f, r.y + 2f, 64f); Sombra(s, new Rect(r.x - 4f, r.y + 66f, r.width + 8f, 30f), 15, TextAnchor.UpperCenter); }
+            if (Bosque != null) { var r = new Rect(10f, 430f, 112f, 98f); if (Z(r, "icono:" + miel.nombre, () => Abre(miel))) Redondo(r, 6f, new Color(0.25f, 0.45f, 0.95f, 0.4f)); if (KilaBosque.Icono != null) GUI.DrawTexture(P(new Rect(r.center.x - 32f, r.y + 2f, 64f, 64f)), KilaBosque.Icono); Sombra("Kila y la miel", new Rect(r.x - 4f, r.y + 66f, r.width + 8f, 30f), 15, TextAnchor.UpperCenter); }
         }
 
         const float BarraY = 732f;

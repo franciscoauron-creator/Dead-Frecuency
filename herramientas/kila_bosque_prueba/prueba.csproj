@@ -1,0 +1,3 @@
+<!-- Juega «Kila y la miel» sin Unity. Se usa desde esta carpeta; las instrucciones están en Prueba.cs -->
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><LangVersion>9.0</LangVersion><Optimize>true</Optimize><NoWarn>CS0169;CS0414;CS0649</NoWarn></PropertyGroup>
+<ItemGroup><Compile Include="../../dead-frequency-unity/Assets/Scripts/Night/KilaBosqueJuego.cs" /><Compile Include="../../dead-frequency-unity/Assets/Scripts/Night/KilaBosqueSonido.cs" /></ItemGroup></Project>
