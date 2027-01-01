@@ -23,6 +23,12 @@ Shader "DeadFrequency/TriplanarHDRP"
         _DFRough ("Rugosidad", Range(0,1)) = 0.6
         _DFRoughAdd ("Rugosidad extra", Float) = 0
         _DFMetal ("Metálico", Range(0,1)) = 0
+        // ---- Desgaste (29-12-2026): suciedad, chorretones, desconchones y óxido en espacio de mundo
+        _DFUv ("Usar las UV normales (sin triplanar)", Float) = 0
+        _DFAge ("Desgaste", Range(0,1)) = 0
+        _DFAgeKind ("Tipo: 0 pintura, 1 metal, 2 suelo, 3 tela o madera, 4 azulejo", Float) = 0
+        _DFAgeFloor ("Altura del suelo", Float) = 0
+        _DFAgeTex ("Ruido del desgaste", 2D) = "gray" {}
         // Following set of parameters represent the parameters node inside the MaterialGraph.
         // They are use to fill a SurfaceData. With a MaterialGraph this should not exist.
 

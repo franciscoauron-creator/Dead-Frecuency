@@ -1,0 +1,1 @@
+Este juego guarda las pruebas automáticas en claves «.prueba» (PartidaAparte.cs). Lo mira herramientas/run_tests.ps1.

@@ -1,7 +1,7 @@
 // Radio de onda media (port de RadioSystem.ts + RadioView.ts del juego web).
 //  - Cada animatrónico activo emite en su propia frecuencia (al azar cada noche). Sintonizarlo deja oír lo que
 //    susurra, y eso revela DÓNDE está.
-//  - CALMAR: Night.AI.Calm. REPELER: pico en el fusible de la radio + Night.AI.Repel. Al Locutor, si funciona,
+//  - REALIMENTAR: pico en el fusible de la radio + Night.AI.Repel. Al Locutor, si funciona,
 //    le cambia la frecuencia.
 //  - Llamadas con guion (Transmissions.cs): entran a una hora concreta en su frecuencia fija; hay que sintonizarlas a
 //    tiempo, escuchar y a veces contestar. Sus efectos tocan la IA, la energía, las puertas y los flags de la partida
@@ -26,7 +26,6 @@ namespace DeadFrequency
         public const float LOCK_RANGE = 10f;
         /// <summary>A partir de esta distancia ya no se oye nada de la señal.</summary>
         public const float HEAR_RANGE = 50f;
-        const float CALM_COOLDOWN = 10f;
         const float REPEL_COOLDOWN = 25f;
         /// <summary>Separación mínima entre señales del dial (kHz).</summary>
         const float MIN_GAP = 90f;
@@ -174,8 +173,7 @@ namespace DeadFrequency
         float rawFreq = 1000f;
         readonly List<Signal> animSignals = new List<Signal>();
         readonly Dictionary<string, Signal> bossSignals = new Dictionary<string, Signal>();
-        readonly Dictionary<CharId, int> calmUses = new Dictionary<CharId, int>();
-        float calmReadyAt, repelReadyAt;
+        float repelReadyAt;
         string feedback;
         float feedbackUntil;
         bool dragging;
@@ -218,7 +216,6 @@ namespace DeadFrequency
         static readonly Rect Panel = new Rect(PANEL_X, 384, 800, 316);
         static readonly Rect Dial = new Rect(PANEL_X + 196, 408, 400, 96);   // ventana del dial, como la radio de la mesa
         static readonly Rect CloseBtn = new Rect(PANEL_X + 760, 392, 32, 28);
-        static readonly Rect CalmBtn = new Rect(PANEL_X + 30, 640, 220, 46);
         static readonly Rect RepelBtn = new Rect(PANEL_X + 270, 640, 220, 46);
         static readonly Rect SpecialBtn = new Rect(PANEL_X + 510, 640, 260, 46);
         const float BTN_Y = 640f;
@@ -350,7 +347,7 @@ namespace DeadFrequency
             return bossSignals.TryGetValue(key, out s) ? s.freq : (float?)null;
         }
 
-        /// <summary>Botón especial junto a CALMAR/REPELER (null = quitarlo).</summary>
+        /// <summary>Botón especial junto a REALIMENTAR (null = quitarlo).</summary>
         public void SetSpecial(SpecialAction action) { special = action; }
 
         IEnumerable<Signal> AllSignals()
@@ -522,43 +519,8 @@ namespace DeadFrequency
             feedbackUntil = Time.time + 4.5f;
         }
 
-        /// <summary>Botón CALMAR (RadioSystem.doCalm).</summary>
-        public void DoCalm()
-        {
-            float now = Time.time;
-            CharId? lk = Locked();
-            if (!lk.HasValue) { Say("Sintoniza la voz de un animatrónico para ponerle la sintonía."); return; }
-            if (now < calmReadyAt) { Say("La cinta de la sintonía aún se está rebobinando..."); return; }
-            calmReadyAt = now + CALM_COOLDOWN;
-            CharId c = lk.Value;
-            meterFor = c;
-            string name = NameOf(c);
-            var ais = Night.AI as AISystem;
-            bool wandering = ais != null && ais.IsWandering(c);
-            int usesBefore = ais != null ? ais.CalmUses(c) : 0;
-            bool ok = Night.AI == null || Night.AI.Calm(c);
-            AmbienceController.PlayOneShot("jingle", 0.8f);
-            if (ok && c == CharId.Coro) SingCoroCode();
-            // El Coro fuera de su cabina (camino del generador): la sintonía la devuelve a su sitio.
-            if (ok && wandering)
-            {
-                Say("Suena la sintonía. " + name + " deja de cantar... y vuelve arrastrándose a su cabina.");
-                return;
-            }
-            int uses;
-            if (ais != null) uses = usesBefore;
-            else
-            {
-                calmUses.TryGetValue(c, out uses);
-                calmUses[c] = uses + 1;
-            }
-            Say(!ok || uses >= 3
-                ? name + " apenas reacciona. Se está acostumbrando a la sintonía."
-                : "Suena la sintonía de la emisora. " + name + " deja de moverse, escuchando.");
-        }
-
-        // Código del panel del Estudio A (lo explica PARA_MIKEL.TXT, tras la noche 6): tres frecuencias que el Locutor marcó
-        // con tonos en el 83 y que recuerdan las tres cabezas del Coro. Una por noche al calmarlo; con las tres, final «El sótano».
+        // Código del panel del Estudio A (lo explica PARA_QUIEN_QUEDE.TXT, tras la noche 6): tres frecuencias que el Locutor marcó
+        // con tonos en el 83 y que recuerdan las tres cabezas del Coro. Una por noche al echarlo con la sobretensión (CamPanel); con las tres, final «El sótano».
         public static readonly (int night, string flag, string voice, string band, string number, string sung)[] CoroCode =
         {
             (7, "coro_baja", "grave", "BAJA", "612", "seis... uno... dos..."),
@@ -566,7 +528,7 @@ namespace DeadFrequency
             (9, "coro_alta", "aguda", "ALTA", "1404", "uno... cuatro... cero... cuatro..."),
         };
 
-        void SingCoroCode()
+        public void SingCoroCode()
         {
             foreach (var k in CoroCode)
             {
@@ -585,7 +547,7 @@ namespace DeadFrequency
             return r != null ? r.HasFlag(flag) : Flow.HasFlag(flag);
         }
 
-        /// <summary>Solo pruebas: el Coro "canta" el código de esa noche (como al calmarlo), sin tocar la partida.</summary>
+        /// <summary>Solo pruebas: el Coro "canta" el código de esa noche (como al echarlo), sin tocar la partida.</summary>
         public void DebugSingCode(int night)
         {
             int saved = nightNumber;
@@ -594,7 +556,7 @@ namespace DeadFrequency
             nightNumber = saved;
         }
 
-        /// <summary>Botón REPELER (RadioSystem.doRepel).</summary>
+        /// <summary>Botón REALIMENTAR (RadioSystem.doRepel).</summary>
         public void DoRepel()
         {
             float now = Time.time;
@@ -623,7 +585,7 @@ namespace DeadFrequency
             }
             else if (c == CharId.Coro)
             {
-                Say(name + " ni se inmuta con el acople. La luz lo espanta; la sintonía (CALMAR) lo devuelve a su cabina.");
+                Say(name + " ni se inmuta con el acople. A ese no le asusta su propia voz.");
             }
             else
             {
@@ -809,7 +771,14 @@ namespace DeadFrequency
                     if (now > c.choiceUntil)
                     {
                         ApplyEffects(c.def.Missed);
-                        EndCall();
+                        if (call != c) return;
+                        if (c.def.Silence != null && c.def.Silence.Length > 0)
+                        {
+                            c.state = CallState.Replying;
+                            c.lines = c.def.Silence;
+                            c.lineIndex = 0; c.chars = 0f; c.holdUntil = 0f; c.choiceIndex = 9; c.clipLine = -1; c.voiceUntil = 0f;
+                        }
+                        else EndCall();
                     }
                     break;
             }
@@ -916,6 +885,9 @@ namespace DeadFrequency
                 }
             }
         }
+
+        /// <summary>Bandera que se guardará si se sobrevive a la noche (la sombra del Coro, SombraCoro).</summary>
+        public void Pendiente(string f) => pendingFlags.Add(f);
 
         /// <summary>Guarda en la partida los flags ganados esta noche (solo al sobrevivir, como la web).</summary>
         public void CommitFlags()
@@ -1024,8 +996,7 @@ namespace DeadFrequency
                 }
                 return buttons;
             }
-            buttons.Add(new Button { rect = CalmBtn, label = "CALMAR", enabled = true, run = DoCalm });
-            buttons.Add(new Button { rect = RepelBtn, label = "REPELER", enabled = true, run = DoRepel });
+            buttons.Add(new Button { rect = RepelBtn, label = "REALIMENTAR", enabled = true, run = DoRepel });
             if (special != null)
             {
                 SpecialAction sp = special;
@@ -1218,13 +1189,11 @@ namespace DeadFrequency
 
             // Botones con su recarga.
             float now = Time.time;
-            float calmLeft = Mathf.Max(0f, calmReadyAt - now);
             float repelLeft = Mathf.Max(0f, repelReadyAt - now);
             foreach (Button b in Buttons())
             {
                 string label = b.label;
-                if (label == "CALMAR" && calmLeft > 0f) label += " (" + Mathf.CeilToInt(calmLeft) + ")";
-                else if (label == "REPELER" && repelLeft > 0f) label += " (" + Mathf.CeilToInt(repelLeft) + ")";
+                if (label == "REALIMENTAR" && repelLeft > 0f) label += " (" + Mathf.CeilToInt(repelLeft) + ")";
                 DrawButton(b.rect, label, b.enabled, m);
             }
         }
@@ -1371,7 +1340,6 @@ namespace DeadFrequency
             float na = (-50f + 100f * Mathf.Clamp01(s + UnityEngine.Random.Range(-0.02f, 0.02f) * s)) * Mathf.Deg2Rad;
             Line(pivot, pivot + new Vector2(Mathf.Sin(na), -Mathf.Cos(na)) * 30f, 1.5f, GuiKit.Hex("#1a1612"));
             GuiKit.Text("SEÑAL", vu.x + 4, vu.yMax - 4, 8, ink, 0, false, false);
-            DrawCalmMeter(new Rect(P.x + 648, P.y + 128, 124, 44), ink);
             GuiKit.Text("rueda o arrastra el dial", P.xMax - 30, TEXT_Y + 2, 10, GuiKit.Hex("#6d675e"), 2, false, false);
 
             // Pantallita de texto (lo que se oye) sobre los botones.
@@ -1421,36 +1389,6 @@ namespace DeadFrequency
                 prev = p;
             }
             GuiKit.Stroke(r, GuiKit.Hex("#0b0a09"), 2);
-        }
-
-        /// <summary>Animatrónico al que apunta el medidor de la sintonía: el sintonizado o, si no hay, el último calmado.</summary>
-        CharId? meterFor;
-
-        /// <summary>Solo pruebas: eficacia que marca ahora el medidor de la sintonía (1 = entera).</summary>
-        public float DebugCalmMeter { get; private set; } = 1f;
-
-        /// <summary>Medidor de aguja «SINTONÍA» (02-12-2026): el desgaste de CALMAR con el animatrónico sintonizado. Cada uso
-        /// baja la aguja (×0,6) y se recupera despacio si no se usa (AISystem.CalmRecovery).</summary>
-        void DrawCalmMeter(Rect r, Color ink)
-        {
-            Signal lk = LockedSignal();
-            if (lk != null && lk.kind == Kind.Anim) meterFor = lk.who;
-            var ais = Night.AI as AISystem;
-            float eff = meterFor.HasValue && ais != null ? ais.CalmEfficacy(meterFor.Value) : 1f;
-            DebugCalmMeter = eff;
-            GuiKit.Fill(new Rect(r.x - 4, r.y - 4, r.width + 8, r.height + 8), GuiKit.Hex("#0b0a09"));
-            GuiKit.Fill(r, GuiKit.Hex("#d2c6a2"));
-            var pivot = new Vector2(r.center.x, r.yMax - 4);
-            for (int i = 0; i <= 6; i++)
-            {
-                float a = (-55f + i * 110f / 6f) * Mathf.Deg2Rad;
-                var d = new Vector2(Mathf.Sin(a), -Mathf.Cos(a));
-                Line(pivot + d * 30f, pivot + d * 36f, 1f, i <= 1 ? GuiKit.Hex("#b02018") : ink);
-            }
-            float na = (-55f + 110f * Mathf.Clamp01(eff)) * Mathf.Deg2Rad;
-            Line(pivot, pivot + new Vector2(Mathf.Sin(na), -Mathf.Cos(na)) * 37f, 1.5f, GuiKit.Hex("#1a1612"));
-            GuiKit.Text("SINTONÍA", r.x + 4, r.yMax - 4, 8, ink, 0, false, false);
-            if (meterFor.HasValue) GuiKit.Text(NameOf(meterFor.Value).ToUpperInvariant(), r.xMax - 4, r.yMax - 4, 8, ink, 2, false, false);
         }
 
         void DrawButton(Rect r, string label, bool enabled, Vector2 m)

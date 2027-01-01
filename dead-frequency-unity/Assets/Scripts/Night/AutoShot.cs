@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -11,7 +11,7 @@ namespace DeadFrequency
     /// Solo para pruebas: con "-dfshot <carpeta>" en la línea de comandos el ejecutable se juega solo, hace capturas,
     /// vuelca el estado de la noche y se cierra. "-dfmode <modo>" elige la prueba:
     ///   reposo    (por defecto) 25 s sin tocar nada; registra el desgaste de los fusibles cada 5 s.
-    ///   controles puertas, luces, monitor, CAM 6 + reinicio de fusible, radio + REPELER (teclas simuladas).
+    ///   controles puertas, luces, monitor, CAM 6 + reinicio de fusible, radio + REALIMENTAR (teclas simuladas).
     ///   ataque    el Locutor entra por la puerta abierta: susto + GAME OVER.
     ///   victoria  tiempo x12 con un "bot" que reinicia fusibles y echa al Locutor por radio hasta las 6 AM.
     ///   noche     tiempo x6 con un bot completo (Locutor, Kilo, Coro, fusibles y los bosses) hasta las 6 AM.
@@ -83,8 +83,8 @@ namespace DeadFrequency
             var args = System.Environment.GetCommandLineArgs();
             string d = null, m = null;
             bool night = false;
-            if (System.Array.IndexOf(args, "-dfpelea") >= 0 || System.Array.IndexOf(args, "-dfdirecto") >= 0) return;   // la pelea y la noche 5 en 3D hacen sus propias pruebas
-            if (System.Array.IndexOf(args, "-dfarchivo") >= 0 || System.Array.IndexOf(args, "-dfcontrol") >= 0 || System.Array.IndexOf(args, "-dfcabina") >= 0 || System.Array.IndexOf(args, "-dfantena") >= 0 || System.Array.IndexOf(args, "-dfn7") >= 0) return;   // las noches 3D (3, 6, 7, 8, 9) hacen sus propias pruebas (IndexOf: el argumento suele ir el último y el bucle no lo ve)
+            if (System.Array.IndexOf(args, "-dfdirecto") >= 0) return;   // la noche 5 en 3D hace sus propias pruebas
+            if (System.Array.IndexOf(args, "-dfarchivo") >= 0 || System.Array.IndexOf(args, "-dfcontrol") >= 0 || System.Array.IndexOf(args, "-dfcabina") >= 0 || System.Array.IndexOf(args, "-dfsala") >= 0 || System.Array.IndexOf(args, "-dfantena") >= 0 || System.Array.IndexOf(args, "-dfn7") >= 0) return;   // las noches 3D (3, 6, 7, 8, 9) hacen sus propias pruebas (IndexOf: el argumento suele ir el último y el bucle no lo ve)
             for (int i = 0; i < args.Length - 1; i++)
             {
                 if (args[i] == "-dfshot") d = args[i + 1];
@@ -178,11 +178,18 @@ namespace DeadFrequency
                 case "jefe10": yield return DeadFrequencyTest(); break;
                 case "impostor": yield return ImpostorTest(); break;
                 case "r7": yield return R7Test(); break;
+                case "puertas": yield return DoorsTest(); break;
                 case "perf": yield return PerfTest(); break;
+                case "butacas": yield return SeatsTest(); break;
                 case "graficos": yield return GraphicsTest(); break;
                 case "fallos": yield return GlitchTest(); break;
                 case "mandos": yield return ClickTest(); break;
                 case "coro": yield return CoroPosesTest(); break;
+                case "panel": yield return PanelTest(); break;
+                case "corosalas": yield return CoroRoomsTest(); break;
+                case "sombra": yield return SombraTest(); break;
+                case "coroentra": yield return CoroWalkTest(); break;
+                case "oscuras": yield return DarkTest(); break;
                 case "menubg": yield return MenuBackground(); break;
                 case "coroscare_abierta": yield return CoroScareRecord(false); break;
                 case "coroscare_cerrada": yield return CoroScareRecord(true); break;
@@ -290,6 +297,12 @@ namespace DeadFrequency
                 var sl = DFLight.Add(spot, LightType.Spot, 9f);
                 sl.spotAngle = 32f; sl.range = 10f; sl.color = new Color(1f, 0.82f, 0.62f);
             }
+            // "L x y z lx ly lz intensidad ángulo": una luz más, solo para la foto (las butacas, 1-1-2027).
+            foreach (var l in lines.Where(l => l.StartsWith("L ")))
+            {
+                var q = l.Split(' ').Skip(1).Select(F).ToArray(); var go = new GameObject("FocoFoto"); go.transform.position = new Vector3(q[0], q[1], q[2]); go.transform.rotation = Quaternion.LookRotation(new Vector3(q[3], q[4], q[5]) - go.transform.position);
+                var fl = DFLight.Add(go, LightType.Spot, q[6]); fl.spotAngle = q[7]; fl.innerSpotAngle = q[7] * 0.3f; fl.range = 14f; fl.color = new Color(1f, 0.55f, 0.45f); fl.shadows = LightShadows.Soft;
+            }
             yield return Press(KeyCode.S);   // salta la cinta de R. (subtítulos)
             int n = 0;
             foreach (var v in cams)
@@ -361,6 +374,22 @@ namespace DeadFrequency
             File.WriteAllText(Path.Combine(dir, "sonidos.txt"), sounds.ToString());
             Ev("coroscare: " + n + " fotogramas");
             Check("susto de " + who + " grabado (" + (doorClosed ? "puerta cerrada" : "puerta abierta") + ")", n > 60 && gameOver);
+        }
+
+        /// <summary>-dfmode butacas: el Estudio A por su cámara con las butacas nuevas y con las de antes: foto, brillo y fps.</summary>
+        IEnumerator SeatsTest()
+        {
+            yield return WaitStarted(); Time.timeScale = 1f; foreach (CharId c in new[] { CharId.Locutor, CharId.Mascota, CharId.Coro }) ai.SetSuspended(c, true); if (CamPanel.Current != null) CamPanel.Current.RandomFalls = false;
+            QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; yield return WaitGame(2f); if (!office.CamerasUp) yield return Press(KeyCode.Space); cctv.Select("1A"); yield return WaitGame(2f);
+            var f = new float[2]; var p = new float[2]; var b = new float[2];
+            for (int v = 0; v < 2; v++) foreach (int k in new[] { 0, 1 })
+            {
+                Check("se pueden cambiar " + (k == 1 ? "a las nuevas" : "a las de antes"), RetoquesTest.Cambia(k == 1)); yield return RetoquesTest.Fps(5f, (m, q) => { f[k] += m / 2f; p[k] += q / 2f; });
+                for (int i = 0; i < 10; i++) { yield return new WaitForEndOfFrame(); var t = DFFpsLog.ShotTex(); b[k] += RetoquesTest.Brillo(t) / 20f; Destroy(t); yield return new WaitForSecondsRealtime(0.15f); }
+                if (v == 0) yield return Shot("estudio_a_" + (k == 1 ? "nuevas" : "antes"));
+            }
+            Check($"la cámara del Estudio A no cambia de luz (brillo {b[0]:F1} → {b[1]:F1})", Mathf.Abs(b[1] - b[0]) < b[0] * 0.08f);
+            Check($"fps con la cámara del Estudio A: antes {f[0]:F0} (peor 5 % {p[0]:F0}), ahora {f[1]:F0} ({p[1]:F0})", f[1] > f[0] * 0.9f || f[1] >= 60f);
         }
 
         /// <summary>-dfmode perf: FPS reales (sin límite) en la oficina, mirando a las puertas y con las cámaras.</summary>
@@ -557,6 +586,25 @@ namespace DeadFrequency
                 if (office.LightOn(side)) oc.DebugPress(OfficeClicks.PanelBottom(lab));
                 yield return WaitGame(0.3f);
             }
+            // Clics muy seguidos (05-12, fran): el botón se hundía un poco más en cada clic hasta desaparecer en la pared.
+            foreach (string lab in new[] { OfficeClicks.PanelTop("izquierda"), OfficeClicks.PanelBottom("derecha") })
+            {
+                bool dc0 = office.DoorClosed(Side.Left), lt0 = office.LightOn(Side.Right);
+                float maxOff = 0f;
+                for (int i = 0; i < 10; i++)
+                {
+                    oc.DebugPress(lab);
+                    yield return null; yield return null;
+                    maxOff = Mathf.Max(maxOff, oc.DebugPressOffset(lab));
+                }
+                yield return WaitGame(0.4f);
+                float rest = oc.DebugPressOffset(lab);
+                Check("10 clics rápidos en «" + lab + "»: el botón no se mete en la pared (máx " + (maxOff * 1000f).ToString("0.0") + " mm, al final "
+                      + (rest * 1000f).ToString("0.0") + " mm)", maxOff < 0.0065f && rest >= 0f && rest < 0.0005f);
+                if (office.DoorClosed(Side.Left) != dc0) office.SetDoor(Side.Left, dc0);
+                if (office.LightOn(Side.Right) != lt0) office.SetLight(Side.Right, lt0);
+                yield return WaitGame(0.3f);
+            }
             // Apuntar: el centro de cada botón visto desde la silla cae sobre su propio mando; y la zona es más grande que
             // el botón (4 cm por fuera del borde también vale).
             foreach (var (obj, lab, yaw, off) in new[] { ("door_btn_subir-1", "?top-1", -office.maxYaw, 0f), ("door_btn_bajar-1", "?bot-1", -office.maxYaw, 0f),
@@ -630,15 +678,6 @@ namespace DeadFrequency
                 CodeNotebook.Close();
                 yield return WaitGame(0.2f);
             }
-            // Desgaste visible de CALMAR: cada uso deja la sintonía al ×0,6 con ese animatrónico.
-            if (ai != null)
-            {
-                float e0 = ai.CalmEfficacy(CharId.Locutor);
-                ai.Calm(CharId.Locutor); ai.Calm(CharId.Locutor);
-                float e2 = ai.CalmEfficacy(CharId.Locutor);
-                Check("CALMAR se gasta (eficacia " + e0.ToString("0.00") + " → " + e2.ToString("0.00") + ")", e0 > 0.99f && e2 < 0.4f && e2 > 0.3f);
-            }
-
             Check("clic en la radio la abre", oc.DebugPress("Radio") && radio.Open);
             yield return WaitGame(0.5f);
             yield return Shot("m_radio_abierta");
@@ -857,7 +896,7 @@ namespace DeadFrequency
             yield return WaitGame(0.5f);
             Check("ESPACIO baja el monitor", !office.CamerasUp);
 
-            // Radio y REPELER
+            // Radio y REALIMENTAR
             yield return Press(KeyCode.R);
             yield return WaitGame(0.3f);
             Check("R abre la radio", radio.Open);
@@ -874,9 +913,9 @@ namespace DeadFrequency
             radio.DoRepel();
             yield return null;
             float rw1 = power.Wear(Fuse.Radio);
-            Ev(string.Format("REPELER: F3 {0:F1} -> {1:F1}, Locutor en {2}", rw0, rw1, ai.RoomOf(CharId.Locutor)));
-            Check("REPELER devuelve al Locutor al estudio", ai.RoomOf(CharId.Locutor) == NightData.Estudio);
-            Check("REPELER pega un pico de 5..20 % en F3", rw1 - rw0 >= 4.9f && rw1 - rw0 <= 20.1f);
+            Ev(string.Format("REALIMENTAR: F3 {0:F1} -> {1:F1}, Locutor en {2}", rw0, rw1, ai.RoomOf(CharId.Locutor)));
+            Check("REALIMENTAR devuelve al Locutor al estudio", ai.RoomOf(CharId.Locutor) == NightData.Estudio);
+            Check("REALIMENTAR pega un pico de 5..20 % en F3", rw1 - rw0 >= 4.9f && rw1 - rw0 <= 20.1f);
             Check("el Locutor salta a otra frecuencia", !Mathf.Approximately(StationOf(CharId.Locutor), st));
             yield return WaitGame(0.5f);
             yield return Shot("c08_repeler");
@@ -965,7 +1004,7 @@ namespace DeadFrequency
                     continue;
                 }
 
-                // 1) El Locutor se acerca (índice de ruta >= 2): radio, sintonizar, REPELER (con el amplificador frío).
+                // 1) El Locutor se acerca (índice de ruta >= 2): radio, sintonizar, REALIMENTAR (con el amplificador frío).
                 if (loc != null && loc.PathIndex >= 2 && loc.Room != NightData.Oficina && !power.Blown(Fuse.Radio)
                     && Time.time >= nextRepel && power.Wear(Fuse.Radio) < 85f)
                 {
@@ -976,7 +1015,7 @@ namespace DeadFrequency
                     yield return null;
                     radio.DoRepel();
                     repels++;
-                    Ev("bot: REPELER -> Locutor en " + loc.Room + " · " + Fuses());
+                    Ev("bot: REALIMENTAR -> Locutor en " + loc.Room + " · " + Fuses());
                     if (!shotRepel) { shotRepel = true; Time.timeScale = 1f; yield return Shot("v02_repeler"); Time.timeScale = speed; }
                     yield return Press(KeyCode.R);
                     continue;
@@ -1005,7 +1044,7 @@ namespace DeadFrequency
                 yield return null;
             }
             Time.timeScale = 1f;
-            Ev(string.Format("bot: {0} REPELER, {1} reinicios", repels, resets));
+            Ev(string.Format("bot: {0} REALIMENTAR, {1} reinicios", repels, resets));
             Check("se llega a las 6 AM (victoria)", won);
             Check("sin ataques durante la noche", !gameOver);
             yield return WaitGame(4f);
@@ -1040,6 +1079,402 @@ namespace DeadFrequency
 
         static bool At(AISystem.Animatronic a, string room) { return a != null && a.Room == room; }
 
+        // ------------------------------------------------------------------ El cuadro de detrás (29-12-2026)
+        /// <summary>Como una persona: pasa las cámaras (0,6 s cada una) hasta VER al Coro, se da la vuelta, lo marca y descarga. No
+        /// lee la sala de la IA para saber dónde está: solo la que se está viendo. Las cámaras caídas no enseñan nada.</summary>
+        IEnumerator BotHunt(CamPanel panel, AISystem.Animatronic coro, System.Func<bool> hurry)
+        {
+            if (radio.Open) yield return Press(KeyCode.R);
+            string seen = null;
+            if (coro != null && coro.Wander >= 0)
+            {
+                if (!office.CamerasUp) yield return Press(KeyCode.Space);
+                yield return WaitGame(0.9f);
+                foreach (var c in CctvMap.Cameras)
+                {
+                    if (hurry() || coro.Wander < 0) break;
+                    cctv.Select(c.id);
+                    yield return WaitGame(0.6f);
+                    if (cctv.WatchedRoom != null && ai.RoomOf(CharId.Coro) == cctv.WatchedRoom) { seen = c.id; break; }
+                }
+            }
+            if (office.CamerasUp) yield return Press(KeyCode.Space);
+            yield return WaitGame(0.8f);
+            if (hurry()) yield break;
+            office.DebugSetYaw(180f);
+            yield return WaitGame(0.8f);
+            foreach (var c in CctvMap.Cameras) if (panel.IsDown(c.room)) { panel.DebugPress(c.id); yield return WaitGame(0.3f); }
+            if (seen != null)
+            {
+                int hits = panel.Hits;
+                panel.DebugPress(seen); yield return WaitGame(0.3f);
+                panel.DebugPress("palanca"); yield return WaitGame(CamPanel.ChargeTime + 0.3f);
+                Ev("bot: sobretensión en CAM " + seen + (panel.Hits > hits ? " -> el Coro vuelve al archivo" : " -> ya no estaba"));
+                panel.DebugPress(seen);   // y se reinicia la que se acaba de quemar
+            }
+            for (float until = Time.time + CamPanel.RestartTime + 0.5f; Time.time < until && panel.DownCount > 0 && !hurry(); ) yield return null;
+            office.DebugSetYaw(0f);
+        }
+
+        /// <summary>-dfmode panel (noche 4): darse la vuelta con el ratón, reiniciar cámaras y echar al Coro con clics de verdad.</summary>
+        IEnumerator PanelTest()
+        {
+            yield return WaitStarted();
+            Time.timeScale = 1f;
+            var panel = CamPanel.Current;
+            Check("hay cuadro de cámaras en la oficina", panel != null);
+            if (panel == null) yield break;
+            foreach (CharId c in new[] { CharId.Locutor, CharId.Mascota, CharId.Coro }) ai.SetSuspended(c, true);
+            panel.RandomFalls = false;
+            yield return WaitGame(0.5f);
+            Check("desde la noche 4 tiene corriente", panel.Live);
+
+            // 1) Darse la vuelta empujando el borde: primero se para en la puerta y luego sigue hasta detrás.
+            Input.ForceVirtual = true; OfficeController.DebugMouseView = true; CamPanel.DebugMouse = true;
+            Vector3 edge = new Vector3(Screen.width - 2f, Screen.height / 2f, 0f), mid = new Vector3(Screen.width / 2f, Screen.height / 2f, 0f);
+            Input.VMouse(new Vector3(Screen.width * 0.9f, Screen.height / 2f, 0f));
+            yield return WaitGame(4f);
+            Check("mirando a la puerta sin llegar al borde, la vista no se pasa (" + office.Yaw.ToString("0") + "°)", Mathf.Abs(office.Yaw - office.maxYaw) < 1f);
+            Input.VMouse(edge);
+            float t0 = Time.time;
+            while (office.Yaw < 179f && Time.time - t0 < 6f) yield return null;
+            Check("empujando el borde se da la vuelta del todo (" + (Time.time - t0).ToString("0.0") + " s)", office.Yaw >= 179f);
+            Input.VMouse(mid);
+            yield return WaitGame(0.6f);
+            yield return Shot("p1_cuadro");
+            float fov = office.ViewCamera.fieldOfView; office.ViewCamera.fieldOfView = 34f; Input.VMouse(new Vector3(Screen.width / 2f, Screen.height * 0.95f, 0f));   // de cerca y sin el rótulo del ratón: ¿se leen los números?
+            yield return WaitGame(0.6f); yield return Shot("p1_cuadro_cerca"); office.ViewCamera.fieldOfView = fov; Input.VMouse(mid); yield return WaitGame(0.3f);
+            foreach (var c in CctvMap.Cameras)
+            {
+                Vector3 sp = panel.DebugScreenPoint(c.id);
+                bool inside = sp.z > 0f && sp.x > Screen.width * 0.05f && sp.x < Screen.width * 0.95f && sp.y > 0f && sp.y < Screen.height;
+                Check("CAM " + c.id + ": se ve y el ratón la coge", inside && panel.DebugPick(sp) == c.id);
+            }
+            Check("la palanca se ve y el ratón la coge", panel.DebugPick(panel.DebugScreenPoint("palanca")) == "palanca");
+
+            // 2) Una cámara caída: sin imagen, se reinicia solo mirando el cuadro.
+            panel.Drop(NightData.Vestibulo); panel.Drop(NightData.Vestibulo);
+            Check("una cámara se cae (y dos avisos seguidos cuentan una vez)", panel.IsDown(NightData.Vestibulo) && panel.DownCount == 1);
+            yield return WaitGame(0.3f);
+            yield return Shot("p2_caida");
+            yield return ClickPanel(panel, "1C");
+            Check("clic en su pulsador: empieza a reiniciarse", panel.IsRestarting(NightData.Vestibulo));
+            office.DebugSetYaw(0f);
+            yield return WaitGame(CamPanel.RestartTime + 1f);
+            Check("de espaldas al cuadro no avanza", panel.IsDown(NightData.Vestibulo));
+            yield return Press(KeyCode.Space);
+            cctv.Select("1C");
+            yield return WaitGame(1.6f);
+            Check("caída: el monitor no enseña la sala", office.CamerasUp && cctv.WatchedRoom == null && cctv.NoSignal);
+            yield return Shot("p3_sin_senal");
+            yield return Press(KeyCode.Space);
+            yield return WaitGame(1.2f);
+            office.DebugSetYaw(180f);
+            string back = null; System.Action<string> on = r => back = r; panel.Restarted += on;
+            yield return WaitGame(CamPanel.RestartTime + 0.5f);
+            Check("de cara al cuadro vuelve en " + CamPanel.RestartTime.ToString("0") + " s y avisa", !panel.IsDown(NightData.Vestibulo) && back == NightData.Vestibulo);
+            panel.Restarted -= on;
+
+            // 3) El Coro suelto: sala equivocada, sala buena, y sala con la cámara ya caída.
+            foreach (var (hide, id, first) in new[] { (NightData.Antena, "5", true), (NightData.Generador, "6", false), (NightData.Control, "1B", false) })
+            {
+                AISystem.DebugHide = hide;
+                ai.SetSuspended(CharId.Coro, false);
+                ai.DebugFlee();
+                yield return WaitGame(0.2f);
+                Check("el Coro huye a " + hide, ai.IsWandering(CharId.Coro) && ai.RoomOf(CharId.Coro) == hide);
+                office.DebugSetYaw(180f); yield return WaitGame(0.4f);
+                if (first)
+                {
+                    yield return ClickPanel(panel, "3A");
+                    yield return ClickPanel(panel, "palanca");
+                    yield return WaitGame(CamPanel.ChargeTime * 0.7f); yield return Shot("p4_carga");
+                    yield return WaitGame(CamPanel.ChargeTime);
+                    Check("sala equivocada: el Coro sigue allí y esa cámara se apaga", ai.IsWandering(CharId.Coro) && panel.Misses == 1 && panel.IsDown(NightData.PasilloOeste));
+                    yield return ClickPanel(panel, id); yield return ClickPanel(panel, "palanca");
+                    yield return WaitGame(CamPanel.ChargeTime + 0.4f);
+                    Check("la palanca tarda en volver a estar lista", ai.IsWandering(CharId.Coro));
+                }
+                if (hide == NightData.Control) panel.Drop(NightData.Control);
+                yield return WaitGame(CamPanel.Cooldown);
+                int hits = panel.Hits;
+                yield return ClickPanel(panel, id); yield return ClickPanel(panel, "palanca");
+                yield return WaitGame(CamPanel.ChargeTime + 0.4f);
+                Check("sobretensión en su sala: vuelve al archivo" + (hide == NightData.Control ? " (aunque su cámara estuviera caída)" : ""),
+                      panel.Hits == hits + 1 && !ai.IsWandering(CharId.Coro) && ai.RoomOf(CharId.Coro) == NightData.Archivo);
+                Check("y la cámara de esa sala se apaga", panel.IsDown(hide));
+                Check("salta el fusible de la luz", power.IsFuseBlown(Fuse.LightsCams) && !power.IsFuseBlown(Fuse.Doors) && !power.IsFuseBlown(Fuse.Radio));
+                office.SetLight(Side.Left, true); yield return null;
+                Check("y sin él no hay luz en el pasillo", !office.LightOn(Side.Left));
+                if (first) yield return Shot("p4a_cuadro_a_oscuras");
+                office.DebugSetYaw(0f);
+                yield return WaitGame(0.6f);
+                Check("la oficina se queda a oscuras", OfficeDark.Dark > 0.99f);
+                Check("a oscuras alumbra el cartel de SALIDA y la pantalla está apagada", FindAnyObjectByType<OfficeDark>().DebugSign && !cctv.TvOn);
+                if (first)
+                {
+                    yield return Shot("p4a_oficina_a_oscuras");
+                    foreach (var (yaw, n) in new[] { (-50f, "izq"), (75f, "der") }) { office.DebugSetYaw(yaw); yield return WaitGame(0.5f); yield return Shot("p4a_oscuras_" + n); }
+                    office.DebugSetYaw(0f); yield return WaitGame(0.4f);
+                }
+                yield return Press(KeyCode.Space); cctv.Select("6"); yield return WaitGame(1.2f);
+                cctv.TryResetFuse(Fuse.LightsCams);
+                if (first) yield return Shot("p4b_fusible");
+                yield return WaitGame(PowerSystem.BlownResetTime + 0.5f);
+                yield return Press(KeyCode.Space); yield return WaitGame(1f);
+                office.SetLight(Side.Left, true); yield return null;
+                Check("se vuelve a subir en la CAM 6 y la luz funciona", !power.Blown(Fuse.LightsCams) && office.LightOn(Side.Left) && OfficeDark.Dark < 0.01f);
+                if (first) yield return Shot("p4c_vuelve_la_luz");
+                office.SetLight(Side.Left, false);
+            }
+            AISystem.DebugHide = null;
+            ai.SetSuspended(CharId.Coro, true);
+            // 4) Con la CAM 6 caída se pueden seguir reiniciando los fusibles.
+            panel.Drop(NightData.Generador);
+            office.DebugSetYaw(0f);
+            power.DebugSetWear(Fuse.LightsCams, 60f);
+            yield return Press(KeyCode.Space); cctv.Select("6");
+            yield return WaitGame(1.6f);
+            Check("CAM 6 caída: el cuadro de fusibles sigue funcionando", cctv.OnGeneratorCam && cctv.TryResetFuse(Fuse.LightsCams));
+            yield return Shot("p5_cam6_caida");
+            yield return Press(KeyCode.Space);
+            yield return WaitGame(1.2f);
+            // 5) Caídas al azar.
+            int falls = panel.Falls;
+            panel.RandomFalls = true; Time.timeScale = 8f;
+            yield return WaitGame(150f);
+            Time.timeScale = 1f;
+            Check("se caen solas, con el tope de " + CamPanel.MaxDown + " a la vez (" + (panel.Falls - falls) + " en 150 s, " + panel.DownCount + " caídas)", panel.DownCount >= CamPanel.MaxDown);
+            // 6) Un susto pilla de espaldas.
+            office.DebugSetYaw(180f);
+            foreach (CharId c in new[] { CharId.Locutor, CharId.Mascota, CharId.Coro }) ai.SetSuspended(c, false);
+            Input.ForceVirtual = false; OfficeController.DebugMouseView = false; CamPanel.DebugMouse = false;
+            ai.SendToDoor(CharId.Locutor); ai.AddAnger(CharId.Locutor, 20f);
+            float until = Time.time + 25f;
+            while (!attacked && Time.time < until) yield return null;
+            var js = FindAnyObjectByType<Jumpscare>();
+            until = Time.time + 12f;
+            while ((js == null || !js.Playing) && Time.time < until) { if (js == null) js = FindAnyObjectByType<Jumpscare>(); yield return null; }
+            yield return WaitGame(0.3f);
+            yield return Shot("p6_susto_de_espaldas");
+            until = Time.time + 12f;
+            while (!gameOver && Time.time < until) yield return null;
+            Check("si atacan mientras se mira el cuadro, el susto funciona", gameOver);
+        }
+
+        IEnumerator ClickPanel(CamPanel panel, string id)
+        {
+            Input.VMouse(panel.DebugScreenPoint(id));
+            yield return null; yield return null;
+            Input.VButton(0, true); yield return null; yield return null;
+            Input.VButton(0, false); yield return WaitGame(0.25f);
+        }
+
+        /// <summary>-dfmode corosalas (noche 4): el Coro en las diez salas, visto por su cámara.</summary>
+        IEnumerator CoroRoomsTest()
+        {
+            yield return WaitStarted();
+            Time.timeScale = 1f;
+            foreach (CharId c in new[] { CharId.Locutor, CharId.Mascota }) ai.SetSuspended(c, true);
+            if (CamPanel.Current != null) CamPanel.Current.RandomFalls = false;
+            yield return Press(KeyCode.Space);
+            // Dos vueltas: con luz y con todo el edificio a oscuras (fusible de la luz fundido).
+            foreach (bool dark in new[] { false, true })
+            foreach (var c in CctvMap.Cameras)
+            {
+                if (dark && !power.IsFuseBlown(Fuse.LightsCams)) power.Trip(Fuse.LightsCams);
+                AISystem.DebugHide = c.room;
+                ai.DebugFlee();
+                cctv.Select(c.id);
+                yield return WaitGame(0.5f);
+                var pres = FindAnyObjectByType<AnimatronicPresenter>();
+                for (float t0 = Time.time; pres.CoroAndando && Time.time - t0 < 9f;) yield return null;
+                yield return WaitGame(0.5f);
+                var holder = GameObject.Find("Anim_coro");
+                bool shown = holder != null && holder.activeInHierarchy;
+                Vector3 vp = shown ? cctv.FeedCamera.WorldToViewportPoint(holder.transform.position + Vector3.up * 1.5f) : Vector3.zero;
+                bool inFrame = shown && vp.z > 0f && vp.x > 0.06f && vp.x < 0.94f && vp.y > 0.06f && vp.y < 0.95f;
+                Vector3 from = cctv.FeedCamera.transform.position;
+                bool clear = shown && !Physics.Linecast(from, holder.transform.position + Vector3.up * 1.5f);
+                Check((dark ? "a oscuras, " : "") + "CAM " + c.id + " (" + c.room + "): el Coro se ve (" + vp.ToString("F2") + (clear ? "" : ", tapado") + ")", inFrame && clear);
+                yield return Shot((dark ? "oscura_" : "sala_") + c.id);
+                ai.Overload(c.room);
+                yield return WaitGame(0.2f);
+            }
+            AISystem.DebugHide = null;
+        }
+
+        /// <summary>-dfmode sombra (noches 2, 4 y 5): la sombra del Coro solo está con el fusible de la luz fundido, y se deshace al
+        /// sobrecargar su sala. Una captura por sala, con ella y sin ella, para ver cuánto cuesta distinguirla.</summary>
+        IEnumerator SombraTest()
+        {
+            yield return WaitStarted();
+            Time.timeScale = 1f;
+            foreach (CharId c in new[] { CharId.Locutor, CharId.Mascota, CharId.Coro }) ai.SetSuspended(c, true);
+            Input.ForceVirtual = true; Input.VMouse(new Vector3(Screen.width / 2f, Screen.height / 2f, 0f)); CamPanel.DebugMouse = true; var panel = CamPanel.Current; panel.RandomFalls = false;
+            for (float t0 = Time.time; (SombraCoro.Current == null || !SombraCoro.Current.DebugLista) && Time.time - t0 < 10f;) yield return null;
+            var s = SombraCoro.Current; int n = panel.NightNo; string flag = SombraCoro.BanderaDe(n);
+            Check("noche " + n + ": hay sombra y el cuadro tiene corriente", s != null && s.DebugLista && panel.Live);
+            if (s == null || !s.DebugLista) yield break;
+            Check("tiene sitio en varias salas: " + string.Join(", ", s.DebugSalas), s.DebugSalas.Count >= 5 && !((List<string>)s.DebugSalas).Contains(NightData.Generador));
+            string Id(string sala) => CctvMap.Cameras[CctvMap.IndexOfRoom(sala)].id;
+            yield return Press(KeyCode.Space);
+            cctv.Select(Id(s.Sala)); yield return WaitGame(1.5f);
+            Check("con luz no está", s.Presencia <= 0f && !s.ALaVista);
+            power.Trip(Fuse.LightsCams); yield return WaitGame(4f);
+            Check("con el fusible de la luz fundido, está", s.Presencia > 0.99f && s.ALaVista);
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-dfniveles") >= 0)
+            {   // solo para ajustar cuánto se la ve: la misma sala con varias intensidades del resplandor
+                foreach (string sala in s.DebugSalas)
+                    for (int i = 0; i < s.DebugSitios(sala); i++)
+                    {
+                        s.DebugPon(sala, i); cctv.Select(Id(sala));
+                        foreach (float k in new[] { 1f, 5f }) { SombraCoro.DebugFondo = k; yield return WaitGame(0.7f); yield return Shot("nivel_" + Id(sala) + "_" + i + "_x" + k.ToString("0")); }
+                    }
+                SombraCoro.DebugFondo = 0f; yield break;
+            }
+            foreach (string sala in new List<string>(s.DebugSalas))
+                for (int i = 0; i < Mathf.Min(2, s.DebugSitios(sala)); i++)
+                {
+                    int k = i == 0 ? 0 : s.DebugSitios(sala) - 1;
+                    s.DebugPon(sala, k); cctv.Select(Id(sala)); yield return WaitGame(0.8f);
+                    var b = s.DebugBounds; Vector3 vp = cctv.FeedCamera.WorldToViewportPoint(b.center);
+                    Check("CAM " + Id(sala) + " sitio " + k + ": entera en la imagen (" + vp.ToString("F2") + ", " + b.size.y.ToString("F2") + " m de alto)", vp.z > 0f && vp.x > 0.03f && vp.x < 0.97f && vp.y > 0.03f && vp.y < 0.97f && b.size.y > 1.9f && b.size.y < 3.2f);
+                    yield return Shot("sombra_" + Id(sala) + "_" + i);
+                }
+            // Fallar la sala: no cuenta, y se muda (a ninguna de las que se miran).
+            int tiros = panel.Hits + panel.Misses;
+            string aqui = s.DebugSalas[0], otra = s.DebugSalas[1];
+            s.DebugPon(aqui, 0); cctv.Select("6"); yield return WaitGame(0.3f);
+            yield return Press(KeyCode.Space); yield return WaitGame(1f);
+            office.DebugSetYaw(180f); yield return WaitGame(0.6f);
+            yield return ClickPanel(panel, Id(otra)); yield return ClickPanel(panel, "palanca"); yield return WaitGame(CamPanel.ChargeTime + 0.5f);
+            Check("sobretensión en otra sala: ni cuenta ni se deshace, y la sombra se cambia de sitio", panel.Misses + panel.Hits == tiros + 1 && !s.Deshecha && !radio.HasFlag(flag) && s.Sala != aqui);
+            // Con la luz vuelta a subir no se la puede cazar.
+            yield return WaitGame(CamPanel.Cooldown); power.Reset(Fuse.LightsCams); yield return WaitGame(PowerSystem.BlownResetTime + 1.5f);
+            Check("al volver la luz ya no está", s.Presencia <= 0f && !power.IsFuseBlown(Fuse.LightsCams));
+            string id = Id(s.Sala);
+            yield return ClickPanel(panel, id); yield return ClickPanel(panel, "palanca"); yield return WaitGame(CamPanel.ChargeTime + 0.5f);
+            Check("con luz, sobrecargar su sala no sirve", panel.Misses + panel.Hits == tiros + 2 && !s.Deshecha && !radio.HasFlag(flag));
+            // Ahora sí: a oscuras y en su sala.
+            yield return WaitGame(CamPanel.Cooldown); s.DebugPon(s.Sala == aqui ? otra : aqui, 0); yield return WaitGame(0.2f);
+            yield return ClickPanel(panel, Id(s.Sala)); yield return ClickPanel(panel, "palanca"); yield return WaitGame(CamPanel.ChargeTime + 0.5f);
+            Check("a oscuras y en su sala: se deshace y queda apuntada " + flag, s.Deshecha && radio.HasFlag(flag));
+            yield return Shot("sombra_deshecha"); yield return WaitGame(1f);
+            Check("y no vuelve en toda la noche", s.Presencia <= 0f && !s.ALaVista);
+            if (n < CamPanel.FirstNight) Check("en la noche " + n + " solo se ha apagado lo que ha sobrecargado Mikel (" + panel.DownCount + ")", panel.DownCount <= 3);
+        }
+
+        /// <summary>-dfmode coroentra (noche 4): mirando cada cámara, el Coro llega, se va y sale del telón. Fotograma a fotograma: no se
+        /// enciende, se apaga ni salta estando a la vista.</summary>
+        IEnumerator CoroWalkTest()
+        {
+            yield return WaitStarted();
+            Time.timeScale = 1f;
+            foreach (CharId c in new[] { CharId.Locutor, CharId.Mascota }) ai.SetSuspended(c, true);
+            ai.SetSuspended(CharId.Coro, true);
+            if (CamPanel.Current != null) CamPanel.Current.RandomFalls = false;
+            var pres = FindAnyObjectByType<AnimatronicPresenter>();
+            Transform h = pres.CoroSoporte; string fallo = ""; float mayor = 0f; int vistos = 0, tapados = 0; bool vigila = true;
+            bool Ve(Vector3 p) => CoroCamino.SeVe(new CoroCamino.Ojo { pos = cctv.FeedCamera.transform.position, rot = cctv.FeedCamera.transform.rotation, fov = cctv.FeedCamera.fieldOfView, aspecto = cctv.FeedCamera.aspect }, p);
+            IEnumerator Vigia()
+            {
+                bool on = h.gameObject.activeSelf; Vector3 pos = h.position; string sala = cctv.Current.room;
+                while (vigila)
+                {
+                    yield return new WaitForEndOfFrame();
+                    bool on2 = h.gameObject.activeSelf; Vector3 pos2 = h.position;
+                    bool telon = cctv.Current.room == NightData.Archivo && ai.Stage(CharId.Coro) <= 1;      // tras el telón (es de tela: no tapa los rayos)
+                    if (sala == cctv.Current.room && !telon)
+                    {
+                        bool a = on && Ve(pos), b = on2 && Ve(pos2);
+                        if (b) vistos++;
+                        float salto = on && on2 ? Vector3.Distance(pos, pos2) : 0f;
+                        if (a && b) mayor = Mathf.Max(mayor, salto);
+                        string f = a && !on2 ? "se apaga a la vista" : b && !on ? "aparece a la vista" : (a || b) && salto > Mathf.Max(0.08f, 3.2f * Time.deltaTime) ? "salta " + salto.ToString("F2") + " m" : null;
+                        if (f != null) { if (cctv.NoSignal) tapados++; else fallo += f + " en " + pos2.ToString("F1") + "; "; }
+                    }
+                    on = on2; pos = pos2; sala = cctv.Current.room;
+                }
+            }
+            StartCoroutine(Vigia());
+            IEnumerator Quieto() { yield return WaitGame(0.3f); for (float t0 = Time.time; pres.CoroAndando && Time.time - t0 < 9f;) yield return null; }
+            var sin = new System.Collections.Generic.List<string>();
+            yield return Press(KeyCode.Space);
+            foreach (var c in CctvMap.Cameras)
+            {
+                fallo = ""; mayor = 0f; vistos = tapados = 0;
+                cctv.Select(c.id); yield return WaitGame(1f);
+                if (!pres.HayCamino(c.room)) sin.Add(c.id);
+                AISystem.DebugHide = c.room; ai.DebugFlee();
+                yield return WaitGame(0.9f); yield return Shot("entra_" + c.id);
+                if (c.room == NightData.EsquinaOeste || c.room == NightData.EsquinaEste)
+                {   // pegadas a la oficina: mirándolas no llega ni se va; el cambio espera a que se mire otra cámara
+                    Check("CAM " + c.id + ": mirándola, no se le ve llegar", !h.gameObject.activeSelf);
+                    cctv.Select("5"); yield return WaitGame(0.6f); cctv.Select(c.id); yield return WaitGame(0.7f);
+                    Check("CAM " + c.id + ": al volver a mirarla ya está, quieto", h.gameObject.activeSelf && pres.CoroSala == c.room && !pres.CoroAndando);
+                    yield return Shot("quieto_" + c.id);
+                    AISystem.DebugHide = NightData.Vestibulo; ai.Overload(c.room); ai.DebugFlee(); yield return WaitGame(1.5f);
+                    Check("CAM " + c.id + ": mirándola, tampoco se le ve irse", h.gameObject.activeSelf && pres.CoroSala == c.room && !pres.CoroAndando);
+                    cctv.Select("5"); yield return WaitGame(0.6f); cctv.Select(c.id); yield return WaitGame(0.6f);
+                    Check("CAM " + c.id + ": al volver ya no está" + (fallo == "" ? "" : " · " + fallo), pres.CoroSala != c.room && fallo == "");
+                    ai.Overload(NightData.Vestibulo); yield return WaitGame(0.3f);
+                    continue;
+                }
+                yield return Quieto(); yield return Shot("quieto_" + c.id);
+                AISystem.DebugHide = c.room == NightData.Vestibulo ? NightData.Estudio : NightData.Vestibulo;
+                ai.Overload(c.room); if (c.room == NightData.Archivo) ai.DebugFlee();     // del archivo, a otra sala
+                yield return WaitGame(0.55f); yield return Shot("sale_" + c.id);
+                yield return Quieto();
+                Check("CAM " + c.id + " (" + c.room + "): entra y sale sin aparecer de golpe (" + vistos + " fotogramas a la vista, paso mayor " + (mayor * 100f).ToString("F1") + " cm" + (tapados > 0 ? ", " + tapados + " con estática" : "") + ") " + fallo, (vistos > 20 || c.room == NightData.EsquinaOeste || c.room == NightData.EsquinaEste) && fallo == "");
+                if (ai.IsWandering(CharId.Coro)) ai.Overload(ai.RoomOf(CharId.Coro));
+                yield return WaitGame(0.3f);
+            }
+            Check("hay por dónde entrar en todas menos la 1A, donde está subido al escenario y lo tapa la estática (sin camino: " + (sin.Count == 0 ? "ninguna" : string.Join(", ", sin)) + ")", sin.TrueForAll(x => x == "1A"));
+            // El telón del archivo: cerrado, asomado, fuera, y se va corriendo.
+            fallo = ""; mayor = 0f; vistos = tapados = 0;
+            cctv.Select("2"); yield return WaitGame(1f);
+            var coro = ai.Get(CharId.Coro);
+            coro.Stage = 1; yield return WaitGame(0.4f); yield return Shot("telon_1a"); yield return Quieto(); yield return Shot("telon_1b");
+            coro.Stage = 2; yield return WaitGame(0.35f); yield return Shot("telon_2a"); yield return Quieto(); yield return Shot("telon_2b");
+            AISystem.DebugHide = NightData.PasilloOeste; ai.DebugFlee();
+            yield return WaitGame(0.6f); yield return Shot("telon_3"); yield return Quieto();
+            Check("el telón: se asoma, sale y se va sin saltos (" + vistos + " fotogramas a la vista) " + fallo, vistos > 20 && fallo == "");
+            // Con el monitor bajado (apagado) no hay a quién enseñárselo: cambia de sala sin más.
+            vigila = false; cctv.Select("3A"); yield return WaitGame(0.2f);
+            yield return Press(KeyCode.Space); yield return WaitGame(1f);
+            ai.Overload(NightData.PasilloOeste); yield return WaitGame(0.6f);
+            Check("con el monitor bajado, cambia de sala sin quedarse a medio camino", pres.CoroSala != NightData.PasilloOeste);
+            vigila = false; AISystem.DebugHide = null;
+        }
+
+        /// <summary>-dfmode oscuras: con todo el edificio a oscuras, el Locutor y Kila por las cámaras por las que pasan y el susto de
+        /// muerte. Las capturas se miran a ojo: que se intuya quién es.</summary>
+        IEnumerator DarkTest()
+        {
+            yield return WaitStarted();
+            Time.timeScale = 1f;
+            foreach (CharId c in new[] { CharId.Locutor, CharId.Mascota, CharId.Coro }) ai.SetSuspended(c, true);
+            power.Trip(Fuse.LightsCams);
+            yield return WaitGame(0.6f);
+            Check("todo a oscuras", OfficeDark.Dark > 0.99f);
+            yield return Press(KeyCode.Space);
+            foreach (var c in CctvMap.Cameras)
+                foreach (CharId who in new[] { CharId.Locutor, CharId.Mascota })
+                {
+                    if (GameObject.Find("Anchor_" + c.room + "_" + (who == CharId.Locutor ? "locutor" : "mascota")) == null) continue;
+                    AnimatronicPresenter.PhantomChar = who; AnimatronicPresenter.PhantomRoom = c.room;
+                    cctv.Select(c.id);
+                    yield return WaitGame(1.6f);
+                    yield return Shot("o_" + c.id + "_" + who);
+                }
+            AnimatronicPresenter.PhantomRoom = null;
+            yield return Press(KeyCode.Space);
+            ai.SetSuspended(CharId.Locutor, false);
+            yield return AttackTest();
+            Check("el susto ha sido a oscuras", power.IsFuseBlown(Fuse.LightsCams));
+        }
+
         // ------------------------------------------------------------------ Modo noche (bot completo, cualquier noche)
         IEnumerator NightBot()
         {
@@ -1054,8 +1489,8 @@ namespace DeadFrequency
             float nextPurge = 0f;
             Check("noche de boss con su componente (o ninguno)",
                 (director.Config.Boss == null && director.Boss == null) || (director.Boss != null && director.Boss.Kind == director.Config.Boss));
-            int repels = 0, resets = 0, calms = 0, lights = 0, codes = 0;
-            float nextStatus = 0f, nextRepel = 0f, nextCalm = 0f;
+            int repels = 0, resets = 0, hunts = 0, lights = 0, codes = 0;
+            float nextStatus = 0f, nextRepel = 0f, nextHunt = 0f;
             bool shotBoss = false, shotCam2 = false;
             float limit = Time.time + total + 60f;
             while (!won && !gameOver && Time.time < limit)
@@ -1120,22 +1555,19 @@ namespace DeadFrequency
                     continue;
                 }
 
-                // 4) El Coro va hacia el generador: sintonía (CALMAR) para devolverlo a su cabina.
-                if (coro != null && coro.Wander >= 0 && Time.time >= nextCalm && !power.Blown(Fuse.Radio))
+                // 4) El Coro anda suelto: buscarlo cámara por cámara y sobretensión en la sala donde se ve. También se da la
+                //    vuelta si hay dos cámaras caídas, para reiniciarlas.
+                var panel = CamPanel.Current;
+                if (panel != null && panel.Live && Time.time >= nextHunt && !power.Blown(Fuse.Doors) && !kiloLeft && !kiloRight && (onAir == null || !onAir.Live)
+                    && ((coro != null && coro.Wander >= 0) || panel.DownCount >= 2))
                 {
-                    nextCalm = Time.time + 3f;
-                    if (office.CamerasUp) yield return Press(KeyCode.Space);
-                    if (!radio.Open) yield return Press(KeyCode.R);
-                    radio.SetFreq(StationOf(CharId.Coro));
-                    yield return null;
-                    radio.DoCalm();
-                    calms++;
-                    Ev("bot: CALMAR al Coro en " + coro.Room + " -> " + ai.RoomOf(CharId.Coro));
-                    yield return Press(KeyCode.R);
+                    nextHunt = Time.time + 1f;
+                    yield return BotHunt(panel, coro, hurry: () => office.Locked || (power.Blown(Fuse.Doors) && !power.IsResetting(Fuse.Doors)) || (At(loc, NightData.PuertaIzq) && !office.DoorClosed(Side.Left) && !power.Blown(Fuse.Doors)) || (onAir != null && onAir.Live) || At(ai.Get(CharId.Mascota), NightData.PuertaIzq) || At(ai.Get(CharId.Mascota), NightData.PuertaDer));
+                    hunts++;
                     continue;
                 }
 
-                // 5) El Locutor en la puerta abierta: cerrar; si se acerca, REPELER.
+                // 5) El Locutor en la puerta abierta: cerrar; si se acerca, REALIMENTAR.
                 if (At(loc, NightData.PuertaIzq) && !office.DoorClosed(Side.Left) && !power.Blown(Fuse.Doors)) { yield return SetDoorTo(Side.Left, true); continue; }
                 if (loc != null && loc.PathIndex >= 2 && loc.Room != NightData.Oficina && !ai.IsSuspended(CharId.Locutor) && !power.Blown(Fuse.Radio)
                     && Time.time >= nextRepel && power.Wear(Fuse.Radio) < 85f)
@@ -1201,7 +1633,7 @@ namespace DeadFrequency
                 yield return null;
             }
             Time.timeScale = 1f;
-            Ev(string.Format("bot: {0} REPELER, {1} CALMAR, {2} luces, {3} reinicios, {4} códigos", repels, calms, lights, resets, codes));
+            Ev(string.Format("bot: {0} REALIMENTAR, {1} vueltas al cuadro, {2} luces, {3} reinicios, {4} códigos", repels, hunts, lights, resets, codes));
             if (onAir != null) Ev("EN DIRECTO: " + onAir.Segments + " directos, " + onAir.Successes + " aciertos, " + onAir.Strikes + " fallos");
             if (dead != null)
             {
@@ -1220,6 +1652,72 @@ namespace DeadFrequency
         // ------------------------------------------------------------------ Modo impostor (noche 7 · la otra voz)
         // -dfmode impostor: el osciloscopio distingue la portadora de R. (1590, quieta) de la del impostor (tiembla),
         // las llamadas de la otra voz existen en las noches 7, 8 y 9, y «Tú no eres R.» devuelve energía.
+        /// <summary>-dfmode puertas (29-12-2026): los enemigos llegan andando a la puerta y se van andando; con la luz apagada el
+        /// hueco es negro; las notas del corcho no se pisan.</summary>
+        IEnumerator DoorsTest()
+        {
+            yield return WaitStarted();
+            Time.timeScale = 1f;
+            if (TutorialTape.Instance != null && TutorialTape.Instance.Playing) TutorialTape.Instance.Stop();
+            foreach (CharId c in new[] { CharId.Locutor, CharId.Mascota, CharId.Coro }) ai.SetSuspended(c, true);
+            if (office.CamerasUp) yield return Press(KeyCode.Space);
+            var notes = FindAnyObjectByType<OfficeNotes>();
+            var pisan = notes != null ? notes.DebugOverlaps() : new List<string> { "sin OfficeNotes" };
+            Check("las notas del corcho no se pisan" + (pisan.Count > 0 ? " (" + string.Join(", ", pisan) + ")" : ""), pisan.Count == 0);
+            foreach (Side s in new[] { Side.Left, Side.Right })
+            {
+                office.SetDoor(s, false); office.SetLight(s, false);
+                office.DebugSetYaw(s == Side.Left ? -68f : 68f);
+                yield return new WaitForSeconds(1.2f);
+                Check("puerta " + s + " con la luz apagada: hueco negro", office.DebugDark(s));
+                yield return Shot("p_" + s + "_apagada");
+                office.SetLight(s, true); yield return null; yield return null;
+                Check("puerta " + s + " con la luz encendida: se ve la antesala", !office.DebugDark(s));
+                yield return Shot("p_" + s + "_encendida");
+                office.SetLight(s, false);
+            }
+            foreach (CharId c in new[] { CharId.Locutor, CharId.Mascota, CharId.Coro })
+            {
+                AISystem.DebugHide = c == CharId.Coro ? "vestibulo" : null;   // que no se esconda en la esquina de al lado: aquí se mira que deje la puerta
+                ai.SetSuspended(c, false); ai.SendToDoor(c);
+                Side side = Side.Left; bool there = false;
+                for (float until = Time.time + 25f; Time.time < until && !there; )
+                {
+                    foreach (Side s in new[] { Side.Left, Side.Right }) if (ai.AtDoor(c, s)) { side = s; there = true; }
+                    yield return null;
+                }
+                Check(c + " llega a una puerta", there);
+                if (!there) continue;
+                if (c != CharId.Coro) ai.SetSuspended(c, true);   // que no ataque a mitad de la prueba (el Coro sí: huye solo)
+                office.DebugSetYaw(side == Side.Left ? -68f : 68f);
+                GameObject holder = null;
+                int arr = Marcha.Arrivals;
+                office.SetLight(side, true); yield return null; yield return null; yield return null;
+                foreach (Marcha m in FindObjectsByType<Marcha>(FindObjectsSortMode.None)) if (m.Moving) holder = m.gameObject;
+                Check(c + ": al encender la luz viene andando hasta el marco", holder != null && Marcha.Arrivals == arr + 1);
+                if (holder != null)
+                {
+                    Marcha m = holder.GetComponent<Marcha>();
+                    float t0 = Time.time; Vector3 from = m.Now;
+                    int ex = Marcha.Exits;
+                    for (int k = 0; k < 4 && m.Moving && Marcha.Exits == ex; k++) { yield return Shot("p_" + c + "_llega" + k); yield return new WaitForSeconds(0.45f); }
+                    while (m.Moving && Marcha.Exits == ex && Time.time - t0 < 6f) yield return null;
+                    Check(c + ": acaba en su sitio (" + Vector3.Distance(from, holder.transform.position).ToString("0.0") + " m en " + (Time.time - t0).ToString("0.0") + " s)", holder.activeInHierarchy && (c == CharId.Coro || !m.Moving));
+                    if (c == CharId.Coro) for (float until = Time.time + 3f; Time.time < until && Marcha.Exits == ex; ) yield return null;
+                    yield return Shot("p_" + c + "_puesto");
+                    if (c != CharId.Coro) ai.Retreat(c);   // el Coro huye solo de la luz
+                    yield return null; yield return null;
+                    Check(c + ": al retirarse se va andando", Marcha.Exits == ex + 1 && m.Moving);
+                    yield return new WaitForSeconds(0.5f); yield return Shot("p_" + c + "_seva1");
+                    yield return new WaitForSeconds(0.6f); yield return Shot("p_" + c + "_seva2");
+                    for (float until = Time.time + 5f; Time.time < until && m.Moving; ) yield return null;
+                    Check(c + ": ya no está en la puerta", !m.Moving && !(holder.activeInHierarchy && Mathf.Abs(holder.transform.position.x) < 6f && holder.transform.position.z < 0.6f));
+                }
+                ai.SetSuspended(c, true); office.SetLight(side, false);
+            }
+            Check("ningún salto: paso más largo " + Marcha.MaxJump.ToString("0.00") + " m", Marcha.MaxJump < 0.5f);
+        }
+
         IEnumerator ImpostorTest()
         {
             yield return WaitStarted();

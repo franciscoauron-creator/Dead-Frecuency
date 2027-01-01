@@ -17,7 +17,8 @@ namespace DeadFrequency.Sotano
         OyenteMind mind;
         int lastStep;
         float flash, fadeBack;
-        AudioSource sfx;
+        AudioSource sfx, drip;
+        float nextDrip = 3f;
         public int PlayerCaughtCount { get; private set; }
         public int PlayerNoises { get; private set; }
         public FirstPersonWalker Walker => walker;
@@ -33,6 +34,11 @@ namespace DeadFrequency.Sotano
             mind = FindAnyObjectByType<OyenteMind>();
             sfx = gameObject.AddComponent<AudioSource>();
             sfx.spatialBlend = 0f;
+            // 29-12: el sótano estaba en silencio. Caldera y tuberías de fondo, y goteras sueltas alrededor del jugador.
+            var amb = gameObject.AddComponent<AudioSource>();
+            amb.clip = SotanoSfx.Ambience; amb.loop = true; amb.spatialBlend = 0f; amb.volume = 0.5f; amb.Play();
+            var dg = new GameObject("Gotera");
+            drip = dg.AddComponent<AudioSource>(); drip.spatialBlend = 1f; drip.minDistance = 1.5f; drip.maxDistance = 16f; drip.playOnAwake = false;
             var list = new System.Collections.Generic.List<Collider>();
             foreach (var c in FindObjectsByType<Collider>(FindObjectsSortMode.None)) if (c.isTrigger && c.name.StartsWith("Cristales")) list.Add(c);
             glass = list.ToArray();
@@ -42,6 +48,13 @@ namespace DeadFrequency.Sotano
         void Update()
         {
             if (walker == null) return;
+            if (drip != null && Time.time >= nextDrip)
+            {
+                nextDrip = Time.time + Random.Range(1.6f, 7f);
+                Vector2 at = Random.insideUnitCircle.normalized * Random.Range(3f, 9f);
+                drip.transform.position = walker.transform.position + new Vector3(at.x, 0f, at.y);
+                drip.pitch = Random.Range(0.85f, 1.15f); drip.PlayOneShot(SotanoSfx.Drip, 0.35f);
+            }
             // ruido de los pasos del jugador
             int step = Mathf.FloorToInt(walker.StepPhase);
             if (step != lastStep)
@@ -144,7 +157,7 @@ namespace DeadFrequency.Sotano
             float black = fadeBack > 0f ? Mathf.Clamp01(1f - fadeBack / 1.6f) * 1.2f : 0f;
             if (flash > 0f) GuiKit.Fill(fs, new Color(0.5f, 0f, 0f, flash * 0.55f));
             if (black > 0f) GuiKit.Fill(fs, new Color(0f, 0f, 0f, Mathf.Clamp01(black)));
-            GuiKit.Text(label, fs.xMin + 18f, fs.yMin + 26f, 13, new Color(0.85f, 0.2f, 0.15f, 0.55f), 0, true);
+            if (MenuController.Pruebas) GuiKit.Text(label, fs.xMin + 18f, fs.yMin + 26f, 13, new Color(0.85f, 0.2f, 0.15f, 0.55f), 0, true);
             if (deathT >= 0f)
             {
                 DeathScreen.Draw("oyente", deathT + 0.6f, "sotano");

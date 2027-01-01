@@ -54,7 +54,7 @@ namespace DeadFrequency
         {
             try
             {
-                var s = PlayerPrefs.GetString(Key, "");
+                var s = PartidaAparte.Get(Key);
                 if (!string.IsNullOrEmpty(s))
                 {
                     var r = JsonUtility.FromJson<Raw>(s);
@@ -73,7 +73,7 @@ namespace DeadFrequency
             if (IsToggle(key)) { if ((v >= 0.5f) != Get(key) >= 0.5f) Toggle(key); return; }
             if (key == "master") Master = v; else if (key == "music") Music = v; else if (key == "voices") Voices = v;
             else if (key == "brightness") Brightness = v;
-            PlayerPrefs.SetString(Key, JsonUtility.ToJson(new Raw { master = Master, music = Music, voices = Voices, brightness = Brightness }));
+            if (!Input.Virtual) PartidaAparte.Set(Key, JsonUtility.ToJson(new Raw { master = Master, music = Music, voices = Voices, brightness = Brightness }));
             PlayerPrefs.Save();
             Apply();
         }
@@ -83,7 +83,7 @@ namespace DeadFrequency
 
         static void Apply()
         {
-            AudioListener.volume = DFTestMute.Active ? 0f : Master;   // pruebas automáticas en silencio (03-12-2026)
+            AudioListener.volume = DFTestMute.Mudo ? 0f : Master;   // pruebas automáticas en silencio (03-12-2026)
             Changed?.Invoke();
         }
     }
@@ -136,6 +136,8 @@ namespace DeadFrequency
             // Al cerrar, el apagado tarda y el mezclador repite su último bloque en bucle: silencio en cuanto se pide salir.
             Application.wantsToQuit += () => { MuteAll(); return true; };
             Application.quitting += MuteAll;
+            SceneManager.sceneLoaded += MikelPaseo.SceneLoaded;
+            PeliculasTest.Boot();
             // Sin VSync siempre: con un monitor virtual (p. ej. Meta Virtual Monitor) la sincronía puede colgarse de su
             // refresco y dejar el juego a ~7 fps aunque CPU y GPU vayan sobradas.
             QualitySettings.vSyncCount = 0;
@@ -161,7 +163,7 @@ namespace DeadFrequency
         }
 
         // ------------------------------------------------------------------ Navegación
-        public static void GoToMenu() { Active = true; Time.timeScale = 1f; SceneManager.LoadScene(MenuScene); }
+        public static void GoToMenu() { Active = true; Time.timeScale = 1f; LoadingScreen.DropPreload(); SceneManager.LoadScene(MenuScene); }
 
         public static void NewGame()
         {
@@ -187,8 +189,33 @@ namespace DeadFrequency
         /// <summary>Carga la escena de la noche; NightDirector lee Flow.CurrentNight si Flow.Active.</summary>
         // Las noches 3 (el archivo: ArchivoNight) y 5 (EN DIRECTO: DirectoNight) son minijuegos en 3D sobre la escena del paseo.
         public static bool IsWalkNight(int n) => n == 3 || n == 6 || n == 7 || n == 8 || n == 9;   // 04-12: la 7 pasa al transmisor (AntenaNight en modo noche 7, con el ordenador)
-        //   // 3D: 3 archivo (ArchivoNight) · 6 sala de control (ControlNight) · 8 cabina del Estudio A (CabinaNight) · 9 transmisor (AntenaNight), 02-12-2026. La noche 5 en 3D (DirectoNight) quedó aparcada el 30-11.
+        //   // 3D: 3 archivo (ArchivoNight) · 6 sala de control (ControlNight) · 8 sala de control del Estudio A (SalaControlNight) · 9 transmisor (AntenaNight), 02-12-2026. La noche 5 en 3D (DirectoNight) quedó aparcada el 30-11.
         public static void StartNight() { Active = true; Time.timeScale = 1f; LoadingScreen.Go(IsWalkNight(CurrentNight) ? WalkScene : NightScene, "NOCHE " + CurrentNight); }   // 1.2: con pantalla de carga
+
+        /// <summary>Fin de la intro: el jugador empieza en el vestíbulo y va andando a la oficina (LlegadaOficina); al entrar, StartNight.</summary>
+        public static void StartArrival()
+        {
+            if (IsWalkNight(CurrentNight) || !Application.CanStreamedLevelBeLoaded(WalkScene)) { StartNight(); return; }
+            Active = true; Time.timeScale = 1f;
+            SceneManager.sceneLoaded -= ArrivalLoaded; SceneManager.sceneLoaded += ArrivalLoaded;
+            LoadingScreen.Go(WalkScene, "");   // sin carátula: del negro de la película al vestíbulo
+        }
+
+        /// <summary>Lo llaman la intro y los vídeos al empezar (30-12, fran): la escena que viene después se carga de fondo mientras se ven.</summary>
+        public static void PreloadAfterIntro()
+        {
+            if (Active) LoadingScreen.Preload(IsWalkNight(CurrentNight) || Application.CanStreamedLevelBeLoaded(WalkScene) ? WalkScene : NightScene);
+        }
+        public static void PreloadAfterInterlude()
+        {
+            if (Active && _afterInterlude == (Action)StartNight) LoadingScreen.Preload(IsWalkNight(CurrentNight) ? WalkScene : NightScene);
+        }
+
+        static void ArrivalLoaded(Scene s, LoadSceneMode m)
+        {
+            SceneManager.sceneLoaded -= ArrivalLoaded;
+            if (s.name == WalkScene) new GameObject("LlegadaOficina").AddComponent<LlegadaOficina>();
+        }
 
         /// <summary>Muestra un interludio (si no existe ese id, salta directamente a <paramref name="then"/>).</summary>
         public static void ShowInterlude(string id, Action then)
@@ -225,6 +252,9 @@ namespace DeadFrequency
         public static void RetryNight() => StartNight();
 
         // ------------------------------------------------------------------ Progresión
+        /// <summary>Solo para pruebas: pone esa noche en memoria, sin guardar.</summary>
+        public static void TestNight(int n) { Boot(); Active = true; _save = new SaveData { currentNight = n, highestNight = n }; }
+
         public static void SelectNight(int n)
         {
             if (n < 1 || n > Save.highestNight) return;
@@ -257,6 +287,7 @@ namespace DeadFrequency
         /// <summary>¿Se quedó con los documentos del falso R. en la noche 7?</summary>
         public static bool FellForFakeR()
         {
+            if (HasFlag("n8_planos")) return false;   // (31-12-2026) en la noche 8 Mikel ve los planos de verdad: ya sabe que hay sótano
             int fakes = 0;
             for (int k = 0; k < 3; k++) if (HasFlag("n7_doc" + k + "_falso")) fakes++;
             return fakes >= 2 || (HasFlag("n7_sin_sotano") && !HasFlag("n7_doc1_real"));
@@ -276,7 +307,7 @@ namespace DeadFrequency
         {
             try
             {
-                var s = PlayerPrefs.GetString(SaveKey, "");
+                var s = PartidaAparte.Get(SaveKey);
                 if (string.IsNullOrEmpty(s)) return null;
                 var d = JsonUtility.FromJson<SaveData>(s);
                 if (d == null || d.version != 1 || d.currentNight < 1) return null;
@@ -294,7 +325,8 @@ namespace DeadFrequency
 
         static void Write()
         {
-            try { PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(_save)); PlayerPrefs.Save(); } catch { }
+            if (Input.Virtual) return;   // el probador juega noches sin tocar la partida guardada
+            try { PartidaAparte.Set(SaveKey, JsonUtility.ToJson(_save)); PlayerPrefs.Save(); } catch { }
         }
     }
 }

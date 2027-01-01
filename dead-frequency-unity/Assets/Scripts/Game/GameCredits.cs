@@ -25,7 +25,10 @@ namespace DeadFrequency
             "del autor del juego",
             "",
             "## Voces",
-            "Generadas con ElevenLabs y procesadas como radio",
+            "Piper, voz «sharvard» (CC BY 3.0), modificada,",
+            "corpus Sharvard de Aubanel, García Lecumberri y Cooke",
+            "creativecommons.org/licenses/by/3.0",
+            "Voces del menú y algunas antiguas: ElevenLabs",
             "",
             "## Animatrónicos",
             "Generados con Meshy y riggeados para el juego",
@@ -37,7 +40,7 @@ namespace DeadFrequency
             "",
             "## Sonidos de terceros (CC BY 3.0)",
             "«Footsteps on different surfaces» (OpenGameArt, congusbongus)",
-            "a partir de sonidos de swuing y ceberation (freesound.org)",
+            "a partir de sonidos de swuing y ceberation (freesound.org), modificados",
             "creativecommons.org/licenses/by/3.0",
             "",
             "## Agradecimientos (dominio público, CC0)",
@@ -52,7 +55,7 @@ namespace DeadFrequency
         };
     }
 
-    /// <summary>Prueba: -dfcreditos <carpeta> abre el menú con los créditos, hace capturas y sale. También -dfhistorieta <carpeta> <sección>.</summary>
+    /// <summary>Prueba: -dfcreditos <carpeta> abre el menú con los créditos, hace capturas y sale.</summary>
     public class CreditsTest : MonoBehaviour
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

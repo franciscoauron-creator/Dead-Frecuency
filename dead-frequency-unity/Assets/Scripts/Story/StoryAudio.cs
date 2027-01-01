@@ -84,6 +84,15 @@ namespace DeadFrequency
         /// <summary>AudioEngine.playClick.</summary>
         public void Click(float pitch = 1f) => PlayBank(pitch < 0.9f ? Toggles : Clicks, 0.6f, 0.85f + pitch * 0.15f);
 
+        /// <summary>El teléfono calla en cuanto lo descuelgan (31-12). Devuelve el timbrazo que está sonando.</summary>
+        public static StorySound Timbre(StorySound antes, string sfx, StorySound ahora)
+        {
+            if (sfx == "Sfx/intro_timbre") return ahora;
+            if (sfx != "Sfx/intro_descolgar") return antes;
+            antes?.Stop(0.05f);
+            return null;
+        }
+
         public void StopAll(float fade)
         {
             foreach (var s in _sounds.ToArray()) s.Stop(fade);

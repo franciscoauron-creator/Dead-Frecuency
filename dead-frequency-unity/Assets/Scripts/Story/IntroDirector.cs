@@ -1,13 +1,10 @@
-﻿// Port de src/game/scenes/IntroScene.ts (escena "Intro", noche 1):
-//  1. periodico_1.mp4: coges el periódico -> portada (se queda en el último fotograma).
-//     ENTER o clic en la esquina (Resources/Story/intro.json "corner") -> pasa página.
-//  2. periodico_2.mp4: página de anuncios con la oferta de empleo. ENTER / clic -> continuar.
-//  3. puerta.mp4: la puerta se abre y entras al vestíbulo. Desde intro_door.json "holdStart" aparece,
-//     borroso como un recuerdo, «ESTACIÓN KILOHERCIO / Ocho años después». Fundido a negro -> Flow.StartNight().
-// Mantener TAB 3 s salta toda la intro.
-// Robustez: si un vídeo no carga (error o 4 s sin datos) se usa la imagen fija *_fin.jpg y, si tampoco
-// existe, la página equivalente del interludio de texto "intro". Los vídeos van sin audio.
-// Vídeos: Assets/StreamingAssets/Intro/*.mp4 reproducidos por URL (H.264, Media Foundation en Windows).
+﻿// Escena "Intro" (noche 1), rehecha el 29-12-2026: una sola película en 3D y en primera persona
+// (Assets/StreamingAssets/Intro/intro.mp4, 90 s, sin sonido) con la voz, los rótulos y los sonidos puestos por tiempo.
+//  0 mesa · 8 periódico · 19,5 anuncio y carta · 30 teléfono · 41 llamada · 49 buzón · 56 la madre · 65 fachada · 73 llave · 78 entrada.
+// Se para en el periódico y en el anuncio para poder leerlos: se sigue con un clic. Mantener el botón derecho (o TAB) la salta.
+// Los textos son los de Dialogos.md; las voces, Resources/Story/Comic/Voz/comic_intro_1..7.
+// Si el vídeo no carga: páginas de texto de NarrativeData "intro" (periódico y oferta), el título y al vestíbulo.
+// La película sale de Arte/nuevo/scripts/intro_cocina.py e intro_fachada.py; si cambian los planos, cambia aquí la tabla.
 using System;
 using System.IO;
 using UnityEngine;
@@ -18,154 +15,72 @@ namespace DeadFrequency
     [RequireComponent(typeof(StoryAudio))]
     public class IntroDirector : MonoBehaviour
     {
-        const float LoadTimeout = 4f, StallTimeout = 4f, SkipHold = 3f, FadeOut = 0.9f;
+        const float LoadTimeout = 6f, StallTimeout = 4f, SkipHold = 2f, FadeOut = 1.0f, Duration = 90f, TitleAt = 83.2f;
 
-        // ------------------------------------------------------------------ Configuración (intro.json / intro_door.json)
-        [Serializable] class RectCfg { public float x = 1040, y = 560, w = 200, h = 140; }
-        [Serializable] class IntroCfg { public RectCfg corner; }
-        [Serializable] class DoorCfg { public float holdStart = 8f, duration = 11f, stepsStart = float.NaN, stepsEnd = float.NaN, ambienceAt = float.NaN; }
-
-        static T ReadJson<T>(string path) where T : class, new()
+        // ------------------------------------------------------------------ Lo que pasa en cada segundo de la película
+        class Line { public float t, len; public string voice, who, text; }
+        static readonly Line[] Lines =
         {
-            try
-            {
-                var ta = Resources.Load<TextAsset>(path);
-                if (ta != null) { var v = new T(); JsonUtility.FromJsonOverwrite(ta.text, v); return v; }
-            }
-            catch { /* por defecto */ }
-            return new T();
-        }
+            new Line { t = 3.4f,  len = 4.2f, voice = "comic_intro_1", text = "Mi madre ponía tres platos en la mesa. Éramos dos." },
+            new Line { t = 13.4f, len = 6.0f, voice = "comic_intro_2", text = "El periódico decía que el día 22 tiraban Kilohercio. Ella le dio la vuelta y siguió cenando." },
+            new Line { t = 23.3f, len = 6.4f, voice = "comic_intro_3", text = "Yo había contestado a un anuncio hacía una semana. Puse mi nombre y la dirección. Teléfono, no." },
+            new Line { t = 33.0f, len = 6.2f, voice = "comic_intro_4", text = "Y sonó el teléfono. Lo cogió ella. Escuchó un momento y me lo pasó sin decir nada." },
+            new Line { t = 42.2f, len = 6.0f, voice = "comic_intro_5", who = "VOZ AL TELÉFONO", text = "¿Mikel? El puesto es suyo. Esta noche, a las doce. Tiene la llave en el buzón." },
+            new Line { t = 51.0f, len = 3.4f, voice = "comic_intro_6", text = "Le dije a mi madre que era por el dinero." },
+            new Line { t = 57.4f, len = 6.2f, voice = "comic_intro_7", who = "MADRE", text = "Esa voz no la conozco. Pero el ruido de detrás… ese ruido ya lo he oído yo." },
+        };
 
-        // ------------------------------------------------------------------ Vídeo con timeout
-        enum ClipState { Loading, Ready, Playing, Ended, Failed }
-
-        class Clip
+        class Cue { public float t, gain; public string sfx; public Cue(float t, string sfx, float gain) { this.t = t; this.sfx = sfx; this.gain = gain; } }
+        static readonly Cue[] Cues =
         {
-            public readonly VideoPlayer vp;
-            public RenderTexture rt;
-            public ClipState state = ClipState.Loading;
-            float _waited, _stuck;
-            double _lastTime = -1;
-            bool _needed, _prepared, _errored, _ended;
+            new Cue(2.75f, "Sfx/intro_plato", 0.8f),
+            new Cue(8.0f, "Sfx/paper_pickup", 0.7f), new Cue(15.6f, "Sfx/paper_turn", 0.9f),
+            new Cue(24.2f, "Sfx/intro_boli", 0.45f),
+            new Cue(30.4f, "Sfx/intro_timbre", 0.75f), new Cue(32.1f, "Sfx/intro_timbre", 0.6f), new Cue(34.55f, "Sfx/intro_descolgar", 0.8f),
+            new Cue(49.8f, "Sfx/intro_buzon", 0.7f), new Cue(54.2f, "Sfx/intro_llavero", 0.7f),
+            new Cue(62.0f, "Sfx/intro_puerta_madre", 0.7f),   // trae su propio portazo, a los 1,85 s: cae al cerrarse la hoja (63,85)
+            new Cue(74.65f, "Sfx/intro_llave", 0.9f), new Cue(78.5f, "Sfx/door_creak", 1f),
+        };
 
-            public Clip(GameObject host, string file)
-            {
-                vp = host.AddComponent<VideoPlayer>();
-                vp.playOnAwake = false;
-                vp.waitForFirstFrame = true;
-                vp.isLooping = false;
-                vp.skipOnDrop = true;
-                vp.audioOutputMode = VideoAudioOutputMode.None;
-                vp.renderMode = VideoRenderMode.RenderTexture;
-                vp.source = VideoSource.Url;
-                vp.prepareCompleted += OnPrepared;
-                vp.errorReceived += (_, msg) => { _errored = true; Debug.LogWarning("[Intro] Vídeo " + file + ": " + msg); };
-                vp.loopPointReached += _ => _ended = true;
-                string path = Path.Combine(Application.streamingAssetsPath, "Intro", file);
-                vp.url = path;
-                vp.Prepare();
-            }
+        class Bed { public float from, to, gain, fadeIn, fadeOut; public string sfx; public StorySound s; public bool done; }
+        readonly Bed[] _beds =
+        {
+            new Bed { sfx = "Sfx/intro_cocina", from = 0f, to = 48.8f, gain = 0.45f, fadeIn = 1.5f, fadeOut = 0.5f },
+            new Bed { sfx = "Sfx/street_rain", from = 0f, to = 48.8f, gain = 0.10f, fadeIn = 2f, fadeOut = 0.4f },
+            new Bed { sfx = "Sfx/intro_linea", from = 41f, to = 48.9f, gain = 0.55f, fadeIn = 1.2f, fadeOut = 0.15f },   // el ruido de detrás
+            new Bed { sfx = "Sfx/street_rain", from = 49f, to = 64.8f, gain = 0.07f, fadeIn = 0.6f, fadeOut = 0.4f },
+            new Bed { sfx = "Sfx/street_rain", from = 65f, to = 80.5f, gain = 0.55f, fadeIn = 0.6f, fadeOut = 4f },
+            new Bed { sfx = "Sfx/ambience", from = 79.5f, to = 999f, gain = 0.42f, fadeIn = 3f, fadeOut = 1f },
+        };
 
-            void OnPrepared(VideoPlayer p)
-            {
-                int w = Mathf.Max(16, (int)p.width), h = Mathf.Max(16, (int)p.height);
-                rt = new RenderTexture(w, h, 0, RenderTextureFormat.ARGB32) { name = "IntroVideo" };
-                rt.Create();
-                // Negro hasta que llegue el primer fotograma.
-                var prev = RenderTexture.active;
-                RenderTexture.active = rt;
-                GL.Clear(false, true, Color.black);
-                RenderTexture.active = prev;
-                p.targetTexture = rt;
-                _prepared = true;
-            }
-
-            public ClipState Tick(float dt)
-            {
-                if (state == ClipState.Loading)
-                {
-                    if (_errored) Fail();
-                    else if (_prepared) state = ClipState.Ready;
-                    else if (_needed) { _waited += dt; if (_waited > LoadTimeout) Fail(); }
-                }
-                else if (state == ClipState.Playing)
-                {
-                    // Vigilante: si el vídeo se atasca, se da por terminado (se queda en el último fotograma).
-                    double t = vp.time;
-                    if (t == _lastTime && !vp.isPaused) _stuck += dt; else _stuck = 0;
-                    _lastTime = t;
-                    if (_errored) Fail();
-                    else if (_ended) state = ClipState.Ended;
-                    else if (_stuck > StallTimeout) { vp.Pause(); state = vp.frame > 0 ? ClipState.Ended : ClipState.Failed; }
-                }
-                return state;
-            }
-
-            public void Need() => _needed = true;
-
-            public void Play()
-            {
-                if (state != ClipState.Ready) return;
-                state = ClipState.Playing;
-                vp.Play();
-            }
-
-            public float VTime => vp != null ? (float)vp.time : 0f;
-            public float Duration => vp != null && vp.length > 0 ? (float)vp.length : 0f;
-
-            public bool Drawable => state != ClipState.Failed && rt != null && (vp.frame > 0 || _ended);
-
-            void Fail()
-            {
-                state = ClipState.Failed;
-                if (vp != null) vp.Stop();
-            }
-
-            public void Dispose()
-            {
-                if (vp != null) vp.Stop();
-                if (rt != null) { rt.Release(); UnityEngine.Object.Destroy(rt); rt = null; }
-            }
-        }
+        static readonly Vector2[] Walks = { new Vector2(65.4f, 72.6f), new Vector2(79.7f, 85.3f) };
+        static readonly float[] Stops = { 13.2f, 23.0f };   // el periódico y el anuncio esperan un clic
 
         // ------------------------------------------------------------------ Estado
-        enum Step { Paper1 = 0, Paper2 = 1, Door = 2 }
-        enum Phase { Wait, Play, Hold, Fallback, Outro }
-
-        Rect _corner;
-        DoorCfg _door;
-        Clip[] _clips;
-        Texture2D[] _stills;
-
-        Step _step = Step.Paper1;
-        Phase _phase = Phase.Wait;
-        float _t, _time;
-        Texture _backdrop, _holdImage;
-        InterludePlayer _fallback;
-        bool _fallbackDone;
-
-        float _tabHeld;
-        bool _skipping;
-        float _outroT, _outroLen = FadeOut;
-        bool _finished, _hoverCorner, _queuedAdvance;
-
+        enum Phase { Loading, Play, Hold, Pages, Outro }
+        Phase _phase = Phase.Loading;
+        VideoPlayer _vp;
+        RenderTexture _rt;
+        bool _prepared, _errored, _ended, _finished, _skipping;
+        float _t, _time, _v, _stuck, _skipHeld, _outroT, _nextStep;
+        double _last = -1;
+        int _line, _cue, _stop;
+        Line _shown;
+        float _shownT;
+        StorySound _voice;
         StoryAudio _audio;
-        ComicPlayer _comic;   // viñetas de la intro (carta, buzón, teléfono) entre el periódico y la puerta, 04-12-2026
-        StorySound _street;
-        bool _ambienceStarted;
-        float _nextStepAt;
+        StorySound _timbre;
+        InterludePlayer _pages;
+        bool _pagesDone, _preload;
 
         void Awake()
         {
             _audio = GetComponent<StoryAudio>();
-            var ic = ReadJson<IntroCfg>("Story/intro");
-            var c = ic.corner ?? new RectCfg();
-            _corner = new Rect(c.x, c.y, c.w, c.h);
-            _door = ReadJson<DoorCfg>("Story/intro_door");
-            // Prueba (04-12-2026): -dfintro <carpeta> avanza sola, hace capturas de cada paso y sale.
+            // Prueba: -dfintro <carpeta> avanza sola, hace capturas y sale. Con -dfintrofalla prueba el camino sin vídeo.
             var a = Environment.GetCommandLineArgs();
-            int ai = Array.IndexOf(a, "-dfintro");
-            if (ai >= 0 && ai + 1 < a.Length) { _testDir = a[ai + 1]; System.IO.Directory.CreateDirectory(_testDir); }
+            int i = Array.IndexOf(a, "-dfintro");
+            if (i >= 0 && i + 1 < a.Length) { _testDir = a[i + 1]; Directory.CreateDirectory(_testDir); }
+            _testFail = Array.IndexOf(a, "-dfintrofalla") >= 0;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -176,436 +91,281 @@ namespace DeadFrequency
                 UnityEngine.SceneManagement.SceneManager.LoadScene(Flow.IntroScene);
         }
 
-        string _testDir;
-        readonly System.Text.StringBuilder _testLog = new System.Text.StringBuilder();
-        readonly System.Collections.Generic.HashSet<string> _shots = new System.Collections.Generic.HashSet<string>();
-        float _testNext = 2.5f, _testShotAt = -1f, _testAdvanceAt = -1f;
-
-        void TestShot(string name)
-        {
-            if (_testDir == null || !_shots.Add(name)) return;
-            DeadFrequency.DFFpsLog.Shot(System.IO.Path.Combine(_testDir, name + ".png"));
-            _testLog.AppendLine($"captura {name} a {_time:F1} s");
-        }
-
-        /// <summary>Modo prueba: pulsa por el jugador cuando toca y captura.</summary>
-        void TestTick()
-        {
-            if (_testDir == null) return;
-            if (_comic != null)
-            {
-                // completa el texto, espera, captura y, en otro fotograma, pasa de viñeta
-                if (_time > _testNext && _testShotAt < 0f && _testAdvanceAt < 0f) { _comic.Click(); _testShotAt = _time + 0.9f; }
-                else if (_testShotAt > 0f && _time > _testShotAt) { TestShot("historieta_" + (_comic.Index + 1)); _testShotAt = -1f; _testAdvanceAt = _time + 0.2f; }
-                else if (_testAdvanceAt > 0f && _time > _testAdvanceAt) { _testAdvanceAt = -1f; _comic.Click(); _testNext = _time + 1.0f; }
-                return;
-            }
-            if (_phase == Phase.Hold && _t > 1.2f && _time > _testNext)
-            {
-                if (_testAdvanceAt < 0f) { TestShot(_step == Step.Paper1 ? "periodico_1" : "periodico_2"); _testAdvanceAt = _time + 0.25f; }
-                else if (_time > _testAdvanceAt) { _testAdvanceAt = -1f; Advance(); _testNext = _time + 1.6f; }
-            }
-            if (_phase == Phase.Fallback && _t > 1.2f) TestShot("sin_video_" + _step);
-            if (_step == Step.Door && _phase == Phase.Play)
-            {
-                float vt = CurClip.VTime;
-                if (vt > 1.0f) TestShot("puerta_1");
-                if (vt > 4.5f) TestShot("puerta_2");
-                if (vt > 8.5f) TestShot("puerta_3");
-            }
-        }
-
-        void TestFinish()
-        {
-            bool door = _shots.Contains("puerta_1") && _shots.Contains("puerta_3");
-            bool papers = _shots.Contains("periodico_1") && _shots.Contains("periodico_2");
-            bool comic = _shots.Contains("historieta_1");
-            string s = (papers ? "PASS" : "FAIL") + "  periódico: las dos páginas\n"
-                     + (comic ? "PASS" : "FAIL") + "  historieta de la intro entre el periódico y la puerta\n"
-                     + (door ? "PASS" : "FAIL") + "  vídeo de la puerta (mapa v3) de principio a fin\n" + _testLog;
-            System.IO.File.WriteAllText(System.IO.Path.Combine(_testDir, "estado.txt"), s);
-            Application.Quit();
-        }
-
         void Start()
         {
             Flow.Boot(); // volúmenes guardados aunque la escena se abra suelta
             Time.timeScale = 1f;
-            _clips = new[]
-            {
-                new Clip(gameObject, "periodico_1.mp4"),
-                new Clip(gameObject, "periodico_2.mp4"),
-                new Clip(gameObject, "puerta.mp4"),
-            };
-            _stills = new[]
-            {
-                Resources.Load<Texture2D>("Story/Intro/periodico_1_fin"),
-                Resources.Load<Texture2D>("Story/Intro/periodico_2_fin"),
-                null,
-            };
-            _clips[0].Need();
-            _street = _audio.Play("Sfx/street_rain", 0.5f, 1f, true, 2f, StoryBus.Music);
+            // Voces y sonidos, cargados antes de empezar para que nada llegue tarde.
+            foreach (var l in Lines) StoryAudio.Clip("Comic/Voz/" + l.voice);
+            foreach (var c in Cues) StoryAudio.Clip(c.sfx);
+            foreach (var b in _beds) StoryAudio.Clip(b.sfx);
+            _vp = gameObject.AddComponent<VideoPlayer>();
+            _vp.playOnAwake = false;
+            _vp.waitForFirstFrame = true;
+            _vp.isLooping = false;
+            _vp.skipOnDrop = true;
+            _vp.audioOutputMode = VideoAudioOutputMode.None;
+            _vp.renderMode = VideoRenderMode.RenderTexture;
+            _vp.source = VideoSource.Url;
+            _vp.prepareCompleted += OnPrepared;
+            _vp.errorReceived += (_, msg) => { _errored = true; Debug.LogWarning("[Intro] Vídeo: " + msg); };
+            _vp.loopPointReached += _ => _ended = true;
+            _vp.url = Path.Combine(Application.streamingAssetsPath, "Intro", _testFail ? "no_existe.mp4" : "intro.mp4");
+            _vp.Prepare();
+        }
+
+        void OnPrepared(VideoPlayer p)
+        {
+            _rt = new RenderTexture(Mathf.Max(16, (int)p.width), Mathf.Max(16, (int)p.height), 0, RenderTextureFormat.ARGB32) { name = "IntroVideo" };
+            _rt.Create();
+            var prev = RenderTexture.active;
+            RenderTexture.active = _rt;
+            GL.Clear(false, true, Color.black);
+            RenderTexture.active = prev;
+            p.targetTexture = _rt;
+            _prepared = true;
         }
 
         void OnDestroy()
         {
-            _fallback?.Exit();
-            _fallback = null;
-            if (_clips != null) foreach (var c in _clips) c.Dispose();
+            _pages?.Exit();
+            _pages = null;
+            if (_vp != null) _vp.Stop();
+            if (_rt != null) { _rt.Release(); Destroy(_rt); _rt = null; }
         }
 
-        Clip CurClip => _clips[(int)_step];
-
-        // ------------------------------------------------------------------ Sonido
-        void OnStepStart(Step step)
-        {
-            if (step == Step.Paper1) _audio.Play("Sfx/paper_pickup", 0.9f);
-            if (step == Step.Paper2) _audio.Play("Sfx/paper_turn", 0.9f);
-            if (step == Step.Door)
-            {
-                _audio.Play("Sfx/door_creak", 1f);
-                _street?.Stop(3f);
-                _nextStepAt = float.IsNaN(_door.stepsStart) ? 1.8f : _door.stepsStart;
-            }
-        }
-
-        /// <summary>Pasos y zumbido del vestíbulo mientras se entra.</summary>
-        void UpdateDoorAudio(float videoTime)
-        {
-            float ambAt = float.IsNaN(_door.ambienceAt) ? 1.2f : _door.ambienceAt;
-            if (!_ambienceStarted && videoTime >= ambAt)
-            {
-                _ambienceStarted = true;
-                _audio.Play("Sfx/ambience", 0.4f, 1f, true, 3f, StoryBus.Music);
-            }
-            float end = float.IsNaN(_door.stepsEnd) ? _door.holdStart : _door.stepsEnd;
-            if (videoTime >= _nextStepAt && videoTime < end)
-            {
-                _audio.PlayBank(StoryAudio.Steps, 0.32f, 0.95f + UnityEngine.Random.value * 0.1f);
-                _nextStepAt = videoTime + 0.55f + UnityEngine.Random.value * 0.08f;
-            }
-        }
-
-        // ------------------------------------------------------------------ Lógica
         void SetPhase(Phase p) { _phase = p; _t = 0f; }
 
-        void GoTo(Step step)
-        {
-            _queuedAdvance = false;
-            var prev = CurClip;
-            if (prev.Drawable) _backdrop = prev.rt;
-            else if (_holdImage != null) _backdrop = _holdImage;
-            _step = step;
-            _holdImage = null;
-            CurClip.Need();
-            SetPhase(Phase.Wait);
-        }
-
-        void StartOutro(float len)
-        {
-            if (_phase == Phase.Outro) return;
-            _outroLen = len;
-            _outroT = 0f;
-            SetPhase(Phase.Outro);
-            _audio.StopAll(len + 0.4f);
-        }
-
-        void Advance()
-        {
-            _audio.Click(0.5f);
-            if (_step == Step.Paper1) GoTo(Step.Paper2);
-            else if (_step == Step.Paper2) StartComicOrDoor();
-            else StartOutro(FadeOut);
-        }
-
-        /// <summary>Tras los anuncios: la historieta de la intro (si hay viñetas) y después la puerta.</summary>
-        void StartComicOrDoor()
-        {
-            if (!ComicPlayer.Has("intro")) { GoTo(Step.Door); return; }
-            _queuedAdvance = false;
-            _clips[(int)Step.Door].Need();
-            _comic = new ComicPlayer("intro", _audio, null);
-        }
-
-        static bool EnterDown => Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
-
-        /// <summary>¿Este clic cuenta para pasar del paso actual? (en la portada solo la esquina).</summary>
-        bool ClickCounts(Vector2 m) => _step != Step.Paper1 || StoryGui.InRect(m, _corner);
-
+        // ------------------------------------------------------------------ Lógica
         void Update()
         {
             if (_finished) return;
             float dt = Mathf.Min(0.1f, Time.unscaledDeltaTime);
-            _t += dt;
-            _time += dt;
+            _t += dt; _time += dt;
+            if (_shown != null) _shownT = _phase == Phase.Hold ? _shownT + dt : Mathf.Max(_shownT, _v - _shown.t);   // con el reloj de la película
             TestTick();
-
-            // Saltar: TAB mantenido 3 s (soltar antes cancela).
-            if (!_skipping && _phase != Phase.Outro)
-            {
-                if (Input.GetKey(KeyCode.Tab))
-                {
-                    _tabHeld += dt;
-                    if (_tabHeld >= SkipHold) { _skipping = true; _tabHeld = 0f; StartOutro(0.5f); }
-                }
-                else _tabHeld = 0f;
-            }
-
-            // Los demás clips siguen preparándose (precarga).
-            for (int i = 0; i < _clips.Length; i++) if (i != (int)_step) _clips[i].Tick(0f);
-
-            if (_comic != null && _phase != Phase.Outro)
-            {
-                _clips[(int)Step.Door].Tick(0f);
-                _comic.Update(dt);
-                if (_comic.Done) { _comic = null; GoTo(Step.Door); }
-                return;
-            }
-
+            UpdateSkip(dt);
             switch (_phase)
             {
-                case Phase.Wait: UpdateWait(dt); break;
+                case Phase.Loading:
+                    if (_errored || _t > LoadTimeout) StartPages(0, 2);
+                    else if (_prepared) { _vp.Play(); SetPhase(Phase.Play); }
+                    break;
                 case Phase.Play: UpdatePlay(dt); break;
-                case Phase.Hold: UpdateHold(); break;
-                case Phase.Fallback: UpdateFallback(dt); break;
+                case Phase.Hold:
+                    if (_t > 0.4f && (Clicked || _testClick)) { _testClick = false; _audio.Click(0.5f); _vp.Play(); _stuck = 0f; SetPhase(Phase.Play); }
+                    break;
+                case Phase.Pages:
+                    _pages?.Update(dt);
+                    if (_pagesDone) EndPages();
+                    break;
                 case Phase.Outro:
                     _outroT += dt;
-                    if (_outroT >= _outroLen + 0.25f) { _finished = true; Finish(); }
+                    if (_outroT >= FadeOut + 0.25f) { _finished = true; Finish(); }
                     break;
             }
+        }
+
+        static bool Clicked => Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space);
+
+        void UpdateSkip(float dt)
+        {
+            if (_skipping || _phase == Phase.Outro) return;
+            if (Input.GetMouseButton(1) || Input.GetKey(KeyCode.Tab)) { _skipHeld += dt; if (_skipHeld >= SkipHold) { _skipping = true; StartOutro(); } }
+            else _skipHeld = 0f;
+        }
+
+        void UpdatePlay(float dt)
+        {
+            double now = _vp.time;
+            _stuck = now == _last ? _stuck + dt : 0f;
+            _last = now;
+            _v = Mathf.Max(_v, (float)now);
+            if (!_preload && _v > 0.6f) { _preload = true; Flow.PreloadAfterIntro(); }   // el vestíbulo, de fondo
+            if (_errored || (_stuck > StallTimeout && _v < 1f)) { _audio.StopAll(0.3f); StartPages(0, 2); return; }
+            RunCues();
+            if (_stop < Stops.Length && _v >= Stops[_stop]) { _stop++; _vp.Pause(); SetPhase(Phase.Hold); return; }
+            if (_ended || _stuck > StallTimeout || _v >= Duration - FadeOut) StartOutro();
+        }
+
+        void RunCues()
+        {
+            while (_cue < Cues.Length && _v >= Cues[_cue].t) { _timbre = StoryAudio.Timbre(_timbre, Cues[_cue].sfx, _audio.Play(Cues[_cue].sfx, Cues[_cue].gain)); _cue++; }
+            while (_line < Lines.Length && _v >= Lines[_line].t)
+            {
+                _shown = Lines[_line++]; _shownT = 0f;
+                _voice?.Stop(0.15f);
+                _voice = _audio.Play("Comic/Voz/" + _shown.voice, 1f, 1f, false, 0f, StoryBus.Voice);
+            }
+            foreach (var b in _beds)
+            {
+                if (b.s == null && !b.done && _v >= b.from) b.s = _audio.Play(b.sfx, b.gain, 1f, true, b.fadeIn, StoryBus.Music);
+                if (!b.done && _v >= b.to) { b.done = true; b.s?.Stop(b.fadeOut); }
+            }
+            foreach (var w in Walks)
+                if (_v >= w.x && _v <= w.y && _v >= _nextStep)
+                {
+                    _audio.PlayBank(StoryAudio.Steps, 0.34f, 0.95f + UnityEngine.Random.value * 0.1f);
+                    _nextStep = _v + 0.582f;   // al paso de la cámara
+                }
+        }
+
+        void StartPages(int from, int count)
+        {
+            if (_vp != null) _vp.Stop();
+            _shown = null;
+            var all = NarrativeData.Get("intro");
+            if (all == null || from >= all.Length) { StartOutro(); return; }
+            var pages = new Page[Mathf.Min(count, all.Length - from)];
+            Array.Copy(all, from, pages, 0, pages.Length);
+            _pagesDone = false;
+            _pagesLast = from > 0;
+            _pages = new InterludePlayer(pages, () => _pagesDone = true, "", _audio, false);
+            _pages.Enter();
+            SetPhase(Phase.Pages);
+        }
+
+        bool _pagesLast;
+        void EndPages()
+        {
+            _pages?.Exit();
+            _pages = null;
+            if (!_pagesLast) StartPages(2, 1);
+            else StartOutro();
+        }
+
+        void StartOutro()
+        {
+            if (_phase == Phase.Outro) return;
+            _outroT = 0f;
+            _audio.StopAll(FadeOut + 0.3f);
+            SetPhase(Phase.Outro);
         }
 
         void Finish()
         {
             if (_testDir != null) { TestFinish(); return; }
-            if (Flow.Active || Application.CanStreamedLevelBeLoaded(Flow.NightScene)) Flow.StartNight();
+            if (Flow.Active || Application.CanStreamedLevelBeLoaded(Flow.NightScene)) Flow.StartArrival();   // al vestíbulo, y andando hasta la oficina
             else Debug.Log("[Intro] Fin de la intro (escena '" + Flow.NightScene + "' no está en Build Settings).");
         }
 
-        /// <summary>ENTER/clic mientras el periódico carga o se mueve: se guarda y pasa en cuanto se queda quieto.</summary>
-        void QueueInput()
-        {
-            if (_step == Step.Door) return;
-            if (EnterDown) _queuedAdvance = true;
-            if (Input.GetMouseButtonDown(0) && ClickCounts(GuiKit.Mouse)) _queuedAdvance = true;
-        }
-
-        void UpdateWait(float dt)
-        {
-            var clip = CurClip;
-            var st = clip.Tick(dt);
-            QueueInput();
-            if (st == ClipState.Ready)
-            {
-                clip.Play();
-                OnStepStart(_step);
-                SetPhase(Phase.Play);
-                return;
-            }
-            if (st != ClipState.Failed) return;
-            // Sin vídeo: imagen fija o la página de texto antigua.
-            var still = _stills[(int)_step];
-            if (_step != Step.Door && still != null)
-            {
-                _holdImage = still;
-                OnStepStart(_step);
-                SetPhase(Phase.Hold);
-            }
-            else StartFallback();
-        }
-
-        void UpdatePlay(float dt)
-        {
-            var clip = CurClip;
-            var st = clip.Tick(dt);
-            QueueInput();
-            if (_step == Step.Door)
-            {
-                UpdateDoorAudio(clip.VTime);
-                float dur = clip.Duration > 0f ? clip.Duration : _door.duration;
-                // El fundido a negro empieza un poco antes del final del vídeo.
-                if (st == ClipState.Ended || st == ClipState.Failed || clip.VTime >= dur - FadeOut * 0.6f)
-                    StartOutro(st == ClipState.Playing ? FadeOut : 0.6f);
-                return;
-            }
-            if (st == ClipState.Ended) SetPhase(Phase.Hold);
-            else if (st == ClipState.Failed)
-            {
-                var still = _stills[(int)_step];
-                if (still != null) { _holdImage = still; SetPhase(Phase.Hold); }
-                else StartFallback();
-            }
-        }
-
-        void UpdateHold()
-        {
-            bool click = Input.GetMouseButtonDown(0);
-            Vector2 m = GuiKit.Mouse;
-            bool enter = EnterDown || (_queuedAdvance && _t >= 0.3f);
-            if (enter) _queuedAdvance = false;
-            if (_step == Step.Paper1)
-            {
-                _hoverCorner = StoryGui.InRect(m, _corner);
-                if (_t < 0.3f) return;
-                if (enter || (click && StoryGui.InRect(m, _corner)))
-                {
-                    _hoverCorner = false;
-                    Advance();
-                }
-                return;
-            }
-            if (_t < 0.3f) return;
-            if (enter || click) Advance();
-        }
-
-        void StartFallback()
-        {
-            var pages = NarrativeData.Get("intro");
-            int idx = (int)_step;
-            if (pages == null || idx >= pages.Length)
-            {
-                // Ni vídeo, ni imagen, ni texto: se pasa al siguiente paso sin bloquear.
-                if (_step == Step.Door) StartOutro(0.6f);
-                else GoTo(_step == Step.Paper1 ? Step.Paper2 : Step.Door);
-                return;
-            }
-            _fallbackDone = false;
-            _fallback = new InterludePlayer(new[] { pages[idx] }, () => _fallbackDone = true, "", _audio, false);
-            _fallback.Enter();
-            _backdrop = null;
-            SetPhase(Phase.Fallback);
-        }
-
-        void UpdateFallback(float dt)
-        {
-            _fallback?.Update(dt);
-            if (!_fallbackDone) return;
-            _fallback?.Exit();
-            _fallback = null;
-            if (_step == Step.Paper1) GoTo(Step.Paper2);
-            else if (_step == Step.Paper2) StartComicOrDoor();
-            else StartOutro(0.6f);
-        }
-
         // ------------------------------------------------------------------ Dibujo
-        static void DrawMedia(Texture tex)
-        {
-            if (tex == null || tex.width <= 0 || tex.height <= 0) return;
-            float s = Mathf.Min(StoryGui.W / tex.width, StoryGui.H / tex.height);
-            float dw = tex.width * s, dh = tex.height * s;
-            StoryGui.Tex(new Rect((StoryGui.W - dw) / 2, (StoryGui.H - dh) / 2, dw, dh), tex, Color.white);
-        }
-
         void OnGUI()
         {
-            if (Event.current.type != EventType.Repaint || _clips == null) return;
+            if (Event.current.type != EventType.Repaint) return;
             GuiKit.BeginVirtual();
             GUI.depth = 0;
             StoryGui.Alpha = 1f;
             StoryGui.Clear(Color.black);
-
-            if (_comic != null)
+            if (_pages != null) _pages.Draw();
+            else if (_rt != null && _v > 0f)
             {
-                _comic.Draw();
+                float s = Mathf.Min(StoryGui.W / _rt.width, StoryGui.H / _rt.height), w = _rt.width * s, h = _rt.height * s;
+                StoryGui.Tex(new Rect((StoryGui.W - w) / 2, (StoryGui.H - h) / 2, w, h), _rt, Color.white);
+                DrawTitle();
+                DrawLine();
+                if (_phase == Phase.Hold) DrawHint();
             }
-            else if (_phase == Phase.Fallback && _fallback != null)
-            {
-                _fallback.Draw();
-            }
-            else
-            {
-                var clip = CurClip;
-                if (_holdImage != null) DrawMedia(_holdImage);
-                else if (clip.Drawable && clip.state != ClipState.Loading && clip.state != ClipState.Ready) DrawMedia(clip.rt);
-                else if (_backdrop != null) DrawMedia(_backdrop);
-
-                if (_phase == Phase.Hold) DrawHoldUi();
-                if (_step == Step.Door && (_phase == Phase.Play || _phase == Phase.Outro)) DrawTitle();
-                if (_phase == Phase.Wait && _t > 0.8f)
-                {
-                    string dots = new string('.', 1 + Mathf.FloorToInt(_time * 2f) % 3);
-                    StoryGui.Text(dots, StoryGui.W - 40, StoryGui.H - 28, 18, StoryGui.Rgba(200, 195, 175, 0.5f), 2);
-                }
-            }
-
-            if (_phase == Phase.Outro)
-            {
-                float a = Mathf.Min(1f, _outroT / Mathf.Max(0.01f, _outroLen));
-                StoryGui.Fill(GuiKit.FullScreen, new Color(0, 0, 0, a));
-            }
-
+            if (_phase == Phase.Outro) StoryGui.Fill(GuiKit.FullScreen, new Color(0, 0, 0, Mathf.Clamp01(_outroT / FadeOut)));
             DrawSkip();
         }
 
-        void Hint(string text)
+        void DrawLine()
         {
-            float a = Mathf.Clamp01((_t - 0.6f) / 0.8f) * (0.82f + 0.15f * Mathf.Sin(_time * 2.2f));
+            if (_shown == null || _shownT > _shown.len) return;
+            Subtitulo.Draw(_shown.text, _shown.who, StoryAudio.Clip("Comic/Voz/" + _shown.voice), _shownT, _shown.len);
+        }
+
+        void DrawHint()
+        {
+            float a = Mathf.Clamp01((_t - 0.8f) / 0.8f) * (0.82f + 0.15f * Mathf.Sin(_time * 2.2f));
             if (a <= 0f) return;
-            StoryGui.Alpha = a;
-            // Banda oscura para que se lea sobre el papel claro.
+            const string text = "Haz clic para seguir";
             float w = StoryGui.Measure(text, 18, true) + 36f;
+            StoryGui.Alpha = a;
             StoryGui.Fill(new Rect(StoryGui.W / 2 - w / 2, StoryGui.H - 50, w, 32), new Color(0, 0, 0, 0.62f));
             StoryGui.Text(text, StoryGui.W / 2, StoryGui.H - 28, 18, StoryGui.Hex("#f2ead2"), 1, true);
             StoryGui.Alpha = 1f;
         }
 
-        void DrawHoldUi()
-        {
-            if (_step == Step.Paper1)
-            {
-                // Brillo suave en la esquina del periódico (más intenso al pasar el ratón).
-                var c = _corner;
-                float k = _hoverCorner ? 1f : 0.25f + 0.15f * (0.5f + 0.5f * Mathf.Sin(_time * 2f));
-                float rad = Mathf.Max(c.width, c.height) * 0.85f;
-                float lx = c.width * 0.7f, ly = c.height * 0.7f;
-                GUI.BeginGroup(c); // recorta al rectángulo de la esquina
-                StoryGui.Tex(new Rect(lx - rad, ly - rad, rad * 2, rad * 2), StoryGui.Radial, StoryGui.Rgba(255, 236, 190, 0.4f * k));
-                GUI.EndGroup();
-                Hint("[ENTER] o pulsa la esquina para pasar página");
-            }
-            else if (_step == Step.Paper2)
-            {
-                Hint("[ENTER] continuar");
-            }
-        }
-
         static readonly Color TitleGlow = StoryGui.Rgba(190, 40, 30, 0.7f);
 
-        /// <summary>«ESTACIÓN KILOHERCIO / Ocho años después», borroso como un recuerdo que se enfoca a medias.</summary>
+        /// <summary>«ESTACIÓN KILOHERCIO», borroso como un recuerdo que se enfoca a medias.</summary>
         void DrawTitle()
         {
-            float since = _clips[(int)Step.Door].VTime - _door.holdStart;
+            float since = _v - TitleAt;
             if (since < 0f) return;
-            float fadeIn = Mathf.Min(1f, since / 1.4f);
-            float focus = Mathf.Min(1f, since / 2.6f);
-            float ease = 1f - (1f - focus) * (1f - focus);
-            float blur = 14f - 10.5f * ease; // 14 px -> 3.5 px: nunca del todo nítido
-            // Halo muy difuso + imagen principal + un "eco" desplazado que tiembla (memoria).
+            float fadeIn = Mathf.Min(1f, since / 1.4f), focus = Mathf.Min(1f, since / 2.6f);
+            float blur = 14f - 10.5f * (1f - (1f - focus) * (1f - focus)); // 14 px -> 3,5 px: nunca del todo nítido
             TitleLayer(blur * 2.2f, 0.35f * fadeIn, 0f);
             TitleLayer(blur, 0.85f * fadeIn, 0f);
             TitleLayer(blur * 1.4f, 0.18f * fadeIn, Mathf.Sin(_time * 1.7f) * 6f);
         }
 
-        void TitleLayer(float b, float alpha, float dx)
+        static void TitleLayer(float b, float alpha, float dx)
         {
-            const float y = 118f;
-            float cx = StoryGui.W / 2;
-            // canvas blur(b) ~ desenfoque gaussiano de sigma b/2; el disco de muestras cubre ~b.
-            StoryGui.Soft("ESTACIÓN KILOHERCIO", cx + dx, y, 58, TitleGlow, 1, true, b + 9f, alpha * 0.7f * 0.6f);
-            StoryGui.Soft("ESTACIÓN KILOHERCIO", cx + dx, y, 58, StoryGui.Hex("#e6dfc4"), 1, true, b, alpha);
-            StoryGui.Soft("Ocho años después", cx + dx * 0.6f, y + 46, 24, StoryGui.Hex("#b8b29a"), 1, false, b * 0.55f, alpha);
+            const float y = 560f;   // sobre el mostrador: arriba tapaba el letrero de la recepción
+            StoryGui.Soft("ESTACIÓN KILOHERCIO", StoryGui.W / 2 + dx, y, 58, TitleGlow, 1, true, b + 9f, alpha * 0.42f);
+            StoryGui.Soft("ESTACIÓN KILOHERCIO", StoryGui.W / 2 + dx, y, 58, StoryGui.Hex("#e6dfc4"), 1, true, b, alpha);
         }
 
         void DrawSkip()
         {
-            if (_tabHeld < 0.12f || _skipping) return;
-            float p = Mathf.Min(1f, _tabHeld / SkipHold);
+            if (_skipHeld < 0.12f || _skipping) return;
+            float p = Mathf.Min(1f, _skipHeld / SkipHold);
             var c = new Vector2(StoryGui.W - 44, 44);
             StoryGui.Tex(new Rect(c.x - 19, c.y - 19, 38, 38), StoryGui.Disc, new Color(0, 0, 0, 0.55f));
             StoryGui.Arc(c, 14, 0f, Mathf.PI * 2f, 3f, StoryGui.Rgba(233, 230, 214, 0.2f));
             if (p > 0f) StoryGui.Arc(c, 14, -Mathf.PI / 2f, p * Mathf.PI * 2f, 3f, StoryGui.Hex("#d8b040"));
-            StoryGui.Text("Mantén TAB para saltar", c.x - 30, c.y + 6, 15, StoryGui.Hex("#e9e6d6"), 2, false, 0.85f);
+            StoryGui.Text("Mantén el botón para saltar la intro", c.x - 30, c.y + 6, 15, StoryGui.Hex("#e9e6d6"), 2, false, 0.85f);
+        }
+
+        // ------------------------------------------------------------------ Prueba automática (-dfintro)
+        string _testDir;
+        bool _testFail, _testClick;
+        readonly System.Text.StringBuilder _testLog = new System.Text.StringBuilder();
+        readonly System.Collections.Generic.HashSet<string> _shots = new System.Collections.Generic.HashSet<string>();
+        static readonly float[] ShotTimes = { 5f, 16.6f, 26f, 36.5f, 45f, 52.5f, 59f, 69f, 76f, 81f, 87.5f };
+        int _shotN, _testStops, _testVoices;
+        Line _testLast;
+        float _testNext = 1f;
+
+        void TestShot(string name)
+        {
+            if (!_shots.Add(name)) return;
+            DeadFrequency.DFFpsLog.Shot(Path.Combine(_testDir, name + ".png"));
+            _testLog.AppendLine($"captura {name} a {_time:F1} s (película {_v:F2} s)");
+        }
+
+        void TestTick()
+        {
+            if (_testDir == null) return;
+            if (_voice != null && _shown != _testLast) { _testLast = _shown; _testVoices++; }
+            if (_phase == Phase.Play && _shotN < ShotTimes.Length && _v >= ShotTimes[_shotN]) TestShot($"plano_{++_shotN:00}");
+            if (_phase == Phase.Hold)
+            {
+                if (_t > 1.9f) TestShot("lectura_" + _stop);
+                if (_t > 2.4f && !_testClick) { _testClick = true; _testStops++; }
+            }
+            if (_phase == Phase.Pages && _time > _testNext)
+            {
+                _testNext = _time + 1f;
+                TestShot("sin_video_" + (_pagesLast ? "3" : "1"));
+                if (_t > 3f) _pagesDone = true;
+            }
+        }
+
+        void TestFinish()
+        {
+            string s;
+            if (_testFail)
+                s = (_shots.Contains("sin_video_1") && _shots.Contains("sin_video_3") ? "PASS" : "FAIL") + "  sin vídeo: páginas de texto y al vestíbulo\n";
+            else
+                s = (_shotN == ShotTimes.Length ? "PASS" : "FAIL") + $"  película: {_shotN}/{ShotTimes.Length} planos, de principio a fin ({_v:F1} s)\n"
+                  + (_testStops == Stops.Length ? "PASS" : "FAIL") + "  se para en el periódico y en el anuncio y sigue con el clic\n"
+                  + (_testVoices == Lines.Length && _cue == Cues.Length ? "PASS" : "FAIL") + $"  voces {_testVoices}/{Lines.Length} y sonidos {_cue}/{Cues.Length}\n";
+            File.WriteAllText(Path.Combine(_testDir, "estado.txt"), s + _testLog);
+            Application.Quit();
         }
     }
 }
-

@@ -1,5 +1,7 @@
 # Dead Frequency · Todos los diálogos de R
 
+> **Textos anteriores.** Desde el 29-12-2026 manda [[Dialogos]] (historia nueva). Este documento se conserva por los nombres de los audios.
+
 Sacados del juego (Unity) el 21-11-2026. Junto a cada frase, el **archivo de audio** que el juego busca.
 Van en `dead-frequency-unity/Assets/Resources/Audio/` (cintas, radio y archivo) salvo las escenas entre noches (`i_…`), que van en `Assets/Resources/Story/Voice/` sin el `voice/` delante. Sin cambiar el nombre; .mp3, .wav u .ogg valen, pero solo uno por nombre.
 ✔ = ya existe · ✘ = falta (ahora suena sin voz / con estática) · — = solo texto, el juego no reproduce voz.

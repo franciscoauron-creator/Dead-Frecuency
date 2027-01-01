@@ -8,12 +8,13 @@ import bpy, bmesh, sys, os, math
 from mathutils import Vector as V, Matrix
 
 MESHY = r'D:\Juego de cloud\meshy_modelos'
-OUT = r'D:\Juego de cloud\dead-frequency-unity\Assets\Resources\Props\mikel_brazos.fbx'
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'dead-frequency-unity', 'Assets', 'Resources', 'Props', 'mikel_brazos.fbx')
 TEST = '--test' in sys.argv
 TEST_CURL = [float(x) for x in sys.argv[sys.argv.index('--curl') + 1].split(',')] if '--curl' in sys.argv else [0.9, 1.1, 0.8]
 HEIGHT = 1.74
-FOREARM = 0.46        # antebrazo + mano, desde la punta de los dedos
+FOREARM = 0.52        # antebrazo + mano, desde la punta de los dedos
 HAND = 0.18           # muñeca → punta de los dedos
+ATRAS = -0.018         # el puño, hacia la mitad del mango (fran, 01-01-2027: «que lo coja de un punto medio»)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=os.path.join(MESHY, 'mikel_meshy.glb'))
@@ -135,12 +136,14 @@ for side, sign in (('R', -1),):   # solo la mano de la linterna (lo pidió el us
     T = min(cl, key=lambda p: p.z)                                 # punta de los dedos
     S = V((sign * 0.19, sum(p.y for p in cl) / len(cl), 1.40))      # hombro, aproximado
     D = (T - S).normalized()                                       # hombro → dedos
-    keep = set()
-    for v in body.data.vertices:
-        q = v.co - T
-        t = q.dot(-D)
-        if 0 <= t <= FOREARM and (q + D * t).length < 0.11:
-            keep.add(v.index)
+    # El brazo se sigue por dentro, rodaja a rodaja desde la mano (está algo doblado): con un tubo recto la manga salía mordida por un lado.
+    Q = [(v.index, v.co.copy(), (v.co - T).dot(-D)) for v in body.data.vertices if v.co.x * sign > 0.1]; keep = set(); cen = None; paso = .01; k = 0
+    while k * paso < FOREARM:
+        rod = [(i, p) for i, p, u in Q if k * paso <= u < (k + 1) * paso]; eje = T - D * (k + .5) * paso; c0 = cen if cen is not None else eje
+        cerca = [(i, p) for i, p in rod if (p - (c0 - D * paso)).length < .095]; keep.update(i for i, p in cerca)
+        if cerca and k * paso > .15:
+            lo_, hi_ = [V(f(p[a] for _, p in cerca) for a in range(3)) for f in (min, max)]; m = (lo_ + hi_) / 2; cen = m if cen is None else cen - D * paso + (m - cen + D * paso) * .5
+        k += 1
     bm = bmesh.new()
     bm.from_mesh(body.data)
     bm.verts.ensure_lookup_table()
@@ -149,6 +152,14 @@ for side, sign in (('R', -1),):   # solo la mano de la linterna (lo pidió el us
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
     # El GLB trae los vértices partidos en cada costura de UV: al doblar un dedo se abrían grietas. Se unen.
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    # Solo el brazo: lo que está unido a la punta de los dedos sin pasar por el tronco. Antes se recortaba con un tubo de 11 cm y la manga salía mordida.
+    sem = min(bm.verts, key=lambda v: (v.co - T).length); vis = {sem}; pila = [sem]
+    while pila:
+        for e in pila.pop().link_edges:
+            for v in e.verts:
+                if v not in vis: vis.add(v); pila.append(v)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v not in vis], context='VERTS')
+    dd = [(v.co - T - D * (v.co - T).dot(D)) for v in bm.verts]; print('[BRAZOS] manga:', len(bm.verts), 'vértices; lo más lejos del eje', round(max(d.length for d in dd), 3), 'x', round(min(v.co.x * sign for v in bm.verts), 3))
     # Tapar el corte de la manga (se veía abierto, sin textura, junto al borde de la pantalla) con la tela de la manga.
     bnd = [e for e in bm.edges if e.is_boundary]
     if bnd:
@@ -192,7 +203,7 @@ for side, sign in (('R', -1),):   # solo la mano de la linterna (lo pidió el us
     # Agarre lateral (segunda referencia): la palma mira hacia dentro, se ve el dorso de la mano, y la linterna (F, hacia
     # delante) cruza la palma en diagonal (60° de los dedos) saliendo por el lado del índice; el antebrazo entra por abajo.
     F = V((0.12, -1.0, 0.12)).normalized()
-    th = math.radians(60)
+    th = math.radians(76)      # 01-01-2027: la linterna cruza la palma casi de través (antes 60°: el índice no podía cerrarse)
     a2 = None
     for px in (1.0,):                                              # «pon el brazo al inverso»: palma hacia dentro (se ven los dedos)
         bb = V((px, 0.0, 0.6)); bb = (bb - F * bb.dot(F)).normalized()   # la sostiene desde abajo (versión que eligió el usuario)
@@ -211,24 +222,21 @@ for side, sign in (('R', -1),):   # solo la mano de la linterna (lo pidió el us
     me.update()
     # Bajar el brazo: el antebrazo gira alrededor de la muñeca (según su peso de antebrazo) para que el codo caiga 35°
     # y el brazo entre desde abajo, no a la altura de la cabeza. La mano y la linterna no se mueven.
-    fw = dict(weights[side].get('fore.' + side, []))
-    elbow0 = R @ (D * -0.27) + place
-    kx = a2.cross(V((0, 0, 1))).normalized()
-    bend = math.radians(35)
-    if (Matrix.Rotation(bend, 3, kx) @ (elbow0 - place)).z > (elbow0 - place).z:
+    # 01-01-2027 (fran: «baja el hombro, que esté a la altura de antes»): el antebrazo queda exactamente como cuando la linterna iba a 60°
+    # de los dedos; lo que la mano ha girado de más lo pone la muñeca, repartido a lo largo de 8 cm para que la manga no se quiebre.
+    a0 = max((Matrix.Rotation(g * math.radians(60), 3, b2) @ F for g in (1, -1)), key=lambda v: v.dot(a2)).normalized()
+    kx = a0.cross(V((0, 0, 1))).normalized(); bend = math.radians(35)
+    if (Matrix.Rotation(bend, 3, kx) @ -a0).z > -a0.z:
         bend = -bend
+    marco = lambda a: Matrix((a, b2, a.cross(b2))).transposed()
+    giro = (Matrix.Rotation(bend, 3, kx) @ marco(a0) @ marco(a2).inverted()).to_quaternion()
+    def codo(q):
+        u = max(0.0, min(1.0, (.005 - (q - place).dot(a2)) / .08)); u = u * u * (3 - 2 * u)
+        return Matrix.Identity(3).to_quaternion().slerp(giro, u) @ (q - place) + place
     for v in me.vertices:
-        w = fw.get(v.index, 0.0)
-        if w > 0:
-            v.co = Matrix.Rotation(bend * w, 3, kx) @ (v.co - place) + place
+        v.co = codo(v.co)
     me.update()
-    _to_cam0 = lambda p: R @ (p - W) + place
-    def to_cam(p, _f=_to_cam0):
-        q = _f(p)
-        # lo que está por detrás de la muñeca (el antebrazo) baja con ella
-        if (q - place).dot(a2) < -0.02:
-            q = Matrix.Rotation(bend, 3, kx) @ (q - place) + place
-        return q
+    to_cam = lambda p: codo(R @ (p - W) + place)
     bones[side] = {n: [to_cam(p) for p in pts] for n, pts in chains.items()}
     palm_n[side] = (to_cam(W + palm * 0.1) - to_cam(W)).normalized()
     pieces.append(ob)
@@ -314,114 +322,60 @@ def axis_dist(p, g, ax):
     t = q.dot(ax)
     return (q - ax * t).length, t
 
-# Apoyar la linterna en la palma: se desplaza por la normal de la palma hasta que la palma la toca.
 ax = (tip.location - grip.location).normalized()
 nR = palm_n['R']
-hand_ids = [i for i, w in weights['R'].get('hand.R', []) if w > 0.6]
-P0 = posed_verts()
-for _ in range(30):
-    g = grip.location
-    dmin = min((axis_dist(P0[i], g, ax)[0] for i in hand_ids if A0 < axis_dist(P0[i], g, ax)[1] < A1), default=1.0)
-    if abs(dmin - (R_T + 0.002)) < 0.001:
-        break
-    grip.location = g + nR * ((R_T + 0.002) - dmin) * 0.8     # más lejos si la atraviesa, más cerca si no la toca
-tip.location = grip.location + ax * 0.15
 
-pb = rig.pose.bones
-for b in pb:
-    b.rotation_mode = 'XYZ'
-# Pesos suavizados: el paso brusco de un dedo a otro deformaba el anular al cerrar la mano.
-nb = [[] for _ in obR.data.vertices]
-for e in obR.data.edges:
-    i, j = e.vertices
-    nb[i].append(j); nb[j].append(i)
-gn = {g.index: g.name for g in obR.vertex_groups}
-W = [{gn[g.group]: g.weight for g in v.groups} for v in obR.data.vertices]
-for _ in range(4):
-    W2 = []
-    for i, wi in enumerate(W):
-        keys = set(wi)
-        for j in nb[i]:
-            keys |= set(W[j])
-        acc = {}
-        for k in keys:
-            avg = sum(W[j].get(k, 0.0) for j in nb[i]) / max(1, len(nb[i]))
-            acc[k] = 0.5 * wi.get(k, 0.0) + 0.5 * avg
-        s = sum(acc.values()) or 1.0
-        W2.append({k: x / s for k, x in acc.items() if x / s > 1e-3})
-    W = W2
-for g in obR.vertex_groups:
-    g.remove(list(range(len(obR.data.vertices))))
-for i, wi in enumerate(W):
-    for k, x in wi.items():
-        obR.vertex_groups[k].add([i], x, 'REPLACE')
-fids = {}
-for f in ('indice', 'corazon', 'anular', 'menique', 'pulgar'):
-    ids = set()
-    for q in (1, 2, 3):
-        ids |= {i for i, w in weights['R'].get(f'{f}{q}.R', []) if w > 0.3}
-    fids[f] = list(ids)
-
-def penetration(f):
-    P = posed_verts()
-    g = grip.location
-    worst = -1.0
-    for i in fids[f]:
-        d, t = axis_dist(P[i], g, ax)
-        if A0 < t < A1:
-            worst = max(worst, (R_T + 0.0015) - d)
-    return worst
-
-# Cada dedo se cierra entero, con las tres falanges en proporción natural (como un puño) y topes anatómicos, hasta que
-# toca la linterna; cerrar cada falange por separado retorcía los dedos.
-RATIO = (1.0, 1.15, 0.75)
-curl = {}
-LIMIT = (math.radians(80), math.radians(95), math.radians(70))
-for f in ('indice', 'corazon', 'anular', 'menique', 'pulgar'):
-    top = 0.6 if f == 'pulgar' else 1.0
-    bones3 = [pb[f'{f}{q}.R'] for q in (1, 2, 3)]
-    def set_curl(a, b3=bones3):                                    # b3 fijado aquí: si no, todas usarían los huesos del último dedo
-        for k, bn in enumerate(b3):
-            bn.rotation_euler = (min(a * RATIO[k], LIMIT[k]), 0, 0)
-    set_curl(0.0)
-    p0 = penetration(f)
-    a = 0.0
-    if False and f == 'indice' and p0 > 0.001:
-        # El índice ya atraviesa la linterna en reposo: se abre (negativo) hasta que deja de atravesarla.
-        while a > -0.5 and penetration(f) > 0.0005:
-            a -= 0.04
-            set_curl(a)
-    else:
-        margin = 0.0015 if f == 'indice' else 0.004               # el índice, sin margen: se veía atravesándola
-        base = max(0.0, p0)
-        while a < top * 1.3:
-            set_curl(a + 0.04)
-            if penetration(f) > base + margin:
-                break
-            a += 0.04
-    set_curl(a)
-    curl[f] = (a, set_curl)
-# Un dedo que se queda muy atrás del resto parece roto: se cierra casi como los demás (el índice no, para no atravesarla).
-mx = max(curl[f][0] for f in ('indice', 'corazon', 'anular', 'menique'))
-for f in ('corazon', 'anular', 'menique'):
-    a, setter = curl[f]
-    if a < 0.6 * mx:
-        setter(0.8 * mx)
-        curl[f] = (0.8 * mx, setter)
-# El anular, entre sus vecinos: si se cierra mucho más que ellos se ve deforme.
-an, setter = curl['anular']
-setter(min(an, (curl['corazon'][0] + curl['menique'][0]) / 2 + 0.05))
-for f in curl:
-    print(f'[AGARRE] {f}: ' + ', '.join(str(round(math.degrees(pb[f + str(q) + ".R"].rotation_euler.x))) for q in (1, 2, 3)))
-# Fijar la pose como reposo: la malla se queda cerrada y el esqueleto también.
-bpy.ops.object.select_all(action='DESELECT')
-bpy.context.view_layer.objects.active = obR
-obR.select_set(True)
-bpy.ops.object.modifier_apply(modifier='Armature')
-bpy.context.view_layer.objects.active = rig
-bpy.ops.object.mode_set(mode='POSE')
-bpy.ops.pose.select_all(action='SELECT')
-bpy.ops.pose.armature_apply(selected=False)
+# 01-01-2027: dedos nuevos (mikel_dedos.py). Los huesos de antes confundían los dedos y al cerrar la mano la rompían.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+from mikel_dedos import Dedos, ORDEN, afina
+obR.modifiers.remove(obR.modifiers['Armature'])
+afina(obR)
+WR, FD = bones['R']['hand.R'][0], (bones['R']['hand.R'][1] - bones['R']['hand.R'][0]).normalized()
+# La palma de verdad: el plano de los dedos y la linterna (la de «palm_n» salía girada 46° porque el antebrazo la arrastraba).
+_c = (ax - FD * ax.dot(FD)).normalized(); _n = _c.cross(FD); nR = palm_n['R'] = _n; bpy.data.objects['palma_n.R'].location = bpy.data.objects['palma.R'].location + _n * .05
+DD = Dedos([v.co for v in obR.data.vertices], [tuple(e.vertices) for e in obR.data.edges], WR, FD, nR)
+# Dónde cruza la linterna la palma, medido desde la muñeca: junto al arranque de los dedos, apoyada en la piel (01-01-2027).
+_z = .5 * (V(DD.J['corazon'][0]) + V(DD.J['anular'][0]) - 2 * WR).dot(_c)
+print('[AGARRE] linterna a', round(math.degrees(ax.angle(FD))), 'grados de los dedos; lado del pulgar', round(ax.dot(_c), 2))
+grip.location = WR + FD * .084 + _c * _z - ax * ATRAS; tip.location = grip.location + ax * 0.15
+G_, AX = np.array(grip.location), np.array(ax)
+def libre(P, ids):      # distancia de la piel a la linterna (negativa: la atraviesa)
+    q = P[ids] - G_; t = q @ AX; d = np.linalg.norm(q - np.outer(t, AX), axis=1) - R_T; z = (t > A0) & (t < A1); return d[z].min() if z.any() else 1.
+ids = {k: np.nonzero(sum(DD.frac(k)) > .15)[0] for k in ORDEN}
+fal = {k: [np.nonzero(DD.frac(k)[q] * (1 - (DD.frac(k)[q + 1] if q < 2 else 0)) > .75)[0] for q in range(3)] for k in ORDEN}      # la piel de cada falange
+# Nudillo, doblez y punta de cada dedo: los que mejor rodean la linterna sin atravesarla (búsqueda del 01-01-2027, paso de 4-6°).
+ang = {'indice': (6, 66, 20), 'corazon': (58, 36, 40), 'anular': (54, 24, 26), 'menique': (58, 6, 10)}
+# El pulgar, por el otro lado: se busca el giro de la base (en dos ejes) y el doblez con los que la yema apoya en la linterna.
+d1 = DD.dir['pulgar'][0]; mejor = None; yema = np.nonzero(DD.g['pulgar'] < .016)[0]; ej0 = DD.eje['pulgar']; otros = DD.dobla(ang, alisar=False); ind = ids['indice']
+from mathutils.kdtree import KDTree
+pu2 = np.nonzero(DD.frac('pulgar')[1] > .5)[0]; kd = KDTree(len(ind)); [kd.insert(otros[i], n) for n, i in enumerate(ind)]; kd.balance()
+for gi in range(0, 360, 20):
+    e1 = V(ej0) ; e1.rotate(Matrix.Rotation(math.radians(gi), 3, V(d1))); e1 = np.array(e1)
+    for g1 in range(0, 64, 9):
+        for g2 in (0, 15, 30, 45):
+            P = DD.dobla({'pulgar': (g1, g2, g2 * .8)}, ejes={'pulgar': (e1, ej0, ej0)}, alisar=False); l = libre(P, pu2)
+            if l < -.0010: continue
+            y = P[yema]; t = (y.mean(0) - G_) @ AX; r = y.mean(0) - G_ - t * AX; choca = min(kd.find(y_)[2] for y_ in y[::6])
+            lado = -float(r / np.linalg.norm(r) @ np.array(nR))      # la yema, enfrente de los dedos o encima, no en la palma
+            c = libre(P, yema) * 260 + g1 * .012 + g2 * .008 + max(0, .010 - choca) * 400 + max(0, abs(t - ATRAS - .03) - .05) * 30 + lado * .5
+            if mejor is None or c < mejor[0]: mejor = (c, e1, (g1, g2, g2 * .8), l, libre(P, yema), choca)
+ang['pulgar'] = mejor[2]; EJ = {'pulgar': (mejor[1], ej0, ej0)}
+print('[AGARRE]', {k: [round(x) for x in a] for k, a in ang.items()}, 'pulgar', [round(x * 1000, 1) for x in mejor[3:]])
+P = DD.dobla(ang, ejes=EJ); print('[AGARRE] holgura mm', {k: round(float(libre(P, ids[k])) * 1000, 1) for k in ORDEN})
+obR.data.vertices.foreach_set('co', P.astype('f').ravel()); obR.data.update()
+# Huesos y pesos nuevos, ya en la mano cerrada (mismos nombres de siempre).
+for g in list(obR.vertex_groups): 
+    if g.name not in ('fore.R', 'hand.R'): obR.vertex_groups.remove(g)
+WD, mano_ = DD.pesos(); gf, gh = obR.vertex_groups['fore.R'], obR.vertex_groups['hand.R']; nom = {k + str(q): obR.vertex_groups.new(name=f'{k}{q}.R') for k in ORDEN for q in (1, 2, 3)}
+ante = [next((x.weight for x in v.groups if x.group == gf.index), 0.) for v in obR.data.vertices]
+for i in range(len(P)):
+    f = ante[i]; gh.add([i], float(max(0, mano_[i] * (1 - f))), 'REPLACE'); gf.add([i], f, 'REPLACE')
+    for k, w in WD.items():
+        if w[i] > 1e-3: nom[k].add([i], float(w[i] * (1 - f)), 'REPLACE')
+bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active = rig; rig.select_set(True); bpy.ops.object.mode_set(mode='EDIT')
+for k in ORDEN:
+    for q in (1, 2, 3): b = arm.edit_bones[f'{k}{q}.R']; b.use_connect = False; b.head, b.tail = V(DD.Jp[k][q - 1]), V(DD.Jp[k][q]); b.align_roll(nR)
 bpy.ops.object.mode_set(mode='OBJECT')
 md = obR.modifiers.new('Armature', 'ARMATURE')
 md.object = rig

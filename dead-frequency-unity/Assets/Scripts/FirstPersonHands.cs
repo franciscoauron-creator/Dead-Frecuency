@@ -86,8 +86,8 @@ namespace DeadFrequency
                 lt.SetParent(root, false);
                 lt.localPosition = g;
                 lt.localRotation = Quaternion.LookRotation(dir, Vector3.up);
-                Part(lt, skin, new Vector3(0, 0, 0.04f), new Vector3(0.036f, 0.11f, 0.036f), new Color(0.03f, 0.03f, 0.03f), 0f, 0.25f);   // cuerpo
-                Part(lt, skin, new Vector3(0, 0, 0.165f), new Vector3(0.05f, 0.025f, 0.05f), new Color(0.35f, 0.34f, 0.32f), 1f, 0.7f);  // cabezal
+                Part(lt, skin, new Vector3(0, 0, 0.04f), new Vector3(0.036f, 0.11f, 0.036f), new Color(0.10f, 0.10f, 0.11f), 0f, 0.45f);   // cuerpo
+                Part(lt, skin, new Vector3(0, 0, 0.165f), new Vector3(0.05f, 0.025f, 0.05f), new Color(0.30f, 0.29f, 0.28f), 0.3f, 0.6f);  // cabezal
                 var l = Part(lt, skin, new Vector3(0, 0, 0.191f), new Vector3(0.042f, 0.002f, 0.042f), new Color(1f, 0.95f, 0.85f), 0f, 0.95f);
                 lens = l.material;
                 lightT = new GameObject("Punta").transform;
@@ -96,9 +96,9 @@ namespace DeadFrequency
                 // Lo que rebota de la linterna en la propia mano: si no, en los pasillos oscuros la mano es una sombra negra.
                 var sp = new GameObject("ReboteMano");
                 sp.transform.SetParent(lt, false);
-                sp.transform.localPosition = new Vector3(0, 0.03f, 0.14f);
-                spill = DFLight.Add(sp, LightType.Point, 0.5f);
-                spill.range = 0.4f;
+                sp.transform.localPosition = new Vector3(-0.10f, 0.17f, -0.02f);      // por encima y hacia la cámara: pegada a los dedos los quemaba por un lado y dejaba el resto negro (01-01-2027)
+                spill = DFLight.Add(sp, LightType.Point, 0.2f);
+                spill.range = 0.7f;
                 spill.shadows = LightShadows.None;
                 spill.color = new Color(1f, 0.9f, 0.78f);
             }
@@ -134,6 +134,7 @@ namespace DeadFrequency
             var m = new Material(baseMat) { name = "linterna" };
             foreach (var t in new[] { "_BaseColorMap", "_NormalMap", "_MaskMap", "_EmissiveColorMap" })
                 if (m.HasProperty(t)) m.SetTexture(t, null);
+            foreach (var k in new[] { "_MASKMAP", "_NORMALMAP", "_NORMALMAP_TANGENT_SPACE", "_EMISSIVE_COLOR_MAP" }) m.DisableKeyword(k);      // sin textura, «_MASKMAP» la volvía toda de metal: negra
             m.SetColor("_BaseColor", c);
             if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metal);
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth);
@@ -169,12 +170,24 @@ namespace DeadFrequency
         Renderer[] flashParts;
         AudioSource clickSrc;
 
+        /// <summary>Todavía no tiene linterna: la mano no sale.</summary>
+        public void Remove()
+        {
+            wantUp = false; raise = 0f;
+            if (beam != null) beam.enabled = false;
+            if (spill != null) spill.enabled = false;
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+        }
+
         /// <summary>F: apagar (clic y bajar la mano) o encender (subirla; la luz se enciende al llegar arriba).</summary>
         public void Toggle()
         {
             wantUp = !wantUp;
             if (!wantUp && beam != null && beam.enabled) { beam.enabled = false; Click(); }
         }
+
+        /// <summary>La saca si la llevaba guardada.</summary>
+        public void Encender() { if (!wantUp) Toggle(); }
 
         void Click()
         {
@@ -225,8 +238,8 @@ namespace DeadFrequency
                 Vector3 aim = cam.position + cam.forward * 6f;
                 beam.transform.rotation = Quaternion.Slerp(Quaternion.LookRotation(aim - lightT.position), lightT.rotation, 0.25f);
                 if (lens != null)
-                    lens.SetColor("_EmissiveColor", beam.enabled ? new Color(1f, 0.93f, 0.8f) * DFLight.EmissionNits(0.35f) : Color.black);
-                if (spill != null) spill.enabled = beam.enabled;
+                    lens.SetColor("_EmissiveColor", beam.enabled ? new Color(1f, 0.93f, 0.8f) * DFLight.EmissionNits(0.35f * walker.Fallo) : Color.black);
+                if (spill != null) spill.enabled = beam.enabled && walker.Fallo > 0.02f;
             }
         }
     }

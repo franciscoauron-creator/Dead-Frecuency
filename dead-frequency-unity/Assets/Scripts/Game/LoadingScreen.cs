@@ -28,21 +28,50 @@ namespace DeadFrequency
         {
             get
             {
+                if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-dfconcarga") >= 0) return false;   // prueba con la pantalla de carga de verdad
                 foreach (var a in System.Environment.GetCommandLineArgs())
                     if (a == "-dfshot" || a == "-dfmute" || a.StartsWith("-dfmode") || a == "-dfsotano") return true;
                 return false;
             }
         }
 
-        /// <summary>Carga una escena con la pantalla de carga. title: «NOCHE 3», «SÓTANO»...</summary>
+        /// <summary>Carga una escena con la pantalla de carga. title: «NOCHE 3», «SÓTANO»...; vacío = solo negro, sin carátula ni zumbido.</summary>
         public static void Go(string scene, string title)
         {
             if (Busy) return;
-            if ((TestMode && testDir == null) || !Application.CanStreamedLevelBeLoaded(scene)) { SceneManager.LoadScene(scene); return; }
+            AsyncOperation ready = null;
+            if (pre != null) { if (preScene == scene) { ready = pre; pre = null; Application.backgroundLoadingPriority = prePriority; } else DropPreload(); }
+            if ((TestMode && testDir == null) || !Application.CanStreamedLevelBeLoaded(scene)) { if (ready != null) ready.allowSceneActivation = true; else SceneManager.LoadScene(scene); return; }
             var go = new GameObject("PantallaCarga");
             DontDestroyOnLoad(go);
             var ls = go.AddComponent<LoadingScreen>();
-            ls.scene = scene; ls.title = title;
+            ls.scene = scene; ls.title = title; ls.op = ready;
+        }
+
+        // ---- Carga de fondo (30-12-2026, fran): mientras se ve una película, la escena de después se va cargando, despacio
+        // para que el vídeo no dé tirones, y se queda lista sin activarse hasta que Go() la pide.
+        static AsyncOperation pre;
+        static string preScene;
+        static ThreadPriority prePriority;
+        /// <summary>De 0 a 1; −1 si no hay nada cargándose de fondo.</summary>
+        public static float PreloadProgress => pre == null ? -1f : Mathf.Clamp01(pre.progress / 0.9f);
+
+        public static void Preload(string scene)
+        {
+            if (Busy || pre != null || !Application.CanStreamedLevelBeLoaded(scene)) return;
+            prePriority = Application.backgroundLoadingPriority;
+            Application.backgroundLoadingPriority = ThreadPriority.Low;
+            pre = SceneManager.LoadSceneAsync(scene);
+            if (pre == null) { Application.backgroundLoadingPriority = prePriority; return; }
+            pre.allowSceneActivation = false; preScene = scene;
+        }
+
+        /// <summary>Ya no hace falta. Unity no deja anular una carga: se la deja acabar para que no bloquee la siguiente.</summary>
+        public static void DropPreload()
+        {
+            if (pre == null) return;
+            Application.backgroundLoadingPriority = prePriority;
+            pre.allowSceneActivation = true; pre = null;
         }
 
         // ---- prueba: -dfcarga <carpeta> carga el sótano con la pantalla y hace capturas (carga_1 a los 1,5 s, carga_2 al activar)
@@ -78,7 +107,9 @@ namespace DeadFrequency
             Application.Quit();
         }
 
+        bool Plain => title == "";
         string scene, title, line;
+        AsyncOperation op;   // la que ya venía cargándose de fondo
         float t, progress, alpha = 0f, shown;
         bool activated, fading;
         Texture2D noise, drip;
@@ -93,13 +124,15 @@ namespace DeadFrequency
             if (testDir != null) { var h = new GameObject("PruebaCarga"); DontDestroyOnLoad(h); h.AddComponent<Runner>().StartCoroutine(TestShots()); }
             MakeTextures();
             hum = gameObject.AddComponent<AudioSource>();
-            hum.clip = MakeHum(); hum.loop = true; hum.volume = 0.18f; hum.spatialBlend = 0f; hum.ignoreListenerPause = true;
+            hum.clip = Resources.Load<AudioClip>("Audio/loop/pantalla_carga"); hum.loop = true; hum.volume = Plain ? 0f : 0.18f; hum.spatialBlend = 0f; hum.ignoreListenerPause = true;
             hum.Play();
             // fundido a negro desde lo que hubiera
+            bool ready = op != null && op.progress >= 0.9f;
+            if (Plain && ready) alpha = 1f;   // la película ya acaba en negro
             while (alpha < 1f) { alpha = Mathf.Min(1f, alpha + Time.unscaledDeltaTime / 0.35f); yield return null; }
-            var op = SceneManager.LoadSceneAsync(scene);
-            op.allowSceneActivation = false;
-            while (op.progress < 0.9f || shown < MinShow)
+            if (op == null) { op = SceneManager.LoadSceneAsync(scene); op.allowSceneActivation = false; }
+            float min = Plain ? (ready ? 0f : 0.5f) : ready ? 1.5f : MinShow;   // con todo cargado, la carátula solo el tiempo de leer la noche
+            while (op.progress < 0.9f || shown < min)
             {
                 progress = Mathf.Max(progress, Mathf.Min(op.progress / 0.9f, shown / MinShow) * 0.9f);
                 yield return null;
@@ -115,7 +148,7 @@ namespace DeadFrequency
             while (alpha > 0f)
             {
                 alpha = Mathf.Max(0f, alpha - Time.unscaledDeltaTime / FadeOut);
-                hum.volume = 0.18f * alpha;
+                hum.volume = Plain ? 0f : 0.18f * alpha;
                 yield return null;
             }
             Busy = false;
@@ -158,22 +191,6 @@ namespace DeadFrequency
             for (int i = 0; i < n; i++) { dripX[i] = (i + Random.Range(0.1f, 0.9f)) / n; dripLen[i] = Random.Range(0.02f, 0.12f); dripSpeed[i] = Random.Range(0.05f, 0.32f); }
         }
 
-        static AudioClip MakeHum()
-        {
-            int sr = 22050, len = sr * 2;
-            var d = new float[len];
-            var rng = new System.Random(83);
-            for (int i = 0; i < len; i++)
-            {
-                float tt = i / (float)sr;
-                d[i] = (Mathf.Sin(2 * Mathf.PI * 50f * tt) * 0.25f + Mathf.Sin(2 * Mathf.PI * 100f * tt) * 0.12f
-                        + (float)(rng.NextDouble() * 2 - 1) * 0.08f) * 0.6f;
-            }
-            var c = AudioClip.Create("zumbido_carga", len, 1, sr, false);
-            c.SetData(d, 0);
-            return c;
-        }
-
         void OnGUI()
         {
             GUI.depth = -2000;   // tiene que ponerse también en Layout, si no el menú se pinta encima
@@ -183,6 +200,7 @@ namespace DeadFrequency
             var keep = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, alpha);
             GuiKit.Fill(fs, Color.black);
+            if (Plain) { GUI.color = keep; return; }
             if (noise != null) { GUI.color = new Color(1f, 1f, 1f, alpha * 0.55f); GUI.DrawTexture(fs, noise, ScaleMode.StretchToFill, false); }
             // líneas de barrido
             for (float y = fs.yMin; y < fs.yMax; y += 3f) GuiKit.Fill(new Rect(fs.x, y, fs.width, 1f), new Color(0f, 0f, 0f, 0.35f * alpha));

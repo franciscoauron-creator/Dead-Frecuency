@@ -27,6 +27,7 @@ namespace DeadFrequency
         int _openDoc = -1;
         int _hover = HoverNone;
         bool _done;
+        NightVideo _video;
 
         StoryAudio.Radio _radio;
         readonly List<AudioClip> _voiceQueue = new List<AudioClip>();
@@ -38,7 +39,7 @@ namespace DeadFrequency
         /// <param name="allowTab">false cuando lo usa la intro (allí TAB se mantiene 3 s).</param>
         public InterludePlayer(Page[] pages, Action onDone, string voicePrefix, StoryAudio audio, bool allowTab = true)
         {
-            _pages = pages ?? new Page[0];
+            _pages = Array.FindAll(pages ?? new Page[0], p => p.kind != PageKind.Video || NightVideo.Exists(p.video));   // vídeo sin hacer: se pasa
             _onDone = onDone;
             _voicePrefix = voicePrefix ?? "";
             _audio = audio;
@@ -47,6 +48,10 @@ namespace DeadFrequency
 
         Page Current => _index < _pages.Length ? _pages[_index] : null;
         public bool Done => _done;
+        /// <summary>El vídeo de la página actual (null si no lo es).</summary>
+        public NightVideo Video => _video;
+        /// <summary>Número de página para los archivos de voz: los vídeos no cuentan, así las voces grabadas no se descuadran.</summary>
+        int VoicePage { get { int n = 0; for (int i = 0; i < _index; i++) if (_pages[i].kind != PageKind.Video) n++; return n; } }
 
         // ---- Para las pruebas grabadas (InterludeDirector -dfinterludio)
         /// <summary>Se avisa con el nombre de cada voz que empieza a sonar.</summary>
@@ -59,10 +64,22 @@ namespace DeadFrequency
                 var p = Current;
                 if (p == null) return false;
                 if (p.kind == PageKind.Transmission) return _voiceQueue.Count == 0 && _t >= _voiceNextAt && _chars >= TotalChars(p);
-                return p.kind != PageKind.Investigation && _t > 4f;
+                return p.kind != PageKind.Investigation && p.kind != PageKind.Video && _t > 4f;
             }
         }
         public void Advance() => Next();
+
+        public Page TestPage => Current;
+        /// <summary>Frases de la página que no tienen su voz grabada. Para InterludeTest.</summary>
+        public string TestMissingVoices()
+        {
+            var p = Current; string s = "";
+            if (p != null && p.kind == PageKind.Transmission)
+                for (int i = 0; i < p.lines.Length; i++) if (!p.lines[i].StartsWith("[")) { var n = _voicePrefix + "_" + VoicePage + "_" + i; if (StoryAudio.Clip("Voice/" + n) == null) s += n + " "; }
+            return s;
+        }
+        /// <summary>Muestra todo el texto (y el documento doc, si es una página de objetos). Para InterludeTest.</summary>
+        public void TestShowAll(int doc) { if (Current.lines != null) _chars = TotalChars(Current); _voiceLine = 99; _t = 5f; _openDoc = doc; }
 
         public void Enter() => StartPage();
 
@@ -70,10 +87,14 @@ namespace DeadFrequency
         {
             _radio?.Stop();
             _radio = null;
+            CloseVideo();
         }
+
+        void CloseVideo() { _video?.Close(); _video = null; }
 
         void StartPage()
         {
+            CloseVideo();
             _t = 0f;
             _chars = 0f;
             _read.Clear();
@@ -83,12 +104,13 @@ namespace DeadFrequency
             _voiceQueue.Clear();
             var p = Current;
             if (p == null) return;
+            if (p.kind == PageKind.Video) { _video = new NightVideo(p.video, _audio); return; }
             if (p.kind == PageKind.Transmission)
             {
                 if (_voicePrefix.Length > 0)
                     for (int i = 0; i < p.lines.Length; i++)
                     {
-                        var clip = StoryAudio.Clip("Voice/" + _voicePrefix + "_" + _index + "_" + i);
+                        var clip = StoryAudio.Clip("Voice/" + _voicePrefix + "_" + VoicePage + "_" + i);
                         if (clip != null) _voiceQueue.Add(clip);
                     }
                 _voiceNextAt = 0.6f;
@@ -111,6 +133,7 @@ namespace DeadFrequency
             {
                 _radio?.Stop();
                 _radio = null;
+                CloseVideo();
                 if (!_done) { _done = true; _onDone?.Invoke(); }
                 return;
             }
@@ -137,6 +160,8 @@ namespace DeadFrequency
                 Next();
                 return;
             }
+
+            if (p.kind == PageKind.Video) { _video.Update(dt); if (_video.Done) Next(); return; }   // avanza solo; un clic no lo corta
 
             bool advance = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
             bool click = Input.GetMouseButtonDown(0);
@@ -233,6 +258,7 @@ namespace DeadFrequency
             StoryGui.Alpha = 1f;
             StoryGui.Clear(StoryGui.Hex("#050505"));
             var p = Current;
+            if (_video != null) { _video.Draw(); return; }
             float fade = Mathf.Min(1f, _t / 0.6f);
 
             if (p != null)
@@ -355,8 +381,19 @@ namespace DeadFrequency
             var mRect = new Rect(W - 70 - S, Y, S, S);
             // R habla: su retrato a plena luz y con interferencia; Mikel, en penumbra.
             float flick = talking && UnityEngine.Random.value < 0.06f ? 0.55f : 1f;
-            DrawPortrait(rRect, _rTex, flick, 0.10f, "R.", true);
-            DrawPortrait(mRect, _mikelTex, 0.55f, 0.03f, "MIKEL", false);
+            // Quién dice la frase que se está mostrando: las que empiezan por «Mikel: » son suyas.
+            int budget = Mathf.FloorToInt(_chars), line = 0, shown = 0;
+            for (; line < p.lines.Length; line++)
+            {
+                if (budget <= p.lines[line].Length || line == p.lines.Length - 1) { shown = Mathf.Min(budget, p.lines[line].Length); break; }
+                budget -= p.lines[line].Length;
+            }
+            const string MikelTag = "Mikel: ";
+            string said = line < p.lines.Length ? p.lines[line] : "";
+            bool byMikel = said.StartsWith(MikelTag);
+            if (byMikel) { said = said.Substring(MikelTag.Length); shown = Mathf.Max(0, shown - MikelTag.Length); }
+            DrawPortrait(rRect, _rTex, byMikel ? 0.55f : flick, 0.10f, "R.", !byMikel);
+            DrawPortrait(mRect, _mikelTex, byMikel ? 1f : 0.55f, 0.03f, "MIKEL", byMikel);
 
             // Centro: quién llama, la frecuencia y el medidor de señal (se mueve con la voz).
             float cx = W / 2f;
@@ -373,18 +410,12 @@ namespace DeadFrequency
             }
 
             // Subtítulos: solo la frase que se está diciendo.
-            int budget = Mathf.FloorToInt(_chars), line = 0, shown = 0;
-            for (; line < p.lines.Length; line++)
-            {
-                if (budget <= p.lines[line].Length || line == p.lines.Length - 1) { shown = Mathf.Min(budget, p.lines[line].Length); break; }
-                budget -= p.lines[line].Length;
-            }
             var box = new Rect(70, 420, W - 140, 190);
             StoryGui.Fill(box, StoryGui.Rgba(10, 8, 6, 0.85f));
             StoryGui.StrokeRect(box, AmberDim);
-            StoryGui.Text("R.", box.x + 24, box.y + 38, 20, StoryGui.Hex("#e05030"), 0, true);
-            if (line < p.lines.Length)
-                StoryGui.Wrapped(p.lines[line], box.x + 24, box.y + 70, box.width - 48, 30, 22, StoryGui.Hex("#e8e0c0"), false, shown);
+            StoryGui.Text(byMikel ? "MIKEL" : "R.", box.x + 24, box.y + 38, 20, StoryGui.Hex("#e05030"), 0, true);
+            if (said.Length > 0)
+                StoryGui.Wrapped(said, box.x + 24, box.y + 70, box.width - 48, 30, 22, StoryGui.Hex("#e8e0c0"), false, shown);
         }
 
         void DrawPortrait(Rect r, Texture2D tex, float light, float noise, string name, bool active)

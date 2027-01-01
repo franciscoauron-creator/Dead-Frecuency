@@ -109,12 +109,14 @@ TEXTURE2D(_TexY);
 TEXTURE2D(_TexZ);
 TEXTURE2D(_DFNormal); SAMPLER(sampler_DFNormal);
 TEXTURE2D(_DFMask); SAMPLER(sampler_DFMask);
+TEXTURE2D(_DFAgeTex);
 
 CBUFFER_START(UnityPerMaterial)
 // ---- Dead Frequency (triplanar)
 float4 _DFTint;
 float _DFUseNormal, _DFNormalStrength, _DFUseMask, _DFAOStrength;
 float _DFScale, _DFSat, _DFVal, _DFSharp, _DFObjectSpace, _DFRough, _DFRoughAdd, _DFMetal;
+float _DFUv, _DFAge, _DFAgeKind, _DFAgeFloor;
 
 // shared constant between lit and layered lit
 float _AlphaCutoff;

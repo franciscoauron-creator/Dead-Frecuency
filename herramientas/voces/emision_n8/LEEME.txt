@@ -1,0 +1,4 @@
+Rehacer clips y mezcla con las tomas guardadas:   python -I -B -X utf8 construye.py   (después: medir.py)
+Tomas nuevas de Piper (no repite nunca igual, sobrescribe ..\tomas):   python -I -B voces.py tomas 15 n8_em_13
+Probar todas las tomas: voces.py trata n8_em_13 → ..\cand ; dicta.ps1 ..\cand > ..\cand.txt ; elige.py. O poner a mano el número en elegidas.json.
+python = D:\Juego de cloud\herramientas\blender5\blender-5.3.0-windows-x64\5.3\python\bin\python.exe. Ajustes por frase en guion.py.

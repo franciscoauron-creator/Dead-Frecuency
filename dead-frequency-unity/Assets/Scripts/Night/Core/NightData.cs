@@ -37,7 +37,7 @@ namespace DeadFrequency
         public float Interval;
         /// <summary>Segundos que tarda en atacar una vez dentro de la oficina.</summary>
         public float AttackDelay;
-        /// <summary>La puerta cerrada no lo espanta: solo se va con REPELER por radio.</summary>
+        /// <summary>La puerta cerrada no lo espanta: solo se va con REALIMENTAR por radio.</summary>
         public bool RadioOnly;
 
         /// <summary>Ruta alternativa (por la otra puerta), null si no tiene. En cada viaje elige una al azar.</summary>
@@ -52,10 +52,10 @@ namespace DeadFrequency
         public bool LightRepel;
         public float OpenWait, ClosedLimit;
 
-        /// <summary>Tras echarlo con la luz recorre SabotageRoute (DwellMin..DwellMax s por sala) y rompe el generador en BreakTime s.</summary>
+        /// <summary>Tras echarlo con la luz huye a una sala con cámara al azar, se esconde HideMin..HideMax s y luego destroza los
+        /// cables: apagón a los BreakTime s si nadie lo echa con una sobretensión (CamPanel).</summary>
         public bool Saboteur;
-        public string[] SabotageRoute;
-        public float DwellMin, DwellMax, BreakTime;
+        public float HideMin, HideMax, BreakTime;
 
         /// <summary>Susurros por la radio según la sala (pista de posición).</summary>
         public Dictionary<string, string> Whispers;
@@ -264,11 +264,11 @@ namespace DeadFrequency
             RadioOnly = true,
             Whispers = new Dictionary<string, string>
             {
-                { Estudio, "«...probando, probando... el estudio está tan vacío sin público... la emisión debe continuar...»" },
-                { Control, "«...alguien ha tocado mis faders. Él siempre los tocaba. Ahora la mesa es mía...»" },
-                { PasilloOeste, "«...pasos en el pasillo. Mis pasos. Voy a buscarte un micrófono...»" },
-                { EsquinaOeste, "«...casi en antena. Tres, dos...»" },
-                { PuertaIzq, "«...¿me oyes respirar al otro lado? Ábreme. Es la hora de tu entrevista.»" },
+                { Estudio, "«…la fila uno, vacía. La dos, también…»" },
+                { Control, "«…quién me ha tocado los mandos…»" },
+                { PasilloOeste, "«…oigo pasos. Qué alegría. Se ha levantado alguien…»" },
+                { EsquinaOeste, "«…prevenidos en oficina. Tres, dos…»" },
+                { PuertaIzq, "«¿Da usted su permiso?»" },
             },
             DefaultWhisper = "«...buenas noches, oyentes...»",
         };
@@ -290,15 +290,15 @@ namespace DeadFrequency
             LurkMax = 14f,
             Whispers = new Dictionary<string, string>
             {
-                { Estudio, "«¡SINTONIZA LA DIVERSIÓN! ¡SINTONIZA LA DIVERSIÓN!»" },
-                { Vestibulo, "«...tilín, tilín... tú no mires. Si me miras, no puedo...»" },
-                { PasilloEste, "«...un, dos, tres, ¡kilohercio!... no estás mirando, ¿verdad?»" },
-                { EsquinaEste, "«...te veo la luz por debajo de la puerta...»" },
-                { PuertaDer, "«...toc, toc. Soy yo. Ni se te ocurra encender la luz... no me gusta que me vean.»" },
-                { Control, "«...aquí me dejó esperando. Dijo que volvía enseguida...»" },
-                { PasilloOeste, "«...un, dos, tres... ¡hoy vengo por el otro lado!...»" },
-                { EsquinaOeste, "«...ya casi estoy... no enciendas la luz, ¿vale?...»" },
-                { PuertaIzq, "«...toc, toc. Estoy aquí. Si me enciendes la luz, me enfado.»" },
+                { Estudio, "«…cuenta tú, que yo me escondo…»" },
+                { Vestibulo, "«…la puerta de la calle no abre. Ya he probado…»" },
+                { PasilloEste, "«…un, dos, tres…»" },
+                { EsquinaEste, "«…no vale mirar tanto…»" },
+                { PuertaDer, "«…te toca. Abre los ojos…»" },
+                { Control, "«…aquí me dijo que esperara un momento…»" },
+                { PasilloOeste, "«…un, dos, tres…»" },
+                { EsquinaOeste, "«…no vale mirar tanto…»" },
+                { PuertaIzq, "«…te toca. Abre los ojos…»" },
             },
             DefaultWhisper = "«...tilín, tilín... je, je...»",
         };
@@ -317,16 +317,15 @@ namespace DeadFrequency
             OpenWait = 4f,
             ClosedLimit = 7f,
             Saboteur = true,
-            SabotageRoute = new[] { PasilloOeste, Archivo, Generador },
-            DwellMin = 4f,
-            DwellMax = 6f,
-            BreakTime = 20f,
+            HideMin = 12f,     // tiempo para buscarlo por las cámaras y darse la vuelta (29-12-2026)
+            HideMax = 16f,
+            BreakTime = 40f,
             Whispers = new Dictionary<string, string>
             {
-                { Archivo, "«...mmmmmm... tres voces, un solo cuerpo... nadie nos mira...»" },
-                { PasilloOeste, "«¡¡AAAAAAAAH!!»" },
-                { PuertaIzq, "«...laaa, laaa... déjanos pasar... cantaremos solo para ti...»" },
-                { Generador, "«...la máquina canta más alto que nosotros... la vamos a callar... y luego, a oscuras, cantaremos...»" },
+                { Archivo, "«…¿quién ha apagado la luz? …Tú. …No, tú…»" },
+                { PasilloOeste, "«¡¡EN EL AIRE!!»" },
+                { PuertaIzq, "«…ábrenos. Solo queremos decirte una cosa…»" },
+                { Generador, "«…esto suena mal. Déjame a mí…»" },
             },
             DefaultWhisper = "«...mmmmmm...»",
         };
@@ -375,12 +374,7 @@ namespace DeadFrequency
                 PowerDrainMultiplier = 0.75f,
                 Aggression = Aggr(3, -1, -1),
                 CommunicationEvents = new[] { "tutorial_n1" },
-                Tips = new[]
-                {
-                    "Lleva el ratón a los bordes para mirar a las puertas. Escucha la cinta.",
-                    "Al Locutor solo se le echa con la radio: haz clic en ella, busca su voz y pulsa REPELER.",
-                    "Los fusibles (abajo a la izquierda) se gastan con el uso. Se pueden fundir: si pasa, reinícialos en la CAM 6.",
-                },
+                Tips = new[] { "Lleva el ratón a los bordes para mirar a las puertas." },
             }),
             N(new NightConfig
             {
@@ -388,12 +382,6 @@ namespace DeadFrequency
                 Title = "La caja de música",
                 Aggression = Aggr(5, 3, -1),
                 CommunicationEvents = new[] { "briefing_n2", "locutor_n2" },
-                Tips = new[]
-                {
-                    "Abre la radio haciendo clic en ella. Gira el dial (rueda / flechas): cada animatrónico habla en su propia frecuencia.",
-                    "Lo que dicen te da pistas de DÓNDE están. CALMAR los tranquiliza; REPELER los aleja si ya están cerca, pero con ellos gasta más energía que con el Locutor.",
-                    "Kila puede venir por cualquier puerta. Si está ahí, ciérrala: la luz solo te deja verla.",
-                },
             }),
             // Noche 3: minijuego del archivo (ArchivoNight, en la escena del paseo; Flow.StartNight la manda allí).
             // Esta entrada solo existe para la numeración y por si la oficina se abre con -dfnight 3.
@@ -410,28 +398,20 @@ namespace DeadFrequency
             {
                 NightNumber = 4,
                 Title = "Tres voces",
+                PowerDrainMultiplier = 0.75f,   // 29-12: con las cámaras que se caen, los fusibles aguantan más
                 Aggression = Aggr(6, 5, 3),
                 CommunicationEvents = new[] { "briefing_n3", "coro_n3", "anonimo_n4" },
-                Tips = new[]
-                {
-                    "Revisa la CAM 2 (Archivo). Cuando el Coro llegue a la puerta izquierda, enciéndele la luz (aunque esté cerrada).",
-                    "Se irá cantando hacia el generador (CAM 6): sintonízalo en la radio y pulsa CALMAR antes de que lo rompa.",
-                    "No le cierres la puerta mucho rato: acabará rompiendo la persiana.",
-                },
             }),
             N(new NightConfig
             {
                 NightNumber = 5,
                 Title = "EN DIRECTO",
+                PowerDrainMultiplier = 0.75f,
                 IsBoss = true,
                 Boss = NightConfig.BossOnAir,
                 IntroDuration = 7f,
                 Aggression = Aggr(6, 6, 5),
                 CommunicationEvents = new[] { "briefing_n5", "boss1_intro" },
-                Tips = new[]
-                {
-                    "Cuando el cartel ON AIR se encienda, mira la CAM 1A, sintoniza su frecuencia, escucha el código de 4 cifras y tecléalo en el panel de la CAM 1A.",
-                },
             }),
             N(new NightConfig
             {
@@ -440,11 +420,6 @@ namespace DeadFrequency
                 PowerDrainMultiplier = 1.15f,
                 Aggression = Aggr(8, 7, 6),
                 CommunicationEvents = new[] { "briefing_n6", "r_n6" },
-                Tips = new[]
-                {
-                    "Desde esta noche los tres se mueven más rápido y la energía se gasta antes. Usa la radio antes que las puertas.",
-                    "El terminal de la sala de control te ha dejado un fichero de R.: léelo antes de empezar.",
-                },
             }),
             N(new NightConfig
             {
@@ -453,11 +428,6 @@ namespace DeadFrequency
                 PowerDrainMultiplier = 1.2f,
                 Aggression = Aggr(10, 9, 8),
                 CommunicationEvents = new[] { "briefing_n7", "fantasma_n7" },
-                Tips = new[]
-                {
-                    "Calma al Coro con la radio (CALMAR) y escucha: con su voz grave canta la frecuencia BAJA del código. Apúntala.",
-                    "Ojo con la voz que suena como R. fuera de 1590: no es él.",
-                },
             }),
             N(new NightConfig
             {
@@ -466,10 +436,6 @@ namespace DeadFrequency
                 PowerDrainMultiplier = 1.25f,
                 Aggression = Aggr(12, 11, 10),
                 CommunicationEvents = new[] { "briefing_n8", "cinta_n8", "fantasma_n8" },
-                Tips = new[]
-                {
-                    "Vuelve a calmar al Coro: esta noche canta con su voz media la frecuencia MEDIA.",
-                },
             }),
             N(new NightConfig
             {
@@ -478,10 +444,6 @@ namespace DeadFrequency
                 PowerDrainMultiplier = 1.3f,
                 Aggression = Aggr(14, 13, 12),
                 CommunicationEvents = new[] { "briefing_n9", "r_n9", "fantasma_n9" },
-                Tips = new[]
-                {
-                    "Calma al Coro una última vez: con su voz aguda canta la frecuencia ALTA. Con las tres, el panel del Estudio A abre la puerta principal.",
-                },
             }),
             // Noche 10 (02-12-2026): DEAD FREQUENCY, el transmisor (Bosses/DeadFrequencyBoss). Más difícil que la 9 en
             // conjunto: la corrupción sube sola y hay que purgarla mientras los tres atacan.
@@ -492,9 +454,9 @@ namespace DeadFrequency
                 IsBoss = true,
                 Boss = NightConfig.BossDeadFrequency,
                 IntroDuration = 7f,
-                PowerDrainMultiplier = 1.15f,
+                PowerDrainMultiplier = 0.7f,   // 30-12: con el Operador y los apagones, a 0,9 el bot perdía siempre
                 Aggression = Aggr(11, 11, 10),
-                CommunicationEvents = new string[0],
+                CommunicationEvents = new[] { "briefing_n10" },
             }),
         };
 

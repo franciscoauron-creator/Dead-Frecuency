@@ -10,17 +10,17 @@ Vuelve al [[00 Índice]] · [[Noche 10]] · [[Pendientes]] · Propuesta: [noches
 ## Lo que ya hay en el código
 - `GameFlow.LastNight = 9`: al ganar la 9 sale el interludio `beta_end` («Noche 10 · En construcción»). `NightWon()` ya llama a `EndingId()` cuando `LastNight` es 10 o más.
 - `GameFlow.EndingId()`: con las banderas `coro_baja`, `coro_media` y `coro_alta` → `ending_good` («El sótano»); si falta alguna → `ending_bad` («El fémur»). Los dos interludios ya están escritos en `NarrativeData`.
-- `RadioController.SingCoroCode()`: en las noches 7, 8 y 9, al calmar al Coro deja una bandera pendiente (612, 873, 1404) que se guarda al ganar la noche.
-- `RadioController.SetBossSignal(key, freq)` y `SetSpecial(SpecialAction)`: señal de jefe en el dial y botón especial junto a CALMAR/REPELER, pensado para **PURGAR**.
+- `RadioController.SingCoroCode()`: en las noches 7, 8 y 9, al echar al Coro con la linterna deja una bandera pendiente (612, 873, 1404) que se guarda al ganar la noche.
+- `RadioController.SetBossSignal(key, freq)` y `SetSpecial(SpecialAction)`: señal de jefe en el dial y botón especial junto a REALIMENTAR, pensado para **PURGAR**.
 - `NightBoss`: base de los jefes; hoy solo crea `OnAirBoss` («onAir»). Su comentario ya prevé el tipo «deadFrequency».
-- `NightData.Nights` no tiene entrada para la noche 10. `AISystem.CalmUses` ya da a CALMAR menos efecto con cada uso (×0,6 por uso).
+- `NightData.Nights` no tiene entrada para la noche 10.
 
 ## Qué hay que programar
 1. **`NightData`**: añadir la noche 10, «DEAD FREQUENCY», con `Boss = "deadFrequency"`, agresividad 11 · 11 · 10 y energía ×1,15, más sus `CommunicationEvents` (cinta de R. y transmisión final). *Es un archivo de textos del guion: avisar antes de tocarlo mientras siga la tarea de textos.*
 2. **`DeadFrequencyBoss : NightBoss`** (archivo nuevo, `Night/Bosses/DeadFrequencyBoss.cs`) y su línea en `NightBoss.Create`:
    - Corrupción de 0 a 100 %. Sube sola (unos 0,15 %/s, +50 % si hay dos o más animatrónicos en «puerta» u «oficina») y llega a 100 % = derrota (`Director` con la causa «boss»).
    - **Frecuencia muerta**: `SetBossSignal("dead", f)` con el bucle de aplausos del 83 (1610). Se desplaza ±10 kHz cada 2-4 s dentro de 600-1600.
-   - **PURGAR** (`SetSpecial`): solo funciona si el dial está a ±LOCK_RANGE de la frecuencia muerta. Si acierta: −18 % de corrupción y la frecuencia salta a otro punto. Si falla: +6 % y la radio se calienta (enfriamiento como REPELER).
+   - **PURGAR** (`SetSpecial`): solo funciona si el dial está a ±LOCK_RANGE de la frecuencia muerta. Si acierta: −18 % de corrupción y la frecuencia salta a otro punto. Si falla: +6 % y la radio se calienta (enfriamiento como REALIMENTAR).
    - **Fallos por tramos**:
      - ≥ 30 %: cortes de cámara (`CctvController`, sin señal 1-3 s al azar).
      - ≥ 50 %: botones de las persianas intercambiados (en `OfficeClicks`, el verde baja y el rojo sube; solo el comportamiento, el dibujo no cambia).

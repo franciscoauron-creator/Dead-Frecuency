@@ -186,6 +186,7 @@ public static class DeadFrequencyMaterials
             Debug.Log($"[DF] {model}: {ok} ranuras del json, {made} materiales Poly Haven HDRP, sin textura: {noTex.Count} [{string.Join(", ", noTex)}]");
         }
         Debug.Log($"[DF] Materiales Poly Haven con imagen: {ph}");
+        DFAge.Apply();   // 29-12: desgaste de paredes, suelos, techos y muebles
     }
 
     // ------------------------------------------------------------------ Emisión
@@ -323,6 +324,7 @@ public static class DeadFrequencyMaterials
         m.SetFloat("_SurfaceType", blend ? 1f : 0f);
         m.SetFloat("_BlendMode", 0f);
         m.SetFloat("_EnableFogOnTransparent", 1f);
+        if (blend && DFPared.EsLamina(it.name)) m.SetFloat("_EnableBlendModePreserveSpecularLighting", 0f);   // sin rectángulo de brillo (DFPared)
         if (clip >= 0f) { m.SetFloat("_AlphaCutoffEnable", 1f); m.SetFloat("_AlphaCutoff", clip); }
         else m.SetFloat("_AlphaCutoffEnable", 0f);
         // Cristales y cinta policial son láminas sin grosor: a dos caras o desde detrás no se ven.

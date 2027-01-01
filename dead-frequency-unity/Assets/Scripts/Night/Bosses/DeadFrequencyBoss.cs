@@ -33,6 +33,31 @@ namespace DeadFrequency
         float nextDrift, nextCut, nextRadioOff, purgeReadyAt;
         bool killed;
 
+        // La señal habla con la voz de Mikel según sube la corrupción, y el Locutor despide la temporada (29-12-2026).
+        static readonly (float at, string voice, string text)[] SignalLines =
+        {
+            (30f, "n10_30", "Tu voz, por la radio: «…buenas noches, oyentes…»"),
+            (50f, "n10_50", "Tu voz, por la radio: «…no se levante nadie…»"),
+            (75f, "n10_75", "Tu voz, por la radio: «…mamá, estoy bien…»"),
+            (90f, "n10_90", "Tu voz, por la radio: «…la emisión debe continuar.»"),
+        };
+        static readonly (float after, string voice, string text)[] LocutorLines =
+        {
+            (25f, "n10_loc_0", "Locutor: «¡Última noche de la temporada! El público en pie. Bueno, en pie no.»"),
+            (150f, "n10_loc_1", "Locutor: «Le he guardado mi micrófono, Mikel. Está caliente todavía.»"),
+        };
+        int signalSaid, locutorSaid;
+        float startedAt, speakAt;
+
+        void Speak(string voice, string text)
+        {
+            AudioClip c = Night.Clip("voice/" + voice);
+            AmbienceController.PlayVoice(c);
+            float s = StoryTalk.Seconds(text, c != null ? c.length : 0f);
+            speakAt = Time.time + s;
+            Toast(text, s);
+        }
+
         protected override void OnCreated()
         {
             Corruption = Flow.HasFlag(UncalibratedFlag) || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-dfsincalibrar") >= 0
@@ -41,7 +66,7 @@ namespace DeadFrequency
 
         public override void OnNightStarted()
         {
-            Live = true;
+            Live = true; startedAt = Time.time;
             Jump(1030f);
             nextDrift = Time.time + Random.Range(2f, 4f);
             nextCut = Time.time + Random.Range(6f, 12f);
@@ -122,6 +147,18 @@ namespace DeadFrequency
                 }
             Corruption = Mathf.Min(100f, Corruption + BaseRate * (near >= 2 ? 1.5f : near == 1 ? 1.2f : 1f) * dt);
 
+            if (Time.time >= speakAt)
+            {
+                if (signalSaid < SignalLines.Length && Corruption >= SignalLines[signalSaid].at)
+                {
+                    // si ha subido de golpe, solo la última
+                    while (signalSaid + 1 < SignalLines.Length && Corruption >= SignalLines[signalSaid + 1].at) signalSaid++;
+                    var l = SignalLines[signalSaid++]; Speak(l.voice, l.text);
+                }
+                else if (locutorSaid < LocutorLines.Length && Time.time - startedAt >= LocutorLines[locutorSaid].after)
+                { var l = LocutorLines[locutorSaid++]; Speak(l.voice, l.text); }
+            }
+
             if (Time.time >= nextDrift)
             {
                 nextDrift = Time.time + Random.Range(2f, 4f);
@@ -143,6 +180,7 @@ namespace DeadFrequency
             {
                 killed = true;
                 Stop();
+                AmbienceController.PlayVoice(Night.Clip("voice/n10_pierde"));
                 if (Director != null) Director.Kill(CharId.Locutor, "boss");
             }
         }

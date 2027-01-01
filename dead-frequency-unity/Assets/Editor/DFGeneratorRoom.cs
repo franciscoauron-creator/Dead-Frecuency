@@ -139,10 +139,69 @@ public static class DFGeneratorRoom
         // ---- 6) Cámara 6 en la esquina alta junto a la puerta: se ve la sala entera, generador incluido.
         var cam = T("CCTV_generador");
         if (cam != null) cam.position = new Vector3(3.15f, 2.55f, 11.2f);   // por debajo de las tuberías de la pared sur
+        Recolocar(station);
         Debug.Log("[DF] Sala del generador nueva: " + root.childCount + " piezas");
     }
 
-    static void Slab(Transform root, string name, Material m, Vector3 a, Vector3 b)
+    /// <summary>29-12: en el mapa v3 la sala del generador está 1,73 m más al norte y todo lo de aquí seguía en el sitio del mapa
+    /// anterior: una franja sin suelo ni pared, las palancas y la tapa de los fusibles flotando y la CAM 6 fuera de la sala.
+    /// Mueve la ampliación y la cámara de una vez. Se puede repetir: si ya está en su sitio no hace nada.</summary>
+    internal static void Recolocar(GameObject station)
+    {
+        const float dz = -1.73f;
+        var all = station.GetComponentsInChildren<Transform>(true);
+        var muro = all.FirstOrDefault(t => t.name == "Gen_pared_n"); var sala = all.FirstOrDefault(t => t.name == "SalaGenerador"); var cam = all.FirstOrDefault(t => t.name == "CCTV_generador");
+        if (muro == null || sala == null) return;
+        if (muro.GetComponent<Renderer>().bounds.min.z > 5f) sala.position += Vector3.forward * dz;
+        if (cam != null && cam.position.z > 10.3f) cam.position += Vector3.forward * dz;
+        // En el cuadro del mapa v3 las palancas caen dentro de los propios fusibles: solo asomaba una punta roja.
+        foreach (var t in all) if (t.name.StartsWith("Fuse_palanca")) t.gameObject.SetActive(false);
+        SacarDelPasillo(all, sala);
+        Physics.SyncTransforms();
+        Debug.Log($"[DF] Sala del generador: muro norte en z {muro.GetComponent<Renderer>().bounds.min.z:F2}, CAM 6 en {(cam != null ? cam.position.ToString("F2") : "-")}");
+    }
+
+    /// <summary>29-12 (captura de fran: «esta parte del generador atraviesa el pasillo»): la pared oeste estaba en x −7,25 y el
+    /// pasillo oeste llega hasta su propia pared, en x −6,94..−6,84, así que la sala asomaba 31 cm dentro del pasillo.
+    /// Retira la pared hasta detrás de la del pasillo, recorta suelo, techo, muros y tubos y arrima los muebles hacia dentro.</summary>
+    static void SacarDelPasillo(Transform[] all, Transform sala)
+    {
+        const float Tope = -6.84f, Cara = -6.74f;   // cara de la pared del pasillo que da a la sala; cara interior de la nuestra
+        var pared = all.FirstOrDefault(t => t.name == "wall_e.009");
+        if (pared == null) return;
+        float mueve = Tope - pared.GetComponent<Renderer>().bounds.min.x;
+        if (mueve < 0.01f) return;
+        pared.position += Vector3.right * mueve;
+        foreach (Transform t in sala)
+        {
+            var r = t.GetComponent<Renderer>();
+            if (r != null && (t.name.StartsWith("Gen_")))
+            {
+                Bounds b = r.bounds; float tope = t.name == "Gen_tubo" ? Cara : Tope;
+                if (b.min.x >= tope - 0.001f) continue;
+                if (b.size.x < 0.5f) { t.position += Vector3.right * mueve; continue; }   // el tubo vertical, entero
+                float k = (b.max.x - tope) / b.size.x;
+                Vector3 s = t.localScale; if (t.name == "Gen_tubo") s.y *= k; else s.x *= k;   // los tubos son cilindros tumbados
+                t.localScale = s;
+                t.position += Vector3.right * (b.max.x - t.GetComponent<Renderer>().bounds.max.x);
+            }
+            else if (t.GetComponentInChildren<Renderer>() != null && Bounds(t).center.x < -5.8f) t.position += Vector3.right * mueve;
+        }
+        var cajas = sala.Cast<Transform>().Where(t => !t.name.StartsWith("Gen_") && t.GetComponentInChildren<Renderer>() != null).ToList();
+        for (int i = 0; i < cajas.Count; i++)
+        {
+            Bounds a = Bounds(cajas[i]);
+            if (a.min.x < Cara - 0.02f && a.center.x < -5f) Debug.LogWarning($"[DF] Generador: {cajas[i].name} se mete en la pared ({a.min.x:F2})");
+            for (int j = i + 1; j < cajas.Count; j++)
+            {
+                Bounds b = Bounds(cajas[j]); Vector3 o = Vector3.Min(a.max, b.max) - Vector3.Max(a.min, b.min);
+                if (o.x > 0.05f && o.y > 0.05f && o.z > 0.05f) Debug.Log($"[DF] Generador: {cajas[i].name} {a.center:F2} y {cajas[j].name} {b.center:F2} se tocan {o:F2}");
+            }
+        }
+        Debug.Log($"[DF] Sala del generador: pared oeste retirada {mueve:F2} m del pasillo");
+    }
+
+    internal static void Slab(Transform root, string name, Material m, Vector3 a, Vector3 b)
     {
         var mesh = new Mesh { name = name };
         mesh.CombineMeshes(new[] { DFStationFixes.BoxCI(a, b) }, true, true);
@@ -156,7 +215,7 @@ public static class DFGeneratorRoom
         go.AddComponent<MeshCollider>().sharedMesh = mesh;
     }
 
-    static Bounds Bounds(Transform t)
+    internal static Bounds Bounds(Transform t)
     {
         var rs = t.GetComponentsInChildren<Renderer>();
         var b = rs[0].bounds;
@@ -166,7 +225,7 @@ public static class DFGeneratorRoom
 
     /// <summary>Coloca un modelo de Poly Haven: apoyado en el suelo a la altura dada (floor), pegado al techo (ceiling) o
     /// centrado en el punto; con una caja de colisión de su tamaño.</summary>
-    static Transform Put(Transform root, string id, Vector3 at, float yaw, bool floor = true, bool collider = true, bool ceiling = false)
+    internal static Transform Put(Transform root, string id, Vector3 at, float yaw, bool floor = true, bool collider = true, bool ceiling = false)
     {
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{DFPolyHaven.Root}/{id}/{id}_2k.fbx");
         if (prefab == null) { Debug.LogWarning("[DF] Falta el modelo " + id); return null; }
@@ -193,7 +252,7 @@ public static class DFGeneratorRoom
         return t;
     }
 
-    static void Pipe(Transform root, Material m, Vector3 a, Vector3 b, float radius)
+    internal static void Pipe(Transform root, Material m, Vector3 a, Vector3 b, float radius)
     {
         var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         go.name = "Gen_tubo";

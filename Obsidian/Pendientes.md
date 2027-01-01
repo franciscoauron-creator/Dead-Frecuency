@@ -1,5 +1,5 @@
 ---
-actualizado: 2026-12-03
+actualizado: 2027-01-01
 tags: [pendientes]
 ---
 # Pendientes
@@ -7,6 +7,24 @@ tags: [pendientes]
 Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 
 ## En curso
+- [ ] **[[Kila y la miel]] (1-1-2027)**
+  - [x] minijuego, dibujos, música y efectos
+  - [x] KILOS en los ordenadores de las noches 6 y 7
+  - [x] sombra del Coro apagada, sin borrarla
+  - [x] juntado con la noche 8 terminada y los sonidos nuevos, y compilado en Unity
+  - [x] pasar `n8_bosque`, `n8_kilos`, `n8_noche`, `n6_control`, `n7_transmisor`, `cadena` y la libreta (`mandos`); probador en las noches 6 y 7
+  - [ ] ponerlo en [[Probar minijuegos]], oír la música y jugarlo a mano
+- [ ] **Ajustar los vídeos** (los de entre noches y la intro): lo pidió fran el 31-12 tras ver los golpes de la noche 5. Que diga qué quiere cambiar antes de empezar. El sonido 49 se queda como está
+- [ ] **Tanda del 29-12 (ajuste de todo el juego)**: con pruebas automáticas, **sin jugar a mano**
+  - [x] probador automático, marcha de El Oyente, linterna, desgaste y sonidos (detalles en [[Estado del proyecto]])
+  - [x] aseos, sala de control y vestíbulo arreglados (fran dijo que sí el 29-12)
+  - [x] números del código de la noche 5 con Piper; **no usar ElevenLabs**
+  - [x] resto de voces, con los diálogos nuevos
+  - [x] 25 pruebas en verde y versión puesta en `Build\Windows`
+  - [x] sala del generador recolocada en las escenas
+  - [x] conducto del sótano: ya se pasa de pie
+  - [x] historia nueva, generador y conducto puestos en `Build\Windows` (26 pruebas en verde)
+  - [ ] escuchar los sonidos y los números nuevos, y jugar a mano
 - [ ] **Tanda del 04-12 (versión 1.2)**: todo con pruebas automáticas, **sin jugar a mano**
   - [x] intro (periódico + historieta + puerta): prueba `intro` PASS 3/3, hoja en `Pruebas_integracion\intro\intro_contactos.png`
   - [x] créditos (menú y final): prueba `creditos` PASS
@@ -16,7 +34,7 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
     - IK propio: piernas de dos huesos y brazo largo por CCD. Animation Rigging **no está instalado** (es una descarga, necesita permiso)
     - el óxido y el resto de texturas los hornea `DFSotanoBuild` en `Assets/Sotano/Texturas`
     - IA sin saber dónde estás: patrulla, oye (cada muro le quita un 35 %), escucha, investiga, busca, revisa escondites, memoria de 90 s
-    - entrada TEMPORAL «PRUEBA: SÓTANO» arriba a la izquierda del menú
+    - entrada «PRUEBA: SÓTANO» del menú: desde la 1.3 no se ve; se abre desde [[Probar minijuegos]]
     - [ ] la ventana de pruebas va a ~7 fps aunque no haya nada que dibujar (la GPU tarda 4 ms): es algo del PC, no del sótano (¿límite de fps en segundo plano de NVIDIA?). Comprobar jugando a mano
   - [x] **versión 1.2** (`MenuController.GameVersion` y `bundleVersion` del ejecutable)
     - pantalla de carga VHS con sangre (`LoadingScreen.cs`): al empezar cada noche (`Flow.StartNight`) y al entrar al sótano. Prueba `carga` PASS
@@ -67,7 +85,9 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
   - [ ] en Unity: `CabinaNight.cs` (línea 273) separa los ojos de Kila 0,9 m por fila; con las filas nuevas debería ser 1,15
   - [ ] pasar a Unity (copiar, SetupAll, DFMinimapBake) y colgar gotas y sonido de los `N8_Gotera_*`
 
-- [x] **Vídeo de la intro rehecho** (04-12): `Assets\StreamingAssets\Intro\puerta.mp4` con el mapa v3 y EEVEE (11 s, 24 fps, 1280×720, H.264, sin audio; el último segundo quieto). La puerta de la fachada se abre y se entra hasta el centro del vestíbulo, mirando al pasillo este. Original en `herramientas\backup_mapa\puerta_v2.mp4`; fotogramas en `dead-frequency-unity\Capturas\intro\`. `intro_door.json`: título a los 7 s (antes 8) y pasos de 0,8 a 9,2 s. Se rehace con `DF_INTRO_EEVEE=1` y el modo `intro_door` de `build_art.py`
+- [x] **Intro nueva entera** (29-12): `Assets\StreamingAssets\Intro\intro.mp4`, 90 s; sustituye a la del 04-12
+  - [ ] que fran la vea en el juego, con sonido
+- [x] **Vídeo de la intro rehecho** (04-12, ya sustituido): `Assets\StreamingAssets\Intro\puerta.mp4` con el mapa v3 y EEVEE (11 s, 24 fps, 1280×720, H.264, sin audio; el último segundo quieto). La puerta de la fachada se abre y se entra hasta el centro del vestíbulo, mirando al pasillo este. Original en `herramientas\backup_mapa\puerta_v2.mp4`; fotogramas en `dead-frequency-unity\Capturas\intro\`. `intro_door.json`: título a los 7 s (antes 8) y pasos de 0,8 a 9,2 s. Se rehace con `DF_INTRO_EEVEE=1` y el modo `intro_door` de `build_art.py`
   - [ ] verlo en el juego (título, pasos y fundido)
 
 ## Al parar (02-12, 09:40)
@@ -78,7 +98,7 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 - [x] Con el estilo de los fusibles: trazo fino en blanco y negro sobre fondo oscuro. La planta es el contorno real de la estación, sacado de la geometría con `DFMinimapBake` (`Resources/UI/minimapa_planta.png` + `.txt`); vuelve a lanzarse si cambia el mapa. Las marcas de cámara están en su sitio real; la seleccionada en blanco, las demás en gris y más claras bajo el ratón. «TÚ» en la oficina, sin animatrónicos. La sala de grabación sale sin cámara. Prueba en `mandos` (clic en las 10 marcas). Capturas: `Capturas\oscuro\comparar\minimapa_antes.png` / `minimapa_despues.png`.
 
 ## Noches 6-10 (en curso, 02-12)
-- [x] (a) Desgaste visible de CALMAR: medidor de aguja «SINTONÍA» en la radio (×0,6 por uso; se recupera un uso cada 40 s de juego sin usarlo), y libreta de códigos: la tablilla de la mesa (mando «Libreta», con contorno). Cuando el Coro canta, el número queda apuntado solo. Pruebas en `mandos` (32 PASS).
+- [x] (a) *(CALMAR se retiró el 29-12, ver [[Noche 4]])* Desgaste visible de CALMAR: medidor de aguja «SINTONÍA» en la radio (×0,6 por uso; se recupera un uso cada 40 s de juego sin usarlo), y libreta de códigos: la tablilla de la mesa (mando «Libreta», con contorno). Cuando el Coro canta, el número queda apuntado solo. Pruebas en `mandos` (32 PASS).
 - [x] (b) [[Noche 10]] DEAD FREQUENCY y finales: jugable, `LastNight = 10`, pruebas `n10_jefe` y `n10_noche`. Falta la cinta de R. de la 10.
 - [x] (c) [[Noche 7]]: osciloscopio de la radio (R. en 1590 quieto, el impostor tiembla), y la otra voz también en las noches 8 y 9. Prueba `n7_impostor`.
 - [x] (c) [[Noche 6]] en 3D, sala de control (`ControlNight`, primera versión jugable; prueba `n6_control`). Ya tiene el brillo verde del terminal y un piloto rojo en la puerta. Falta: la pletina y el mando de tracking modelados en el terminal (Blender), la llamada de R. en 1590 (opción de preguntar por 1983) y el Locutor; la puerta vigilada sigue viéndose poco.
@@ -91,5 +111,12 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 - [ ] [[Plan noche 10]]: plan técnico de la noche 10 (DeadFrequencyBoss, PURGAR, corrupción por tramos) y de los finales (sin programar; espera a que acabe la tarea de textos del guion)
 
 ## Después
-- [ ] Noches 6-10 según la [propuesta](https://claude.ai/artifact/67Jngvq5NokNn321Sh83g4): desgaste visible de CALMAR y libreta de códigos; [[Noche 10]]; [[Noche 7]]; y las 3D ([[Noche 6]], [[Noche 8]], [[Noche 9]])
+- [ ] Noches 6-10 según la [propuesta](https://claude.ai/artifact/67Jngvq5NokNn321Sh83g4): libreta de códigos; [[Noche 10]]; [[Noche 7]]; y las 3D ([[Noche 6]], [[Noche 8]], [[Noche 9]])
 - [ ] Mapa 2 y enemigo nuevo
+
+## Noche 8: por dónde va (1-1-2027)
+
+Hecho y probado **solo con el bot**: sala de control, paneles enteros y salida clicando arriba, Kila escondida en el agujero, muertes con apagón y linterna que falla, sistema KILOS con ventanas y ordenador modelado en Blender. Detalle en [[Noche 8]].
+
+- [ ] Que fran la juegue a mano: dificultad, gritos de R. y llanto de Irene.
+- [ ] Publicar la 1.3: fran dijo «todavía no» (31-12).

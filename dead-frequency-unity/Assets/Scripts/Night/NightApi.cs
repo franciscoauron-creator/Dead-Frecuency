@@ -29,7 +29,7 @@ namespace DeadFrequency
         bool Blown(Fuse f);
         /// <summary>Consumo continuo: lo llaman Office/Radio cada frame mientras algo está activo.</summary>
         void SetLoad(string key, Fuse f, bool on);
-        /// <summary>Pico de REPELER (regla del juego web): 5-20 %, o 5-7 % si ya pasa de 70; max=true siempre el máximo.</summary>
+        /// <summary>Pico de REALIMENTAR (regla del juego web): 5-20 %, o 5-7 % si ya pasa de 70; max=true siempre el máximo.</summary>
         void RepelSpike(bool max);
         /// <summary>Rearmar un fusible fundido (en la web se hace en la CAM 6).</summary>
         void Reset(Fuse f);
@@ -44,10 +44,8 @@ namespace DeadFrequency
         string RoomOf(CharId c);
         /// <summary>True si el animatrónico está en la puerta de ese lado (listo para entrar).</summary>
         bool AtDoor(CharId c, Side side);
-        /// <summary>Lo llama Radio al pulsar REPELER sintonizado en la frecuencia del animatrónico. Devuelve si surtió efecto.</summary>
+        /// <summary>Lo llama Radio al pulsar REALIMENTAR sintonizado en la frecuencia del animatrónico. Devuelve si surtió efecto.</summary>
         bool Repel(CharId c);
-        /// <summary>Lo llama Radio al pulsar CALMAR.</summary>
-        bool Calm(CharId c);
         event Action<CharId, string, string> Moved;  // (quién, desde, hasta)
         event Action<CharId> Attack;                 // entra en la oficina -> susto y fin
     }

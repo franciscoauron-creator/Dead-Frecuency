@@ -38,17 +38,24 @@ namespace DeadFrequency
         // Contenido de la caja de Mikel. Tipo: 0 portafolio · 1 plano · 2 cinta de R · 3 cinta de música.
         // Las cintas se marcan al escucharlas enteras; los papeles, tras leerlos un rato (≈ 1 s por cada 25 letras).
         // Audio opcional: Resources/Audio/cintas/<id> (las de música las pasará el autor; sin clip suena la caja de música).
-        class Doc { public int kind; public string id, title, text; public float secs; public string[] lines; }
+        class Doc { public int kind; public string id, title, text; public float secs; public string[] lines; public float[] at; }
         static Doc P(string id, string t, string x) => new Doc { kind = 0, id = id, title = t, text = x, secs = Mathf.Clamp(x.Length / 25f, 4f, 20f) };
         static Doc Pl(string id, string t, string x) => new Doc { kind = 1, id = id, title = t, text = x, secs = Mathf.Clamp(x.Length / 25f, 4f, 20f) };
-        static Doc R(string id, string t, params string[] l) => new Doc { kind = 2, id = id, title = t, lines = l, secs = 6f * l.Length };
+        static Doc R(string id, string t, params string[] l)
+        {
+            // Cada frase dura lo que su voz (Resources/Audio/cintas/<id>_<i>) o, si no la tiene, lo que se tarda en leerla.
+            var at = new float[l.Length]; float s = 0f;
+            for (int i = 0; i < l.Length; i++) { at[i] = s; s += StoryTalk.Seconds(l[i], ClipLength("cintas/" + id + "_" + i)); }
+            return new Doc { kind = 2, id = id, title = t, lines = l, at = at, secs = s };
+        }
+        static float ClipLength(string path) { var c = Night.Clip(path); return c != null ? c.length : 0f; }
         static Doc Mu(string id, string t, string x) => new Doc { kind = 3, id = id, title = t, text = x, secs = 30f };
         static readonly string[] KindName = { "PORTAFOLIO", "PLANO", "CINTA", "CINTA · MÚSICA" };
-        static readonly Doc[] Docs =
+        static Doc[] Docs = new Doc[0];   // se llena en Start (carga clips: no puede ser al iniciar la clase)
+        static Doc[] BuildDocs() => new[]
         {
-            P("nota_r", "Nota de R", "Si estás leyendo esto, ya sabes que no estás solo ahí dentro.\n\nEl Coro se esconde tras la cortina del almacén. Cuando oigas correrse la cortina, mira: " +
-                "de sus tres cabezas, solo una tiene los ojos blancos. Mantén la luz sobre ella y volverá a cantar para sí mismo. Si te quedas iluminando otra cabeza, o tardas, se acabará la canción para ti.\n\n" +
-                "El Locutor no entra por la fuerza: espera en la puerta y habla. Búscale en el walkie y devuélvele su voz. Se marcha.\n\n— R."),
+            P("nota_r", "Nota sin firma", "Hola, Mikel. No te asustes, es muy fácil.\n\nDe las tres cabezas, solo una tiene los ojos blancos: alúmbrala sin moverte y se dormirá.\n\n" +
+                "El Locutor hablará por el walkie: busca su voz, aguántala y se irá.\n\n¿Ves? Yo sí te lo explico."),
             P("personal", "Parte de personal, 1982-1983", "T. Alonso (locución) y J. Prieto (técnico de sonido), despedidos en mayo de 1982. H. Cubero (realización), «baja sin justificar» en enero de 1983. " +
                 "Ningún finiquito firmado. Alguien ha escrito a lápiz junto a cada nombre: «voz grave», «voz media», «voz aguda». Debajo, con otra letra: «Ya están completos»."),
             // Irene desapareció en 1981 y R recibió su llamada («estoy bien, no me busques»): en 1983 todavía cree que vive.
@@ -60,40 +67,37 @@ namespace DeadFrequency
                 "El 13 de noviembre la aguja se dispara fuera de la escala y rompe el papel. Después del cierre, la emisora ya no emite, pero el registro sigue: " +
                 "una línea fina y constante, como de una sala llena en silencio. Alguien ha escrito encima: «¿Quién sigue escuchando?»"),
             // Llegó una semana después de que desapareciera Irene (septiembre de 1981). El remite era falso y el mecanismo, de R.
-            P("kila", "Ficha de la mascota «Kila»", "Llegada: 3 de octubre de 1981, en una caja de madera. Remite: una fábrica de juguetes de Valencia " +
-                "(nota posterior, a lápiz: «esa fábrica no existe»).\n\n" +
-                "Almacenaje: archivo, estantería C, dentro de su caja y con la etiqueta «FRÁGIL — NO ABRIR».\n\n" +
-                "Al llegar se revisó en el taller: el mecanismo de la caja de música ya era uno de la emisora, montado con piezas de nuestros planos, " +
-                "y llevaba un receptor en la cabeza. Nadie del taller lo había montado. Se probó en directo en el programa infantil. Firmado: R."),
+            P("kila", "Ficha de la mascota «Kila»", "Llegada: 3 de octubre de 1981, en una caja de madera. Sin remite.\n\n" +
+                "Almacenaje: archivo, estantería C, dentro de su caja y con la etiqueta «FRÁGIL. NO ABRIR».\n\n" +
+                "Lleva dentro una cajita de música pequeña, de las de colgar. No es pieza nuestra. A los críos les encanta. Se queda en el programa infantil. Firmado: R."),
             // La entrada al sótano está bajo el escenario del Estudio A (final «El sótano»); el panel del estudio la abre.
             Pl("planta", "Plano: planta baja", "Vestíbulo, estudio A con 74 butacas, sala de control, archivo, generador, aseos y sala de la antena. " +
                 "Bajo el escenario del estudio A, alguien ha dibujado a bolígrafo un rectángulo sin nombre y una flecha hacia abajo."),
             Pl("electrico", "Plano: instalación eléctrica", "Tres líneas desde el cuadro: puertas, luces, radio. Hay una cuarta, sin rotular, que sale del panel del estudio A " +
                 "y baja por debajo del escenario. Al lado, tres números repasados tantas veces que han roto el papel."),
-            Pl("locutor", "Plano: P.R.E.0.V · hoja 2 (taller)", "Presentador Robotizado de Elevado pensamiento 0 Volátil, «el Locutor». Receptor de válvulas en el pecho: «oye lo mismo que emite». " +
-                "Nota: «Si se le da su propia frecuencia, se calla y se va a buscar público a otra parte»."),
-            Pl("coro", "Plano: «el Coro» · hoja 2", "Tres cabezas sobre un mismo cuerpo. Solo una mira cada vez; las otras dos duermen. «Los ojos de la que mira se encienden con la luz». " +
-                "A lápiz: «¿por qué cantan?» — y debajo, con la letra de R: «para no oírse llorar»."),
-            R("r_1983", "R · Inauguración, 1980", "«Buenas noches, León. Aquí Radio Kilohercio, mil treinta de onda media.»",
-                "«Esta emisora la hemos levantado con las manos, con válvulas y con mucha paciencia.»", "«Y esta noche os presento a alguien muy especial... nuestro Locutor.»",
-                "(Aplausos. Demasiados aplausos para una sala tan pequeña.)"),
-            R("r_ensayo", "R · Ensayo con el Locutor", "R: «Otra vez. Sonríe al terminar la frase.»", "Locutor: «¿Me recordarán?»",
-                "R: «Si lo haces bien, sí.»", "Locutor: «Entonces lo haré perfecto. Lo haré para siempre.»", "(Clic. Silencio largo. Alguien respira cerca del micrófono.)"),
-            R("r_coro", "R · Sobre el Coro", "«Eran mi gente: Alonso, Prieto y Cubero. Los mejores oídos de la provincia.»", "«No los busqué para esto. Entraron en el estudio cuando no debían.»",
-                "«Ahora cantan juntos. Creo que es lo único que les calma.»", "«Si alguna vez los ves abrir la cortina... no les tengas miedo. Ilumínalos. Quieren que los miren.»"),
-            R("r_irene", "R · Irene", "«Irene cantaba la sintonía del programa infantil.»", "«Su madre vino a buscarla esa noche y no la encontró.»",
-                "«Lo que hay dentro de la mascota... no puedo decirlo por la radio.»", "(Se oye una caja de música. R apaga la grabadora.)"),
-            R("r_mikel", "R · Para Mikel, 1991", "«Mikel. Si estás oyendo esto, ya has abierto la caja. El walkie es para ti.»", "«No les hables por el walkie más de lo necesario. Escuchan. Siempre escuchan.»",
-                "«Bajo el escenario hay una puerta. Si algún día la encuentras... no la abras.»", "«Llega vivo a las seis. Te necesito vivo.»"),
+            Pl("locutor", "Plano: P.R.E.0.V · hoja 2 (taller)", "Presentador Robotizado de Elevado pensamiento 0 Volátil, «el Locutor». Receptor de válvulas en el pecho: «oye lo mismo que emite».\n\n" +
+                "Al margen, con la letra de R.: «Aprende de lo que oye. Cuidado con lo que se dice delante»."),
+            Pl("coro", "Plano: «el Coro» · hoja 2", "Tres cabezas sobre un mismo cuerpo. Solo una mira cada vez; las otras dos duermen.\n\n" +
+                "La letra es apretada, no la de R. A lápiz, abajo: «Que sigan diciendo lo que firmaron»."),
+            R("r_1983", "Inauguración, 1980", "R: «Buenas noches, León. Mil treinta de onda media. Hemos levantado esto con válvulas y con préstamos.»",
+                "R: «Y ahora, saluden a nuestro Locutor. Le he enseñado una sola cosa: que no se nos vaya nadie.»", "(Aplausos. Se repiten iguales.)"),
+            R("r_ensayo", "Ensayo, 1981", "Locutor: «Se ha marchado un señor de la fila cuatro.»", "R: «Iría al baño.»", "Locutor: «No ha vuelto.»",
+                "R: «La gente se va, hombre. No pasa nada.»", "Locutor: «Sí pasa.»"),
+            R("r_reunion", "Reunión, 22 de septiembre de 1981", "R: «Va a venir la Guardia Civil. Vamos a decir los cuatro lo mismo: que el viernes ella no vino.»",
+                "Alonso: «Pero si vino. Cantó.»", "R: «Alonso.»", "Prieto: «¿Y si le ha pasado algo?»", "R: «Llamó a su casa. Está bien.»", "Cubero: «Pues entonces, ¿por qué mentimos?»", "(Nadie contesta.)"),
+            R("r_descartes", "Descartes, 18 de septiembre de 1981", "(Una voz de mujer, a trozos.) «Mamá…»", "(Clic.) «…estoy bien…»", "(Clic.) «…no… no me… busq…»",
+                "(Clic.) «…no me busquéis.»", "(La cinta vuelve al principio y lo intenta otra vez.)"),
+            R("r_mikel", "Para Mikel", "(Una voz parecida a la de R.) «Hola, Mikel. Cuánto has crecido.»", "«Otros te dirán que no busques. Yo te ayudo a buscar.»",
+                "«El walkie es un regalo. Así te oigo mejor.»"),
             Mu("m_sintonia", "Sintonía de «La Hora Kilohercio»", "(Sintonía del programa: metales y un coro alegre. La cinta está estirada y las voces suenan demasiado graves.)"),
             Mu("m_maqueta", "Maqueta sin título, cara B", "(Una balada con sintetizador. A mitad de la canción, tres voces se suman a la melodía sin que nadie las haya grabado.)"),
-            Mu("m_kila", "Canción infantil (Kila)", "(Una canción infantil sobre contar estrellas. La voz de la niña se queda colgada en la última nota.)"),
+            Mu("m_kila", "Canción infantil (Kila)", "(La canción de despedida del programa infantil. Canta una chica joven. Antes de la última nota se le escapa la risa.)"),
         };
         readonly HashSet<int> done = new HashSet<int>();
         int open = -1;      // índice en Docs; -1 nada abierto
         float openFor;
         int deskSel;
-        AudioSource tapeSrc;
+        AudioSource tapeSrc, lineSrc;   // el soplido de la cinta y la voz grabada
         readonly List<GameObject> props = new List<GameObject>();
 
         // Coro
@@ -110,11 +114,11 @@ namespace DeadFrequency
         static readonly string[] CoroLines =
         {
             "(La cortina se corre. Tres voces, muy bajito: «¿Nos miras?»)",
-            "(La cortina se corre. «Estamos completos... ¿estamos completos?»)",
+            "(La cortina se corre. «¿Se me oye bien? Dime que se me oye bien.»)",
             "(La cortina se corre. Alguien tararea la sintonía, una nota más grave cada vez.)",
-            "(La cortina se corre. «No apagues la luz. No nos dejes a oscuras otra vez.»)",
+            "(La cortina se corre. «Hace frío. El fuelle pierde.»)",
             "(La cortina se corre. Una respiración, luego tres, a destiempo.)",
-            "(La cortina se corre. «Él nos prometió que nos escucharían.»)",
+            "(La cortina se corre. «Silencio los dos. Hay alguien en sala.»)",
         };
 
         /// <summary>Se encienden y apagan sus renderers (desactivar el objeto recién instanciado lo dejaba sin dibujar).</summary>
@@ -190,16 +194,16 @@ namespace DeadFrequency
             "Locutor (walkie): «¡Buenas noches, querido público del archivo!»",
             "Locutor (walkie): «No se oye nada ahí dentro. ¿Me dejas pasar a saludar?»",
             "Locutor (walkie): «Tres, dos, uno... ¡estamos en el aire!»",
-            "Locutor (walkie): «Un programa sin oyentes no es un programa, Mikel.»",
+            "Locutor (walkie): «Un programa sin oyentes no es un programa.»",
         };
         static readonly string[] LocWait =
         {
             "Locutor (walkie): «¿Sigues ahí? El silencio es lo peor que le puede pasar a una emisora.»",
-            "Locutor (walkie): «Tu jefe también se escondía cuando bajaban los índices de audiencia.»",
+            "Locutor (walkie): «Antes la gente se quedaba hasta el final.»",
             "Locutor (walkie): «Aplausos, por favor.» (Aplausos que nadie da.)",
             "Locutor (walkie): «Sintonízame. Solo quiero que alguien me escuche.»",
             "Locutor (walkie): «Me acuerdo de todas las voces del público. De todas.»",
-            "Locutor (walkie): «Si no me escuchas tú, entraré a buscar quien lo haga.»",
+            "Locutor (walkie): «Hay una silla libre. Eso no puede ser.»",
         };
         static readonly string[] LocLeave =
         {
@@ -218,10 +222,33 @@ namespace DeadFrequency
             if (pose == 1) rot *= Quaternion.Euler(0f, 0f, Random.Range(-12f, 12f));          // asomado y ladeado
             if (pose == 2) rot *= Quaternion.Euler(Random.Range(6f, 12f), Random.Range(-20f, 20f), 0f);   // inclinado hacia delante
             locutor = Spawn(locutorModel, pos, rot);
+            Marcha.Llegar(locutor, Eye);   // 29-12: viene andando hasta la puerta
         }
         int locDoor = -1;
         float locNext, locSince, locFreq, locLock;
         const float LocWindow = 22f;
+        // Sintonía más fácil en la noche 3 (08-12-2026): margen ±35 kHz (la radio de oficina usa ±10), basta 1,5 s
+        // mirándole, el progreso se pierde despacio si te sales un momento, y un pitido del walkie que se acelera
+        // al acercarte (se oye desde 600 kHz) y suena continuo dentro del margen.
+        internal const float LocLockRange = 35f, LocLockTime = 1.5f, LocHearRange = 600f;
+        internal static bool LocInLock(float dist) => dist <= LocLockRange;
+        /// <summary>Señal 0..1 según la distancia a la frecuencia del Locutor (llega a 1 dentro del margen).</summary>
+        internal static float LocSignal(float dist) => Mathf.Clamp01(1f - Mathf.Max(0f, dist - LocLockRange) / LocHearRange);
+        /// <summary>Segundos entre pitidos: 1,1 s lejos, 0,12 s casi encima; 0 = tono continuo (dentro del margen).</summary>
+        internal static float LocBeepGap(float dist) => LocInLock(dist) ? 0f : Mathf.Lerp(0.12f, 1.1f, Mathf.Clamp01((dist - LocLockRange) / LocHearRange));
+        AudioSource beepSrc;
+        float nextBeep;
+        static AudioClip beepClip;
+        static AudioClip BeepClip()
+        {
+            if (beepClip != null) return beepClip;
+            const int rate = 44100, n = 2646;   // 60 ms de tono de 1,2 kHz con caída suave
+            var d = new float[n];
+            for (int k = 0; k < n; k++) d[k] = Mathf.Sin(2f * Mathf.PI * 1200f * k / rate) * Mathf.Exp(-k / (float)rate * 30f) * Mathf.Min(1f, k / 60f);
+            beepClip = AudioClip.Create("walkie_pip", n, 1, rate, false);
+            beepClip.SetData(d, 0);
+            return beepClip;
+        }
         bool walkie;
         float dial = 1030f;
         AudioSource staticSrc, voiceSrc, sfxSrc;
@@ -265,6 +292,7 @@ namespace DeadFrequency
             if (coroModel != null) CoroPrefab = coroModel;
             if (locutorModel != null) LocutorPrefab = locutorModel;
             if (!ShouldRun()) { Destroy(this); return; }
+            Docs = BuildDocs();
             walker = FindAnyObjectByType<FirstPersonWalker>();
             cam = walker != null ? walker.GetComponentInChildren<Camera>() : Camera.main;
             staticSrc = StationFind.MakeSource(gameObject, 0f, true);
@@ -272,9 +300,13 @@ namespace DeadFrequency
             voiceSrc = StationFind.MakeSource(gameObject, 0f, true);
             voiceSrc.clip = Night.Clip("loop/coro_gregoriano");
             sfxSrc = StationFind.MakeSource(gameObject, 0f, false);
+            beepSrc = StationFind.MakeSource(gameObject, 0f, true);
+            beepSrc.clip = BeepClip();
             tapeSrc = StationFind.MakeSource(gameObject, 0f, true);
+            lineSrc = StationFind.MakeSource(gameObject, 0f, false);
             curtainClip = CurtainClip();
-            Say("Mikel: «Faltan las hojas de esos planos. Vuelvo al archivo, al almacén del fondo.»", 6f);
+            Say("Mikel: «Una voz grabada. Eso no se puede escribir. Si está en algún sitio, está aquí.»", 6f);
+            StoryTalk.Voice(sfxSrc, "n3_mikel_0");
             // La noche empieza en la entrada de la emisora (vestíbulo) y se camina hasta el archivo.
             Transform entrada = StationFind.Find("Spawn_vestibulo_s") ?? StationFind.Find("Spawn_vestibulo");
             if (entrada != null && walker != null)
@@ -345,6 +377,11 @@ namespace DeadFrequency
             bool w = walkie;
             ClickAt(WalkieBtn.center); Check("botón WALKIE lo guarda", walkie == !w);
             ClickAt(WalkieBtn.center); Check("botón WALKIE lo vuelve a sacar", walkie == w);
+            // Sintonía más fácil del Locutor (08-12-2026).
+            Check("sintonía: ±30 kHz ya cuenta (antes ±10)", LocInLock(30f) && !LocInLock(40f));
+            Check("sintonía: señal llena dentro del margen y media a ~335 kHz", LocSignal(20f) >= 1f && Mathf.Abs(LocSignal(335f) - 0.5f) < 0.02f && LocSignal(700f) <= 0f);
+            Check("pitido más rápido al acercarse y continuo dentro", LocBeepGap(500f) > LocBeepGap(100f) && LocBeepGap(100f) > 0f && LocBeepGap(10f) == 0f);
+            Check("pitido del walkie preparado", beepSrc != null && beepSrc.clip != null && beepSrc.clip.length > 0.03f);
             // Bombilla del archivo que parpadea a veces (02-12-2026).
             FlickerLight bulb = FlickerLight.All.Count > 0 ? FlickerLight.All[0] : null;
             Check("bombilla del archivo con parpadeo", bulb != null && bulb.lamp != null && bulb.BaseIntensity > 0f);
@@ -481,7 +518,8 @@ namespace DeadFrequency
             // centro) más fuerte que parpadea de forma periódica, como si se fuera a fundir.
             DFBrightness.ExtraEV = -1.1f - DFBrightness.NightEV;
             if (FlickerLight.All.Count > 0) FlickerLight.All[0].MakeDying(3.2f, 8f);
-            Say("Mikel: «Una caja con mi nombre, en el almacén. Ayer no estaba. Portafolios, planos, cintas... y un walkie encendido.»", 6f);
+            Say("Mikel: «Lleva mi nombre. Y aquí nadie sabe cómo me llamo.»", 5f);
+            StoryTalk.Voice(sfxSrc, "n3_mikel_1");
         }
 
         void UpdateCinematic()
@@ -492,7 +530,7 @@ namespace DeadFrequency
             if (phaseT > 2.2f && !box.activeSelf) { box.SetActive(true); Sfx("sfx/bang_0", 0.4f); }
             if (phaseT > 3.4f && props.Count > 0 && !props[0].activeSelf) { foreach (var g in props) g.SetActive(true); Sfx("sfx/click_3", 0.5f); }
             if (phaseT > 2.2f) box.transform.position = Vector3.MoveTowards(box.transform.position, boxRest, Time.deltaTime * 2f);
-            if (phaseT > 4.5f) Say("(En la tapa, con la letra de R: «Léelo todo. Escúchalo todo. Y no sueltes el walkie.»)", 6f);
+            if (phaseT > 4.5f) Say("(En la tapa: «Léelo todo. Escúchalo todo. No sueltes el walkie.»)", 6f);
             if (phaseT > 7f)
             {
                 phase = Phase.Static; phaseT = 0f;
@@ -528,7 +566,7 @@ namespace DeadFrequency
             return false;
         }
 
-        void ToggleWalkie() { walkie = !walkie; Sfx("sfx/toggle_" + (walkie ? 0 : 1), 0.5f); }
+        void ToggleWalkie() { walkie = !walkie; Sfx(walkie ? "sfx/walkie_saca" : "sfx/walkie_guarda", 0.5f); }
 
         void ReadClicks()
         {
@@ -574,7 +612,13 @@ namespace DeadFrequency
             if (open >= 0)
             {
                 openFor += Time.deltaTime;
-                if (openFor >= Docs[open].secs && done.Add(open)) Sfx("sfx/chime", 0.25f);
+                if (Docs[open].kind == 2 && TapeLine(Docs[open]) != tapeSpoken)
+                {
+                    tapeSpoken = TapeLine(Docs[open]);
+                    AudioClip v = Night.Clip("cintas/" + Docs[open].id + "_" + tapeSpoken);
+                    if (v != null) StationFind.PlayOneShot(lineSrc, v, Mathf.Clamp01(1.1f * GameSettings.Voices));
+                }
+                if (openFor >= Docs[open].secs && done.Add(open)) Sfx("sfx/acierto", 0.25f);
                 if (Docs[open].kind >= 2 && openFor >= Docs[open].secs + 0.5f) CloseDoc();
             }
 
@@ -586,10 +630,15 @@ namespace DeadFrequency
             if (done.Count == Docs.Length && open < 0 && locDoor < 0 && coroOpenedAt < 0f) Win();
         }
 
+        /// <summary>Frase de la cinta que toca ahora.</summary>
+        int TapeLine(Doc d) { int n = 0; while (n + 1 < d.at.Length && openFor >= d.at[n + 1]) n++; return n; }
+
+        int tapeSpoken = -1;
+
         void OpenDoc(int i)
         {
             CloseDoc();
-            open = i; openFor = 0f;
+            open = i; openFor = 0f; tapeSpoken = -1;
             Doc d = Docs[i];
             if (d.kind >= 2)
             {
@@ -603,7 +652,7 @@ namespace DeadFrequency
 
         void CloseDoc()
         {
-            if (open >= 0 && Docs[open].kind >= 2) { tapeSrc.Stop(); Sfx("sfx/click_2", 0.5f); }
+            if (open >= 0 && Docs[open].kind >= 2) { tapeSrc.Stop(); lineSrc.Stop(); Sfx("sfx/click_2", 0.5f); }
             open = -1;
         }
 
@@ -736,9 +785,7 @@ namespace DeadFrequency
 
         internal static void FixImportedMaterials(GameObject go, string res)
         {
-            if (litBase == null && StationFind.Root != null)
-                foreach (var sr in StationFind.Root.GetComponentsInChildren<Renderer>(true))
-                    if (sr.sharedMaterial != null && sr.sharedMaterial.shader.name == "HDRP/Lit") { litBase = sr.sharedMaterial; break; }
+            if (litBase == null) litBase = StationFind.LitBase();
             Material baseMat = litBase;
             if (baseMat == null) return;
             foreach (var rr in go.GetComponentsInChildren<Renderer>(true))
@@ -823,7 +870,7 @@ namespace DeadFrequency
         {
             coroOpenedAt = -1f;
             coroNext = Time.time + Random.Range(35f, 55f) * Pace;
-            StationFind.PlayOneShot(sfxSrc, curtainClip, 0.7f);
+            StationFind.PlayOneShot(sfxSrc, CurtainClip(true), 0.7f);
             if (eyes != null) foreach (var e in eyes) Destroy(e);
             voiceSrc.volume = 0.6f * GameSettings.Music;
             voiceSrc.Play();
@@ -841,26 +888,8 @@ namespace DeadFrequency
 
         AudioClip curtainClip;
 
-        /// <summary>Cortina que se corre: ruido de tela con el traqueteo de las anillas por la barra (sintetizado).</summary>
-        internal static AudioClip CurtainClip()
-        {
-            const int rate = 44100;
-            const float len = 1.6f;
-            var d = new float[(int)(rate * len)];
-            var rnd = new System.Random(7);
-            float lp = 0f;
-            for (int i = 0; i < d.Length; i++)
-            {
-                float t = i / (float)rate, env = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / len)) * (0.7f + 0.3f * Mathf.Sin(t * 9f));
-                lp += ((float)rnd.NextDouble() * 2f - 1f - lp) * 0.08f;   // tela: ruido grave
-                float ring = 0f, ph = (t * 14f) % 1f;                      // anillas: ~14 golpecitos por segundo
-                if (ph < 0.03f) ring = Mathf.Sin(t * 2f * Mathf.PI * 3100f) * (1f - ph / 0.03f) * 0.35f;
-                d[i] = (lp * 1.6f + ring) * env * 0.6f;
-            }
-            var c = AudioClip.Create("cortina", d.Length, 1, rate, false);
-            c.SetData(d, 0);
-            return c;
-        }
+        /// <summary>Cortina que se corre: al abrirse, más lenta; al cerrarse, de un tirón.</summary>
+        internal static AudioClip CurtainClip(bool cierra = false) => Night.Clip(cierra ? "sfx/cortina_cierra" : "sfx/cortina_abre");
 
         // ------------------------------------------------------------------ Locutor
         // Dificultad: cuanto más has revisado, antes vuelven (de ×1 al principio a ×0,6 al final).
@@ -886,6 +915,7 @@ namespace DeadFrequency
                 staticSrc.pitch = 1f;
                 if (walkie && !staticSrc.isPlaying) staticSrc.Play();
                 if (doorSrc.isPlaying) doorSrc.Stop();
+                if (beepSrc.isPlaying) beepSrc.Stop();
                 signal = 0f;
                 if (Time.time >= locNext)
                 {
@@ -917,21 +947,25 @@ namespace DeadFrequency
             if (walkie && dialRectsValid && Input.GetMouseButton(0) && shotDir == null)
             {
                 Vector2 mm = GuiKit.Mouse;
-                if (dialDownBtn.Contains(mm)) dial = Mathf.Max(RadioController.FREQ_MIN, dial - 160f * Time.deltaTime);
-                else if (dialUpBtn.Contains(mm)) dial = Mathf.Min(RadioController.FREQ_MAX, dial + 160f * Time.deltaTime);
+                // El barrido frena al acercarse a su voz (de 160 a 45 kHz/s) para no pasarse de largo.
+                float sweep = Mathf.Lerp(160f, 45f, LocSignal(Mathf.Abs(dial - locFreq)));
+                if (dialDownBtn.Contains(mm)) dial = Mathf.Max(RadioController.FREQ_MIN, dial - sweep * Time.deltaTime);
+                else if (dialUpBtn.Contains(mm)) dial = Mathf.Min(RadioController.FREQ_MAX, dial + sweep * Time.deltaTime);
             }
             float dist = Mathf.Abs(dial - locFreq);
-            signal = walkie ? Mathf.Clamp01(1f - dist / 400f) : 0f;
+            signal = walkie ? LocSignal(dist) : 0f;
+            UpdateBeep(dist);
             if (Time.time >= nextLocLine) { Say(LocWait[Random.Range(0, LocWait.Length)], 4.5f); nextLocLine = Time.time + 7f; }
             if (!staticSrc.isPlaying) staticSrc.Play();
-            staticSrc.volume = walkie ? Mathf.Lerp(0.05f, 0.6f, Mathf.Clamp01(dist / 300f)) : 0.08f;
-            staticSrc.pitch = walkie ? Mathf.Lerp(0.6f, 1.2f, Mathf.Clamp01(dist / 600f)) : 1f;
+            staticSrc.volume = walkie ? Mathf.Lerp(0.04f, 0.6f, Mathf.Clamp01((dist - LocLockRange) / 450f)) : 0.08f;
+            staticSrc.pitch = walkie ? Mathf.Lerp(0.6f, 1.2f, Mathf.Clamp01(dist / LocHearRange)) : 1f;
             // Para devolverle la voz hay que mirarle: solo cuenta con la vista puesta en su puerta.
             bool facing = view == 2 + locDoor;
-            locLock = walkie && facing && dist <= RadioController.LOCK_RANGE ? locLock + Time.deltaTime : Mathf.Max(0f, locLock - Time.deltaTime);
-            if (locLock >= 2f)
+            locLock = walkie && facing && LocInLock(dist) ? locLock + Time.deltaTime : Mathf.Max(0f, locLock - Time.deltaTime * 0.4f);
+            if (locLock >= LocLockTime)
             {
-                if (locutor != null) Destroy(locutor);
+                beepSrc.Stop();
+                Marcha.Irse(locutor, Eye, true); locutor = null;   // se da la vuelta y se va andando
                 locDoor = -1;
                 locNext = Time.time + Random.Range(40f, 60f) * Pace;
                 doorSrc.Stop();
@@ -942,6 +976,26 @@ namespace DeadFrequency
         }
 
         float signal;
+
+        /// <summary>Pitido del walkie: cada vez más rápido y más agudo al acercarse; continuo dentro del margen.</summary>
+        void UpdateBeep(float dist)
+        {
+            if (!walkie || dist > LocLockRange + LocHearRange) { if (beepSrc.isPlaying) beepSrc.Stop(); return; }
+            float gap = LocBeepGap(dist), k = LocSignal(dist);
+            beepSrc.pitch = Mathf.Lerp(0.8f, 1.35f, k);
+            if (gap <= 0f)
+            {
+                if (!beepSrc.loop || !beepSrc.isPlaying) { beepSrc.loop = true; beepSrc.volume = 0.3f; beepSrc.Play(); }
+                return;
+            }
+            if (beepSrc.loop) { beepSrc.loop = false; beepSrc.Stop(); }
+            if (Time.time >= nextBeep)
+            {
+                beepSrc.volume = Mathf.Lerp(0.1f, 0.35f, k);
+                beepSrc.Play();
+                nextBeep = Time.time + gap;
+            }
+        }
 
         // ------------------------------------------------------------------ Walkie (modelo en la mano: WalkieView)
         readonly WalkieView walkieView = new WalkieView();
@@ -963,7 +1017,7 @@ namespace DeadFrequency
             {
                 var bar = new Rect(bx, by, v.width + 80f, 6f);
                 GuiKit.Fill(bar, new Color(0f, 0f, 0f, 0.5f));
-                GuiKit.Fill(new Rect(bar.x, bar.y, bar.width * Mathf.Clamp01(locLock / 2f), bar.height), GuiKit.Hex("#9fe08a"));
+                GuiKit.Fill(new Rect(bar.x, bar.y, bar.width * Mathf.Clamp01(locLock / LocLockTime), bar.height), GuiKit.Hex("#9fe08a"));
                 bool facing = view == 2 + locDoor;
                 GuiKit.Text(facing ? "Sintoniza su voz" : "Mira hacia la puerta de la que viene", bar.center.x, by + 10f, 14, dim, 1);
             }
@@ -981,7 +1035,7 @@ namespace DeadFrequency
         {
             if (phase == Phase.Dead) return;
             phase = Phase.Dead; phaseT = 0f; deathText = text;
-            staticSrc.Stop(); voiceSrc.Stop(); tapeSrc.Stop(); if (doorSrc != null) doorSrc.Stop();
+            staticSrc.Stop(); voiceSrc.Stop(); tapeSrc.Stop(); if (doorSrc != null) doorSrc.Stop(); if (beepSrc != null) beepSrc.Stop();
             sfxSrc.panStereo = 0f;
             // Susto: la vista se abalanza contra la cara de quien te ha cogido, con su golpe sonoro.
             bool byCoro = text.Contains("CORO");
@@ -989,7 +1043,7 @@ namespace DeadFrequency
             dieAt = byCoro && coro != null ? MaskCenter(1)
                   : locutor != null ? locutor.transform.position + Vector3.up * 1.55f : cam.transform.position + cam.transform.forward * 2f;
             if (byCoro && coro != null) ShowCoro(true);
-            Sfx(byCoro ? "sfx/stinger_coro" : "sfx/stinger_locutor", 1f);
+            Susto.Sonar(Night.Clip(byCoro ? "sfx/stinger_coro" : "sfx/stinger_locutor"));
         }
 
         Vector3 dieFrom, dieAt;
@@ -1028,7 +1082,7 @@ namespace DeadFrequency
                 if (phase == Phase.Dead) DeathScreen.Draw(deathText, phaseT - 0.9f, "noche3");   // 04-12: pantalla de muerte
                 else GuiKit.Text("LO HAS VISTO TODO", cx, GuiKit.H / 2f - 30f, 42, ink, 1, true);
                 if (phase == Phase.Won && phaseT > 1f)
-                    GuiKit.Text("Mikel: «Aquí no parece haber nada más. Mejor salgo de aquí.»", cx, GuiKit.H / 2f + 30f, 20, dim, 1);
+                    GuiKit.Text("Mikel: «Es ella. Son trozos. Alguien los pegó.»", cx, GuiKit.H / 2f + 30f, 20, dim, 1);
                 if (phaseT > 2.5f) GuiKit.Text("Haz clic para " + (phase == Phase.Won ? "continuar" : "reintentar la noche"), cx, GuiKit.Bottom - 48f, 18, dim, 1);
                 return;
             }
@@ -1036,7 +1090,7 @@ namespace DeadFrequency
                 GuiKit.Wrapped(sub, cx - 420f, GuiKit.Bottom - 120f, 840f, 20, ink, 1f, 1);
             if (phase == Phase.Walk)
             {
-                GuiKit.Text("Objetivo: ve al archivo", GuiKit.Left + 24f, GuiKit.Top + 24f, 18, dim);
+                Objetivo.Pintar("Ve al archivo");
                 return;
             }
             if (phase != Phase.Static) return;
@@ -1068,7 +1122,7 @@ namespace DeadFrequency
                     string body = d.text;
                     if (d.kind == 2)   // cinta de R: las frases van saliendo según suena
                     {
-                        int shown = Mathf.Clamp(Mathf.FloorToInt(openFor / 6f) + 1, 1, d.lines.Length);
+                        int shown = TapeLine(d) + 1;
                         body = string.Join("\n\n", d.lines, 0, shown);
                     }
                     GuiKit.Wrapped(body, r.x + 30f, r.y + 70f, r.width - 60f, 18, ink);

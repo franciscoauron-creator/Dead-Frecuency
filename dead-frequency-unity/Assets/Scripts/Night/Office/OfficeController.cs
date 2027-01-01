@@ -59,6 +59,7 @@ namespace DeadFrequency
 
         class HallRig
         {
+            public GameObject dark;
             public Light[] lights;
             public float[] baseIntensity;
             public bool on;
@@ -142,6 +143,8 @@ namespace DeadFrequency
             SetupHall(Side.Right, "HallLight_right", "HallFill_right");
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+            if (GetComponent<OfficeDark>() == null) gameObject.AddComponent<OfficeDark>();   // sin fusible de la luz, oficina a oscuras
+            CamPanel.Ensure();   // cuadro de detrás: cámaras caídas y sobretensión (29-12-2026)
             ready = true;
         }
 
@@ -263,7 +266,31 @@ namespace DeadFrequency
                 h.lights[i].enabled = false; // empiezan APAGADAS
             }
             h.on = false;
+            MakeDark(side, h);
         }
+
+        /// <summary>29-12 (fran: «desde la oficina no se pueden ver los pasillos»): con la luz apagada, el hueco de la puerta es
+        /// negro del todo. Un plano detrás del marco, que mira a la oficina (las cámaras del otro lado no lo ven).</summary>
+        void MakeDark(Side side, HallRig h)
+        {
+            Transform m = StationFind.Find(side == Side.Left ? "HallLight_left" : "HallLight_right");
+            Shader sh = Shader.Find("HDRP/Unlit"); if (sh == null) sh = Shader.Find("Unlit/Color"); if (sh == null) sh = Shader.Find("HDRP/Lit");
+            if (m == null || eye == null || sh == null) return;
+            float s = Mathf.Sign(m.position.x - eye.position.x);
+            h.dark = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            h.dark.name = "OscuridadPuerta_" + side;
+            Destroy(h.dark.GetComponent<Collider>());
+            h.dark.transform.SetPositionAndRotation(new Vector3(s * 2.74f, 1.1f, -0.95f), Quaternion.LookRotation(Vector3.right * s));
+            h.dark.transform.localScale = new Vector3(1.3f, 2.3f, 1f);
+            var mat = new Material(sh) { color = Color.black };
+            foreach (string p in new[] { "_UnlitColor", "_BaseColor", "_Color" }) if (mat.HasProperty(p)) mat.SetColor(p, Color.black);
+            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0f);
+            var r = h.dark.GetComponent<MeshRenderer>();
+            r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        /// <summary>Solo pruebas: si el hueco de esa puerta está tapado de negro.</summary>
+        public bool DebugDark(Side side) { var h = halls[(int)side]; return h.dark != null && h.dark.activeInHierarchy; }
 
         // ------------------------------------------------------------------ Bucle
 
@@ -429,8 +456,19 @@ namespace DeadFrequency
         public void PressLight(Side pressed)
         {
             Side side = Map(pressed);
+            LightButtonSound(side, true);
             ToggleLightTo(side, !halls[(int)side].on);
         }
+
+        /// <summary>El botón de la luz al hundirse y, aparte, al soltarlo (31-12, sonidos de fran). Suena lo pulse para encender o
+        /// para apagar; si la luz se apaga sola, no.</summary>
+        void LightButtonSound(Side side, bool down)
+        {
+            StationFind.PlayOneShot(halls[(int)side].src, Night.Clip(down ? "sfx/light_press" : "sfx/light_release"), 0.7f);
+        }
+
+        /// <summary>El jugador suelta el botón de la luz que tenía pulsado.</summary>
+        public void ReleaseLight(Side pressed) { LightButtonSound(Map(pressed), false); }
 
         void ToggleLightTo(Side side, bool on)
         {
@@ -451,9 +489,7 @@ namespace DeadFrequency
             if (on && halls[(int)Other(side)].on) SetLight(Other(side), false);
             h.on = on;
             if (h.lights != null) foreach (Light l in h.lights) if (l != null) l.enabled = on;
-            AudioClip c = on ? Night.Clip("sfx/light_on") : null;
-            if (c != null) StationFind.PlayOneShot(h.src, c, 0.7f);
-            else Click(on ? 1.2f : 0.9f);
+            if (h.dark != null) h.dark.SetActive(!on);
             if (h.buzz != null)
             {
                 if (on && h.buzz.clip != null) h.buzz.Play();
@@ -471,17 +507,17 @@ namespace DeadFrequency
 
         System.Collections.IEnumerator GhostFlashRun(HallRig h)
         {
-            float[] pattern = { 0.07f, 0.12f, 0.05f, 0.25f, 0.09f };   // encendida / apagada / encendida...
-            AudioClip c = Night.Clip("sfx/light_on");
-            if (c != null) StationFind.PlayOneShot(h.src, c, 0.3f);
+            float[] pattern = { 0.07f, 0.12f, 0.05f, 0.25f, 0.09f, 0.22f, 0.06f, 0.3f, 0.12f, 0.18f, 0.05f, 0.35f, 0.1f, 0.15f, 0.07f };   // encendida / apagada / encendida... 2,2 s, como la grabación
+            StationFind.PlayOneShot(h.src, FlickerLight.Sonido(), 0.3f);   // parpadea sola: el tubo, sin interruptor
             for (int i = 0; i < pattern.Length; i++)
             {
                 if (h.on) yield break;   // el jugador la ha encendido: manda él
+                if (h.dark != null) h.dark.SetActive(i % 2 != 0);
                 for (int j = 0; j < h.lights.Length; j++)
                     if (h.lights[j] != null) { h.lights[j].enabled = i % 2 == 0; h.lights[j].intensity = h.baseIntensity[j] * 0.7f; }
                 yield return new WaitForSeconds(pattern[i]);
             }
-            if (!h.on) foreach (Light l in h.lights) if (l != null) l.enabled = false;
+            if (!h.on) { foreach (Light l in h.lights) if (l != null) l.enabled = false; if (h.dark != null) h.dark.SetActive(true); }
         }
 
         void AnimateLights()
@@ -513,7 +549,8 @@ namespace DeadFrequency
                 radioWasOpen = false;
                 AmbienceController.PlayKeyClick();   // el único sonido de tecla: al abrir las cámaras (03-12-2026)
             }
-            AudioClip c = Night.Clip(open ? "sfx/toggle_0" : "sfx/toggle_1");
+            AudioClip c = Night.Clip(open ? "sfx/monitor_sube" : "sfx/monitor_baja");
+            if (uiSource != null) uiSource.Stop();   // si se sube y baja deprisa, el sonido anterior se corta
             if (c != null) StationFind.PlayOneShot(uiSource, c, 0.8f);
             else Click(open ? 0.7f : 0.6f);
             if (cctv != null) cctv.OnTabletChanged(open);
@@ -523,6 +560,7 @@ namespace DeadFrequency
         public void ForceCloseTablet()
         {
             SetTablet(false);
+            if (uiSource != null) uiSource.Stop();   // el apagado del monitor no debe pisar el susto ni el apagón
             TabletRaise = 0f;
         }
 
@@ -541,7 +579,7 @@ namespace DeadFrequency
 
         void UpdateView(float dt)
         {
-            if (!Locked && !tabletOpen && !AutoShot.Active && Application.isFocused && Screen.width > 0 && Screen.height > 0)
+            if (!Locked && !tabletOpen && (!AutoShot.Active || DebugMouseView) && (Application.isFocused || DebugMouseView) && Screen.width > 0 && Screen.height > 0)
             {
                 Vector3 m = Input.mousePosition;
                 float mx = m.x / Screen.width;
@@ -551,12 +589,35 @@ namespace DeadFrequency
                     float speed = 0f;
                     if (mx < edgeZone) speed = -Sq(1f - mx / edgeZone) * maxPanSpeed;
                     else if (mx > 1f - edgeZone) speed = Sq((mx - (1f - edgeZone)) / edgeZone) * maxPanSpeed;
-                    yaw = Mathf.Clamp(yaw + speed * dt, -maxYaw, maxYaw);
+                    Turn(speed * dt, mx < 0.05f || mx > 0.95f, dt);
                     targetPitch = -(my - 0.5f) * 2f * maxPitch;
                 }
             }
             pitch = Mathf.Lerp(pitch, targetPitch, 1f - Mathf.Exp(-pitchSmoothing * dt));
             ApplyView();
+        }
+
+        public Vector3 EyePos { get { return eyePos; } }
+        public Vector3 BaseForward { get { return Quaternion.Euler(0f, baseYaw, 0f) * Vector3.forward; } }
+        /// <summary>Solo pruebas (AutoShot): la vista sigue al ratón virtual.</summary>
+        public static bool DebugMouseView;
+
+        const float FullTurn = 180f, TurnHold = 0.3f;
+        float turnHeld;
+
+        /// <summary>29-12 (fran): se puede dar la vuelta del todo. La vista se para un momento en cada puerta (maxYaw), para no
+        /// pasarse al mirarla; si se sigue empujando contra el borde de la pantalla, continúa hasta la pared de detrás.</summary>
+        void Turn(float delta, bool pushing, float dt)
+        {
+            float a = Mathf.Abs(yaw);
+            float to = yaw + delta * (a > maxYaw ? 1.5f : 1f);
+            if (a <= maxYaw && Mathf.Abs(to) > maxYaw)
+            {
+                turnHeld = pushing ? turnHeld + dt : 0f;
+                if (turnHeld < TurnHold) to = Mathf.Sign(to) * maxYaw;
+            }
+            else turnHeld = 0f;
+            yaw = Mathf.Clamp(to, -FullTurn, FullTurn);
         }
 
         /// <summary>El susto del Coro mueve la cámara él mismo (girarse, caer al suelo...).</summary>
@@ -600,7 +661,7 @@ namespace DeadFrequency
         static float Sq(float v) { return v * v; }
 
         /// <summary>Solo pruebas (AutoShot): gira la vista (grados, negativo = izquierda).</summary>
-        public void DebugSetYaw(float degrees) { yaw = Mathf.Clamp(degrees, -maxYaw, maxYaw); ApplyView(); }
+        public void DebugSetYaw(float degrees) { yaw = Mathf.Clamp(degrees, -FullTurn, FullTurn); ApplyView(); }
 
         /// <summary>Clic de interruptor; usa su propia fuente porque cambia el pitch.</summary>
         void Click(float pitchMul)

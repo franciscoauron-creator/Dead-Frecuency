@@ -179,6 +179,13 @@ namespace DeadFrequency.Sotano
                     }
                 }
             }
+            // recorta las curvas: si desde aquí ya se puede ir derecho al siguiente punto, no hace falta pisar este
+            if (ri + 1 < route.Count && to.magnitude < 1.5f && to.magnitude >= reach && (routeNodes[ri] == null || routeNodes[ri].kind != NodeKind.Corner) && WayClear(route[ri + 1]))
+            {
+                ri++;
+                to = route[ri] - transform.position; to.y = 0f;
+                reach = ri == route.Count - 1 ? 0.35f : 0.55f;
+            }
             if (to.magnitude < reach)
             {
                 var node = routeNodes[ri];
@@ -205,6 +212,16 @@ namespace DeadFrequency.Sotano
             if (ri == route.Count - 1) sp = Mathf.Min(sp, Mathf.Sqrt(2f * 2.0f * Mathf.Max(0f, to.magnitude - 0.3f)) + 0.15f);
             body.Steer(to.normalized * sp);
             return false;
+        }
+
+        /// <summary>¿Cabe el cuerpo en línea recta hasta ese punto?</summary>
+        bool WayClear(Vector3 p)
+        {
+            Vector3 a = transform.position, d = p - a; d.y = 0f;
+            if (d.magnitude < 0.05f) return true;
+            foreach (float h in new[] { 0.55f, 1.2f })
+                if (Physics.SphereCast(a + Vector3.up * h, 0.45f, d.normalized, out _, d.magnitude, wallMask, QueryTriggerInteraction.Ignore)) return false;
+            return true;
         }
 
         State prevState;
@@ -277,8 +294,7 @@ namespace DeadFrequency.Sotano
                     body.Steer(Vector3.zero);
                     var h = currentTarget;
                     Vector3 face = h != null ? (h.Pos - transform.position) : transform.forward; face.y = 0f;
-                    if (face.sqrMagnitude > 0.01f)
-                        transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(face.normalized), 120f * Time.deltaTime);
+                    body.Face(face);
                     body.ForceCrouch(0.55f);
                     if (h != null) body.LookAt(h.Pos + Vector3.up * 0.9f, 1f);
                     if (stateT > 1.2f && h != null && dir != null && dir.PlayerHiddenAt(h)) { Catch(); return; }

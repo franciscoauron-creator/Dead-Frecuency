@@ -32,7 +32,7 @@ namespace DeadFrequency
         float floorY, acc;
         CharacterController player;
         Vector3 lastPlayer;
-        AudioClip rip;
+        static int rasga;           // las tres grabaciones del desgarro, por turnos
 
         static int Id(int row, int j) => row * (N + 1) + j;
 
@@ -56,7 +56,6 @@ namespace DeadFrequency
                 for (int i = 0; i < 360; i++) foreach (var s in strips) Simulate(s, Vector3.zero);   // que cuelgue ya quieta
                 foreach (var s in strips) { s.mesh.vertices = s.p; s.mesh.RecalculateNormals(); s.mesh.RecalculateBounds(); }
             }
-            rip = MakeRip();
             Debug.Log("[Cinta] " + strips.Length + " tiras, normal " + normal.ToString("F2"));
             var args = System.Environment.GetCommandLineArgs();
             int ai = System.Array.IndexOf(args, "-dftape");
@@ -281,33 +280,8 @@ namespace DeadFrequency
                 for (int row = 0; row < 2; row++) if (!s.pin[Id(row, j)]) s.q[Id(row, j)] -= kick;
             }
             Vector3 pos = (s.p[Id(0, at)] + s.p[Id(1, at + 1)]) * 0.5f;
+            var rip = Resources.Load<AudioClip>("Audio/sfx/cinta_rasga_" + rasga++ % 3);
             if (rip != null) AudioSource.PlayClipAtPoint(rip, pos, 1f);
-        }
-
-        /// <summary>Desgarro de plástico sintetizado: chasquido seco y crujidos que se espacian (≈ 0,45 s).</summary>
-        static AudioClip MakeRip()
-        {
-            const int rate = 44100;
-            int len = (int)(rate * 0.5f);
-            var data = new float[len];
-            var rnd = new System.Random(7);
-            float lp = 0f, hp = 0f, prev = 0f;
-            for (int i = 0; i < len; i++)
-            {
-                float t = (float)i / rate;
-                float density = Mathf.Lerp(0.5f, 0.02f, Mathf.Clamp01(t / 0.4f));   // crujidos cada vez más sueltos
-                float grain = rnd.NextDouble() < density * 0.08f ? (float)(rnd.NextDouble() * 2 - 1) * 4f : 0f;
-                float noise = (float)(rnd.NextDouble() * 2 - 1);
-                float env = t < 0.006f ? t / 0.006f : Mathf.Exp(-(t - 0.006f) * 9f);
-                float x = noise * env * 0.6f + grain * env;
-                lp += (x - lp) * 0.35f;              // quita el siseo agudo
-                hp = 0.97f * (hp + lp - prev);       // y el grave
-                prev = lp;
-                data[i] = Mathf.Clamp(hp * 0.9f, -1f, 1f);
-            }
-            var clip = AudioClip.Create("cinta_rasgada", len, 1, rate, false);
-            clip.SetData(data, 0);
-            return clip;
         }
     }
 }

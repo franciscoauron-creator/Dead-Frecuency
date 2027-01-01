@@ -1,11 +1,11 @@
 fileFormatVersion: 2
-guid: eadf29a4ce59860479553f0c64b840b4
+guid: cce76308a797be240822f79d74801293
 AudioImporter:
   externalObjects: {}
   serializedVersion: 8
   defaultSettings:
     serializedVersion: 2
-    loadType: 1
+    loadType: 0
     sampleRateSetting: 0
     sampleRateOverride: 44100
     compressionFormat: 1

@@ -19,7 +19,7 @@ tags: [noche]
 - **Resumen:** R. explica PURGAR; el Coro canta ALTA: 1404; aviso de asalto conjunto.
 
 ## Lo que dice el guion
-Cinta: máxima velocidad, sin novedades. Llamada de R. en 1590: PURGAR para la noche final; «¿Y si falla?» → «Entonces mañana el nuevo locutor serás tú». CALMAR: agudo, ALTA 1404. Después: última transmisión de R.: vienen los tres a la vez y la señal saldrá por todos los altavoces.
+R. le llama Mikel por primera vez y confiesa que reconoció la llamada falsa y calló. El parte técnico de Prieto (1983), junto al transmisor, da la idea de purgar: la misma onda, del revés. Cubero canta 1404. Después: última transmisión de R. y el fuelle bajo el suelo. Textos: [[Dialogos]].
 
 ## Sala del transmisor (mapa v2, 02-12, en Blender)
 La sala de la antena (`room_antena_v2` en `build_art.py`; `DF_MAPA=old` vuelve a la anterior) ya está preparada para la calibración de tres fases. Mismas medidas (7 × 6 × 3,6 m), la misma puerta al vestíbulo, el mismo nodo del paseo y la CAM 5 en el mismo sitio.
@@ -32,10 +32,14 @@ La sala de la antena (`room_antena_v2` en `build_art.py`; `DF_MAPA=old` vuelve a
 ## En el juego (02-12-2026), rehecha según fran
 - Sala del transmisor (`AntenaNight`). **Dos vistas**: TRANSMISOR y PUERTA. Mirando a la puerta, un clic acerca a Mikel a ella; ya cerca, un clic en la puerta la cierra o la abre; con el ratón en el borde de abajo se vuelve atrás.
 - **Calibración** (como antes): tres deslizadores BAJA, MEDIA y ALTA. Con 3 calibraciones queda `n9_calibrado`; si no, la [[Noche 10]] empieza en el 25 %.
-- **El Locutor** en la puerta: se le echa encontrando **su frecuencia en el walkie** (abajo a la derecha: ◀ ▶ y la rueda) y manteniéndola 1,5 s. Con la puerta cerrada hay 25 s; abierta, 8 s.
-- **La puerta no puede quedarse cerrada**: si llega el Coro con ella cerrada, la revienta (queda rota 40 s) y además hay que calmarlo. Con CALMAR (se gasta) canta **ALTA 1404**.
+- **El Locutor** en la puerta: se le echa encontrando **su frecuencia en el walkie** (abajo a la derecha: ◀ ▶ y la rueda) y manteniéndola 1,5 s. Con la puerta cerrada hay 25 s; abierta, 13 s (29-12: de 8 a 11 porque ahora llega andando, y a 13 por el tiempo que se lleva la linterna del Coro).
+- **La puerta no puede quedarse cerrada**: si llega el Coro con ella cerrada, la revienta (queda rota 40 s) y además hay que echarlo con la linterna (cada vez aguanta más). El **ALTA 1404** se oye de fondo si se deshizo su sombra en la [[Noche 5]].
 - **Kila**: entra riendo, corre a un armario de válvulas y desajusta la aguja de una fase. **Nunca mata.** Se la echa cortando un momento esa fase con su interruptor (ON/OFF), y esa fase pierde lo avanzado. Si se la deja más de 20 s, **roba el walkie** y lo esconde por la sala: hay que encontrarlo con la linterna y hacerle clic.
 - Ya no hay escalera.
 - Prueba: `n9_antena` (14 comprobaciones).
 ---
 Fuente: [[GUION_GENERAL_definitivo]] · Anterior: [[Noche 8]] · Siguiente: [[Noche 10]] · [[00 Índice]]
+
+> [!warning] 1-1-2027 (fran): el 1404 ya no se consigue aquí; sale de [[Kila y la miel]], en la [[Noche 8]]. Lo que sigue queda sustituido.
+
+> [!warning] 31-12-2026 (fran): el Coro ya no canta el 1404 al echarlo. Se oye de fondo, sin que aparezca, solo si se deshizo su sombra en la [[Noche 5]]. Suena dos veces, y mientras no llega nadie.

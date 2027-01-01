@@ -33,14 +33,14 @@ namespace DeadFrequency
             get
             {
                 if (cur != null) return cur;
-                try { cur = JsonUtility.FromJson<Raw>(PlayerPrefs.GetString(Key, "")); } catch { }
+                try { cur = JsonUtility.FromJson<Raw>(PartidaAparte.Get(Key)); } catch { }
                 return cur ??= new Raw();
             }
         }
 
         static void Save()
         {
-            PlayerPrefs.SetString(Key, JsonUtility.ToJson(R));
+            PartidaAparte.Set(Key, JsonUtility.ToJson(R));
             PlayerPrefs.Save();
             Apply();
         }
@@ -61,6 +61,8 @@ namespace DeadFrequency
         /// redibujaban todas sus sombras en cada fotograma (~3 ms de GPU que DLSS no reduce).</summary>
         static void CacheStaticShadows()
         {
+            // (05-12, búsqueda de tirones) -dfnoshadowcache: sin sombras guardadas, como antes (para comparar)
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-dfnoshadowcache") >= 0) return;
             foreach (var r in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
                 if (r.lightmapIndex >= 0 && r.lightmapIndex < 0xFFFE) r.staticShadowCaster = true;
             foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
@@ -95,7 +97,7 @@ namespace DeadFrequency
             // Escalado solo en las cámaras que pintan en pantalla (la CCTV va a una textura pequeña).
             if (cam.targetTexture == null)
             {
-                bool up = R.upscale > 0;
+                bool up = R.upscale > 0 && Array.IndexOf(Environment.GetCommandLineArgs(), "-dfnodlss") < 0;   // -dfnodlss: comparar sin DLSS
                 d.allowDynamicResolution = up;
                 d.allowDeepLearningSuperSampling = up;
                 d.deepLearningSuperSamplingUseCustomQualitySettings = true;

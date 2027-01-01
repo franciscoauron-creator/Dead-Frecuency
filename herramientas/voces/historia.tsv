@@ -1,0 +1,206 @@
+# Voces de la historia (29-12-2026). Carpetas: voice = Resources/Audio/voice, cintas = Resources/Audio/cintas, story = Resources/Story/Voice
+voice/tutorial_n1_0	Probando. Vale, parece que graba. Hola. Esta cinta es para quien haga el turno de noche.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --cinta 0.8 --boton ini
+voice/tutorial_n1_1	Soy Erre, el que montó esta emisora. Si algo no funciona, ya sabes a quién echarle la culpa.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --cinta 0.8
+voice/tutorial_n1_2	En la pared tienes los botones de las persianas y de las luces. Las cámaras se ven en la pantalla de la mesa. Procura no encenderlo todo a la vez. El generador es viejo y se ahoga.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --cinta 0.8
+voice/tutorial_n1_3	El café del termo es de Prieto. Pruébalo si quieres. Luego no digas que no te avisé.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --cinta 0.8
+voice/tutorial_n1_4	De madrugada puede que oigas a alguien hablando en el estudio. Es el Locutor, que se queda ensayando. Tú, a lo tuyo.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --cinta 0.8
+voice/tutorial_n1_5	Lo que peor lleva es oírse por la radio. Un día le devolvimos su propia voz, en broma. Se marchó tan enfadado que tardamos media hora en encontrarlo.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --cinta 0.8
+voice/tutorial_n1_6	Si alguna vez lo tienes al otro lado de la puerta, tranquilo. Espera a que le den paso. Tiene mucha paciencia.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --cinta 0.8
+voice/tutorial_n1_7	A las seis se apaga todo y te vas a casa. Casi nunca pasa nada. Buen turno.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --cinta 0.8 --boton fin
+voice/briefing_n2_0	Si estás oyendo esto, has vuelto. Ya somos dos los que no aprendemos.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/briefing_n2_1	No te voy a preguntar qué buscas. Nadie viene aquí por cinco mil pesetas.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/briefing_n2_2	En el escenario hay una osa. Se llama Kila. Llegó en una caja, en octubre del 81, sin remite. A los críos les encantaba.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/briefing_n2_3	Yo procuraba no quedarme a solas con ella. Lo dejamos ahí.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/briefing_n2_4	Lleva una cajita de música dentro. Esa canción ya la conocía yo de antes. No me preguntes de qué.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/briefing_n2_5	Y si una voz pregunta si hay alguien, piénsatelo. Aquí contestar siempre ha salido caro.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/briefing_n2_6	Hoy no te doy las buenas noches. Te doy ánimos.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/briefing_n3_0	Falta una caja en el archivo. Yo no la he movido. Prefiero pensar que has sido tú.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/briefing_n3_1	Te debo una explicación y no te la voy a dar. Es de cobardes, ya lo sé. Llevo ocho años practicando.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/briefing_n3_2	Detrás de la cortina hay tres que trabajaron conmigo. Alonso tenía la voz más bonita de León, y lo sabía.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/briefing_n3_3	Prieto se entendía mejor con las máquinas que con nosotros. Cuando se enfadaba se encerraba en cualquier sala, y había que cortarle la corriente para que saliera.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/briefing_n3_4	Y Cubero mandaba callar a todo el mundo. Cuando encendía la luz de sala se acababa la función, y andando.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/briefing_n3_5	Antes de salir les ponía la sintonía. Se les pasaban los nervios. No siempre, y cada vez menos.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/briefing_n3_6	Eran buena gente. Firmaron lo que no debían porque se lo pedí yo. Si te hablan, sé amable.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/briefing_n5_0	Si suena esto, es que has venido.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/briefing_n5_1	Esta noche manda él. Yo solo te cuento cómo eran los concursos: el invitado siempre quería ganar para irse antes a casa.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/briefing_n5_2	Nunca se fue nadie antes.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/briefing_n10_0	No me quedan cintas. Solo la de ella, y esa no la toco.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/locutor_n2_0	Buenas noches, queridos oyentes de Radio Kilohercio, diez treinta en su dial.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+voice/locutor_n2_1	Disculpen la pausa. Ocho años, un mes arriba, un mes abajo. La publicidad, ya saben.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+voice/locutor_n2_2	Pero noto algo. Noto, una silla ocupada. ¿Hay alguien ahí?	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+voice/locutor_n2_c0_0	¡Maravilloso! No se levante. Se lo ruego: no se levante.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+voice/locutor_n2_c1_0	Alguien respira y no contesta. Qué falta de educación.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+voice/coro_n3_0	¿Se me oye bien? Dime que se me oye bien.	--voz M --tono -6 --ritmo 1.25 --radio 0.4
+voice/coro_n3_1	Hace frío. El fuelle pierde.	--voz M --tono -1.5 --ritmo 1.2 --radio 0.4
+voice/coro_n3_2	Silencio los dos. Hay alguien en sala.	--voz M --tono 3 --ritmo 1.1 --radio 0.4
+voice/coro_n3_3	Canta con nosotros. Tú te la sabes. Ella te la cantaba.	--voz M --tono -6 --ritmo 1.25 --radio 0.4
+voice/coro_n3_c0_0	Eso es. Eso es, ¿veis? Alguien se acuerda.	--voz M --tono -6 --ritmo 1.25 --radio 0.4
+voice/coro_n3_c1_0	Se ha ido. Todos se van.	--voz M --tono 3 --ritmo 1.1 --radio 0.4
+voice/anonimo_n4_0	Mikel, te noto cansado. ¿Has comido algo?	--voz M --tono -2.2 --ritmo 1.08 --radio 0.85
+voice/anonimo_n4_1	Un consejo, ya que él no te los da: la osa se rinde si encuentra la puerta cerrada. Espera a que se canse y abre.	--voz M --tono -2.2 --ritmo 1.08 --radio 0.85
+voice/anonimo_n4_2	¿Lo ves? No es tan difícil contarte las cosas. Ahora dime algo tú. Lo que sea. Me gusta cómo suenas.	--voz M --tono -2.2 --ritmo 1.08 --radio 0.85
+voice/anonimo_n4_c0_0	Otra vez. Dilo otra vez, más despacio.	--voz M --tono -2.2 --ritmo 1.08 --radio 0.85
+voice/anonimo_n4_c1_0	Gra-cias. Gracias. Qué bien te ha salido.	--voz M --tono -2.2 --ritmo 1.08 --radio 0.85
+voice/anonimo_n4_c9_0	Tímido. Como ella.	--voz M --tono -2.2 --ritmo 1.08 --radio 0.85
+voice/boss1_intro_0	¡Buenas noches, oyentes de Kilohercio! ¡Bienvenidos a La Hora Kilohercio, en riguroso directo!	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+voice/boss1_intro_1	Las normas del concurso son las de siempre. Se enciende el cartel. Nuestro invitado busca en el Estudio A por dónde emitimos, escucha cuatro cifras y las marca en el panel.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+voice/boss1_intro_2	Si acierta, se queda con nosotros. Si falla, se queda con nosotros.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+voice/boss1_intro_3	Tres fallos y bajo yo mismo a buscarle. Es una casa muy familiar.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+voice/boss1_intro_4	El estudio se abre al público a las seis, al terminar. No se levante, por favor.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+voice/w_locutor_estudio	La fila uno, vacía. La dos, también.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --frase 0.5 --radio 0.35
+voice/w_locutor_control	Quién me ha tocado los mandos.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+voice/w_locutor_pasillo_oeste	Oigo pasos. Qué alegría. Se ha levantado alguien.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --frase 0.5 --radio 0.35
+voice/w_locutor_esquina_oeste	Prevenidos en oficina. Tres, dos.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+voice/w_locutor_puerta_izq	¿Da usted su permiso?	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+voice/w_mascota_estudio	Cuenta tú, que yo me escondo.	--voz F --tono 5 --ritmo 1.2 --radio 0.3
+voice/w_mascota_vestibulo	La puerta de la calle no abre. Ya he probado.	--voz F --tono 5 --ritmo 1.2 --radio 0.3
+voice/w_mascota_pasillo_este	Un, dos, tres.	--voz F --tono 5 --ritmo 1.2 --radio 0.3
+voice/w_mascota_esquina_este	No vale mirar tanto.	--voz F --tono 5 --ritmo 1.2 --radio 0.3
+voice/w_mascota_puerta_der	Te toca. Abre los ojos.	--voz F --tono 5 --ritmo 1.2 --radio 0.3
+voice/w_mascota_control	Aquí me dijo que esperara un momento.	--voz F --tono 5 --ritmo 1.2 --radio 0.3
+voice/w_mascota_pasillo_oeste	Un, dos, tres.	--voz F --tono 5 --ritmo 1.2 --radio 0.3
+voice/w_mascota_esquina_oeste	No vale mirar tanto.	--voz F --tono 5 --ritmo 1.2 --radio 0.3
+voice/w_mascota_puerta_izq	Te toca. Abre los ojos.	--voz F --tono 5 --ritmo 1.2 --radio 0.3
+voice/w_coro_archivo	¿Quién ha apagado la luz? Tú. No, tú.	--voz M --tono -6 --ritmo 1.25 --radio 0.4
+voice/w_coro_pasillo_oeste	¡¡EN EL AIRE!!	--voz M --tono -6 --ritmo 1.25 --radio 0.4
+voice/w_coro_puerta_izq	Ábrenos. Solo queremos decirte una cosa.	--voz M --tono -6 --ritmo 1.25 --radio 0.4
+voice/w_coro_generador	Esto suena mal. Déjame a mí.	--voz M --tono -1.5 --ritmo 1.2 --radio 0.4
+story/i_after1_0_0	¿Hola? La luz de la oficina está encendida. ¿Hay alguien ahí?	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --radio 0.6
+story/i_after1_0_1	Espera. Mejor no me digas cómo te llamas. Por la radio escucha más gente.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --radio 0.6
+story/i_after1_0_2	Son más de las seis y sigues en pie. No me lo esperaba. ¿Quién te ha mandado venir?	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --radio 0.6
+story/i_after1_0_3	Nadie. Vi un anuncio. Buscaban vigilante.	--voz M --tono 0.5 --ritmo 1.0 --frase 0.3
+story/i_after1_0_4	¿Qué anuncio? Déjalo. Da igual.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --radio 0.6
+story/i_after1_0_5	Hazme caso. Vete a casa, duerme un poco y no vuelvas esta noche.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --radio 0.6
+story/i_after1_0_6	Y si al final vienes, búscame en el quince noventa. Yo no me muevo de ahí.	--voz M --tono -3 --ritmo 1.04 --frase 0.38 --radio 0.6
+story/i_after3_1_2	Mikel, soy yo. Ya sé que esta no es mi frecuencia. Aquí se me oye mejor.	--voz M --tono -2.2 --ritmo 1.08 --radio 0.85
+story/i_after3_1_3	El del quince noventa no te cuenta nada, ¿verdad? Pregúntate por qué.	--voz M --tono -2.2 --ritmo 1.08 --radio 0.85
+story/i_after3_2_1	¡Atención, oyentes! “La Hora Kilohercio” vuelve pasado mañana, en directo.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+story/i_after3_2_2	Y tenemos invitado. No le diremos quién es. Que se lo diga su madre.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+story/i_after4_1_0	Mañana es domingo. No vengas. Te lo pido por favor.	--voz M --tono -2.2 --ritmo 1.08 --radio 0.85
+story/i_after4_1_1	Pero vas a venir, así que te ahorro la búsqueda. Sé lo que falta en tu caja. La cinta entera de aquel viernes.	--voz M --tono -2.2 --ritmo 1.08 --radio 0.85
+story/i_after4_1_2	Estaba en el Estudio A, en el cajón del atril. Yo nunca he tenido valor para escucharla.	--voz M --tono -2.2 --ritmo 1.08 --radio 0.85
+story/i_after4_1_3	Entra, cógela y vete. No te quedes a ver el programa.	--voz M --tono -2.2 --ritmo 1.08 --radio 0.85
+story/i_after5_2_1	¿Mamá? Mamá, estoy bien. Se ha atascado la puerta. No vengáis, ¿vale? No me busquéis aquí.	--voz M --tono 0.5 --ritmo 1.02
+story/i_after6_1_0	¿Mikel? Se te ha enfriado la comida.	--voz F --tono -3 --ritmo 1.15 --radio 0.6
+story/i_after6_1_1	Mamá. Estoy bien. No, no me busquéis.	--voz M --tono 0.5 --ritmo 1.1 --radio 0.9
+story/i_after6_1_3	Eso ya me lo dijisteis una vez.	--voz F --tono -3 --ritmo 1.15 --radio 0.6
+story/i_after7_0_0	Esta noche alguien ha hablado con mi voz. Lo peor es que caía mejor que yo.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+story/i_after7_0_1	Alonso te ha dado el suyo. No lo pierdas. Le ha costado diez años.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+story/i_after7_0_2	Si alguien te ofrece llevarte hasta mí, di que no. Te lo digo en serio. No soy como me imaginas.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+story/i_after8_1_0	Ahora ya lo sabes. Te lo tenía que haber dicho yo.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+story/i_after8_1_1	Ese día por la tarde abrí a Kila. Quería arreglarle la cajita de música. Irene la llevaba siempre colgada del cuello.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+story/i_after8_1_2	Hasta aquel día quise creer que se había marchado. Le había comprado un anillo.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+story/i_after9_0_0	Mañana, a primera hora, llegan las máquinas. Él también lo sabe. No va a dejar que se le vacíe la casa.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+story/i_after9_0_1	Vendrán los tres. No les guardes rencor. Dos noches de cada tres, yo tampoco sé lo que hago.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+story/i_after9_0_2	Si sales, ve a ver a tu madre. Dile que ella sí entró. Que cantó muy bien aquella tarde.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+story/i_after9_0_3	Son las seis y cuatro. Aquí R. Cierro.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+story/i_ending_good_0_1	Está abierta.	--voz M --tono 0.5 --ritmo 1.02
+story/i_ending_good_0_3	La cinta la tienes tú.	--voz M --tono 0.5 --ritmo 1.02
+story/i_ending_good_1_0	Mikel. Vete a casa.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+story/i_ending_good_1_1	¿Dónde estás?	--voz M --tono 0.5 --ritmo 1.02
+story/i_ending_good_1_2	Tienes la puerta abierta. Hay gente ahí fuera. Por favor. No bajes.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+story/i_ending_good_1_3	Es mi hermana.	--voz M --tono 0.5 --ritmo 1.02
+story/i_ending_bad_0_1	Un, dos, tres.	--voz F --tono 5 --ritmo 1.2 --radio 0.3
+story/i_ending_bad_0_2	Al escondite inglés.	--voz M --tono 0.5 --ritmo 1.02
+story/i_ending_bad_0_4	Has hecho trampa.	--voz F --tono 5 --ritmo 1.2 --radio 0.3
+story/i_ending_bad_0_5	Tú te dejabas.	--voz M --tono 0.5 --ritmo 1.02
+story/i_ending_bad_3_0	Mamá. Estoy bien. No me busquéis.	--voz M --tono 0.5 --ritmo 1.1 --radio 0.9
+voice/n6_charla_0	Tenías que haberte marchado antes de las doce.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/n6_charla_1	La puerta no abre.	--voz M --tono 0.5 --ritmo 1.02
+voice/n6_charla_2	No. Ya lo sé. Lo siento.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/n6_charla_3	La cinta no estaba. La tienes tú.	--voz M --tono 0.5 --ritmo 1.02
+voice/n6_charla_4	El cristal que tienes delante es de doce milímetros. Lo puse yo.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/n6_charla_c0_0	Que mandé cortar y no me hicieron caso. Sesenta y cuatro personas. Las conté desde la cabina, una a una, porque estaba contento.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/n6_charla_c0_1	Lo demás está en el periódico. Mal contado, pero está.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/n6_charla_c1_0	Yo no.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/n6_charla_c1_1	Te lo juro. Pensé que me habías encontrado tú.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/n8_charla_0	Estás en mi silla. La oigo crujir.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/n8_charla_1	Está vieja, la cinta. Si la fuerzas, se parte. Yo la he partido cuatro veces, siempre en el mismo sitio.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/n9_charla_0	Tienes su forma de quedarte callado.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/n9_charla_1	Hablaba mucho de un hermano pequeño. Decía que hacía trampas al escondite inglés.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/n9_charla_2	Mikel. Con ka. Lo escribía en todos los cuadernos.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/n9_charla_3	Tú sabías que la llamada era falsa.	--voz M --tono 0.5 --ritmo 1.02
+voice/n9_charla_4	La reconocí en la segunda palabra. Cortaba siempre igual, un pelín tarde. Se lo había enseñado yo.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/n9_charla_5	Y me callé. Y tu madre estuvo diez años al lado del teléfono.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/n9_charla_c0_0	Entonces el nuevo locutor serás tú. Ya tiene tu voz. Solo le falta que te sientes.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/n9_charla_c1_0	A mí no me pasa nada. Yo llevo ocho años fuera de antena.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/n8_cinta_0	¡Buenas noches, Kilohercio! ¡Cuánta gente! No se me vaya nadie.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+voice/n8_cinta_2	Caballero de la fila cuatro, siéntese. ¿No? Entonces cerremos, que hay corriente.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+voice/n8_cinta_3	¡Corta! ¡Que cortes!	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+voice/n8_cinta_5	Eso no son aplausos.	--voz M --tono 0.5 --ritmo 1.02
+voice/n8_cinta_6	Gracias, erre. Desde ahora el programa es mío. No se ha marchado nadie.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+voice/n3_mikel_0	Una voz grabada. Eso no se puede escribir. Si está en algún sitio, está aquí.	--voz M --tono 0.5 --ritmo 1.02
+voice/n3_mikel_1	Lleva mi nombre. Y aquí nadie sabe cómo me llamo.	--voz M --tono 0.5 --ritmo 1.02
+voice/n6_mikel	Si grabó aquella noche, grabó también quién cerró las puertas.	--voz M --tono 0.5 --ritmo 1.02
+voice/n8_mikel	Desde aquí los contó.	--voz M --tono 0.5 --ritmo 1.02
+voice/coro_873	El mío va flojo de tensión. Ocho, siete, tres. Ya está. Ya no me pesa.	--voz M --tono -1.5 --ritmo 1.2 --radio 0.4
+voice/n7_mikel	Hay dos voces y una de ellas me quiere aquí dentro.	--voz M --tono 0.5 --ritmo 1.02
+voice/coro_612	Esta me la sé yo. Seis, uno, dos. ¿He estado bien?	--voz M --tono -6 --ritmo 1.25 --radio 0.4
+voice/coro_1404	Prevenidos. Uno, cuatro, cero, cuatro. Hemos terminado. Luz de sala, por favor.	--voz M --tono 3 --ritmo 1.1 --radio 0.4
+cintas/r_1983_0	Buenas noches, León. Mil treinta de onda media. Hemos levantado esto con válvulas y con préstamos.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+cintas/r_1983_1	Y ahora, saluden a nuestro Locutor. Le he enseñado una sola cosa: que no se nos vaya nadie.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+cintas/r_ensayo_0	Se ha marchado un señor de la fila cuatro.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+cintas/r_ensayo_1	Iría al baño.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+cintas/r_ensayo_2	No ha vuelto.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+cintas/r_ensayo_3	La gente se va, hombre. No pasa nada.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+cintas/r_ensayo_4	Sí pasa.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+cintas/r_reunion_0	Va a venir la Guardia Civil. Vamos a decir los cuatro lo mismo: que el viernes ella no vino.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+cintas/r_reunion_1	Pero si vino. Cantó.	--voz M --tono -6 --ritmo 1.25 --radio 0.4
+cintas/r_reunion_2	Alonso.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+cintas/r_reunion_3	¿Y si le ha pasado algo?	--voz M --tono -1.5 --ritmo 1.2 --radio 0.4
+cintas/r_reunion_4	Llamó a su casa. Está bien.	--voz M --tono -3 --ritmo 1.2 --radio 0.5
+cintas/r_reunion_5	Pues entonces, ¿por qué mentimos?	--voz M --tono 3 --ritmo 1.1 --radio 0.4
+cintas/r_descartes_0	Mamá.	--voz F --tono 0.5 --ritmo 1.25 --radio 0.6
+cintas/r_descartes_1	Estoy bien.	--voz F --tono 0.5 --ritmo 1.25 --radio 0.6
+cintas/r_descartes_2	No, no me bus.	--voz F --tono 0.5 --ritmo 1.25 --radio 0.6
+cintas/r_descartes_3	No me busquéis.	--voz F --tono 0.5 --ritmo 1.25 --radio 0.6
+cintas/r_mikel_0	Hola, Mikel. Cuánto has crecido.	--voz M --tono -2.2 --ritmo 1.08 --radio 0.85
+cintas/r_mikel_1	Otros te dirán que no busques. Yo te ayudo a buscar.	--voz M --tono -2.2 --ritmo 1.08 --radio 0.85
+cintas/r_mikel_2	El walkie es un regalo. Así te oigo mejor.	--voz M --tono -2.2 --ritmo 1.08 --radio 0.85
+voice/n10_30	Buenas noches, oyentes.	--voz M --tono 0.5 --ritmo 1.1 --radio 0.9
+voice/n10_50	No se levante nadie.	--voz M --tono 0.5 --ritmo 1.1 --radio 0.9
+voice/n10_75	Mamá, estoy bien.	--voz M --tono 0.5 --ritmo 1.1 --radio 0.9
+voice/n10_90	La emisión debe continuar.	--voz M --tono 0.5 --ritmo 1.1 --radio 0.9
+voice/n10_loc_0	¡Última noche de la temporada! El público en pie. Bueno, en pie no.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+voice/n10_loc_1	Le he guardado mi micrófono, Mikel. Está caliente todavía.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+voice/n10_pierde	Buenas noches, Kilohercio. No se me vaya nadie.	--voz M --tono 0.5 --ritmo 1.1 --radio 0.9
+voice/n5_acierto	¡Correcto! Qué oído. Le viene de familia.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+voice/n5_fallo	Oh. ¿Lo oyen? Es el ruido de una butaca al quedarse vacía. No lo soporto. Fallo.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --radio 0.35
+voice/n2_mikel	Un, dos, tres, al escondite inglés.	--voz M --tono 0.5 --ritmo 1.02
+comic/comic_intro_1	Mi madre ponía tres platos en la mesa. Éramos dos.	--voz M --tono 0.5 --ritmo 1.1
+comic/comic_intro_2	El periódico decía que el día 22 tiraban Kilohercio. Ella le dio la vuelta y siguió cenando.	--voz M --tono 0.5 --ritmo 1.1
+comic/comic_intro_3	Yo había contestado a un anuncio hacía una semana. Puse mi nombre y la dirección. Teléfono, no.	--voz M --tono 0.5 --ritmo 1.1
+comic/comic_intro_4	Y sonó el teléfono. Lo cogió ella. Escuchó un momento y me lo pasó sin decir nada.	--voz M --tono 0.5 --ritmo 1.1
+comic/comic_intro_5	¿Mikel? El puesto es suyo. Esta noche, a las doce. Tiene la llave en el buzón.	--voz M --tono -2.2 --ritmo 1.08 --radio 0.85
+comic/comic_intro_6	Le dije a mi madre que era por el dinero.	--voz M --tono 0.5 --ritmo 1.1
+comic/comic_intro_7	Esa voz no la conozco. Pero el ruido de detrás, ese ruido ya lo he oído yo.	--voz F --tono -3 --ritmo 1.15
+comic/comic_noche2_1	Mi hermana tarareaba esa canción fregando los platos.	--voz M --tono 0.5 --ritmo 1.1
+comic/comic_noche2_2	Al escondite inglés siempre ganaba yo. Tardé años en saber que se dejaba.	--voz M --tono 0.5 --ritmo 1.1
+comic/comic_noche2_3	No le conté a mi madre lo de los planos. Le dije que aquello estaba lleno de ratas.	--voz M --tono 0.5 --ritmo 1.1
+comic/comic_noche4_1	No había puesto. No había contrato. Había una llave que no existía.	--voz M --tono 0.5 --ritmo 1.1
+comic/comic_noche4_2	Entrar, abrir un cajón y salir. Diez minutos.	--voz M --tono 0.5 --ritmo 1.1
+comic/comic_noche5_1	Empujé. Luego golpeé. Luego grité.	--voz M --tono 0.5 --ritmo 1.1
+comic/comic_noche5_2	En la oficina había una caja con agua, latas, pilas y una manta. Alguien había hecho la compra para mí.	--voz M --tono 0.5 --ritmo 1.1
+comic/comic_noche5_3	Los domingos comía con mi madre. Pensé: a las tres se dará cuenta.	--voz M --tono 0.5 --ritmo 1.1
+comic/comic_noche6_1	Eran mis palabras del día anterior. Las que le dije a un teléfono que no funcionaba.	--voz M --tono 0.5 --ritmo 1.1
+comic/comic_noche6_2	Estoy bien. Con esas mismas palabras mi hermana dejó de existir.	--voz M --tono 0.5 --ritmo 1.1
+comic/comic_noche7_1	En mi libreta había un seis uno dos. Debajo, con mi letra pero más apretada, ponía quince noventa.	--voz M --tono 0.5 --ritmo 1.1
+comic/comic_noche7_2	Yo no lo había escrito. Creo.	--voz M --tono 0.5 --ritmo 1.1
+comic/comic_noche8_1	Cuarto día dentro. La radio estaba en el dieciséis diez. Yo la había dejado en el quince noventa. ¿O no?	--voz M --tono 0.5 --ritmo 1.1
+comic/comic_noche8_2	Había dicho su nombre. Diez años esperando a que alguien de allí dijera su nombre.	--voz M --tono 0.5 --ritmo 1.1
+comic/comic_noche9_1	Quise odiarle. Me salió a medias.	--voz M --tono 0.5 --ritmo 1.1
+comic/comic_noche9_2	Cuando se cortó la voz siguió sonando algo, debajo del suelo. Como un fuelle.	--voz M --tono 0.5 --ritmo 1.1
+voice/n1_mikel_musica	Esa música. Yo esa canción la he oído antes.	--voz M --tono 0.5 --ritmo 1.06 --frase 0.5
+voice/n1_mikel_oscuro	Esto está muy oscuro. Tenía que haber traído la linterna.	--voz M --tono 0.5 --ritmo 1.02 --frase 0.35
+voice/n8_irene_mikel	No decía eso. Decía lo contrario.	--voz M --tono 0.5 --ritmo 1.1 --frase 0.45
+voice/n8_diario	Esto se viene conmigo. A la libreta.	--voz M --tono 0.5 --ritmo 1.02
+voice/n8_salta	Ha saltado la luz. El ordenador aguanta.	--voz M --tono 0.5 --ritmo 1.02
+voice/n8_loc_hola	Buenas noches, Kilohercio. Por fin hay alguien en control. No se me vaya.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --frase 0.4 --radio 0.35
+voice/n8_loc_foco	No me ven. Y si no me ven, no estoy. Luz, por favor.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --frase 0.4 --radio 0.35
+voice/n8_loc_micro	¿Se me oye? Al fondo no se me oye.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --frase 0.4 --radio 0.6
+voice/n8_loc_telon	¿Quién ha corrido el telón? El programa no ha terminado.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --frase 0.4 --radio 0.35
+voice/n8_loc_aplausos	Han dejado de aplaudir. ¿Se han marchado?	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --frase 0.5 --radio 0.35
+voice/n8_loc_bien	Así. Gracias. Que no se me vaya nadie.	--voz M --tono -1 --ritmo 0.98 --viveza 0.9 --frase 0.3 --radio 0.35
+voice/n8_loc_baja	No se molesten. Ya subo yo.	--voz M --tono -1.5 --ritmo 1.08 --viveza 0.9 --frase 0.5 --radio 0.35
+voice/n8_loc_adios	Se nos ha hecho tarde. Buenas noches, Kilohercio. Mañana, a la misma hora, los mismos de siempre.	--voz M --tono -1 --ritmo 1.02 --viveza 0.9 --frase 0.4 --radio 0.35
+voice/n8_kila_pollito	Pollito... inglés.	--voz F --tono 4 --ritmo 1.35 --radio 0.1

@@ -33,8 +33,8 @@ namespace DeadFrequency
             new MenuLine(MenuSpeaker.Coro, "menu_coro_2", "Quédate a escuchar. Cantamos para no sentir lo que nos falta."),
             new MenuLine(MenuSpeaker.Coro, "menu_coro_3", "Laaa... tres cabezas, una túnica. Aplaudimos solos."),
             // Algunas frases de la partida, para variar.
-            new MenuLine(MenuSpeaker.Mascota, "w_mascota_estudio", "¡SINTONIZA LA DIVERSIÓN! ¡SINTONIZA LA DIVERSIÓN!"),
-            new MenuLine(MenuSpeaker.Coro, "coro_n3_1", "Tres voces, un solo cuerpo. Y aun así... nos sentimos vacíos."),
+            new MenuLine(MenuSpeaker.Mascota, "w_mascota_estudio", "…cuenta tú, que yo me escondo…"),
+            new MenuLine(MenuSpeaker.Coro, "coro_n3_1", "Hace frío. El fuelle pierde."),
         };
 
         /// <summary>Dónde está cada uno en el fondo del menú (para el rótulo) y su panorama.</summary>

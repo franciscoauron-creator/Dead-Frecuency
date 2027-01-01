@@ -42,7 +42,7 @@ namespace DeadFrequency
                 1, new[]
                 {
                     "Lleva el ratón a los bordes para mirar a las puertas. Escucha la cinta.",
-                    "Al Locutor solo se le echa con la radio: haz clic en ella, busca su voz y pulsa REPELER.",
+                    "Al Locutor solo se le echa con la radio: haz clic en ella, busca su voz y pulsa REALIMENTAR.",
                     "Los fusibles (abajo a la izquierda) se gastan con el uso. Se pueden fundir: si pasa, reinícialos en la CAM 6.",
                 }
             },
@@ -50,7 +50,7 @@ namespace DeadFrequency
                 2, new[]
                 {
                     "Abre la radio haciendo clic en ella. Gira el dial (rueda / flechas): cada animatrónico habla en su propia frecuencia.",
-                    "Lo que dicen te da pistas de DÓNDE están. CALMAR los tranquiliza; REPELER los aleja si ya están cerca, pero con ellos gasta más energía que con el Locutor.",
+                    "Lo que dicen te da pistas de DÓNDE están. REALIMENTAR los aleja si ya están cerca, pero con ellos gasta más energía que con el Locutor.",
                     "Kila puede venir por cualquier puerta. Si está ahí, ciérrala: la luz solo te deja verla.",
                 }
             },
@@ -58,7 +58,7 @@ namespace DeadFrequency
                 3, new[]
                 {
                     "Revisa la CAM 2 (Archivo). Cuando el Coro llegue a la puerta izquierda, enciéndele la luz (aunque esté cerrada).",
-                    "Se irá cantando hacia el generador (CAM 6): sintonízala en la radio y pulsa CALMAR antes de que lo rompa.",
+                    "Se esconderá en cualquier sala. Búscalo por las cámaras, date la vuelta del todo, marca esa cámara en el cuadro y tira de SOBRETENSIÓN antes de que rompa los cables.",
                     "No le cierres la puerta mucho rato: acabará rompiendo la persiana.",
                 }
             },

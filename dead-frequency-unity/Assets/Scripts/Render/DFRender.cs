@@ -146,6 +146,11 @@ namespace DeadFrequency
         float last = float.NaN;
         /// <summary>EV extra que pide una escena encima de NightEV (p. ej. la noche 3 oscurece más el archivo); 0 = nada.</summary>
         public static float ExtraEV;
+        /// <summary>0..1: sin el fusible de la luz, todo el edificio a oscuras (OfficeDark). Anula la luz horneada; los pilotos, el
+        /// monitor y las luces en tiempo real conservan su brillo.</summary>
+        public static float Blackout;
+        /// <summary>Lo que queda de la luz horneada a oscuras: en la oficina, casi nada; en las cámaras, lo justo para intuir la sala.</summary>
+        const float BlackoutOffice = 0.012f, BlackoutCctv = 0.13f;
 
         // Noche más oscura (pedido el 02-12-2026: todo más oscuro, parecido al archivo de la noche 3). Se aplica en la
         // oficina y en el paseo. El brillo del menú sigue siendo relativo a esto: 0,5 deja justo este valor.
@@ -214,16 +219,17 @@ namespace DeadFrequency
         {
             float f = GameSettings.BrightnessFactor;
             bool night = NightScene;
-            float key = f + ExtraEV * 10f + (night ? 1000f : 0f);
+            float key = f + ExtraEV * 10f + Blackout * 100f + (night ? 1000f : 0f);
             if (Mathf.Approximately(key, last)) return;
             last = key;
             float user = Mathf.Log(Mathf.Max(0.05f, f), 2f);
             adj.postExposure.value = user + (night ? NightEV : 0f) + ExtraEV;
-            ind.indirectDiffuseLightingMultiplier.value = night ? NightIndirect : 1f;
-            ind.reflectionLightingMultiplier.value = night ? NightIndirect : 1f;
+            float inside = Mathf.Lerp(night ? NightIndirect : 1f, BlackoutOffice, Blackout), feed = Mathf.Lerp(1f, BlackoutCctv, Blackout);
+            ind.indirectDiffuseLightingMultiplier.value = inside;
+            ind.reflectionLightingMultiplier.value = inside;
             cctvAdj.postExposure.value = user + (night ? CctvEV : 0f) + ExtraEV;
-            cctvInd.indirectDiffuseLightingMultiplier.value = 1f;
-            cctvInd.reflectionLightingMultiplier.value = 1f;
+            cctvInd.indirectDiffuseLightingMultiplier.value = feed;
+            cctvInd.reflectionLightingMultiplier.value = feed;
         }
 
         void OnDestroy()

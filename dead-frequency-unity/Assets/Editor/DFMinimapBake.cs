@@ -30,6 +30,7 @@ public static class DFMinimapBake
         EditorSceneManager.OpenScene("Assets/Scenes/Paseo.unity");
         var player = GameObject.Find("Jugador");
         if (player != null) player.SetActive(false);
+        var puertaA = GameObject.Find("CA_puerta"); if (puertaA != null) puertaA.SetActive(false);   // la sala de control del Estudio A se mide con su puerta abierta
         Physics.SyncTransforms();
         var all = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None);
         Transform T(string n) => all.FirstOrDefault(t => t.name == n);

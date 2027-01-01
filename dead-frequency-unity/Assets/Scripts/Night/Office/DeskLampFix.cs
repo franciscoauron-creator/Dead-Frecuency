@@ -1,6 +1,6 @@
-// El flexo de la oficina estaba mal puesto (aviso de fran, 02-12-2026): la pantalla miraba de frente a la silla, con la
-// bombilla a la vista, mientras su foco (lamp_spot) alumbraba la mesa por otro lado. Se gira el flexo entero sobre su
-// pinza hasta que la cabeza queda encima de la zona que alumbra, y el foco y su rebote se mueven con la bombilla.
+// La lámpara de la oficina: de pie y vieja (31-12-2026, fran: conservar la de la mesa, pero «más vieja» y «de pata»). Se esconde el flexo
+// de la mesa y en su lugar se pone la de herramientas/lampara_pie.py, con el pie en el suelo; el foco (lamp_spot) y su rebote se
+// mueven a la bombilla nueva y siguen alumbrando el mismo sitio de la mesa.
 // Va en tiempo de ejecución para no reexportar la estación de Blender ni rehacer el horneado (el flexo no se hornea).
 using System.Collections.Generic;
 using UnityEngine;
@@ -22,8 +22,10 @@ namespace DeadFrequency
 
         static void OnSceneLoaded(Scene s, LoadSceneMode m) => Apply();
 
-        /// <summary>Último giro aplicado (grados), para las pruebas y el log.</summary>
-        public static float Turned { get; private set; }
+        const string RootName = "lampara_de_pie";
+        static readonly Vector3 Foot = new Vector3(0.36f, -0.75f, 0.02f);         // del pie del flexo al pie de la nueva
+        static readonly Vector3 BulbAt = new Vector3(-0.345f, 1.339f, 0f);        // bombilla en el modelo (lo escribe lampara_pie.py)
+        static readonly Vector3 BulbLook = new Vector3(-0.400f, -0.917f, 0f);     // hacia dónde mira la pantalla
 
         static void Apply()
         {
@@ -44,26 +46,33 @@ namespace DeadFrequency
             if (fwd.y > -0.05f) return;
             Vector3 target = spotT.position + fwd * ((pivot.y - spotT.position.y) / fwd.y);
 
-            Vector3 head = StationFind.Flat(spotT.position - pivot), want = StationFind.Flat(target - pivot);
-            if (head.sqrMagnitude < 1e-4f || want.sqrMagnitude < 1e-4f) return;
-            float ang = Vector3.SignedAngle(head, want, Vector3.up);
-            if (Mathf.Abs(ang) < 5f) return;
-            Turned = ang;
+            if (GameObject.Find(RootName) != null) return;
+            var pre = Resources.Load<GameObject>("Props/Lampara/lampara");
+            var mat = Resources.Load<Material>("Props/Lampara/lampara_mat");
+            if (pre == null || mat == null) { Debug.LogError("[DF] falta el modelo de la lámpara de pie (Resources/Props/Lampara)"); return; }
 
-            var moved = new HashSet<Transform>();
-            void Turn(Transform t)
-            {
-                if (t == null || moved.Contains(t)) return;
-                for (Transform p = t.parent; p != null; p = p.parent) if (moved.Contains(p)) return;   // ya se mueve con su padre
-                moved.Add(t);
-                t.RotateAround(pivot, Vector3.up, ang);
-            }
-            foreach (var r in parts) Turn(r.transform);
-            Turn(StationFind.Find("lamp_bounce"));
-            // El foco gira con la bombilla, pero sigue alumbrando el mismo sitio de la mesa.
-            Turn(spotT);
-            spotT.rotation = Quaternion.LookRotation(target - spotT.position, Vector3.up);
-            Debug.Log("[DF] flexo girado " + ang.ToString("0") + "° sobre la pinza " + pivot + " (piezas: " + parts.Count + ")");
+            // De pie en el suelo, a la izquierda de la mesa y con el brazo hacia lo que alumbra.
+            Vector3 foot = pivot + Foot;
+            Vector3 dir = StationFind.Flat(target - foot).normalized;
+            var root = new GameObject(RootName).transform;
+            root.SetPositionAndRotation(foot, Quaternion.FromToRotation(Vector3.left, dir));   // en el FBX el brazo sale hacia -X
+            Transform model = Object.Instantiate(pre, root, false).transform;
+            model.localPosition = Vector3.zero; model.localRotation = Quaternion.identity;
+            foreach (var c in model.GetComponentsInChildren<Collider>(true)) Object.Destroy(c);
+            // La bombilla lleva su propio material encendido. Los nombres empiezan por «desk_lamp»: así OfficeDark la apaga con lo demás.
+            var bulb = new Material(mat) { name = "lampara_bombilla" };
+            foreach (string s in new[] { "_BaseColorMap", "_NormalMap", "_MaskMap" }) if (bulb.HasProperty(s)) bulb.SetTexture(s, null);
+            bulb.SetColor("_BaseColor", new Color(0.9f, 0.75f, 0.5f));
+            bulb.SetColor("_EmissiveColor", new Color(1f, 0.66f, 0.34f) * DFLight.EmissionNits(3f));
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true)) r.sharedMaterial = r.name.EndsWith("bombilla") ? bulb : mat;
+            foreach (var r in parts) r.enabled = false;
+
+            // El foco sale de la boca de la pantalla y sigue alumbrando el mismo sitio de la mesa.
+            Vector3 mouth = root.TransformPoint(BulbAt + BulbLook * 0.065f);
+            spotT.SetPositionAndRotation(mouth, Quaternion.LookRotation(target - mouth, Vector3.up));
+            Transform bounce = StationFind.Find("lamp_bounce");
+            if (bounce != null) bounce.position = mouth + root.TransformDirection(BulbLook) * 0.07f;
+            Debug.Log("[DF] lámpara de pie en " + foot.ToString("F2") + ", bombilla en " + root.TransformPoint(BulbAt).ToString("F2"));
         }
     }
 }

@@ -1,0 +1,47 @@
+{
+  "intro": [
+    {"img": "intro_1", "texto": "Mi madre ponía tres platos en la mesa. Éramos dos.", "voz": "comic_intro_1", "cuadros": ["intro_1_b", "intro_1_c", "intro_1_d", "intro_1_c", "intro_1_d", "intro_1_c", "intro_1_d", "intro_1_c"], "tiempos": [1.6, 2.6, 3.2, 3.8, 4.4, 5.0, 5.6, 6.2]},
+    {"img": "intro_2", "texto": "El periódico decía que el día 22 tiraban Kilohercio. Ella le dio la vuelta y siguió cenando.", "voz": "comic_intro_2", "cuadros": ["intro_2_b", "intro_2_c"], "tiempos": [3.2, 3.4], "sonidos": ["", "Story/Sfx/paper_turn"]},
+    {"img": "intro_3", "texto": "Yo había contestado a un anuncio hacía una semana. Puse mi nombre y la dirección. Teléfono, no.", "voz": "comic_intro_3"},
+    {"img": "intro_4", "texto": "Y sonó el teléfono. Lo cogió ella. Escuchó un momento y me lo pasó sin decir nada.", "voz": "comic_intro_4", "cuadros": ["intro_4_b", "intro_4", "intro_4_b", "intro_4", "intro_4_b", "intro_4", "intro_4_b", "intro_4", "intro_4_c", "intro_4_d"], "tiempos": [0.12, 0.24, 0.36, 0.48, 0.6, 0.72, 0.84, 0.96, 2.4, 4.2], "sonidos": ["Story/Sfx/phone_ring"]},
+    {"img": "intro_5", "texto": "¿Mikel? El puesto es suyo. Esta noche, a las doce. Tiene la llave en el buzón.", "voz": "comic_intro_5", "quien": "VOZ AL TELÉFONO", "cuadros": ["intro_5_b", "intro_5_c", "intro_5_b"], "tiempos": [0.4, 0.8, 1.2], "repite": 1.6},
+    {"img": "intro_6", "texto": "Le dije a mi madre que era por el dinero.", "voz": "comic_intro_6"},
+    {"img": "intro_7", "texto": "Esa voz no la conozco. Pero el ruido de detrás… ese ruido ya lo he oído yo.", "voz": "comic_intro_7", "quien": "MADRE", "cuadros": ["intro_7_b", "intro_7_c"], "tiempos": [2.4, 4.2]}
+  ],
+  "noche1": [
+    {"img": "noche1_1", "cuadros": ["noche1_1_b", "noche1_1_c", "noche1_1_d", "noche1_1_e"], "tiempos": [1.0, 1.8, 2.6, 4.6]}
+  ],
+  "noche2": [
+    {"img": "noche2_1", "texto": "Mi hermana tarareaba esa canción fregando los platos.", "voz": "comic_noche2_1", "cuadros": ["noche2_1_b", "noche2_1_c", "noche2_1_d"], "tiempos": [0.6, 1.2, 1.8], "repite": 2.4},
+    {"img": "noche2_2", "texto": "Al escondite inglés siempre ganaba yo. Tardé años en saber que se dejaba.", "voz": "comic_noche2_2", "cuadros": ["noche2_2_e", "noche2_2_b", "noche2_2_e", "noche2_2_c", "noche2_2_e", "noche2_2_d"], "tiempos": [1.8, 2.0, 3.4, 3.6, 5.0, 5.25]},
+    {"img": "noche2_3", "texto": "No le conté a mi madre lo de los planos. Le dije que aquello estaba lleno de ratas.", "voz": "comic_noche2_3"}
+  ],
+  "noche4": [
+    {"img": "noche4_1", "texto": "No había puesto. No había contrato. Había una llave que no existía.", "voz": "comic_noche4_1", "cuadros": ["noche4_1_b", "noche4_1_c", "noche4_1"], "tiempos": [2.0, 2.15, 2.3], "repite": 4},
+    {"img": "noche4_2", "texto": "Entrar, abrir un cajón y salir. Diez minutos.", "voz": "comic_noche4_2", "cuadros": ["noche4_2_b", "noche4_2", "noche4_2_b", "noche4_2_c"], "tiempos": [0.9, 1.8, 2.7, 3.6]}
+  ],
+  "noche5": [
+    {"img": "noche5_1", "texto": "Empujé. Luego golpeé. Luego grité.", "voz": "comic_noche5_1", "cuadros": ["noche5_1_b", "noche5_1", "noche5_1_c", "noche5_1", "noche5_1_d", "noche5_1"], "tiempos": [0.8, 1.0, 1.7, 1.9, 2.6, 2.85], "sonidos": ["", "Audio/sfx/bang_0", "", "Audio/sfx/bang_1", "", "Audio/sfx/bang_2"]},
+    {"img": "noche5_2", "texto": "En la oficina había una caja con agua, latas, pilas y una manta. Alguien había hecho la compra para mí.", "voz": "comic_noche5_2"},
+    {"img": "noche5_3", "texto": "Los domingos comía con mi madre. Pensé: a las tres se dará cuenta.", "voz": "comic_noche5_3"}
+  ],
+  "noche6": [
+    {"img": "noche6_1", "texto": "Eran mis palabras del día anterior. Las que le dije a un teléfono que no funcionaba.", "voz": "comic_noche6_1", "cuadros": ["noche6_1_b", "noche6_1_c", "noche6_1_d"], "tiempos": [1.0, 2.0, 3.0]},
+    {"img": "noche6_2", "texto": "«Estoy bien.» Con esas mismas palabras mi hermana dejó de existir.", "voz": "comic_noche6_2", "cuadros": ["noche6_2_b"], "tiempos": [0.7], "repite": 1.4}
+  ],
+  "noche7": [
+    {"img": "noche7_1", "texto": "En mi libreta había un 612. Debajo, con mi letra pero más apretada, ponía 1590.", "voz": "comic_noche7_1", "cuadros": ["noche7_1_b", "noche7_1_c", "noche7_1_d", "noche7_1_e"], "tiempos": [1.4, 1.8, 2.2, 3.4]},
+    {"img": "noche7_2", "texto": "Yo no lo había escrito. Creo.", "voz": "comic_noche7_2"}
+  ],
+  "noche8": [
+    {"img": "noche8_1", "texto": "Cuarto día dentro. La radio estaba en el 1610. Yo la había dejado en el 1590. ¿O no?", "voz": "comic_noche8_1", "cuadros": ["noche8_1_b", "noche8_1_c", "noche8_1_d"], "tiempos": [1.4, 1.8, 2.6], "sonidos": ["", "", "Audio/sfx/glitch_0"]},
+    {"img": "noche8_2", "texto": "Había dicho su nombre. Diez años esperando a que alguien de allí dijera su nombre.", "voz": "comic_noche8_2"}
+  ],
+  "noche9": [
+    {"img": "noche9_1", "texto": "Quise odiarle. Me salió a medias.", "voz": "comic_noche9_1"},
+    {"img": "noche9_2", "texto": "Cuando se cortó la voz siguió sonando algo, debajo del suelo. Como un fuelle.", "voz": "comic_noche9_2", "cuadros": ["noche9_2_b", "noche9_2_c", "noche9_2_d"], "tiempos": [0.6, 1.2, 2.0], "repite": 2.8}
+  ],
+  "noche10": [
+    {"img": "noche10_1", "cuadros": ["noche10_1_b", "noche10_1", "noche10_1_b", "noche10_1", "noche10_1_b", "noche10_1", "noche10_1_b", "noche10_1", "noche10_1_c", "noche10_1_d"], "tiempos": [0.12, 0.24, 0.36, 0.48, 0.6, 0.72, 0.84, 0.96, 2.6, 4.6], "sonidos": ["Story/Sfx/phone_ring"]}
+  ]
+}

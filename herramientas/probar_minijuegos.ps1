@@ -10,22 +10,26 @@
 param([switch]$Lista, [string]$Abrir, [string[]]$Extra, [string]$Captura)   # -Captura <png>: solo para comprobar la ventana
 
 $exe = 'D:\Juego de cloud\dead-frequency-unity\Build\Windows\DeadFrequencyUnity.exe'
+$exeN8 = "D:\Juego de cloud\dead-frequency-unity\Build\Noche8Butacas\DeadFrequencyUnity.exe"   # noche 8 con las butacas, el brazo y el minijuego de Kila (1-1-2027, tarde), hasta que se instale en Build\Windows
+$exeN8a = "D:\Juego de cloud\dead-frequency-unity\Build\WindowsN8\DeadFrequencyUnity.exe"   # la de esa mañana, sin nada de eso
 $prefsKey = 'Software\DefaultCompany\dead-frequency-unity'
 $protect = '^deadfrequency\.(save|libreta)\.v1_h'
 
 $juegos = @(
   @{id='n1';  t='Noche 1 · Oficina básica';            a=@('-dfnight','1');  d='Puertas, luces, cámaras, fusibles en CAM 6 y REPELER al Locutor por radio.'},
-  @{id='n2';  t='Noche 2 · Kila y la caja de música';  a=@('-dfnight','2');  d='Kila por cualquier puerta, CALMAR y REPELER, llamada en 1030.'},
+  @{id='n2';  t='Noche 2 · Kila y la caja de música';  a=@('-dfnight','2');  d='Kila por cualquier puerta, REPELER al Locutor, llamada en 1030.'},
   @{id='n3';  t='Noche 3 · El archivo (3D)';           a=@('-dfarchivo');    d='Cuatro vistas, linterna, walkie con el Locutor en la puerta, cintas y portafolios.'},
-  @{id='n4';  t='Noche 4 · Llega el Coro';             a=@('-dfnight','4');  d='El Coro: frenarlo con luz y calmarlo. Llamada en 610 y trampa en 1570.'},
+  @{id='n4';  t='Noche 4 · Llega el Coro';             a=@('-dfnight','4');  d='El Coro: frenarlo con luz, buscarlo por las cámaras y darle una sobretensión desde el cuadro de detrás (salta la luz: se reinicia en la CAM 6). Cámaras que se caen. Llamada en 610 y trampa en 1570.'},
   @{id='n5';  t='Noche 5 · ON AIR (códigos de 4 cifras)'; a=@('-dfnight','5'); d='El primer directo empieza a los ~24 s: sintoniza, CAM 1A y teclea el código.'},
-  @{id='n6';  t='Noche 6 · Terminal y tracking (3D)';  a=@('-dfcontrol');    d='Sala de control: descifrar los 4 bloques con el TRACKING y CALMAR al Coro en la puerta.'},
+  @{id='n6';  t='Noche 6 · Terminal y tracking (3D)';  a=@('-dfcontrol');    d='Sala de control: descifrar los 4 bloques con el TRACKING y la linterna sobre el Coro en la puerta.'},
   @{id='n7';  t='Noche 7 · Osciloscopio e instrucciones de R.'; a=@('-dfnight','7'); d='Primera llamada de «¿R.?» a los ~40 s: mirar la onda, seguir o no la instrucción. El Coro canta BAJA 612.'},
-  @{id='n8';  t='Noche 8 · Magnetófono (3D)';          a=@('-dfcabina');     d='Cabina: REPRODUCIR, tensión, empalmar la cinta, Kila en las butacas, el Coro (MEDIA 873).'},
+  @{id='n8';  t="Noche 8 · La sala de control (3D, versión nueva)"; a=@("-dfsala"); exe=$exeN8; d="WASD y ratón, clic para lo demás y T para la libreta. El minijuego de Kila está en el ordenador."},
+  @{id='n8a';  t="Noche 8 · La sala de control (3D, la de esta mañana, para comparar)"; a=@("-dfsala","-dfsombramedia"); exe=$exeN8a; d="WASD y ratón para moverte, clic para todo lo demás y T para la libreta. Busca en el ordenador viejo."},
   @{id='n9';  t='Noche 9 · Transmisor de 3 fases (3D)'; a=@('-dfantena');    d='Calibrar BAJA/MEDIA/ALTA, walkie contra el Locutor, Kila en las válvulas, el Coro (ALTA 1404).'},
   @{id='n10'; t='Noche 10 · DEAD FREQUENCY';           a=@('-dfnight','10'); d='Corrupción, frecuencia muerta que se mueve y PURGAR.'},
   @{id='n10s'; t='Noche 10 · empezando en el 25 %';    a=@('-dfnight','10','-dfsincalibrar'); d='Igual, como si la noche 9 hubiera quedado sin calibrar.'},
-  @{id='pelea'; t='Extra · La última emisión (pelea)'; a=@('-dfpelea');      d='El prototipo de pelea por turnos contra los tres.'}
+  @{id='sotano'; t='Prueba · El sótano con El Oyente'; a=@('-dfpruebas','sotano'); d='Antes era «PRUEBA: SÓTANO» en el menú; desde la 1.3 solo se abre desde aquí.'},
+  @{id='oyente'; t='Prueba · Entorno de El Oyente';    a=@('-dfpruebas','oyente'); d='Antes era «PRUEBA: OYENTE» en el menú.'}
 )
 
 if ($Lista) { $juegos | % { '{0,-6} {1,-46} {2}' -f $_.id, $_.t, ($_.a -join ' ') }; return }
@@ -43,12 +47,13 @@ function Restore-Partida($copia) {
   foreach ($n in $copia.Keys) { $k.SetValue($n, $copia[$n][0], $copia[$n][1]) }
   $k.Close()
 }
+function Get-Exe($j) { if ($j.exe -and (Test-Path $j.exe)) { $j.exe } else { $exe } }
 function Start-Juego($j, [bool]$ventana) {
   $argv = @()
   if ($ventana) { $argv += @('-screen-fullscreen','0','-screen-width','1600','-screen-height','900') }
   $argv += $j.a
   if ($Extra) { $argv += $Extra }
-  return Start-Process -FilePath $exe -ArgumentList $argv -PassThru
+  return Start-Process -FilePath (Get-Exe $j) -ArgumentList $argv -PassThru
 }
 
 if (-not (Test-Path $exe)) { Write-Host "No encuentro el juego compilado: $exe"; return }

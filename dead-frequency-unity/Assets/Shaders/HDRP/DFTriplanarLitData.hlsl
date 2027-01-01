@@ -273,6 +273,90 @@ void DFApplyTriplanar(FragInputs input, float3 V, inout SurfaceData surfaceData)
         surfaceData.specularOcclusion = GetSpecularOcclusionFromAmbientOcclusion(ClampNdotV(dot(surfaceData.normalWS, V)), ao, PerceptualSmoothnessToRoughness(surfaceData.perceptualSmoothness));
 }
 
+// ===================================================================================================
+// Desgaste (29-12-2026, fran: «que todo el mapa reciba un toque antiguo, sin mantenimiento»). Va en espacio de mundo:
+// la mancha sigue de una pieza a otra y no se repite con la textura. Solo para lo que no se mueve.
+// _DFAgeTex: R manchas · G grano · B desconchones · A chorretones, repartidos por igual (x > 0,8 cubre el 20 %).
+// ===================================================================================================
+float4 DFAgeS(float2 uv) { return SAMPLE_TEXTURE2D(_DFAgeTex, s_trilinear_repeat_sampler, uv); }
+
+void DFApplyAge(FragInputs input, inout SurfaceData sd)
+{
+    if (_DFAge <= 0.001) return;
+    float3 P = GetAbsolutePositionWS(input.positionRWS);
+    float3 n = sd.geomNormalWS, an = abs(n);
+    bool flatUp = an.y > 0.6;
+    float2 uv = flatUp ? P.xz : (an.x > an.z ? P.zy : P.xy);
+    float side = flatUp ? 0.0 : 1.0;
+    float4 big = DFAgeS(uv * 0.083 + 0.31);          // 12 m
+    float4 mid = DFAgeS(uv * 0.29);                  // 3,4 m
+    float4 fin = DFAgeS(uv * 1.7 + 0.13);            // 60 cm
+    float k = _DFAge;
+    float metal = _DFAgeKind > 0.5 && _DFAgeKind < 1.5 ? 1.0 : 0.0;
+    float paint = _DFAgeKind < 0.5 ? 1.0 : 0.0;
+    float hard  = _DFAgeKind > 1.5 && _DFAgeKind < 2.5 ? 1.0 : 0.0;
+    float tile  = _DFAgeKind > 3.5 ? 1.0 : 0.0;
+    float h = P.y - _DFAgeFloor;
+    float damp = smoothstep(0.5, 0.95, big.r * 0.6 + mid.r * 0.4);      // zonas castigadas (humedad)
+    float3 c = sd.baseColor;
+    float smooth = sd.perceptualSmoothness;
+
+    // color comido por los años
+    c = lerp(c, dot(c, float3(0.2126, 0.7152, 0.0722)) * float3(1.06, 1.0, 0.88), 0.28 * k);
+
+    // desconchones: la pintura salta y deja ver el yeso; el metal, el óxido
+    float cover = (paint * lerp(0.03, 0.34, damp) + metal * lerp(0.06, 0.42, damp) + tile * 0.03 * damp) * k;
+    float thr = 1.0 - cover;
+    float2 du = float2(0.004, 0.0);
+    float f0 = mid.b * 0.82 + fin.b * 0.18;
+    float flake = smoothstep(thr, thr + 0.018, f0) * step(0.004, cover);
+    if (flake > 0.001 || f0 > thr - 0.06)
+    {
+        float3 plaster = lerp(float3(0.27, 0.235, 0.185), float3(0.42, 0.385, 0.32), fin.g);
+        float3 rust = lerp(float3(0.045, 0.018, 0.009), float3(0.24, 0.085, 0.028), saturate(fin.g * 0.7 + mid.g * 0.4 - 0.05));
+        // canto: sombra bajo la escama y filo claro
+        float up = smoothstep(thr, thr + 0.018, DFAgeS((uv + float2(0.0, 0.006)) * 0.29).b * 0.82 + fin.b * 0.18);
+        c = lerp(c, metal > 0.5 ? rust : plaster, flake * (metal > 0.5 ? 0.9 : 0.85));
+        c *= 1.0 - 0.45 * saturate(flake - up) + 0.25 * saturate(up - flake);
+        smooth = lerp(smooth, 0.12, flake);
+        sd.metallic = lerp(sd.metallic, 0.0, flake * 0.85);
+        // óxido que mancha alrededor
+        c *= lerp(1.0, float3(0.72, 0.5, 0.36), metal * smoothstep(thr - 0.12, thr, f0) * (1.0 - flake) * k);
+    }
+
+    // mugre: manchas, zócalo sucio y chorretones
+    float grime = smoothstep(0.55, 1.0, mid.r * 0.6 + big.g * 0.1 + fin.r * 0.3) * lerp(0.45, 1.0, damp);
+    float low = side * saturate(1.0 - h / lerp(0.18, 0.85, mid.r)) * saturate(h * 40.0 + 1.0);
+    grime = max(grime, low * low * 0.95);
+    float4 dr = DFAgeS(float2(uv.x * 0.42, uv.y * 0.11 + 0.2));
+    float drip = side * smoothstep(0.74, 0.97, dr.a) * lerp(0.25, 1.0, damp) * smoothstep(0.1, 1.6, h + mid.r);
+    grime = saturate(max(grime, drip * 0.85));
+    // techo: cercos de agua
+    if (n.y < -0.6)
+    {
+        float ring = 1.0 - smoothstep(0.0, 0.035, abs(big.r * 0.75 + mid.r * 0.25 - 0.70));
+        float in_ = smoothstep(0.70, 0.74, big.r * 0.75 + mid.r * 0.25);
+        c *= lerp(1.0, float3(0.5, 0.36, 0.2), saturate(ring * 0.8 + in_ * 0.35) * k);
+    }
+    c *= lerp(1.0, float3(0.34, 0.28, 0.2), grime * (0.82 + 0.18 * fin.g) * k);
+    smooth *= 1.0 - 0.65 * grime * k;
+
+    // polvo: en suelos se acumula a manchas; en muebles y repisas, capa casi entera
+    if (n.y > 0.6)
+    {
+        float up = saturate((n.y - 0.6) * 3.0);
+        float dust = h > 0.25 ? 0.42 + 0.3 * mid.g : 0.5 * smoothstep(0.35, 0.9, mid.g * 0.5 + big.r * 0.5);
+        dust *= up * k * (0.75 + 0.25 * fin.g);
+        c = lerp(c, float3(0.17, 0.155, 0.13), dust * 0.75);
+        smooth = lerp(smooth, 0.08, dust);
+        // charcos secos: cerco oscuro con brillo dentro
+        float wet = hard * smoothstep(0.86, 0.93, big.r) * k;
+        c *= 1.0 - 0.35 * wet; smooth = lerp(smooth, 0.62, wet * 0.6);
+    }
+    sd.baseColor = saturate(c * (1.0 + 0.1 * k));     // la suciedad no debe dejar la sala más negra
+    sd.perceptualSmoothness = saturate(smooth);
+}
+
 void GetSurfaceAndBuiltinData(FragInputs input, float3 V, inout PositionInputs posInput, out SurfaceData surfaceData, out BuiltinData builtinData RAY_TRACING_OPTIONAL_PARAMETERS)
 {
     // Fix case 1210058. With Lit.shader / LayeredLit.shader we always have UV1. But in the case of some SpeedTree mesh, there is no stream sent
@@ -365,7 +449,8 @@ void GetSurfaceAndBuiltinData(FragInputs input, float3 V, inout PositionInputs p
 
     // ---- Dead Frequency: triplanar (no hace falta en el pase de sombras)
 #if !defined(SHADER_STAGE_RAY_TRACING) && (SHADERPASS != SHADERPASS_SHADOWS)
-    DFApplyTriplanar(input, V, surfaceData);
+    if (_DFUv < 0.5) DFApplyTriplanar(input, V, surfaceData);
+    DFApplyAge(input, surfaceData);
 #endif
 
     // Use bent normal to sample GI if available

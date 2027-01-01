@@ -2,6 +2,8 @@
 
 Juego de terror en Unity (6000.6.8f1 + HDRP).
 
+**Para jugar sin compilar:** el build de Windows se publica en el repositorio público [Dead-Frequency-Descargar](https://github.com/franciscoauron-creator/Dead-Frequency-Descargar/releases/latest).
+
 ## Qué hay en este repositorio
 
 | Carpeta | Contenido |

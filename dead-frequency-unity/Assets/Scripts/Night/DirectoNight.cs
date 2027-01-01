@@ -18,6 +18,8 @@ namespace DeadFrequency
     public class DirectoNight : MonoBehaviour
     {
         public GameObject coroModel, locutorModel, mascotaModel;
+        /// <summary>El modelo de Kila (asignado en la escena del paseo): también lo usa la noche 6 (ControlNight).</summary>
+        public static GameObject MascotaPrefab;
 
         enum Phase { Walk, Cinematic, Static, Dead, Won }
         Phase phase = Phase.Walk;
@@ -101,7 +103,7 @@ namespace DeadFrequency
         float bodyYaw, bodyLean, bodyYawT, bodyLeanT;
         readonly float[] headYaw = new float[3], headPitch = new float[3], headYawT = new float[3], headPitchT = new float[3];
         Vector3 coroHome;
-        AudioClip curtainClip, applause;
+        AudioClip curtainClip;
         const float CoroWindow = 10f;
         static readonly string[] CoroLines =
         {
@@ -129,6 +131,7 @@ namespace DeadFrequency
 
         void Start()
         {
+            if (mascotaModel != null) MascotaPrefab = mascotaModel;
             if (!ShouldRun()) { Destroy(this); return; }
             walker = FindAnyObjectByType<FirstPersonWalker>();
             cam = walker != null ? walker.GetComponentInChildren<Camera>() : Camera.main;
@@ -140,7 +143,6 @@ namespace DeadFrequency
             chantSrc = StationFind.MakeSource(gameObject, 0f, true);
             chantSrc.clip = Night.Clip("loop/coro_gregoriano");
             curtainClip = ArchivoNight.CurtainClip();
-            applause = ApplauseClip();
             Say("Mikel: «El invitado. Me ha guardado el asiento del invitado.» (Ve al Estudio A.)", 6f);
             Transform entrada = StationFind.Find("Spawn_vestibulo_s") ?? StationFind.Find("Spawn_vestibulo");
             if (entrada != null && walker != null) Teleport(entrada.position + Vector3.up * 0.05f, new Vector3(0f, 0f, 30f));
@@ -307,7 +309,7 @@ namespace DeadFrequency
             if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow)) SetView(view - 1);
             if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow)) SetView(view + 1);
             if (view != ViewDesk) for (int i = 0; i < Views; i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i)) SetView(i);
-            if (Input.GetKeyDown(KeyCode.Tab)) { walkie = !walkie; Sfx("sfx/toggle_" + (walkie ? 0 : 1), 0.5f); }
+            if (Input.GetKeyDown(KeyCode.Tab)) { walkie = !walkie; Sfx(walkie ? "sfx/walkie_saca" : "sfx/walkie_guarda", 0.5f); }
             UpdateLamp();
             UpdateShow();
             UpdateKila();
@@ -354,7 +356,7 @@ namespace DeadFrequency
             if (ok)
             {
                 seg++;
-                StationFind.PlayOneShot(sfxSrc, applause, 0.6f);
+                StationFind.PlayOneShot(sfxSrc, Night.Clip("sfx/aplausos_tramo"), 0.6f);
                 Say(LocOk[Random.Range(0, LocOk.Length)], 4f);
                 if (seg >= Segments) { Win(); return; }
             }
@@ -390,7 +392,7 @@ namespace DeadFrequency
                     heardT = 0f;
                     int d = code[heard] - '0';
                     heard++;
-                    StationFind.PlayOneShot(sfxSrc, Night.Clip("sfx/chime"), 0.35f);
+                    StationFind.PlayOneShot(sfxSrc, Night.Clip("sfx/acierto"), 0.35f);
                     sfxSrc.pitch = 0.8f + d * 0.06f;
                     Say("Voz de máquina (walkie): «" + string.Join("... ", System.Array.ConvertAll(code.Substring(0, heard).ToCharArray(), c => DigitWords[c - '0'])) + "...»", 6f);
                 }
@@ -438,9 +440,12 @@ namespace DeadFrequency
             kilaNext = Time.time + KilaStep * Mathf.Lerp(1f, 0.7f, seg / (float)Segments);
             kilaX = row >= RowZ.Length ? Random.Range(-1.5f, 1.5f) : Random.Range(-3.3f, 3.3f);
             Vector3 pos = row >= RowZ.Length ? new Vector3(kilaX, 0.5f, 26.25f) : new Vector3(kilaX, 0f, RowZ[row]);
-            kila.SetActive(true);
+            // 29-12: ya no aparece en la fila siguiente, va hasta ella a saltos por encima de las butacas.
+            bool first = !kila.activeSelf;
+            Vector3 from = first ? pos + Vector3.forward * 1.6f : Marcha.On(kila).Now;
             kila.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(StationFind.Flat(Eye - pos)));
-            Sfx("sfx/knock_" + Random.Range(0, 2), 0.25f);
+            Marcha.LlegarDesde(kila, from, row >= RowZ.Length ? 0.3f : 0.55f, Mathf.Max(1f, Vector3.Distance(from, pos) / 3.2f));
+            Sfx("sfx/kila_correteo", 0.25f);
         }
 
         // ------------------------------------------------------------------ Coro (por las puertas del fondo, desde el archivo)
@@ -468,6 +473,9 @@ namespace DeadFrequency
             coroLight.range = 1.6f; coroLight.color = new Color(1f, 0.6f, 0.45f);
             ShowCoro(false);
         }
+
+        /// <summary>De dónde sale el Coro al abrirse su puerta: del archivo, por detrás del hueco.</summary>
+        Vector3 CoroBack(int door) => StationFind.Flat(CoroDoors[door] - Eye).normalized * 1.8f;
 
         void ShowCoro(bool on)
         {
@@ -570,7 +578,7 @@ namespace DeadFrequency
                 coroHome = CoroDoors[coroDoor];
                 coro.transform.position = coroHome;
                 coroBaseRot = Quaternion.LookRotation(StationFind.Flat(Eye - coroHome));
-                ShowCoro(true); PoseCoro(); bodyYaw = bodyYawT; bodyLean = bodyLeanT; AnimateCoro(); MakeEyes();
+                ShowCoro(true); CoroCamino.Llegar(coro, Eye, coroHome + CoroBack(coroDoor)); PoseCoro(); bodyYaw = bodyYawT; bodyLean = bodyLeanT; AnimateCoro(); MakeEyes();
                 StationFind.PlayOneShot(sfxSrc, curtainClip, 0.9f);
                 Sfx("sfx/door_open", 0.6f);
                 Say("(Se abre la puerta " + (coroDoor == 0 ? "izquierda" : "derecha") + " del fondo, la del archivo.) " + CoroLines[Random.Range(0, CoroLines.Length)], 5f);
@@ -594,9 +602,9 @@ namespace DeadFrequency
         {
             coroOpenedAt = -1f;
             coroNext = Time.time + Random.Range(30f, 45f);
-            ShowCoro(false);
+            CoroCamino.Irse(coro, Eye, coroHome + CoroBack(coroDoor));   // vuelve por donde ha venido
             if (eyes != null) foreach (var e in eyes) Destroy(e);
-            StationFind.PlayOneShot(sfxSrc, curtainClip, 0.7f);
+            StationFind.PlayOneShot(sfxSrc, ArchivoNight.CurtainClip(true), 0.7f);
             chantSrc.volume = 0.5f * GameSettings.Music; chantSrc.Play();
             Invoke(nameof(StopChant), 5f);
             Sfx("sfx/door_close", 0.5f);
@@ -618,9 +626,10 @@ namespace DeadFrequency
             dieAt = byCoro && coro != null ? MaskCenter(1)
                   : byKila && kila != null ? kila.transform.position + Vector3.up * 1.1f
                   : locutor != null ? locutor.transform.position + Vector3.up * 1.55f : cam.transform.position + cam.transform.forward * 2f;
-            if (byCoro && coro != null) ShowCoro(true);
+            Marcha.Parar(coro); Marcha.Parar(kila);
+            if (byCoro && coro != null) { coro.SetActive(true); ShowCoro(true); }
             if (byKila && kila != null) { kila.transform.position = Eye + StationFind.Flat(cam.transform.forward).normalized * 1.1f - Vector3.up * 1.12f; kila.transform.rotation = Quaternion.LookRotation(StationFind.Flat(Eye - kila.transform.position)); dieAt = kila.transform.position + Vector3.up * 1.1f; }
-            Sfx(byCoro ? "sfx/stinger_coro" : byKila ? "sfx/stinger_mascota" : "sfx/stinger_locutor", 1f);
+            Susto.Sonar(Night.Clip(byCoro ? "sfx/stinger_coro" : byKila ? "sfx/stinger_mascota" : "sfx/stinger_locutor"));
         }
 
         void UpdateDeathLunge()
@@ -637,29 +646,7 @@ namespace DeadFrequency
             phase = Phase.Won; phaseT = 0f;
             staticSrc.Stop(); boxSrc.Stop();
             SetOnAir(false);
-            StationFind.PlayOneShot(sfxSrc, applause, 0.8f);
-        }
-
-        /// <summary>Aplausos sintetizados: palmadas de ruido filtrado a destiempo, que se apagan (nadie del público aplaude).</summary>
-        static AudioClip ApplauseClip()
-        {
-            const int rate = 44100; const float len = 3f;
-            var d = new float[(int)(rate * len)];
-            var rnd = new System.Random(83);
-            for (int c = 0; c < 140; c++)
-            {
-                int at = (int)(rnd.NextDouble() * (len - 0.2f) * rate);
-                float amp = (float)(0.25 + rnd.NextDouble() * 0.5) * (1f - at / (len * rate)) ;
-                float lp = 0f;
-                for (int i = 0; i < 2200 && at + i < d.Length; i++)
-                {
-                    lp += (((float)rnd.NextDouble() * 2f - 1f) - lp) * 0.35f;
-                    d[at + i] += lp * amp * Mathf.Exp(-i / 380f);
-                }
-            }
-            var clip = AudioClip.Create("aplausos", d.Length, 1, rate, false);
-            clip.SetData(d, 0);
-            return clip;
+            StationFind.PlayOneShot(sfxSrc, Night.Clip("sfx/aplausos_final"), 0.8f);
         }
 
         // ------------------------------------------------------------------ Interfaz
@@ -680,7 +667,7 @@ namespace DeadFrequency
                 return;
             }
             if (Time.time < subUntil && !string.IsNullOrEmpty(sub)) GuiKit.Wrapped(sub, cx - 420f, GuiKit.Bottom - 120f, 840f, 20, ink, 1f, 1);
-            if (phase == Phase.Walk) { GuiKit.Text("Objetivo: ve al Estudio A", GuiKit.Left + 24f, GuiKit.Top + 24f, 18, dim); return; }
+            if (phase == Phase.Walk) { Objetivo.Pintar("Ve al Estudio A"); return; }
             if (phase != Phase.Static) return;
 
             GuiKit.Text(ViewNames[view], cx, GuiKit.Top + 22f, 22, ink, 1, true);

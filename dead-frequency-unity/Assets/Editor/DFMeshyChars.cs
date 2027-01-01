@@ -58,7 +58,7 @@ public static class DFMeshyChars
             var imp = (ModelImporter)AssetImporter.GetAtPath(fbx);
             imp.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             foreach (var src in AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<Material>())
-                imp.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), src.name), m);
+                if (src.name != "coro_espalda") imp.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), src.name), m);
             imp.SaveAndReimport();
             Debug.Log("[DF] Meshy: " + fbx + " → " + matPath);
         }

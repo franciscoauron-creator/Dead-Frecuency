@@ -95,6 +95,7 @@ namespace DeadFrequency
             for (int i = 0; i < ai.Active.Count; i++)
             {
                 CharId c = ai.Active[(start + i) % ai.Active.Count];
+                if (c == CharId.Coro) continue;   // 31-12, fran: el Coro no aparece de la nada, tampoco aquí
                 // Que no desaparezca de donde de verdad está a la vista (una puerta con la luz encendida).
                 if (ai.AtDoor(c, Side.Left) || ai.AtDoor(c, Side.Right)) continue;
                 if (p.HasAnchor(room, c)) return c;

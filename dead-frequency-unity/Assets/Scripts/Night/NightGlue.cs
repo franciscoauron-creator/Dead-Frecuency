@@ -38,7 +38,7 @@ namespace DeadFrequency
                 ai.Cue += OnCue;
                 ai.Sabotage += OnSabotage;
             }
-            if (power != null) power.Outage += OnOutage;
+            if (power != null) { power.Outage += OnOutage; power.FuseBlown += OnFuseBlown; }
             NightDirector.GameOver += OnGameOver;
             NightDirector.NightWon += OnNightWon;
         }
@@ -53,7 +53,7 @@ namespace DeadFrequency
                 ai.Cue -= OnCue;
                 ai.Sabotage -= OnSabotage;
             }
-            if (power != null) power.Outage -= OnOutage;
+            if (power != null) { power.Outage -= OnOutage; power.FuseBlown -= OnFuseBlown; }
             NightDirector.GameOver -= OnGameOver;
             NightDirector.NightWon -= OnNightWon;
         }
@@ -61,6 +61,8 @@ namespace DeadFrequency
         void Update()
         {
             if (hud != null && power != null) hud.blackoutIn = power.BlackoutIn;
+
+            UpdateStory();
 
             // (Los "stings" al encender la luz con alguien en la puerta los pone AmbienceController.)
             UpdateEndInput();
@@ -158,6 +160,66 @@ namespace DeadFrequency
             GuiKit.MinimalButton(r, text, 17, r.Contains(GuiKit.Mouse));   // botón minimalista (02-12-2026)
         }
 
+        // ------------------------------------------------------------------ Momentos de la historia (29-12-2026)
+        CctvController cctv;
+        AudioSource kilaBox;
+        float kilaStill, nextHum;
+        bool kilaSaid, fuseShown;
+
+        void UpdateStory()
+        {
+            bool on = ending == Ending.None && ai != null && office != null && Night.Clock != null && Night.Clock.Running && !PauseMenu.Paused;
+            UpdateMusicBox(on);
+            if (!on) return;
+            int night = RadioController.CurrentNightNumber();
+            // Noche 2: la primera vez que Kila se queda quieta porque la miras.
+            if (night == 2 && !kilaSaid)
+            {
+                string seen = office.CamerasUp ? office.WatchedRoom : null;
+                kilaStill = !string.IsNullOrEmpty(seen) && ai.RoomOf(CharId.Mascota) == seen ? kilaStill + Time.deltaTime : 0f;
+                var tape = TutorialTape.Instance;
+                if (kilaStill > 2f && (tape == null || !tape.Playing))
+                {
+                    kilaSaid = true;
+                    AmbienceController.PlayVoice(Night.Clip("voice/n2_mikel"));
+                    if (hud != null) hud.ShowToast("Mikel: «Un, dos, tres… al escondite inglés.»", 5f);
+                }
+            }
+            // Noche 1: mientras el Locutor está en la puerta, la radio zumba.
+            if (night == 1 && Time.time >= nextHum && (ai.AtDoor(CharId.Locutor, Side.Left) || ai.AtDoor(CharId.Locutor, Side.Right)))
+            {
+                nextHum = Time.time + 2.5f;
+                AmbienceController.PlayOneShot("feedback", 0.18f, 0.6f, 0.35f);
+            }
+        }
+
+        /// <summary>La cajita de música de Kila, en su puerta: suena con la puerta abierta y calla al cerrarla.</summary>
+        void UpdateMusicBox(bool on)
+        {
+            bool left = on && ai.AtDoor(CharId.Mascota, Side.Left), right = on && ai.AtDoor(CharId.Mascota, Side.Right);
+            bool play = (left && !office.DoorClosed(Side.Left)) || (right && !office.DoorClosed(Side.Right));
+            if (kilaBox == null)
+            {
+                if (!play) return;
+                kilaBox = StationFind.MakeSource(gameObject, 0f, true);
+                kilaBox.clip = Night.Clip("loop/musicbox");
+                kilaBox.volume = 0f;
+            }
+            if (play) { kilaBox.panStereo = left ? -0.85f : 0.85f; if (!kilaBox.isPlaying) kilaBox.Play(); }
+            kilaBox.volume = Mathf.MoveTowards(kilaBox.volume, play ? 0.55f * GameSettings.Music : 0f, Time.deltaTime * 1.5f);
+            if (!play && kilaBox.isPlaying && kilaBox.volume <= 0f) kilaBox.Stop();
+        }
+
+        /// <summary>El primer fusible que se funde en la partida deja la pantalla en la CAM 6, donde está el cuadro.</summary>
+        void OnFuseBlown(Fuse f)
+        {
+            if (fuseShown || AutoShot.Active || !Flow.Active || Flow.HasFlag("fusible_visto")) return;
+            fuseShown = true;
+            Flow.SetFlag("fusible_visto");
+            if (cctv == null) cctv = FindAnyObjectByType<CctvController>();
+            if (cctv != null) cctv.Select("6");
+        }
+
         // ------------------------------------------------------------------ IA -> oficina
 
         void OnJammed(Side s) { if (office != null) { office.SetDoor(s, false); office.SetJammed(s, true); } }
@@ -167,7 +229,7 @@ namespace DeadFrequency
 
         void OnSabotage(CharId c, bool on)
         {
-            if (on && hud != null) hud.ShowToast("Algo golpea el generador (CAM 6)... y canta.", 5f);
+            if (on && hud != null) hud.ShowToast("Algo arranca los cables en alguna sala... y canta.", 5f);
         }
 
         /// <summary>Sonidos de la IA con los mismos paneos/volúmenes que AISystem.ts (SIDE_PAN = ±0,85).
@@ -183,7 +245,10 @@ namespace DeadFrequency
                 case "footsteps_near": AmbienceController.PlayFootsteps(pan, 0.55f, 2); break;
                 case "footsteps_leave": AmbienceController.PlayFootsteps(pan * 0.7f, 0.3f, 4); break;
                 case "footsteps_run": AmbienceController.PlayFootsteps(pan * 0.8f, 0.7f, 6); break;
-                case "clang": AmbienceController.PlayClang(-0.2f + Random.value * 0.4f); break;
+                case "clang":   // se oye por el lado de la sala donde está (la puerta izquierda da al ala oeste)
+                    string at = ai != null ? ai.RoomOf(c) : null;
+                    float lado = at == null ? 0f : at.EndsWith("oeste") || at == NightData.Control ? -0.6f : at.EndsWith("este") || at == NightData.Vestibulo || at == NightData.Antena ? 0.6f : 0f;
+                    AmbienceController.PlayClang(lado + Random.Range(-0.15f, 0.15f)); break;
             }
         }
     }

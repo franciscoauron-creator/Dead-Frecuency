@@ -181,7 +181,7 @@ namespace DeadFrequency
         }
 
         /// <summary>
-        /// Pico de REPELER en el fusible de la radio: normalmente +5..20 %; si ya pasa del 70 %, +5..7 %.
+        /// Pico de REALIMENTAR en el fusible de la radio: normalmente +5..20 %; si ya pasa del 70 %, +5..7 %.
         /// max=true (repeler a alguien que no es el Locutor) siempre sube lo máximo.
         /// </summary>
         public void RepelSpike(bool max)
@@ -313,6 +313,16 @@ namespace DeadFrequency
 
         /// <summary>El generador revienta: apagón inmediato.</summary>
         public void BreakGenerator() { DoBlackout(); }
+
+        /// <summary>El fusible salta de golpe (la sobretensión del cuadro de detrás, 29-12-2026). Si se estaba reiniciando, se pierde
+        /// lo que llevaba. Se vuelve a subir en la CAM 6 como cualquier fusible fundido.</summary>
+        public void Trip(Fuse fuse)
+        {
+            if (_outage || !_running) return;
+            FuseState f = _fuses[(int)fuse];
+            f.ResetUntil = 0f;
+            Blow(f);
+        }
 
         /// <summary>Debug: fija el desgaste (0..100).</summary>
         public void DebugSetWear(Fuse fuse, float wear100)

@@ -80,6 +80,8 @@ public static class DeadFrequencyBuild
 
         DFStationFixes.Apply(station, walk: true);
         DeadFrequencyLook.ConfigureScene(station, cam);
+        DFLuces.Poner(station);   // menos lámparas encendidas con la misma iluminación (30-12-2026)
+        DFButacas.Poner(station); // butacas nuevas del Estudio A (1-1-2027)
         OpenWalkDoors(station);
 
         // De pie en el suelo (el punto de salida caía sobre la silla/mesa: el jugador aparecía subido a 85 cm),
@@ -200,7 +202,7 @@ public static class DeadFrequencyBuild
     /// <summary>Orden del juego completo: el menú arranca; la noche lee su número de Flow.</summary>
     static readonly string[] AllScenes =
     {
-        "Assets/Scenes/Menu.unity", "Assets/Scenes/Intro.unity", "Assets/Scenes/Interlude.unity", NightScenePath, ScenePath, "Assets/Scenes/Pelea.unity",
+        "Assets/Scenes/Menu.unity", "Assets/Scenes/Intro.unity", "Assets/Scenes/Interlude.unity", NightScenePath, ScenePath,
         "Assets/Scenes/Sotano.unity",   // TEMPORAL: «PRUEBA: SÓTANO» (04-12-2026)
         "Assets/Scenes/SotanoPrueba.unity",   // TEMPORAL: «PRUEBA: OYENTE», entorno de pruebas de El Oyente (04-12-2026)
     };
@@ -281,6 +283,7 @@ public static class DeadFrequencyBuild
 
         DFStationFixes.Apply(station, walk: false);
         DeadFrequencyLook.ConfigureScene(station, cam);
+        DFButacas.Poner(station);
         EditorSceneManager.SaveScene(scene, NightScenePath);
         if (!System.Environment.GetCommandLineArgs().Contains("-dfnobake")) DeadFrequencyLook.Bake();
         EditorSceneManager.SaveScene(scene, NightScenePath);
@@ -296,11 +299,19 @@ public static class DeadFrequencyBuild
         var opts = new BuildPlayerOptions
         {
             scenes = AllScenes.Where(File.Exists).ToArray(),
-            locationPathName = "Build/Windows/DeadFrequencyUnity.exe",
+            // -dfbuildout <carpeta>: compila en otra carpeta (para no pisar el exe mientras fran juega con el de Build/Windows)
+            locationPathName = BuildOut() + "/DeadFrequencyUnity.exe",
             target = BuildTarget.StandaloneWindows64,
             options = BuildOptions.None,
         };
         var report = BuildPipeline.BuildPlayer(opts);
-        Debug.Log("[DF] Build: " + report.summary.result + " " + report.summary.totalSize / (1024 * 1024) + " MB");
+        Debug.Log("[DF] Build: " + report.summary.result + " " + report.summary.totalSize / (1024 * 1024) + " MB → " + opts.locationPathName);
+    }
+
+    static string BuildOut()
+    {
+        var a = System.Environment.GetCommandLineArgs();
+        int i = System.Array.IndexOf(a, "-dfbuildout");
+        return i >= 0 && i + 1 < a.Length ? a[i + 1] : "Build/Windows";
     }
 }
