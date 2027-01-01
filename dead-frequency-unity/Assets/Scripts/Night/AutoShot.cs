@@ -297,6 +297,12 @@ namespace DeadFrequency
                 var sl = DFLight.Add(spot, LightType.Spot, 9f);
                 sl.spotAngle = 32f; sl.range = 10f; sl.color = new Color(1f, 0.82f, 0.62f);
             }
+            // "L x y z lx ly lz intensidad ángulo": una luz más, solo para la foto (las butacas, 1-1-2027).
+            foreach (var l in lines.Where(l => l.StartsWith("L ")))
+            {
+                var q = l.Split(' ').Skip(1).Select(F).ToArray(); var go = new GameObject("FocoFoto"); go.transform.position = new Vector3(q[0], q[1], q[2]); go.transform.rotation = Quaternion.LookRotation(new Vector3(q[3], q[4], q[5]) - go.transform.position);
+                var fl = DFLight.Add(go, LightType.Spot, q[6]); fl.spotAngle = q[7]; fl.innerSpotAngle = q[7] * 0.3f; fl.range = 14f; fl.color = new Color(1f, 0.55f, 0.45f); fl.shadows = LightShadows.Soft;
+            }
             yield return Press(KeyCode.S);   // salta la cinta de R. (subtítulos)
             int n = 0;
             foreach (var v in cams)

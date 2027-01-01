@@ -12,6 +12,14 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 ```
 El log queda en `dead-frequency-unity\Logs\hdrp\<tag>_DeadFrequencyBuild.BuildWindows.log`. Si aparece «error CS», no hay build. Tarda entre 1 y 7 minutos.
 
+## Noche 8 con butacas, brazo, pasillo y minijuego (1-1-2027, tarde)
+Versión `Build\Noche8Butacas`. Todo automático, **sin jugar a mano**, 0 excepciones. Las pruebas usan la partida aparte.
+- Pasan: mandos 40, `n1_controles` 28, `n1_ataque` 4, `n1_victoria` 4, `n2_noche` 5, `n3_archivo` 16, `n5_noche` 5, `n5_onair` 20, `n5_directo` 11, `operador_n5` 17, `coro_salas` 21, `peliculas` 9, `cadena` 10.
+- Noche 8 por partes: `n8_puestos` 27, `n8_kila` 13, `n8_oscuras` 6, `n8_puerta` 5, `n8_letrero` 2, `n8_techo` 1, `n8_kilos` 15, `n8_bosque` 14, `n8_locutor` 8, `n8_coro` 9, `n8_noche` 11, `n8_lejos` 11.
+- `n4_noche`: la primera vez el bot murió por apagón (Kila); repetida a solas, 5 de 5.
+- Nuevas: `butacas` (7; la CAM 1A con las viejas y las nuevas) y `retoques` (10; butacas, pasillo y mano en el paseo). Solo valen con `-Paralelo 1`. FPS con viejas y nuevas: CAM 1A 102 y 101; de frente 120 y 120 (el tope); desde el pasillo central 108 y 105.
+- No comprobado a ojo: que nadie roce una butaca al pasar. Se apoya en que ocupan lo mismo que las viejas y los caminos no cambian.
+
 ## Kila y la miel en las noches 6, 7 y 8 (1-1-2027)
 Todo automático, **sin jugar ni escuchar a mano**, 0 excepciones. Compiló a la primera.
 - Versión final: `n8_bosque` 14 (a solas y con sonido), `n6_control` 28, `n7_transmisor` 37 y `cadena` 10. Con la primera versión: mandos 40 (incluye la libreta), `n8_kilos` 15, `n8_noche` 11 y `sombra_2` 22; no se repitieron tras los arreglos.

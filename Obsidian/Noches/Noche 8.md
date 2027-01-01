@@ -73,9 +73,12 @@ fran: «quiero cambiar las noches de minijuego […] que sea diferente a las noc
 ---
 Fuente: [[GUION_GENERAL_definitivo]] · Anterior: [[Noche 7]] · Siguiente: [[Noche 9]] · [[00 Índice]]
 
-## Retoques del 1-1-2027 por la tarde (en obras, sin compilar)
+## Retoques del 1-1-2027 por la tarde (compilado y probado con el bot, sin jugar a mano)
 
-- **Linterna** (fran: «baja el hombro… que lo cojo de un punto medio»): el antebrazo entra como antes de la mañana; la mano va a mitad del mango. La manga ya no sale mordida. ![[noche8_agarre_medio.jpg]]
-- **Coro** (fran: «que se le escuche solo cuando está ya en la última fase y a lo lejos»): el panel es mudo. Canta en el archivo desde `coroP` 0,75 (quedan 25 s para que salga), entra poco a poco y se corta al sobrecargar. Calla mientras suena el canto del 873. Prueba nueva: `n8_lejos`.
-- **Pasillo de azulejos** (pasillo este, de la oficina al archivo): una luz más en el tubo encendido, `PasilloLuz.cs`.
-- **Butacas del Estudio A**: propuesta en `herramientas/butacas.py`, hecha en Blender, **aprobada por fran para todas las noches** (1-1-2027). Cuatro variantes, con tres detalles según la distancia. `DFButacas.cs` las pone en `Noche` y `Paseo` en lugar de `st2_seats`, que conserva su colisión; falta pasarlo en Unity. Ningún vídeo grabado de la intro o las noches enseña las viejas; sí el fondo del menú (`menu_bg.jpg`). ![[noche8_butacas_cerca.jpg]] ![[noche8_butacas_variantes.jpg]] ![[noche8_butacas_linterna.jpg]]
+Versión en `Build\Noche8Butacas` (rama `claude/project-thread-688d1j`), con el minijuego de [[Kila y la miel]], los sonidos nuevos y la lámpara de la oficina. Botón propio en [[Probar minijuegos]]; la de la mañana sigue en `Build\WindowsN8`.
+
+- **Linterna** (fran: «baja el hombro… que lo cojo de un punto medio»): el antebrazo entra como antes de la mañana; la mano va a mitad del mango. La manga ya no sale mordida. ![[juego_mano_linterna.jpg]]
+- **Coro** (fran: «que se le escuche solo cuando está ya en la última fase y a lo lejos»): el panel es mudo. Canta en el archivo desde `coroP` 0,75 (quedan 25 s para que salga), entra poco a poco y se corta al sobrecargar. Medido: entre −26 y −27 dB en el panel, el ordenador y la puerta; desde el ordenador el bot lo echa a los 10 s. Calla durante el canto del 873, que ya no sale en una partida normal. Prueba: `n8_lejos` (sola y con sonido).
+- **Pasillo de azulejos** (pasillo este, de la oficina al archivo): una luz más en el tubo encendido, `PasilloLuz.cs`, a 200 candelas. La imagen sale un 40-45 % más clara y el fondo sigue negro. ![[juego_pasillo_antes_despues.jpg]]
+- **Butacas del Estudio A**: aprobadas por fran **para todas las noches**. 74, de cuatro variantes y con tres detalles según la distancia (`herramientas/butacas.py`). `DFButacas.cs` las pone en `Noche` y `Paseo`; las viejas (`st2_seats`) no se dibujan, pero conservan su colisión, así que los caminos no cambian. Ocupan lo mismo que las viejas, con 1 cm de diferencia. Mismos fps y misma luz en la CAM 1A (por esa cámara casi no se ven, como antes). Se han escondido 7 abrigos planos que atravesaban los respaldos nuevos. ![[juego_butacas_linterna.jpg]] ![[juego_butacas_linterna_antes.jpg]]
+- **Fondo del menú**: `menu_bg.jpg` sigue con las butacas viejas. Propuesta, **sin poner**, a la espera de fran: ![[menu_fondo_propuesta.jpg]]
