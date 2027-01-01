@@ -64,7 +64,9 @@ namespace DeadFrequency
         Color baseEm;
         bool hasEm;
         AudioSource src;
-        AudioClip click;
+        static int tic;
+        /// <summary>Los seis chasquidos del tubo, por turnos (sfx/fluorescente_tic_0..5).</summary>
+        internal static AudioClip Tic() => Night.Clip("sfx/fluorescente_tic_" + tic++ % 6);
 
         // Ráfagas: siguiente ráfaga, apagones que quedan y cuándo cambia el estado.
         float nextBurst, switchAt;
@@ -89,7 +91,6 @@ namespace DeadFrequency
             }
             src = gameObject.AddComponent<AudioSource>();
             src.playOnAwake = false; src.spatialBlend = 1f; src.minDistance = 1f; src.maxDistance = 9f; src.volume = 0.18f;
-            click = Night.Clip("sfx/fluorescente_tic");
             nextBurst = Time.time + Random.Range(8f, 25f);
         }
 
@@ -116,7 +117,7 @@ namespace DeadFrequency
             if (u < 0f) return 1f - 0.05f * Mathf.PerlinNoise(t * 6f, 2.1f);
             if (u < 1.4f)
             {   // zumbido: parpadeo rápido y cada vez más débil
-                if (!off && Random.value < 0.25f && click != null) src.PlayOneShot(click, Random.Range(0.3f, 0.7f));
+                if (!off && Random.value < 0.25f) StationFind.PlayOneShot(src, Tic(), Random.Range(0.3f, 0.7f));
                 float on = Mathf.PerlinNoise(t * 28f, 4.7f) > 0.45f ? 1f : 0.08f;
                 off = on < 0.5f;
                 return on * Mathf.Lerp(1f, 0.35f, u / 1.4f);
@@ -125,7 +126,7 @@ namespace DeadFrequency
             if (u < 1.4f + 0.6f + 0.15f) { off = false; return 1.35f; }   // fogonazo al volver
             off = false; Bursts++;
             dyingAt = t + dyingPeriod * Random.Range(0.85f, 1.15f);
-            if (click != null) src.PlayOneShot(click, 1f);
+            StationFind.PlayOneShot(src, Tic(), 1f);
             return 1f;
         }
 
@@ -150,7 +151,7 @@ namespace DeadFrequency
             if (blinksLeft > 0 && t >= switchAt)
             {
                 off = !off;
-                if (off) { switchAt = t + Random.Range(0.05f, 0.3f); if (click != null) src.PlayOneShot(click, Random.Range(0.5f, 1f)); }
+                if (off) { switchAt = t + Random.Range(0.05f, 0.3f); StationFind.PlayOneShot(src, Tic(), Random.Range(0.5f, 1f)); }
                 else
                 {
                     blinksLeft--;

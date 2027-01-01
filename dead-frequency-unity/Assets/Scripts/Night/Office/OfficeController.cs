@@ -508,11 +508,10 @@ namespace DeadFrequency
         System.Collections.IEnumerator GhostFlashRun(HallRig h)
         {
             float[] pattern = { 0.07f, 0.12f, 0.05f, 0.25f, 0.09f };   // encendida / apagada / encendida...
-            AudioClip c = Night.Clip("sfx/light_on");
-            if (c != null) StationFind.PlayOneShot(h.src, c, 0.3f);
             for (int i = 0; i < pattern.Length; i++)
             {
                 if (h.on) yield break;   // el jugador la ha encendido: manda él
+                if (i % 2 == 0) StationFind.PlayOneShot(h.src, FlickerLight.Tic(), 0.3f);   // parpadea sola: chasquido del tubo, sin interruptor
                 if (h.dark != null) h.dark.SetActive(i % 2 != 0);
                 for (int j = 0; j < h.lights.Length; j++)
                     if (h.lights[j] != null) { h.lights[j].enabled = i % 2 == 0; h.lights[j].intensity = h.baseIntensity[j] * 0.7f; }
