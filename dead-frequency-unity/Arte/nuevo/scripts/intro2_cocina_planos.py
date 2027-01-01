@@ -136,16 +136,20 @@ for k_ in 'FV':
     for n in range(fr(k_, 0), fr(k_, FIN[k_] - INI[k_]) + 1): clave(bu, 'rotation_euler', n, (0, 0, radians(curva(BU_G, (n - fr(k_, 0)) / FPS).x)))
 llave = empty('llave', (cx + .01, -.105, cz - .1055), (0, 0, radians(-14))); torus('ll_a', .0125, .0026, (0, 0, .003), laton, parent=llave, seg=28); rod('ll_t', (.012, 0, .003), (.062, 0, .003), .0028, laton, parent=llave)
 for dx, w in ((.046, .009), (.053, .012), (.060, .008)): box('ll_d', (.004, w, .0025), (dx, w / 2, .003), laton, parent=llave)
-et = hoja('ll_et', .058, .034, material('i_ett', (.72, .58, .36), .8, grime=.3, ao=False), 6, 4, .0006); et.parent = llave; et.location = (-.05, .004, .003); text('ll_tx', 'KILOHERCIO', (-.05, .004, .0052), .0078, oscuro, rot=(0, 0, 0), extrude=.0001, parent=llave); torus('ll_ar', .009, .0007, (-.018, 0, .0032), acero, parent=llave, seg=20)
-camara('F', [(0, (BX + .22, -.86, 1.42)), (1.3, (BX + .20, -.82, 1.41)), (3.6, (BX + .05, -.43, 1.31)), (7, (BX + .04, -.40, 1.30))], [(0, (BX, -.1, 1.22)), (3.2, (BX + .01, -.1, 1.12)), (7, (BX + .01, -.1, 1.115))], 45, [(0, (BX, -.2, 1.19)), (3, (BX + .01, -.11, 1.09))], f=3.4)
+exec(compile(open(r'D:\Juego de cloud\dead-frequency-unity\Arte\nuevo\scripts\intro2_etiqueta.py', encoding='utf-8').read(), 'etiqueta', 'exec'))
+camara('F', [(0, (BX + .22, -.86, 1.42)), (1.3, (BX + .20, -.82, 1.41)), (3.6, (BX + .05, -.43, 1.31)), (7, (BX + .04, -.40, 1.30))], [(0, (BX, -.1, 1.22)), (3.2, (BX + .01, -.1, 1.12)), (7, (BX + .01, -.1, 1.115))], 45, [(0, (BX, -.2, 1.19)), (3, (BX + .01, -.11, 1.09)), (5.0, (BX + .01, -.11, 1.09)), (5.6, (BX - .01, -.185, 1.15))], f=3.4)
 light('f_luz', 'SPOT', (BX + .25, -1.3, 1.95), 210, (1, .78, .5), rot=(radians(58), 0, radians(11)), size=.05, spot=80); light('f_fria', 'AREA', (BX - 1.0, -1.5, 1.7), 30, (.4, .58, 1), rot=(radians(75), 0, radians(-50)), size=.8)
 mf = hacer_mano('mano_buzon', {'coge': P_ANILLA, 'abre': P_SUELTA, 'tira': P_PAPEL}, mat=MK); K0 = V(cx + .01, -.105, cz - .1055); R_F = Matrix.Rotation(radians(50), 3, 'Z') @ Matrix.Rotation(radians(-30), 3, 'Y') @ RFS((.10, .80, -.62), (-1, 0, 0)); ZG = .0155;   # más baja, los dedos se hunden en el fondo
 clave(llave, 'location', fr('F', 0), K0); clave(llave, 'rotation_euler', fr('F', 0), (0, 0, radians(-14)))
-F_MANO = [(3.3, (.12, -.30, .06)), (4.7, (.012, -.03, .045)), (5.1, (0, 0, ZG)), (5.45, (0, 0, ZG)), (6.0, (.01, -.05, .035)), (7, (.14, -.26, -.03))]
+F_MANO = [(3.3, (.12, -.30, .06)), (4.35, (.012, -.03, .045)), (4.7, (0, 0, ZG)), (4.95, (0, 0, ZG)), (5.6, (-.012, -.07, .100)), (6.5, (-.008, -.082, .104)), (7, (.14, -.27, .05))]
 abre_buzon('F', 3.25)
+def _giro_f(t): return Matrix.Rotation(radians(18 * sm((t - 5.0) / .8)), 3, 'Z') @ Matrix.Rotation(radians(-26 * sm((t - 6.3) / .7)), 3, 'X')      # la muñeca gira un poco al levantar la llave
+def _pos_f(t): return K0 + (curva(F_MANO, t) - V(0, 0, ZG) if t >= 4.9 else V(0, 0, 0))
 for n in range(fr('F', 3.3), fr('F', 7) + 1):
-    t = (n - fr('F', 0)) / FPS; d_ = curva(F_MANO, t); g_ = 26 * sm((t - 5.5) / 1.2); R_ = Matrix.Rotation(radians(-g_), 3, 'X') @ R_F; x = 1 - sm((t - 4.75) / .35); c_ = V(*mf['centros']['coge']).lerp(V(*mf['centros']['abre']), x); pon_mano(mf, n, K0 + d_, R_, c_); cierra(mf, n, abre=x, tira=0)
-    if t >= 5.4: clave(llave, 'location', n, K0 + d_ - V(0, 0, ZG)); clave(llave, 'rotation_euler', n, (radians(-g_), 0, radians(-14)))
+    t = (n - fr('F', 0)) / FPS; d_ = curva(F_MANO, t); R_ = _giro_f(t) @ R_F; x = 1 - sm((t - 4.35) / .35); c_ = V(*mf['centros']['coge']).lerp(V(*mf['centros']['abre']), x); pon_mano(mf, n, K0 + d_, R_, c_); cierra(mf, n, abre=x, tira=0)
+    if t >= 4.9: clave(llave, 'location', n, _pos_f(t)); clave(llave, 'rotation_euler', n, (_giro_f(t) @ Matrix.Rotation(radians(-14), 3, 'Z')).to_euler('XYZ', llave.rotation_euler))
+def _ancla_f(n): t = (n - fr('F', 0)) / FPS; return _pos_f(t) + _giro_f(t) @ (Matrix.Rotation(radians(38), 3, 'Z') @ V(-.0088, 0, 0) + V(0, 0, .003))      # el punto de la anilla por donde pasa la arandela
+AR_E, ET_E = etiqueta(_ancla_f, fr('F', 0), fr('F', 7), _ancla_f(fr('F', 0)), Matrix.Rotation(radians(42), 3, 'Z') @ V(-1, 0, 0), acero, oscuro, cara=lambda n: _giro_f((n - fr('F', 0)) / FPS) @ (Matrix.Rotation(radians(42), 3, 'Z') @ V(-1, 0, 0)), cajas=[((cx - .14, -.2, cz - .116), (cx + .14, 0, cz - .108)), ((cx + .133, -.2, cz - .115), (cx + .141, 0, cz + .115)), ((cx - .14, -.012, cz - .115), (cx + .14, .02, cz + .115))])
 
 # ---- G · la madre en la puerta; la puerta se cierra
 for d in (-1, 1): box('g_muro', (.1, 4.2, 2.6), (PX + d * .72, Y1 + .14 + 2.1, 1.3), pared)
@@ -180,7 +184,7 @@ for fc in _curvas(cen[0].data): [setattr(q, 'interpolation', 'CONSTANT') for q i
 # ---- qué se ve en cada plano (también las luces: las que no tocan llenaban la memoria de sombras)
 visible(de('f_luz', 'f_fria'), 'FV'); visible([contra, cara] + PUERTA_, 'G'); visible([lz, lz2] + de('l_techo'), 'ABCDEGK'); visible([lv], 'ABCDEGKT'); visible([cen[0]], 'E'); bpy.data.objects['l_techo'].data.use_shadow = False
 visible(MA.partes + [MD, MI] + PUNOS, 'ABDEGKT'); visible([mk], 'C'); visible([mf], 'FV'); visible(hijos(boli) + [an, ca, so], 'C'); visible([per], 'B')
-visible(de('p_mikel', 'p_mikel_f', 'p_madre', 'p_madre_f') + hijos(grupo) + de('cuchara_m', 'cuchara', 'vaso', 'servilleta'), 'ABDEGK'); visible(de('p_mikel_s', 'p_madre_s'), 'ABDEG'); visible(VAHO, 'AB'); visible(de('pan', 'tabla'), 'ADEGK'); visible(hijos(llave), 'F'); espera_visibles()
+visible(de('p_mikel', 'p_mikel_f', 'p_madre', 'p_madre_f') + hijos(grupo) + de('cuchara_m', 'cuchara', 'vaso', 'servilleta'), 'ABDEGK'); visible(de('p_mikel_s', 'p_madre_s'), 'ABDEG'); visible(VAHO, 'AB'); visible(de('pan', 'tabla'), 'ADEGK'); visible(hijos(llave) + hijos(AR_E) + hijos(ET_E), 'F'); espera_visibles()
 visible(hijos(aur) + [cable3], 'E')
 for o in hijos(aur_m) + [cable2]:
     o.hide_render = True; o.keyframe_insert('hide_render', frame=fr('E', 0))

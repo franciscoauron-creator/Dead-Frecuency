@@ -76,7 +76,14 @@ K = V(lx + .028, vy + .075, 1.05); LL = .072      # boca del bombín y largo de 
 R0L = Matrix(((-1, 0, 0), (0, 0, -1), (0, -1, 0)))    # la llave apunta a la puerta, la palma abajo y el pulgar a la izquierda
 for t, d, lado, g in ((0, .17, .05, -8), (1.35, .012, .0, 0), (1.7, .010, 0, 0), (2.35, -.030, 0, 0), (2.6, -.030, 0, 0), (3.7, -.030, 0, 56), (5, -.030, 0, 56)):
     f = fr('I', t); clave(llave, 'location', f, K + V(d + LL, lado, -.35 * lado)); llave.rotation_mode = 'QUATERNION'; q_ = (Matrix.Rotation(radians(-g), 3, 'X') @ R0L).to_quaternion(); q0_ = llave.get('_q'); q_ = -q_ if q0_ is not None and q_.dot(Quaternion(q0_)) < 0 else q_; llave['_q'] = list(q_); clave(llave, 'rotation_quaternion', f, q_)      # mismo signo que la clave anterior: si no, la mano da una vuelta entera en un fotograma
-visible(hijos(llave), 'I')
+# la etiqueta cuelga de la anilla también aquí: es la misma llave que la del buzón
+exec(compile(open(AQUI + r'\intro2_etiqueta.py', encoding='utf-8').read(), 'etiqueta', 'exec')); _AI, _MI = {}, {}; _co = np.array([v.co for v in mk.data.vertices]); _ml = llave.matrix_world.inverted() @ mk.matrix_world; _co = (_co @ np.array(_ml.to_3x3()).T + np.array(_ml.to_translation())); _co = _co[np.random.default_rng(1).permutation(len(_co))[:14000]]
+for n in range(fr('I', 0), fr('I', 5) + 1):
+    scene.frame_set(n); M_ = llave.matrix_world.copy(); _MI[n] = np.array(M_); u_ = M_.to_3x3().transposed() @ V(0, 0, -1); u_.z = 0; u_.normalize(); _AI[n] = M_ @ V(u_.x * .0112, u_.y * .0087, 0)
+def _ancla_i(n): a_ = int(n); return _AI[a_].lerp(_AI[min(a_ + 1, fr('I', 5))], n - a_)
+def _mano_i(n): a_ = int(n); k_ = n - a_; m_ = _MI[a_] * (1 - k_) + _MI[min(a_ + 1, fr('I', 5))] * k_; return _co @ m_[:3, :3].T + m_[:3, 3]
+AR_E, ET_E = etiqueta(_ancla_i, fr('I', 0), fr('I', 5), _ancla_i(fr('I', 0)), V(.25, -.2, -1), material('x_acero', (.6, .6, .6), .3, 1, ao=False), material('x_tinta', (.02, .02, .022), .6, grime=.2, ao=False), cara=lambda n: V(1, -.75, 0), mano_=_mano_i, cajas=[((lx - .2, vy - .6, .4), (lx + .012, vy + .7, 1.6))])
+visible(hijos(llave) + hijos(AR_E) + hijos(ET_E), 'I')
 # cámaras
 def paso(t, amp=.009): return V(0, .006 * mt.sin(t * 5.4), amp * abs(mt.sin(t * 5.4)))
 tgt = V(vx, vy + VD / 2, 1.45)
