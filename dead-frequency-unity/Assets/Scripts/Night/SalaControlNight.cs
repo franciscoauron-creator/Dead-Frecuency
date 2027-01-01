@@ -168,7 +168,7 @@ namespace DeadFrequency
         // ------------------------------------------------------------------ Puerta
         void TocaPuerta()
         {
-            if (phase == Phase.Walk) { cerrada = false; puertaMeta = -98f; Sfx(puertaSrc, "sfx/door_open", 0.8f); return; }
+            if (phase == Phase.Walk) { cerrada = false; puertaMeta = -98f; Sfx(puertaSrc, "sfx/n8_puerta_entra", 0.6f); return; }
             Sfx(puertaSrc, "sfx/n8_puerta_toca", 0.7f);
             if (Time.time > subUntil) Say("(No se abre. Al otro lado, nadie empuja.)", 2.6f);
         }
