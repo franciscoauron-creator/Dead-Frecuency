@@ -16,7 +16,10 @@ El log queda en `dead-frequency-unity\Logs\hdrp\<tag>_DeadFrequencyBuild.BuildWi
 Versión `Build\Noche8Butacas`. Todo automático, **sin jugar a mano**, 0 excepciones. Las pruebas usan la partida aparte.
 - Pasan: mandos 40, `n1_controles` 28, `n1_ataque` 4, `n1_victoria` 4, `n2_noche` 5, `n3_archivo` 16, `n5_noche` 5, `n5_onair` 20, `n5_directo` 11, `operador_n5` 17, `coro_salas` 21, `peliculas` 9, `cadena` 10.
 - Noche 8 por partes: `n8_puestos` 27, `n8_kila` 13, `n8_oscuras` 6, `n8_puerta` 5, `n8_letrero` 2, `n8_techo` 1, `n8_kilos` 15, `n8_bosque` 14, `n8_locutor` 8, `n8_coro` 9, `n8_noche` 11, `n8_lejos` 11.
-- `n4_noche`: la primera vez el bot murió por apagón (Kila); repetida a solas, 5 de 5.
+- `n4_noche`: la primera vez el bot murió por apagón (Kila). Repetida: con tres ventanas gana 5 de 6; de una en una, 4 de 4. Es azar del bot, no un fallo.
+- Lámpara de pie de la oficina: `puertas` 22, `panel` 50, `oscuras` 7, `panel_paseo` 11. No tapa las puertas ni el cuadro de detrás.
+- Noches que faltaban: `n6_control` 28, `n7_transmisor` 37, `n9_antena` 23, `n10_jefe` 15.
+- `n10_noche`: de una en una gana 2 de 4, como antes; las dos perdidas, por el Locutor. Además perdió las dos de la primera tanda.
 - Nuevas: `butacas` (7; la CAM 1A con las viejas y las nuevas) y `retoques` (10; butacas, pasillo y mano en el paseo). Solo valen con `-Paralelo 1`. FPS con viejas y nuevas: CAM 1A 102 y 101; de frente 120 y 120 (el tope); desde el pasillo central 108 y 105.
 - No comprobado a ojo: que nadie roce una butaca al pasar. Se apoya en que ocupan lo mismo que las viejas y los caminos no cambian.
 
