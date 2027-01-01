@@ -32,7 +32,7 @@ Minijuego de las noches [[Noche 6|6]], [[Noche 7|7]] y [[Noche 8|8]] (fran, 1-1-
 - Fuera de Unity, el bot termina los tres niveles con 6 mapas distintos cada uno, en 33 a 57 s.
 - **Compilado en Unity y probado con pruebas automáticas (1-1-2027)** en las noches 6, 7 y 8, y la 8 hasta los finales: ver [[Pruebas]]. Capturas revisadas.
 - **Sin jugar a mano** y nadie ha escuchado todavía la música.
-- Para jugarlo a mano: copia del juego en `D:\Juego de cloud\dead-frequency-unity\Build\WindowsKila` (`-dfcontrol` la 6, `-dfn7` la 7, `-dfsala` la 8). Faltan sus botones en [[Probar minijuegos]].
+- Para jugarlo a mano: copia del juego en `D:\Juego de cloud\dead-frequency-unity\Build\WindowsKila` (`-dfcontrol` la 6, `-dfn7` la 7, `-dfsala` la 8). No tiene botones en [[Probar minijuegos]]: fran prefirió dejarlo como está (1-1-2027).
 
 ## Capturas
 Son de las pruebas automáticas (1-1-2027).

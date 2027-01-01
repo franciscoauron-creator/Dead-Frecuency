@@ -13,7 +13,7 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
   - [x] sombra del Coro apagada, sin borrarla
   - [x] juntado con la noche 8 terminada y los sonidos nuevos, y compilado en Unity
   - [x] pasar `n8_bosque`, `n8_kilos`, `n8_noche`, `n6_control`, `n7_transmisor`, `cadena` y la libreta (`mandos`); probador en las noches 6 y 7
-  - [ ] ponerlo en [[Probar minijuegos]], oír la música y jugarlo a mano
+  - [ ] oír la música y jugarlo a mano (fran no quiere botones en [[Probar minijuegos]], 1-1-2027)
 - [ ] **Ajustar los vídeos** (los de entre noches y la intro): lo pidió fran el 31-12 tras ver los golpes de la noche 5. Que diga qué quiere cambiar antes de empezar. El sonido 49 se queda como está
 - [ ] **Tanda del 29-12 (ajuste de todo el juego)**: con pruebas automáticas, **sin jugar a mano**
   - [x] probador automático, marcha de El Oyente, linterna, desgaste y sonidos (detalles en [[Estado del proyecto]])
