@@ -28,7 +28,7 @@ namespace DeadFrequency
         {
             SceneManager.sceneLoaded -= OnLoaded; SceneManager.sceneLoaded += OnLoaded;
             Ensure();
-            AcechoTest.Boot(); DeformaTest.Boot();
+            AcechoTest.Boot(); DeformaTest.Boot(); RetoquesTest.Boot();
         }
 
         static void OnLoaded(Scene s, LoadSceneMode m) => Ensure();

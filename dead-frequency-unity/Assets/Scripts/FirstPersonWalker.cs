@@ -259,6 +259,13 @@ public class FirstPersonWalker : MonoBehaviour
     Vector3 botMove;
     Vector2 botLook;
 
+    /// <summary>Solo pruebas: lo deja quieto en un sitio, con los ojos en «ojo» y mirando a «mira»; el ratón de verdad ya no lo mueve.</summary>
+    internal void Posa(Vector3 ojo, Vector3 mira)
+    {
+        bot = true; botMove = Vector3.zero; botLook = Vector2.zero; vel = Vector3.zero; vy = 0f; lookX = lookY = 0f; cc.enabled = false; var d = mira - ojo;
+        transform.SetPositionAndRotation(ojo - Vector3.up * (eyeHeight + SkinLift), Quaternion.Euler(0f, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 0f)); pitch = -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg; cc.enabled = true;
+    }
+
     void OnDestroy() => DeadFrequency.DFBrightness.ExtraEV = 0f;
 
     System.Collections.IEnumerator Start()

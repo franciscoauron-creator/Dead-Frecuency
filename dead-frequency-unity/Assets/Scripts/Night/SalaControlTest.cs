@@ -59,8 +59,10 @@ namespace DeadFrequency
         readonly float[] oidoI = new float[1024], oidoD = new float[1024];
         IEnumerator Oye(float dura, float[] sal)
         {
-            double a = 0, c = 0; int k = 0; for (float t = 0f; t < dura; t += Time.deltaTime) { AudioListener.GetOutputData(oidoI, 0); AudioListener.GetOutputData(oidoD, 1); for (int i = 0; i < 1024; i++) { a += oidoI[i] * oidoI[i]; c += oidoD[i] * oidoD[i]; } k += 1024; yield return null; }
-            sal[0] = 10f * Mathf.Log10((float)(a / k) + 1e-9f); sal[1] = 10f * Mathf.Log10((float)(c / k) + 1e-9f);
+            var a = new List<float>(); var c = new List<float>();      // la mediana: un ruido suelto (una gota, un golpe) no cuenta
+            for (float t = 0f; t < dura; t += Time.deltaTime) { AudioListener.GetOutputData(oidoI, 0); AudioListener.GetOutputData(oidoD, 1); float x = 0f, y = 0f; for (int i = 0; i < 1024; i++) { x += oidoI[i] * oidoI[i]; y += oidoD[i] * oidoD[i]; } a.Add(x / 1024f); c.Add(y / 1024f); yield return null; }
+            a.Sort(); c.Sort();
+            sal[0] = 10f * Mathf.Log10(a[a.Count / 2] + 1e-9f); sal[1] = 10f * Mathf.Log10(c[c.Count / 2] + 1e-9f);
         }
         IEnumerator CoroLejos()
         {

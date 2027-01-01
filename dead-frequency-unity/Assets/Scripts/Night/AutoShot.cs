@@ -180,6 +180,7 @@ namespace DeadFrequency
                 case "r7": yield return R7Test(); break;
                 case "puertas": yield return DoorsTest(); break;
                 case "perf": yield return PerfTest(); break;
+                case "butacas": yield return SeatsTest(); break;
                 case "graficos": yield return GraphicsTest(); break;
                 case "fallos": yield return GlitchTest(); break;
                 case "mandos": yield return ClickTest(); break;
@@ -367,6 +368,22 @@ namespace DeadFrequency
             File.WriteAllText(Path.Combine(dir, "sonidos.txt"), sounds.ToString());
             Ev("coroscare: " + n + " fotogramas");
             Check("susto de " + who + " grabado (" + (doorClosed ? "puerta cerrada" : "puerta abierta") + ")", n > 60 && gameOver);
+        }
+
+        /// <summary>-dfmode butacas: el Estudio A por su cámara con las butacas nuevas y con las de antes: foto, brillo y fps.</summary>
+        IEnumerator SeatsTest()
+        {
+            yield return WaitStarted(); Time.timeScale = 1f; foreach (CharId c in new[] { CharId.Locutor, CharId.Mascota, CharId.Coro }) ai.SetSuspended(c, true); if (CamPanel.Current != null) CamPanel.Current.RandomFalls = false;
+            QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; yield return WaitGame(2f); if (!office.CamerasUp) yield return Press(KeyCode.Space); cctv.Select("1A"); yield return WaitGame(2f);
+            var f = new float[2]; var p = new float[2]; var b = new float[2];
+            for (int v = 0; v < 2; v++) foreach (int k in new[] { 0, 1 })
+            {
+                Check("se pueden cambiar " + (k == 1 ? "a las nuevas" : "a las de antes"), RetoquesTest.Cambia(k == 1)); yield return RetoquesTest.Fps(5f, (m, q) => { f[k] += m / 2f; p[k] += q / 2f; });
+                for (int i = 0; i < 10; i++) { yield return new WaitForEndOfFrame(); var t = DFFpsLog.ShotTex(); b[k] += RetoquesTest.Brillo(t) / 20f; Destroy(t); yield return new WaitForSecondsRealtime(0.15f); }
+                if (v == 0) yield return Shot("estudio_a_" + (k == 1 ? "nuevas" : "antes"));
+            }
+            Check($"la cámara del Estudio A no cambia de luz (brillo {b[0]:F1} → {b[1]:F1})", Mathf.Abs(b[1] - b[0]) < b[0] * 0.08f);
+            Check($"fps con la cámara del Estudio A: antes {f[0]:F0} (peor 5 % {p[0]:F0}), ahora {f[1]:F0} ({p[1]:F0})", f[1] > f[0] * 0.9f || f[1] >= 60f);
         }
 
         /// <summary>-dfmode perf: FPS reales (sin límite) en la oficina, mirando a las puertas y con las cámaras.</summary>

@@ -70,6 +70,8 @@ $runs = @(
   @{n='sotano'; a=@('-dfsotano','{d}')},
   @{n='oyente'; a=@('-dfoyente','{d}')},
   @{n='carga'; a=@('-dfcarga','{d}')},
+  @{n='butacas'; a=@('-dfnight','4','-dfmode','butacas')},   # el Estudio A por su cámara, con las butacas de antes y las nuevas: luz y fps; solo vale con -Paralelo 1 (1-1-2027)
+  @{n='retoques'; a=@('-dfretoques','{d}')},   # butacas, pasillo de azulejos y mano, en el paseo; solo vale con -Paralelo 1 (1-1-2027)
   @{n='fps'; a=@('-dfnight','4','-dfmode','perf')},   # fps sin limite en la oficina y las camaras; solo vale con -Paralelo 1 (31-12-2026)
   @{n='cadena'; a=@('-dfcadena','{d}')},   # de punta a punta: la 8 con el minijuego de Kila y los finales (1-1-2027)
   @{n='menu'; a=@('-dfmenu','{d}')},
