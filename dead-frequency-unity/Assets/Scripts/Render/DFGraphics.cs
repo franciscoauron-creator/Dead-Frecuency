@@ -33,14 +33,14 @@ namespace DeadFrequency
             get
             {
                 if (cur != null) return cur;
-                try { cur = JsonUtility.FromJson<Raw>(PlayerPrefs.GetString(Key, "")); } catch { }
+                try { cur = JsonUtility.FromJson<Raw>(PartidaAparte.Get(Key)); } catch { }
                 return cur ??= new Raw();
             }
         }
 
         static void Save()
         {
-            PlayerPrefs.SetString(Key, JsonUtility.ToJson(R));
+            PartidaAparte.Set(Key, JsonUtility.ToJson(R));
             PlayerPrefs.Save();
             Apply();
         }

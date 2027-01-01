@@ -77,7 +77,15 @@ if ($Solo) { $runs = $runs | Where-Object { $Solo -contains $_.n } }
 if ($Veces -gt 1) { $runs = @(foreach ($r in $runs) { foreach ($v in 1..$Veces) { @{n="$($r.n)_$v"; a=$r.a} } }) }   # para medir dificultad: la misma noche varias veces
 
 $prefsKey = 'Software\DefaultCompany\dead-frequency-unity'
-$protect = '^(deadfrequency\.(save|libreta|settings)\.v1|Screenmanager .*|UnitySelectMonitor)_h'   # y el tamaño de ventana de fran
+# Desde el 01-01-2027 las pruebas guardan en claves «.prueba» (PartidaAparte.cs) y fran puede jugar mientras corren: su partida ni se copia ni se restaura.
+# Un juego anterior no lleva partida_aparte.txt: con ese se sigue copiando y restaurando, y fran no debe jugar a la vez.
+$aparte = Test-Path (Join-Path (Split-Path $exe) 'DeadFrequencyUnity_Data\StreamingAssets\partida_aparte.txt')
+$protect = if ($aparte) { '^(Screenmanager .*|UnitySelectMonitor)_h' } else { '^(deadfrequency\.(save|libreta|settings)\.v1|Screenmanager .*|UnitySelectMonitor)_h' }   # y el tamaño de ventana de fran
+function Clear-PartidaPrueba {
+  $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($prefsKey, $true)
+  if ($k) { foreach ($n in $k.GetValueNames()) { if ($n -match '^deadfrequency\..*\.prueba_h') { $k.DeleteValue($n) } }; $k.Close() }
+}
+Write-Host $(if ($aparte) { 'Partida de prueba aparte: fran puede jugar mientras tanto.' } else { 'AVISO: este juego usa la partida de fran; que no juegue hasta que acabe.' })
 . (Join-Path $PSScriptRoot 'ventanas.ps1'); $rep = Get-Reparto $Paralelo
 function Save-Partida {
   $copia = @{}
@@ -119,7 +127,7 @@ function Wait-Prueba($e) {   # $true si acabó; pasados 7 minutos cierra solo es
   return $false
 }
 
-$copia = Save-Partida
+$copia = Save-Partida; Clear-PartidaPrueba
 $vivas = @(); $repetir = @()
 try {
   $cola = New-Object System.Collections.Queue
@@ -140,6 +148,6 @@ try {
   }
 } finally {
   foreach ($e in $vivas) { if (-not $e.p.HasExited) { $e.p.Kill() } }
-  Restore-Partida $copia
-  Write-Host 'Partida guardada restaurada.'
+  Restore-Partida $copia; Clear-PartidaPrueba
+  Write-Host $(if ($aparte) { 'Partida de fran sin tocar.' } else { 'Partida guardada restaurada.' })
 }

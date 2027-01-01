@@ -37,6 +37,8 @@ Compilada con `compilar_publica.ps1` (sin DLSS) en `D:\Juego de cloud - v1.3\dea
 ```
 Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt`, `player.log` y sus capturas en `dead-frequency-unity\Pruebas_integracion\<prueba>\`. El límite es de 7 minutos por prueba. Con `-Paralelo 3` (lo normal) cada ventana se coloca en su hueco de la pantalla principal, sin taparse (`herramientas\ventanas.ps1`, 30-12, lo pidió fran); tres es el tope por la memoria de la gráfica. No pasar dos lanzadores a la vez: se pisarían la copia de la partida.
 
+**Partida aparte (1-1-2027, pedido para que fran pueda jugar mientras tanto):** las pruebas ya no escriben en la partida de fran. Guardan en claves acabadas en «.prueba» (`PartidaAparte.cs`), que `run_tests.ps1` borra al empezar y al acabar. Vale para los juegos compilados desde esta versión (llevan `StreamingAssets\partida_aparte.txt`). Con uno anterior el script avisa: usa la partida de fran y no debe jugar hasta que acabe.
+
 | Prueba | Argumentos | Qué mira |
 |---|---|---|
 | mandos | `-dfmode mandos` | botones físicos, apuntar con el ratón, contornos, fusibles al 55 % y al 75 % |
