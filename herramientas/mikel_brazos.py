@@ -14,7 +14,7 @@ TEST_CURL = [float(x) for x in sys.argv[sys.argv.index('--curl') + 1].split(',')
 HEIGHT = 1.74
 FOREARM = 0.52        # antebrazo + mano, desde la punta de los dedos
 HAND = 0.18           # muñeca → punta de los dedos
-ATRAS = 0.035         # el puño, hacia la mitad del mango (fran, 01-01-2027: «que lo coja de un punto medio»)
+ATRAS = -0.018         # el puño, hacia la mitad del mango (fran, 01-01-2027: «que lo coja de un punto medio»)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=os.path.join(MESHY, 'mikel_meshy.glb'))
