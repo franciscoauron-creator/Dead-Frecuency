@@ -10,7 +10,7 @@
 param([switch]$Lista, [string]$Abrir, [string[]]$Extra, [string]$Captura)   # -Captura <png>: solo para comprobar la ventana
 
 $exe = 'D:\Juego de cloud\dead-frequency-unity\Build\Windows\DeadFrequencyUnity.exe'
-$exeN8 = "D:\Juego de cloud\dead-frequency-unity\Build\Noche8Butacas\DeadFrequencyUnity.exe"   # noche 8 con las butacas, el brazo y el minijuego de Kila (1-1-2027, tarde), hasta que se instale en Build\Windows
+$exeN8 = "D:\Juego de cloud\dead-frequency-unity\Build\Noche8Puerta\DeadFrequencyUnity.exe"   # noche 8 con las butacas, el brazo, el minijuego de Kila y los sonidos de la puerta (1-1-2027, tarde), hasta que se instale en Build\Windows
 $exeN8a = "D:\Juego de cloud\dead-frequency-unity\Build\WindowsN8\DeadFrequencyUnity.exe"   # la de esa mañana, sin nada de eso
 $prefsKey = 'Software\DefaultCompany\dead-frequency-unity'
 $protect = '^deadfrequency\.(save|libreta)\.v1_h'

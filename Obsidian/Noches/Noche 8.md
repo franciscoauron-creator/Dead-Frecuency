@@ -75,7 +75,7 @@ Fuente: [[GUION_GENERAL_definitivo]] · Anterior: [[Noche 7]] · Siguiente: [[No
 
 ## Retoques del 1-1-2027 por la tarde (compilado y probado con el bot, sin jugar a mano)
 
-Versión en `Build\Noche8Butacas` (rama `claude/project-thread-688d1j`), con el minijuego de [[Kila y la miel]], los sonidos nuevos y la lámpara de la oficina. Botón propio en [[Probar minijuegos]]; la de la mañana sigue en `Build\WindowsN8`.
+Versión en `Build\Noche8Puerta` (rama `claude/project-thread-688d1j`), con el minijuego de [[Kila y la miel]], los sonidos nuevos (también los de la puerta) y la lámpara de la oficina. Botón propio en [[Probar minijuegos]]; la de la mañana sigue en `Build\WindowsN8`.
 
 - **Linterna** (fran: «baja el hombro… que lo cojo de un punto medio»): el antebrazo entra como antes de la mañana; la mano va a mitad del mango. La manga ya no sale mordida. ![[juego_mano_linterna.jpg]]
 - **Coro** (fran: «que se le escuche solo cuando está ya en la última fase y a lo lejos»): el panel es mudo. Canta en el archivo desde `coroP` 0,75 (quedan 25 s para que salga), entra poco a poco y se corta al sobrecargar. Medido: entre −26 y −27 dB en el panel, el ordenador y la puerta; desde el ordenador el bot lo echa a los 10 s. Calla durante el canto del 873, que ya no sale en una partida normal. Prueba: `n8_lejos` (sola y con sonido).
