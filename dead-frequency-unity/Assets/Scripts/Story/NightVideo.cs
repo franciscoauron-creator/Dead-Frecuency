@@ -108,7 +108,7 @@ namespace DeadFrequency
             ["noche10"] = new Data
             {
                 cues = new[] { new Cue(1.2f, "Sfx/intro_plato", 0.6f), new Cue(4.5f, "Sfx/intro_timbre", 0.75f), new Cue(6.3f, "Sfx/intro_timbre", 0.7f), new Cue(7.25f, "Sfx/intro_descolgar", 0.8f) },
-                beds = new[] { new Bed(0f, 99f, "Sfx/intro_cocina", 0.45f), new Bed(0f, 99f, "Sfx/street_rain", 0.08f) },
+                beds = new[] { new Bed(0f, 99f, "Sfx/intro_cocina", 0.45f) },
             },
         };
 
