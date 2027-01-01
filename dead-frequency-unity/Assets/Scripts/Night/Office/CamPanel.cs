@@ -138,7 +138,7 @@ namespace DeadFrequency
             u.down = true; u.restarting = false; u.progress = 0f;
             Falls++;
             Play("sfx/panel_cae", 0.7f, 0.7f);
-            AmbienceController.PlayOneShot("glitch_2", 0.45f, 0.8f);
+            AmbienceController.PlayOneShot("sfx/glitch_2", 0.45f, 0.8f);
         }
 
         void Awake()
