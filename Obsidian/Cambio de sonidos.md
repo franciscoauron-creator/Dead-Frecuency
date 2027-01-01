@@ -32,7 +32,7 @@ Aparte quedan las voces y la música propia de fran (menú y «Colores Plasmados
 | 16 | Campanilla de acierto y de las 6:00 | sfx/chime (6:00), sfx/acierto | 2 | Cambiado el 31-12 (sin oír en el juego) | [«Clock Strike», freesound_community, Pixabay](https://pixabay.com/sound-effects/household-clock-strike-53739/) a las 6:00, 12,5 s desde el segundo 22,6; [«Correct», freesound_community, Pixabay](https://pixabay.com/sound-effects/film-special-effects-correct-38597/) al acertar. La caja de Kila lejana va ahora con el 29 |
 | 17 | Sintonía corta (combate) | sfx/jingle | 1 | No hace falta: se quita la pelea (31-12) | |
 | 67 | Luces: encender y apagar en la noche 8, y fluorescentes que parpadean (también la luz del pasillo cuando parpadea sola) | sfx/light_on, sala_luz_apaga, fluorescente_parpadeo (nuevo) | 3 | Cambiado el 01-01 (código sin compilar ni probar en el juego) | freesound_community, Pixabay: [«Light switch fluorescent flickering…»](https://pixabay.com/sound-effects/film-special-effects-light-switch-fluorescent-flickering-electric-bulb-banff-190107-79289/) (interruptor y parpadeo entero, segundos 7,4 a 9,6) y [«flourescent light»](https://pixabay.com/sound-effects/film-special-effects-flourescent-light-29596/) (tubo que prende) |
-| 68 | Girarte en las noches 3, 5, 7 y 9 | sfx/cam_0..2 | 3 | Pendiente | |
+| 68 | Girarte en las noches 3, 5, 7 y 9 | sfx/cam_0..2 | 3 | Cambiado el 01-01 (sin oír en el juego) | [«giro silla», freesound_community, Pixabay](https://pixabay.com/sound-effects/film-special-effects-giro-silla-47064/); el giro entero en tres tonos |
 
 ## Enemigos y sustos
 
