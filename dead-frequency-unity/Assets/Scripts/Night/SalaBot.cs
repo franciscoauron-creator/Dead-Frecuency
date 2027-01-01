@@ -10,8 +10,8 @@ namespace DeadFrequency
         readonly SalaControlNight n;
         public SalaBot(SalaControlNight n) { this.n = n; }
         internal bool Viva => n != null && (n.phase == SalaControlNight.Phase.Walk || n.phase == SalaControlNight.Phase.Sala);
-        /// <summary>Kila avisa o está dentro: manos quietas.</summary>
-        internal bool Kila => n.pollo != SalaControlNight.Pollo.Fuera;
+        /// <summary>Kila se asoma: manos quietas. Mientras cuenta escondida, sigue a lo suyo.</summary>
+        internal bool Kila => n.Quieta;
         public float NoLlega;      // segundos perdidos sin llegar a un sitio (para la prueba)
 
         static void Suelta() { Input.VAxis("Mouse X", 0f); Input.VAxis("Mouse Y", 0f); Input.VAxis("Vertical", 0f); Input.VAxis("Horizontal", 0f); }
@@ -58,7 +58,7 @@ namespace DeadFrequency
 
         internal IEnumerator Modo(SalaControlNight.Modo m)
         {
-            if (n.modo == m && n.asiento >= 1f) yield break;
+            if (Kila || n.modo == m && n.asiento >= 1f) yield break;
             if (n.modo != SalaControlNight.Modo.Libre) { Input.VAxis("Vertical", -1f); yield return null; yield return null; Suelta(); for (float t = 0f; t < 2f && n.modo != SalaControlNight.Modo.Libre; t += Time.deltaTime) yield return null; }
             if (m == SalaControlNight.Modo.Libre || Kila) yield break;
             if (m == SalaControlNight.Modo.Ordenador) { yield return Hasta(SitioPc); yield return Toca("ordenador", new Vector3(-1.3f, 1.4f, 39f)); }
@@ -67,27 +67,33 @@ namespace DeadFrequency
         }
 
         // ---- el ordenador
-        static Vector3 Px(Vector2 g) => new Vector3(GuiKit.Offset.x + g.x * GuiKit.Scale, Screen.height - (GuiKit.Offset.y + g.y * GuiKit.Scale));
-        public IEnumerator Pulsa(Rect r) { Input.VMouse(Px(r.center)); yield return null; yield return null; if (Kila) yield break; yield return Clic(); yield return new WaitForSeconds(0.95f); }
+        internal static Vector3 Px(Vector2 g) => new Vector3(GuiKit.Offset.x + g.x * GuiKit.Scale, Screen.height - (GuiKit.Offset.y + g.y * GuiKit.Scale));
+        public IEnumerator Pulsa(Rect r) { if (Kila) yield break; Input.VMouse(Px(r.center)); yield return null; yield return null; if (Kila) yield break; yield return Clic(); yield return new WaitForSeconds(0.95f); }
         /// <summary>Un paso hacia ese documento (nombres desde la raíz). Devuelve por Llegado si ya está abierto.</summary>
         bool Abierto(string[] ruta) => n.kilos.Abierto != null && n.kilos.Abierto.nombre == ruta[ruta.Length - 1];
         IEnumerator Abre(params string[] ruta)
         {
-            for (int k = 0; k < 14 && Viva && !Kila && !Abierto(ruta) && n.modo == SalaControlNight.Modo.Ordenador; k++)
+            var k = n.kilos; for (float t = 0f; t < 6f && !k.Listo && !Kila && n.modo == SalaControlNight.Modo.Ordenador; t += Time.deltaTime) yield return null;
+            for (int i = 0; i < 24 && Viva && !Kila && !Abierto(ruta) && n.modo == SalaControlNight.Modo.Ordenador; i++)
             {
-                var d = n.kilos.Dir; if (n.kilos.Abierto != null && n.kilos.Abierto.nombre == "PLANTA_-1") { yield return Pulsa(n.kilos.ZonaTrastero); continue; }
-                int nivel = System.Array.IndexOf(ruta, d.nombre); if (n.kilos.Abierto != null || nivel < 0 && d.padre != null) { yield return Pulsa(n.kilos.BotonAtras); continue; }
-                int i = n.kilos.Lista().FindIndex(q => q.nombre == ruta[nivel + 1]); if (i < 0) { yield return Pulsa(n.kilos.BotonAtras); continue; }
-                yield return Pulsa(n.kilos.Fila(i));
+                if (k.HayAviso) { yield return Pulsa("aceptar"); continue; }
+                if (ruta[ruta.Length - 1] == "PANEL_CONTROL") { yield return Menu("menu:panel"); continue; }
+                if (k.Abierto != null) { yield return Pulsa(k.Abierto.nombre == "PLANTA_-1" && System.Array.IndexOf(ruta, "MATERIAL_ABAJO") >= 0 ? "trastero" : "cerrar"); continue; }
+                if (!k.HayExplorador) { yield return Menu("menu:equipo"); continue; }
+                int nivel = System.Array.IndexOf(ruta, k.Dir.nombre); if (nivel < 0) { if (k.Dir.padre == null) yield return Menu("menu:equipo"); else yield return Pulsa("atras"); continue; }
+                yield return Pulsa(k.Hay("fila:" + ruta[nivel + 1]) ? "fila:" + ruta[nivel + 1] : "atras");
             }
         }
+        IEnumerator Menu(string que) { if (!n.kilos.Hay(que)) yield return Pulsa("menu"); yield return Pulsa(que); }
+        /// <summary>Lleva el ratón a algo de la imagen de KILOS y hace clic.</summary>
+        public IEnumerator Pulsa(string id) { for (float t = 0f; t < 1f && !Kila && !n.kilos.Hay(id); t += Time.deltaTime) yield return null; if (!Kila && n.kilos.Hay(id) && n.modo == SalaControlNight.Modo.Ordenador) yield return Pulsa(n.kilos.Donde(id)); }
 
         // ---- la mesa
         public IEnumerator Arregla()
         {
             yield return Modo(SalaControlNight.Modo.Mesa); int q = n.pide; if (q < 0 || Kila || n.modo != SalaControlNight.Modo.Mesa) yield break;
             var d = n.Mandos[q]; Vector3 en = n.cam.WorldToScreenPoint(d.pieza.position + d.pieza.up * 0.03f); Input.VMouse(en); yield return new WaitForSeconds(0.4f);
-            en = n.cam.WorldToScreenPoint(d.pieza.position + d.pieza.up * 0.03f); Input.VMouse(en); yield return null; yield return null; Input.VButton(0, true); yield return null; yield return null;
+            if (Kila) yield break; en = n.cam.WorldToScreenPoint(d.pieza.position + d.pieza.up * 0.03f); Input.VMouse(en); yield return null; yield return null; if (Kila) yield break; Input.VButton(0, true); yield return null; yield return null;
             for (float t = 0f; t < 12f && Viva && !Kila && n.pide == q; t += Time.deltaTime)
             {
                 float e = d.meta - d.val; if (q == 0) en.x += Mathf.Clamp(e * 0.5f, -0.012f, 0.012f) * Screen.height; else if (q == 1) en.y += Mathf.Clamp(e * 0.4f, -0.010f, 0.010f) * Screen.height;
@@ -96,9 +102,9 @@ namespace DeadFrequency
             Input.VButton(0, false); yield return null; yield return null;
         }
 
-        public IEnumerator Rearma() { yield return Modo(SalaControlNight.Modo.Ordenador); if (Kila || n.modo != SalaControlNight.Modo.Ordenador) yield break; yield return Abre("KILOS", "SISTEMA", "REARME_LUZ"); if (!Kila && Abierto(new[] { "REARME_LUZ" }) && n.sinLuz && !n.kilos.Rearmando) yield return Pulsa(n.kilos.BotonAccion); for (float t = 0f; t < 6f && n.sinLuz && Viva && !Kila; t += Time.deltaTime) yield return null; }
+        public IEnumerator Rearma() { yield return Modo(SalaControlNight.Modo.Ordenador); if (Kila || n.modo != SalaControlNight.Modo.Ordenador) yield break; yield return Abre("PANEL_CONTROL"); if (!Kila && Abierto(new[] { "PANEL_CONTROL" }) && n.sinLuz && !n.kilos.Rearmando) yield return Pulsa("accion"); for (float t = 0f; t < 6f && n.sinLuz && Viva && !Kila; t += Time.deltaTime) yield return null; }
         public IEnumerator Echa() { yield return Modo(SalaControlNight.Modo.Libre); yield return Hasta(SitioCoro); yield return Toca("coro", new Vector3(2.86f, 1.75f, 35.82f)); for (float t = 0f; t < 1.2f && n.asiento < 1f; t += Time.deltaTime) yield return null; if (n.modo == SalaControlNight.Modo.Coro && !Kila) yield return ClicEn(new Vector3(3.07f, 1.64f, 36.52f)); yield return new WaitForSeconds(0.6f); }
-        IEnumerator ClicEn(Vector3 p) { Input.VMouse(n.cam.WorldToScreenPoint(p)); yield return null; yield return null; if (!Kila) yield return Clic(); }
+        IEnumerator ClicEn(Vector3 p) { if (Kila) yield break; Input.VMouse(n.cam.WorldToScreenPoint(p)); yield return null; yield return null; if (!Kila) yield return Clic(); }
 
         /// <summary>Lo siguiente que haría una persona. objetivos = false: solo sobrevivir.</summary>
         public IEnumerator Paso()
@@ -115,12 +121,12 @@ namespace DeadFrequency
             if (!n.oidoMatanza || !n.oidaIrene)
             {
                 yield return Abre(!n.oidoMatanza ? new[] { "KILOS", "MUSICA", "APLAUSOS_83" } : new[] { "KILOS", "DESCARTES", "TOMA_47" });
-                if (!Kila && k.Abierto != null && k.Abierto.que == Kilos.Que.Audio && !k.Sonando) yield return Pulsa(k.BotonAccion);
+                if (!Kila && k.Abierto != null && k.Abierto.que == Kilos.Que.Audio && !k.Sonando) yield return Pulsa("accion");
                 for (float t = 0f; t < 200f && Viva && !Kila && k.Sonando && n.pide < 0 && !n.sinLuz && n.coroP < 0.85f; t += Time.deltaTime) yield return null;
                 yield break;
             }
             if (!k.PlanosVistos) { yield return Abre("KILOS", "OBRAS", "PLANTA_-1"); yield return new WaitForSeconds(1f); }
-            yield return Abre("KILOS", "OBRAS", "MATERIAL_ABAJO", "CUADERNO_R"); if (!Kila && !k.DiarioImpreso && !k.Imprimiendo && Abierto(new[] { "CUADERNO_R" })) yield return Pulsa(k.BotonAccion);
+            yield return Abre("KILOS", "OBRAS", "MATERIAL_ABAJO", "CUADERNO_R"); if (!Kila && !k.DiarioImpreso && !k.Imprimiendo && Abierto(new[] { "CUADERNO_R" })) yield return Pulsa("imprimir");
             for (float t = 0f; t < 8f && k.Imprimiendo; t += Time.deltaTime) yield return null;
         }
     }

@@ -185,6 +185,9 @@ namespace DeadFrequency
             if (!wantUp && beam != null && beam.enabled) { beam.enabled = false; Click(); }
         }
 
+        /// <summary>La saca si la llevaba guardada.</summary>
+        public void Encender() { if (!wantUp) Toggle(); }
+
         void Click()
         {
             if (clickSrc == null) { clickSrc = gameObject.AddComponent<AudioSource>(); clickSrc.playOnAwake = false; clickSrc.spatialBlend = 0f; }
@@ -234,8 +237,8 @@ namespace DeadFrequency
                 Vector3 aim = cam.position + cam.forward * 6f;
                 beam.transform.rotation = Quaternion.Slerp(Quaternion.LookRotation(aim - lightT.position), lightT.rotation, 0.25f);
                 if (lens != null)
-                    lens.SetColor("_EmissiveColor", beam.enabled ? new Color(1f, 0.93f, 0.8f) * DFLight.EmissionNits(0.35f) : Color.black);
-                if (spill != null) spill.enabled = beam.enabled;
+                    lens.SetColor("_EmissiveColor", beam.enabled ? new Color(1f, 0.93f, 0.8f) * DFLight.EmissionNits(0.35f * walker.Fallo) : Color.black);
+                if (spill != null) spill.enabled = beam.enabled && walker.Fallo > 0.02f;
             }
         }
     }

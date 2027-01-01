@@ -52,7 +52,9 @@ Lanza el exe de `Build\Windows` una vez por prueba. Cada prueba deja `estado.txt
 | operador_huesos | `-dfmitad 5` | graba su animación; `herramientas\operador_anim.py` la pinta en Blender |
 | n5_onair | `-dfmode onair` | el directo de la noche 5 |
 | n6_control | `-dfcontrol` | noche 6 en 3D: vistas, tracking del terminal, el Coro y la linterna, el Locutor (walkie) y Kila asomada en el PANEL (que se vea, que la linterna la eche solo desde esa vista) |
-| n8_cabina | `-dfcabina` | noche 8 en 3D, el escondite inglés de Kila (31-12): poner la cinta y bajar, temblor que no cuenta, los tres fallos (mover, quedarse parado, pulsar) y GAME OVER; luego la gana tras dos fallos sin que Kila y Mikel se toquen, libreta (T), sin Coro ni 873, y paso a la noche 9; y otra vez con `coro_sombra_media`: Prieto canta de fondo sin tapar la cajita y queda `coro_media` |
+| n8_sala | `-dfsala -dfsombramedia` | noche 8, sala de control, todo seguido menos las muertes: puestos, peticiones, Coro, Kila, KILOS y la noche entera |
+| n8_sala_muere | `-dfsala -dfmuere` | lo mismo con las muertes del Locutor y del Coro |
+| n8_puestos, n8_kila, n8_kilos, n8_locutor, n8_coro, n8_noche | `-dfsala -dfparte <nombre>` | la misma prueba por partes, para pasarlas a la vez (1-1-2027). Los fps solo valen con `n8_noche` a solas |
 | n9_antena | `-dfantena` | noche 9 en 3D: calibración de fases, el Coro (ALTA 1404), el Locutor a las 4 AM, Kila en la escalera |
 | n7_transmisor | `-dfn7` | noche 7 (transmisor): llamadas de R. y del falso R. tras 3 pitidos sin sintonizar, preguntas, ordenador, contraseñas, rompecabezas, impresión; el Coro (BAJA 612); el Locutor con más margen que en la 9 (frecuencia de 50 en 50, ±30 kHz, 14 s con la puerta abierta) (08-12) |
 | n7_impostor | `-dfmode impostor` | noche 7: osciloscopio (R. quieto, impostor tiembla), llamadas de la otra voz en 7, 8 y 9, «Tú no eres R.» |
@@ -161,5 +163,5 @@ Para jugar un minijuego concreto sin pasar por la noche entera: `Probar minijueg
 - Después de cada cambio: compilar y pasar todas las pruebas.
 - Mientras corren, no tocar la ventana del juego con el ratón, sobre todo la rueda.
 - **Norma desde el 03-12-2026**: tras cada cambio se prueba **solo lo afectado** (`run_tests.ps1 -Solo mandos,n8_cabina`, con los nombres de la lista del script). La batería completa solo si fran la pide o si el cambio es grande (p. ej. el mapa v3 entero).
-- Desde el 03-12-2026 van **en silencio**: el script pasa `-dfmute` y el juego (`DFTestMute`) apaga y pausa el audio en cualquier arranque de prueba (`-dfmute`, `-dfshot`, `-dfmode`).
+- **Sonido** (fran, 31-12: «cuando solo haya una prueba, que haya volumen»): una sola ventana va **con sonido**; varias a la vez, en silencio (`-dfmute`, `DFTestMute`).
 - No compilar ni pasar pruebas a la vez desde dos sitios.

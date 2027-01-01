@@ -245,27 +245,33 @@ public static partial class DFSalas
         const float cx = -1.3f, z = 39.12f; float my = AF + 0.74f;
         S("MesaPC", tab, cx - 1f, cx + 1f, my - 0.035f, my, z - 0.42f, z + 0.44f); foreach (float x in new[] { cx - 0.97f, cx + 0.93f }) S("PataPC", met, x, x + 0.04f, AF, my - 0.035f, z - 0.38f, z + 0.4f); S("FaldonPC", met, cx - 0.93f, cx + 0.93f, my - 0.5f, my - 0.06f, z + 0.36f, z + 0.38f, false);
         S("CajoneraCuerpo", osc, cx + 0.44f, cx + 0.91f, AF, my - 0.035f, z - 0.34f, z + 0.32f); for (int i = 0; i < 3; i++) { S("Cajonera", met, cx + 0.45f, cx + 0.9f, AF + 0.05f + i * 0.21f, AF + 0.25f + i * 0.21f, z - 0.36f, z + 0.3f); S("CajoneraTirador", M("of_cromo"), cx + 0.6f, cx + 0.75f, AF + 0.17f + i * 0.21f, AF + 0.185f + i * 0.21f, z - 0.385f, z - 0.36f, false); }
-        // Unidad central, tumbada, con dos disqueteras; el monitor encima, un poco girado hacia la silla.
-        S("PcCaja", bei, cx - 0.3f, cx + 0.26f, my, my + 0.16f, z - 0.16f, z + 0.3f); S("PcFrente", neg, cx - 0.28f, cx + 0.24f, my + 0.015f, my + 0.145f, z - 0.172f, z - 0.158f, false);
-        foreach (float x in new[] { cx - 0.25f, cx + 0.0f }) { S("PcDisco", bei, x, x + 0.21f, my + 0.035f, my + 0.125f, z - 0.18f, z - 0.17f, false); S("PcRanura", neg, x + 0.015f, x + 0.195f, my + 0.077f, my + 0.085f, z - 0.183f, z - 0.178f, false); S("PcPalanca", neg, x + 0.09f, x + 0.12f, my + 0.06f, my + 0.1f, z - 0.192f, z - 0.18f, false); }
-        Cilindro("CA_pc_led", M("r_led_g"), new Vector3(cx + 0.228f, my + 0.12f, z - 0.175f), Quaternion.Euler(90f, 0f, 0f), 0.005f, 0.008f);
-        float y0 = my + 0.18f, y1 = my + 0.57f; float a0 = cx - 0.26f, a1 = cx + 0.22f, f = z - 0.18f;
-        S("CrtCuerpo", bei, a0, a1, y0, y1, f + 0.03f, f + 0.2f); S("CrtCuello", bei, a0 + 0.06f, a1 - 0.06f, y0 + 0.05f, y1 - 0.05f, f + 0.2f, f + 0.42f); S("CrtPie", bei, a0 + 0.1f, a1 - 0.1f, my + 0.155f, y0 + 0.01f, f + 0.06f, f + 0.3f, false);
-        S("CrtMarco", bei, a0, a1, y1 - 0.045f, y1, f, f + 0.035f, false); S("CrtMarco", bei, a0, a1, y0, y0 + 0.055f, f, f + 0.035f, false); S("CrtMarco", bei, a0, a0 + 0.045f, y0, y1, f, f + 0.035f, false); S("CrtMarco", bei, a1 - 0.045f, a1, y0, y1, f, f + 0.035f, false);
-        Cuadro("CA_pc_pantalla", M("tv_screen_mat"), new Vector3((a0 + a1) / 2, (y0 + 0.055f + y1 - 0.045f) / 2, f + 0.022f), Quaternion.identity, new Vector2(a1 - a0 - 0.09f, y1 - y0 - 0.1f));
-        for (int i = 0; i < 2; i++) Cilindro("CrtMando", neg, new Vector3(a1 - 0.08f - i * 0.045f, y0 + 0.027f, f - 0.006f), Quaternion.Euler(90f, 0f, 0f), 0.011f, 0.014f);
-        Rotulo("kilos", new Vector3(a0 + 0.1f, y0 + 0.027f, f - 0.0015f), Quaternion.identity, new Vector2(0.13f, 0.0245f));
-        // Teclado con teclas y ratón de bola.
-        var kq = Quaternion.Euler(-5f, 0f, 0f); var kc = new Vector3(cx - 0.06f, my + 0.022f, z - 0.31f); Caja("Teclado", bei, kc, new Vector3(0.46f, 0.03f, 0.17f), kq, false);
-        for (int r = 0; r < 5; r++) for (int c = 0; c < 15; c++) if (r < 4 || c < 3 || c > 10) Caja("Tecla", c == 0 || c == 14 || r == 0 ? M("of_plastico_beige") : neg, kc + kq * new Vector3(-0.205f + c * 0.0293f, 0.021f, 0.062f - r * 0.031f + 0f), new Vector3(0.024f, 0.013f, 0.025f), kq, false); else if (c == 6) Caja("Tecla", neg, kc + kq * new Vector3(-0.015f, 0.021f, -0.062f), new Vector3(0.2f, 0.013f, 0.025f), kq, false);
-        Caja("Raton", bei, new Vector3(cx + 0.33f, my + 0.017f, z - 0.3f), new Vector3(0.062f, 0.034f, 0.1f), Quaternion.Euler(4f, 8f, 0f), false); Caja("RatonBotones", neg, new Vector3(cx + 0.326f, my + 0.035f, z - 0.33f), new Vector3(0.056f, 0.006f, 0.03f), Quaternion.Euler(4f, 8f, 0f), false); Tubo("RatonCable", gris, 0.0025f, new Vector3(cx + 0.33f, my + 0.02f, z - 0.25f), new Vector3(cx + 0.4f, my + 0.006f, z - 0.08f), new Vector3(cx + 0.3f, my + 0.006f, z + 0.1f), new Vector3(cx + 0.22f, my + 0.03f, z + 0.32f));
+        // El ordenador entero (Arte/nuevo/scripts/ordenador_modelo.py): monitor de tubo, torre, teclado, ratón, altavoces, disquetes y cables.
+        float f = z - 0.04f; var pc = (GameObject)Object.Instantiate(ModeloPc(), root); pc.name = "OrdenadorPC"; pc.transform.SetPositionAndRotation(new Vector3(cx, my, f), Quaternion.Euler(0f, 180f, 0f) * pc.transform.rotation);
+        foreach (var r in pc.GetComponentsInChildren<Renderer>()) { r.sharedMaterial = MatPc(r.name); if (r.name == "CA_pc_pantalla" || r.name.Contains("cable")) r.shadowCastingMode = ShadowCastingMode.Off; }
+        foreach (var (o, t) in new[] { (new Vector3(0f, 0.27f, 0.13f), new Vector3(0.46f, 0.5f, 0.34f)), (new Vector3(0.375f, 0.215f, 0.25f), new Vector3(0.19f, 0.43f, 0.42f)) }) { var g = new GameObject("PcTope"); g.transform.SetParent(root, false); g.transform.position = new Vector3(cx, my, f) + o; g.AddComponent<BoxCollider>().size = t; }
+        Rotulo("kilos", new Vector3(cx - 0.145f, my + 0.1145f, f - 0.0235f), Quaternion.identity, new Vector2(0.1f, 0.0188f));
         var bc = new GameObject("CA_ordenador"); bc.transform.SetParent(root, false); bc.transform.position = new Vector3(cx, my + 0.3f, z - 0.05f); bc.AddComponent<BoxCollider>().size = new Vector3(0.85f, 0.65f, 0.62f);
-        // Batería con luz verde, disquetes, papeles, taza y una caja de disquetes.
+        // Batería con luz verde y papeles.
         S("Bateria", osc, cx - 0.92f, cx - 0.6f, AF, AF + 0.42f, z - 0.2f, z + 0.26f); S("BateriaFrente", M("of_acero"), cx - 0.9f, cx - 0.62f, AF + 0.24f, AF + 0.39f, z - 0.21f, z - 0.2f, false); Cilindro("BateriaLed", M("r_led_g"), new Vector3(cx - 0.66f, AF + 0.35f, z - 0.213f), Quaternion.Euler(90f, 0f, 0f), 0.007f, 0.01f); Tubo("BateriaCable", cab, 0.008f, new Vector3(cx - 0.76f, AF + 0.4f, z + 0.27f), new Vector3(cx - 0.66f, AF + 0.62f, z + 0.37f), new Vector3(cx - 0.4f, my + 0.02f, z + 0.41f), new Vector3(cx - 0.2f, my + 0.06f, z + 0.31f));
-        for (int i = 0; i < 6; i++) { var d = new Vector3(cx + R(0.52f, 0.85f), my + 0.002f + i * 0.0025f, z + R(-0.28f, 0.0f)); float g = R(0f, 360f); Caja("Disquete", neg, d, new Vector3(0.133f, 0.002f, 0.133f), Quaternion.Euler(0f, g, 0f), false); Cuadro("DisqueteEtiqueta", M("ar_papel"), d + Quaternion.Euler(0f, g, 0f) * new Vector3(0f, 0.0016f, 0.04f), Quaternion.Euler(90f, g, 0f), new Vector2(0.1f, 0.035f)); }
-        foreach (var (n, x, dz, g) in new[] { ("decal_registro_papel", -0.62f, -0.2f, 12f), ("decal_parte_guardia", -0.78f, 0.02f, -24f) }) Cuadro("Papel", M(n), new Vector3(cx + x, my + 0.003f, z + dz), Quaternion.Euler(90f, g, 0f), new Vector2(0.21f, 0.297f));
+        foreach (var (n, x, dz, g) in new[] { ("decal_registro_papel", -0.62f, -0.2f, 12f), ("decal_parte_guardia", -0.8f, 0.04f, -24f) }) Cuadro("Papel", M(n), new Vector3(cx + x, my + 0.003f, z + dz), Quaternion.Euler(90f, g, 0f), new Vector2(0.21f, 0.297f));
         Silla(all, new Vector3(cx + 0.95f, AF, 38.05f), 60f);
         foreach (var (n, x, y, s) in new[] { ("decal_plano_coro", -2.05f, 1.75f, new Vector2(0.42f, 0.3f)), ("decal_tablon_turnos", -0.25f, 1.82f, new Vector2(0.5f, 0.36f)), ("decal_telefonos", -1.05f, 1.92f, new Vector2(0.22f, 0.3f)) }) Cuadro("Papel", M(n), V(x, y, AZ1 - 0.006f), Quaternion.Euler(0f, 0f, R(-3f, 3f)), s);
+    }
+
+    const string DirPc = "Assets/Models/Ordenador/";
+    static GameObject ModeloPc()
+    {
+        var imp = (ModelImporter)AssetImporter.GetAtPath(DirPc + "ordenador.fbx"); if (imp.materialImportMode != ModelImporterMaterialImportMode.None || imp.importAnimation) { imp.materialImportMode = ModelImporterMaterialImportMode.None; imp.importAnimation = false; imp.animationType = ModelImporterAnimationType.None; imp.SaveAndReimport(); }
+        return AssetDatabase.LoadAssetAtPath<GameObject>(DirPc + "ordenador.fbx");
+    }
+    /// <summary>El material de cada pieza del ordenador, por el nombre de la pieza.</summary>
+    static Material MatPc(string n)
+    {
+        switch (n) { case "PC_negro": case "PC_rejilla": return M("of_plastico_negro"); case "PC_metal": return M("of_acero"); case "PC_cable": return M("of_cable_gris"); case "PC_led": case "CA_pc_led": return M("r_led_g"); }
+        var (tex, color, brillo) = n == "PC_plastico" ? ("pc_plastico", "#dccfae", 0.42f) : n == "PC_plastico2" ? ("pc_plastico", "#a39a84", 0.38f) : n == "PC_teclas" ? ("pc_teclas", "#d8ccb0", 0.46f) : n == "PC_alfombrilla" ? ("pc_alfombrilla", "#ffffff", 0.15f) : n == "PC_etiquetas" ? ("pc_etiquetas", "#ffffff", 0.3f) : n == "CA_pc_pantalla" ? ("pc_cristal", "#ffffff", 0.9f) : (null, n == "PC_led2" ? "#a8641c" : "#1b2233", 0.5f);
+        string ruta = MatDir + (n == "CA_pc_pantalla" ? "pc_pantalla" : n.ToLowerInvariant()) + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(ruta); if (m == null) { m = new Material(M(n == "CA_pc_pantalla" ? "tv_screen_mat" : "of_plastico_negro")); AssetDatabase.CreateAsset(m, ruta); }
+        ColorUtility.TryParseHtmlString(color, out var c); var t = tex == null ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(DirPc + tex + ".png"); foreach (var k in new[] { "_BaseColorMap", "_MainTex" }) if (m.HasProperty(k)) { m.SetTexture(k, t); m.SetTextureScale(k, Vector2.one); m.SetTextureOffset(k, Vector2.zero); } foreach (var k in new[] { "_BaseColor", "_Color" }) if (m.HasProperty(k)) m.SetColor(k, c);
+        foreach (var k in new[] { "_NormalMap", "_MaskMap" }) if (m.HasProperty(k)) m.SetTexture(k, null); m.DisableKeyword("_NORMALMAP"); m.DisableKeyword("_NORMALMAP_TANGENT_SPACE"); m.DisableKeyword("_MASKMAP"); m.SetFloat("_Smoothness", brillo); m.SetFloat("_Metallic", 0f); EditorUtility.SetDirty(m); return m;
     }
 
     // ------------------------------------------------------------------ Panel del Coro, en la esquina junto al cristal
@@ -485,7 +491,7 @@ public static partial class DFSalas
         Light L(string n, LightType t, Vector3 p, float i, Color c, float r, Vector3? a = null, float ang = 60f, bool sombra = false)
         { var o = new GameObject(n); o.transform.SetParent(g, false); o.transform.position = p; if (a != null) o.transform.rotation = Quaternion.LookRotation(a.Value - p); var l = DFLight.Add(o, t, i); l.color = c; l.range = r; if (t == LightType.Spot) { l.spotAngle = ang; l.innerSpotAngle = ang * 0.5f; } l.shadows = sombra ? LightShadows.Soft : LightShadows.None; return l; }
         var frio = new Color(0.80f, 0.92f, 0.82f); L("CA_l_techo0", LightType.Spot, new Vector3(1.1f, AC - 0.08f, 35.2f), 3.0f, frio, 7f, new Vector3(0.9f, 0f, 35.7f), 150f, true); L("CA_l_techo1", LightType.Spot, new Vector3(-4.3f, AC - 0.08f, 38.1f), 2.8f, frio, 7f, new Vector3(-4.1f, 0f, 37.6f), 150f, true);
-        L("CA_l_flexo", LightType.Spot, new Vector3(-2.9f, AF + 1.52f, 33.75f), 1.0f, new Color(1f, 0.78f, 0.45f), 3f, new Vector3(-2.7f, AF + 0.8f, 34.05f), 118f); L("CA_l_pc", LightType.Point, new Vector3(-1.32f, AF + 1.12f, 38.62f), 0.5f, new Color(0.35f, 1f, 0.5f), 3f);
+        L("CA_l_flexo", LightType.Spot, new Vector3(-2.9f, AF + 1.52f, 33.75f), 1.0f, new Color(1f, 0.78f, 0.45f), 3f, new Vector3(-2.7f, AF + 0.8f, 34.05f), 118f); L("CA_l_pc", LightType.Point, new Vector3(-1.32f, AF + 1.12f, 38.62f), 0.5f, new Color(0.5f, 0.72f, 1f), 3f);
         L("CA_l_coro", LightType.Point, new Vector3(2.65f, AF + 1.42f, 35.8f), 0.42f, new Color(0.55f, 0.72f, 1f), 2.6f); L("CA_l_salida", LightType.Point, new Vector3(-5.6f, PY1 + 0.2f, AZ0 + 0.25f), 0.4f, new Color(0.25f, 1f, 0.45f), 3.5f);
         L("CA_l_relleno", LightType.Point, new Vector3(-1.4f, AF + 2.2f, 35.9f), 0.62f, new Color(0.62f, 0.74f, 0.70f), 9f); L("CA_l_regidor", LightType.Spot, new Vector3(1.37f, AF + 2.35f, 34.3f), 1.7f, new Color(1f, 0.82f, 0.55f), 4f, new Vector3(1.37f, AF + 0.9f, 33.9f), 88f);
         // El foco del escenario: lo mueve y lo gradúa la mesa de regidor.
@@ -572,7 +578,7 @@ public static partial class DFSalas
         var ojo = new Vector3(1.2f, 2.02f, 34.92f); var mira = new Vector3(0.06f, 1.75f, 22.4f);
         DFControlMedir.Foto("Capturas/sala_a_", new[] { ("loc_mesa", ojo, mira) }, false, 60f); DFControlMedir.Foto("Capturas/sala_a_", new[] { ("loc_zoom", ojo, mira) }, false, 26f);
         DFControlMedir.Foto("Capturas/sala_a_", new[] { ("focos", new Vector3(-1.6f, 1.7f, 28.6f), new Vector3(-0.4f, 2.7f, 33.2f)) }, false); DFControlMedir.Foto("Capturas/sala_a_obra_", new[] { ("focos", new Vector3(-1.6f, 2.2f, 30.6f), new Vector3(-0.6f, 3.3f, 33.2f)), ("cuadro", new Vector3(1.9f, 1.95f, 37.0f), new Vector3(3.3f, 1.6f, 37.3f)), ("sillas", new Vector3(-0.4f, 2.1f, 36.9f), new Vector3(-0.2f, 0.7f, 34.3f)), ("mezclas", new Vector3(-2.3f, 2.05f, 35.1f), new Vector3(-2.3f, 1.35f, 33.7f)), ("regidor", new Vector3(1.37f, 2.05f, 35.05f), new Vector3(1.37f, 1.3f, 33.8f)), ("suelo", new Vector3(-1.2f, 0.52f, 36.2f), new Vector3(0.9f, 0.4f, 35.2f)), ("papel", new Vector3(1.2f, 2.0f, 37.2f), new Vector3(1.6f, 0.34f, 38.1f)), ("suelo2", new Vector3(1.0f, 0.52f, 36.9f), new Vector3(1.2f, 0.42f, 39.2f)), ("mz_canales", new Vector3(-1.1f, 1.85f, 34.6f), new Vector3(-1.15f, 1.35f, 33.75f)), ("mz_parche", new Vector3(-3.3f, 1.85f, 34.6f), new Vector3(-3.35f, 1.35f, 33.75f)), ("silla_pc", new Vector3(-2.4f, 1.8f, 36.9f), new Vector3(-0.5f, 0.8f, 38.4f)) }, true);
-        DFControlMedir.Foto("Capturas/sala_a_", t, false); DFControlMedir.Foto("Capturas/sala_a_obra_", t, true);
+        DFControlMedir.Foto("Capturas/sala_a_", new[] { ("pc_cerca", new Vector3(-1.75f, 1.62f, 38.1f), new Vector3(-1.1f, 1.22f, 39.1f)), ("pc_lado", new Vector3(-0.35f, 1.5f, 38.25f), new Vector3(-1.1f, 1.2f, 39.15f)) }, true); DFControlMedir.Foto("Capturas/sala_a_", t, false); DFControlMedir.Foto("Capturas/sala_a_obra_", t, true);
         Debug.Log("[DF] fotos de la sala A");
     }
 }

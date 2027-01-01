@@ -3,12 +3,15 @@
 // la grabación de la matanza, la cinta entera de Irene y el diario de R., que se imprime y se recoge. Se mueve libremente (WASD y ratón);
 // lo demás es con clic, y la T abre la libreta.
 // · El Locutor está en el escenario y pide cosas; se arreglan en la mesa del regidor (FOCO, MICRO, TELÓN, APLAUSOS). Si tardas, baja,
-//   sube por el pasillo de las butacas y entra. Mientras no llegue a la puerta, arreglarlo lo hace volver.
-// · Kila asoma cabeza abajo por la placa rota, sale andando por el techo y se queda colgada cantando «un, dos, tres, pollito inglés»
-//   (1-1-2027, fran: «quiero que esté boca abajo en el tejado»): hasta que vuelve al hueco no se puede mover nada.
+//   sube por el pasillo de las butacas y entra. Mientras lo anuncia, aún se puede arreglar.
+// · Kila cuenta escondida dentro del techo, muy despacio («un… dos… tres…»), con la luz apagada: se puede andar y trabajar. Al decir
+//   «pollito inglés» se asoma de golpe por la placa rota, boca abajo y sin salir del todo, y se enciende la luz: ahí, ni moverse ni tocar
+//   el ratón. De 2 a 4 rondas. Si te ve, se tira a por ti (1-1-2027, fran).
 // · El Coro sale poco a poco de su cortina, en el archivo; se ve en la pantalla de la pared. SOBRECARGA lo echa atrás y hace saltar la
 //   luz, que se rearma en el ordenador (SISTEMA). A oscuras el ordenador va con batería, pero la mesa, los focos y la pantalla no.
-// · Mientras Kila está en la sala, los otros dos esperan. Nunca vienen dos a la vez.
+// · Mientras Kila está asomada, los otros dos esperan; mientras cuenta, no. Nunca vienen dos a la vez.
+// · Cuando el Locutor deja el escenario, o el Coro su sala, se va la luz de todo el edificio y ya no hay remedio: la linterna falla al momento,
+//   se le oye llegar a oscuras y, el susto. En el apagón de la sobrecarga la linterna no falla.
 // · Con la sombra del Coro cazada en la noche 4 (SombraCazada), Prieto canta el 873 de fondo. La hora va con lo encontrado.
 // Va sobre la escena del paseo. La sala la monta DFSalas.InstalarControlA (piezas CA_*). Prueba: SalaControlTest (-dfsala -dfshot <carpeta>).
 using System.Collections;
@@ -109,7 +112,7 @@ namespace DeadFrequency
             aplausoSrc = Fuente("n8_aplausos", new Vector3(0f, 3f, 27f), true, 6f, 40f, 0.7f); aplausoSrc.clip = Night.Clip("voice/n8_em_aplausos_iguales"); aplausoSrc.volume = 0f;
             zumboSrc = Fuente("n8_zumbido", new Vector3(3f, 1.9f, 37.4f), true, 1f, 7f, 1f); zumboSrc.clip = Night.Clip("loop/buzz"); zumboSrc.volume = 0.12f; zumboSrc.Play();
             var pc = StationFind.Find("CA_ordenador"); var g = new GameObject("n8_kilos"); g.transform.position = pc != null ? pc.position : Vector3.zero;
-            kilos = new Kilos(g) { Di = Say, AlOir = Oido, AlImprimir = Impreso, AlSalir = Levanta, AlRearmar = VuelveLaLuz };
+            kilos = new Kilos(g) { Di = Say, AlOir = Oido, AlImprimir = Impreso, AlRearmar = VuelveLaLuz, Hora = () => Hour };
             Piezas();
             N8Drips.Ensure(gameObject);
             if (Suelta && walker != null)
@@ -144,9 +147,7 @@ namespace DeadFrequency
             pantallaPc = StationFind.Find("CA_pc_pantalla")?.GetComponent<Renderer>(); pantallaCoro = StationFind.Find("CA_coro_pantalla")?.GetComponent<Renderer>();
             if (pantallaPc != null)
             {
-                matPc = pantallaPc.material; var t = new Texture2D(64, 48, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point }; var rnd = new System.Random(3);
-                for (int y = 0; y < 48; y++) { int fin = 10 + rnd.Next(38); for (int x = 0; x < 64; x++) { bool letra = y > 40 || y % 5 == 2 && x > 4 && x < fin && (x * 7 + y * 3) % 5 != 0; t.SetPixel(x, y, letra ? new Color(0.35f, 1f, 0.45f) : new Color(0.01f, 0.06f, 0.02f)); } }
-                t.Apply(); matPc.SetTexture("_EmissiveColorMap", t); matPc.SetColor("_EmissiveColor", Color.white * DFLight.EmissionNits(0.5f));
+                matPc = pantallaPc.material; matPc.SetTexture("_EmissiveColorMap", kilos.Lienzo()); matPc.SetColor("_EmissiveColor", Color.white * DFLight.EmissionNits(0.5f));
             }
             if (pantallaCoro != null) { matCoro = pantallaCoro.material; matCoro.SetFloat("_Smoothness", 0.1f); matCoro.SetColor("_EmissiveColor", Color.black); }
             for (int i = 0; i < 3; i++)
@@ -182,7 +183,7 @@ namespace DeadFrequency
             DFBrightness.ExtraEV = EvSala;
             StartCoroutine(Abre());
         }
-        const float EvSala = 0.3f, EvMira = 0.9f;   // con Kila mirando, la sala se ve más: toda la luz encendida (fran, 31-12)
+        const float EvSala = 0.3f, EvMira = 0.35f;   // con Kila mirando, la sala se ve más: toda la luz encendida (fran, 31-12)
 
         // ------------------------------------------------------------------ Telón (los dos paños del escenario se estiran desde su borde de fuera)
         readonly Transform[] pano = new Transform[2]; readonly float[] panoK = { 1f, 1f }; internal float telon = 1f;   // 1 = abierto
@@ -268,7 +269,7 @@ namespace DeadFrequency
                     break;
                 case Loc.Baja:
                     if (porOscuro ? !sinLuz : Arreglado(dt)) { loc = Loc.Vuelve; porOscuro = false; Frase(locSrc, "n8_loc_bien", "Locutor: «Así. Gracias. Que no se me vaya nadie.»"); Marcha.Andar(locutor, Camino(m.Now, false), 0.95f); break; }
-                    if (!m.Moving) { loc = Loc.Entra; StartCoroutine(Oscuro(locutor, "EL LOCUTOR HA SUBIDO A LA SALA", "sfx/stinger_locutor")); }
+                    if ((bajaT -= dt) <= 0f && !fatal) { loc = Loc.Entra; Marcha.Andar(locutor, Camino(m.Now, true), 0.85f); StartCoroutine(Oscuro(locutor, "EL LOCUTOR HA SUBIDO A LA SALA", "sfx/stinger_locutor")); }
                     break;
                 case Loc.Vuelve:
                     if (!m.Moving) { Mira0(locutor, 0f); Descansa(); }
@@ -296,9 +297,9 @@ namespace DeadFrequency
         void Descansa() { loc = Loc.Ensaya; pide = -1; enBorde = false; ensayaT = Random.Range(32f, 50f); }
         void Baja()
         {
-            loc = Loc.Baja; Frase(locSrc, "n8_loc_baja", "Locutor: «No se molesten. Ya subo yo.»");
-            Marcha.Andar(locutor, Camino(Marcha.On(locutor).Now, true), 0.85f);
+            loc = Loc.Baja; bajaT = Frase(locSrc, "n8_loc_baja", "Locutor: «No se molesten. Ya subo yo.»"); if (!enBorde) { enBorde = true; Marcha.Andar(locutor, new[] { LocBorde }, 0.7f); }
         }
+        float bajaT;
 
         // El camino del Locutor: borde del escenario, pasillo central entre butacas, por delante del cristal y hasta la puerta.
         static readonly Vector3[] Ruta = { LocCasa, LocBorde, new Vector3(0.06f, 0f, 23.75f), new Vector3(0.06f, 0f, 31.9f), new Vector3(-1.2f, 0f, 32.35f), new Vector3(-4.9f, 0f, 32.35f), PuertaFuera };
@@ -350,7 +351,7 @@ namespace DeadFrequency
 
         void TickMesa(float dt)
         {
-            TickMezclas(dt); foreach (var b in botonesLuz) Emite(b, new Color(1f, 0.08f, 0.04f), sinLuz || oscuraKila ? 0f : 0.12f); DFBrightness.ExtraEV = pollo == Pollo.Mira || pollo == Pollo.Viene ? EvMira : EvSala;
+            TickMezclas(dt); foreach (var b in botonesLuz) Emite(b, new Color(1f, 0.08f, 0.04f), sinLuz || oscuraKila ? 0f : 0.12f); DFBrightness.ExtraEV = pollo == Pollo.Asoma && kila.activeSelf || pollo == Pollo.Lanza ? EvMira : EvSala;
             bool puede = modo == Modo.Mesa && asiento >= 1f && !Quieta && !sinLuz && !CodeNotebook.IsOpen; Vector2 raton = Input.mousePosition; int encima = -1;
             if (puede && agarrado < 0) { var ray = cam.ScreenPointToRay(raton); float mejor = 9f; foreach (var d in mandos) if (d.col != null && d.col.Raycast(ray, out var h, 6f) && h.distance < mejor) { mejor = h.distance; encima = d.i; } if (encima >= 0 && Input.GetMouseButtonDown(0)) { agarrado = encima; ratonAntes = raton; Sfx(sfx, "sfx/toggle_0", 0.4f); } }
             if (!puede || !Input.GetMouseButton(0)) agarrado = -1;
@@ -377,7 +378,7 @@ namespace DeadFrequency
         static void Vol(AudioSource s, float v) { if (s == null || s.clip == null) return; s.volume = Mathf.MoveTowards(s.volume, v, Time.deltaTime * 1.6f); if (s.volume > 0.001f) { if (!s.isPlaying) s.Play(); } else if (s.isPlaying) s.Stop(); }
 
         // ------------------------------------------------------------------ El Coro, en el archivo
-        internal float coroP; internal bool coroOn, coroVa; internal GameObject coro; float coroEspera = 14f; Camera camCoro; RenderTexture rtCoro; float camCoroT; readonly Transform[] cortina = new Transform[2]; readonly Vector3[] cortinaBase = new Vector3[2]; CoroPoser poser;
+        internal float coroP; internal bool coroOn, coroVa; internal GameObject coro; internal float coroEspera = 14f; Camera camCoro; RenderTexture rtCoro; float camCoroT; readonly Transform[] cortina = new Transform[2]; readonly Vector3[] cortinaBase = new Vector3[2]; CoroPoser poser;
         internal const float CoroTarda = 100f;
         void MontaCoro()
         {
@@ -400,7 +401,7 @@ namespace DeadFrequency
             {
                 coro.transform.position = Vector3.Lerp(CoroDentro, CoroFuera, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 0.95f, coroP)));
                 poser.pose = coroP < 0.3f ? CoroPoser.Pose.Idle : coroP < 0.7f ? CoroPoser.Pose.Peek : CoroPoser.Pose.Out;
-                if (coroP >= 1f && !fatal && !Quieta && !kilaEsta) { coroVa = true; fatal = true; StartCoroutine(CoroViene()); }
+                if (coroP >= 1f && !fatal && !Quieta) { coroVa = true; StartCoroutine(Oscuro(coro, "EL CORO HA ENTRADO EN LA SALA", "sfx/stinger_coro")); }
             }
             Vol(coroSrc, cantando ? 0f : sinLuz ? 0f : Mathf.Clamp01(coroP - 0.25f) * 0.5f);
             // la pantalla: solo se dibuja si Mikel la puede ver, y pocas veces por segundo
@@ -426,7 +427,7 @@ namespace DeadFrequency
         }
         void Apagon()
         {
-            sinLuz = kilos.SinLuz = true; oscuroT = 0f; Sfx(sfx, "sfx/powerdown", 0.9f); zumboSrc.Stop(); AplicaLuz();
+            CancelaKila(); sinLuz = kilos.SinLuz = true; oscuroT = 0f; Linterna(); Sfx(sfx, "sfx/powerdown", 0.9f); zumboSrc.Stop(); AplicaLuz();
             if (!avisoLuz) { avisoLuz = true; StartCoroutine(Luego(1.6f, () => Frase(voz, "n8_salta", "Mikel: «Ha saltado la luz. El ordenador aguanta.»"))); }
         }
         bool avisoLuz;
@@ -442,35 +443,36 @@ namespace DeadFrequency
             DFBrightness.Blackout = sinLuz || oscuraKila ? 1f : 0f;
         }
 
-        IEnumerator CoroViene()
-        {
-            // se le ve salir de cuadro andando; unos segundos después, todo a oscuras
-            Marcha.Andar(coro, new[] { new Vector3(-0.6f, 0f, 14.6f), new Vector3(1.6f, 0f, 16.4f) }, 0.8f);
-            yield return new WaitForSeconds(7f + Random.Range(2.5f, 5f));
-            yield return Oscuro(coro, "EL CORO HA ENTRADO EN LA SALA", "sfx/stinger_coro");
-        }
-
         // ------------------------------------------------------------------ Alguien entra: ya no hay vuelta atrás
         // 1-1-2027, fran: «quiero que si fallas el Coro o el Locutor todo se quede a oscuras y luego te salte un screamer».
-        // No es el apagón de la sobrecarga: aquí se apaga también el ordenador, se calla todo y solo se le oye acercarse desde la puerta.
-        internal enum Fin1 { No, Negro, Susto }
+        // Y: «desde el primer momento que va a por ti la luz se va de todo el edificio, y después de irse, al momento, tu linterna falla».
+        // No es el apagón de la sobrecarga: aquí se apaga también el ordenador, la linterna falla y solo se le oye a él acercarse desde la puerta.
+        internal enum Fin1 { No, Linterna, Negro, Susto }
         internal Fin1 fin1; internal bool fatal; bool cazado; float cabezaGiro; Transform cabezaSusto;
         const int CapaSusto = 30;   // la misma capa libre que usa Jumpscare
         IEnumerator Oscuro(GameObject quien, string texto, string golpe)
         {
-            fatal = true; while (kilaEsta || pollo == Pollo.Aviso) yield return null;
-            if (phase != Phase.Sala) yield break;
-            bool esCoro = quien == coro; CodeNotebook.Close(); Levanta(); cazado = true; walker.enabled = false; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
-            fin1 = Fin1.Negro; sub = null; kilaSubUntil = 0f; Calla(); DFBrightness.Blackout = 0f; DFBrightness.ExtraEV = 0f;
+            fatal = true; CancelaKila(); bool esCoro = quien == coro; CodeNotebook.Close(); Levanta();
+            // 1) se va la luz de todo el edificio; queda la linterna
+            fin1 = Fin1.Linterna; sinLuz = kilos.SinLuz = true; sub = null; kilaSubUntil = 0f; agarrado = -1; mirando = null; foreach (var c in cosas) c.linea.Set(false, false); foreach (var d in mandos) d.linea?.Set(false, false);
+            Calla(); Sfx(sfx, "sfx/powerdown", 1f); AplicaLuz(); ApagaTodo(); Linterna();
+            yield return new WaitForSeconds(Random.Range(1.1f, 1.8f)); while (modo != Modo.Libre) yield return null;
+            // 2) y falla: dos o tres bajones desiguales, sin parpadeo rápido, y se apaga
+            for (int i = Random.Range(2, 4); i > 0; i--) { Sfx(sfx, "sfx/click_1", 0.5f); walker.Fallo = Random.Range(0.02f, 0.12f); yield return new WaitForSeconds(Random.Range(0.14f, 0.24f)); walker.Fallo = Random.Range(0.45f, 0.8f); yield return new WaitForSeconds(Random.Range(0.3f, 0.6f)); }
+            walker.Fallo = 0f; Sfx(sfx, "sfx/click_2", 0.6f); yield return new WaitForSeconds(0.25f);
+            // 3) a oscuras, hasta que llega
+            cazado = true; walker.enabled = false; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
+            fin1 = Fin1.Negro; DFBrightness.Blackout = 0f; DFBrightness.ExtraEV = 0f;
             var mudos = new List<AudioSource>(); foreach (var a in FindObjectsByType<AudioSource>(FindObjectsSortMode.None)) if (!a.mute) { a.mute = true; mudos.Add(a); }
             foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) l.enabled = false; if (camCoro != null) camCoro.enabled = false;
-            float dura = Random.Range(2f, 4f), t = 0f, paso = 0.35f, aire = 0.1f; int n = 0; bool listo = false;
+            float dura = Random.Range(OscuroDura.x, OscuroDura.y), t = 0f, paso = 0.5f, aire = esCoro ? 0.4f : 1.6f; int n = 0; bool listo = false, abre = false;
             Vector3 yo = StationFind.Flat(walker.transform.position), puerta = StationFind.Flat(PuertaDentro), lado = StationFind.Flat(puerta - yo).normalized; yo.y = puerta.y = Suelo + 1.2f;
             if (lado.sqrMagnitude < 0.1f) lado = Vector3.forward;
             var pies = Fuente("n8_pies", puerta, false, 1.6f, 18f, 1f); var boca = Fuente("n8_boca", puerta, false, 1.3f, 16f, 1f);
             for (; t < dura; t += Time.deltaTime)
             {
-                Vector3 aqui = Vector3.Lerp(puerta, yo + lado * 0.7f, Mathf.SmoothStep(0f, 1f, t / (dura - 0.35f))); pies.transform.position = aqui + Vector3.down * 1.1f; boca.transform.position = aqui + Vector3.up * 0.3f;
+                float abierta = dura * 0.38f; Vector3 aqui = t < abierta ? Vector3.Lerp(puerta + new Vector3(3.2f, 0f, -2f), puerta, t / abierta) : Vector3.Lerp(puerta, yo + lado * 0.7f, Mathf.SmoothStep(0f, 1f, (t - abierta) / (dura - 0.35f - abierta)));
+                if (!abre && t > abierta) { abre = true; Sfx(boca, "sfx/door_open", 0.8f); } pies.transform.position = aqui + Vector3.down * 1.1f; boca.transform.position = aqui + Vector3.up * 0.3f;
                 if (!esCoro && t > paso && t < dura - 0.4f) { paso += 0.52f; Sfx(pies, "sfx/step_A_" + n++ % 3, 1f); }              // el Locutor pisa; el Coro no tiene pies: solo se le oye respirar
                 if (t > aire && t < dura - 0.5f) { aire += 2.2f; boca.pitch = esCoro ? 0.72f : 0.95f; Sfx(boca, "sfx/respira", esCoro ? 1f : 0.7f); }
                 if (!listo && modo == Modo.Libre && t > 0.8f) { listo = true; PreparaSusto(quien, esCoro, lado); }
@@ -485,6 +487,30 @@ namespace DeadFrequency
                 cabezaGiro = Mathf.Lerp(0f, esCoro ? 9f : 24f, Mathf.SmoothStep(0f, 1f, (t - 0.18f) / 0.16f)) + Mathf.Sin(t * 47f) * 2.2f * k; cam.transform.rotation = giro * Quaternion.Euler(Random.Range(-s, s), Random.Range(-s, s), Random.Range(-s, s) * 0.6f); yield return null;
             }
             cam.transform.rotation = giro; Muere(texto, null);
+        }
+
+        /// <summary>Segundos a oscuras, desde que se apaga la linterna hasta el susto (mínimo y máximo).</summary>
+        internal static readonly Vector2 OscuroDura = new Vector2(5f, 8f);
+        /// <summary>Todas las luces del edificio menos las que lleva Mikel, y todo lo que brilla solo (pantallas, pilotos, rótulos).</summary>
+        void ApagaTodo()
+        {
+            foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (!l.transform.IsChildOf(walker.transform)) l.enabled = false; if (camCoro != null) camCoro.enabled = false;
+            mpb ??= new MaterialPropertyBlock();
+            foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (r.transform.IsChildOf(walker.transform)) continue; bool brilla = r.HasPropertyBlock(), plano = false;
+                foreach (var m in r.sharedMaterials) if (m != null) { plano |= m.HasProperty("_UnlitColor"); brilla |= m.HasProperty("_EmissiveColor") && m.GetColor("_EmissiveColor").maxColorComponent > 0.001f; }
+                if (!brilla && !plano) continue; r.GetPropertyBlock(mpb); mpb.SetColor("_EmissiveColor", Color.black); if (plano) mpb.SetColor("_UnlitColor", Color.black); r.SetPropertyBlock(mpb); mpb.Clear();
+            }
+        }
+        /// <summary>A oscuras Mikel saca la linterna si la llevaba guardada (F).</summary>
+        void Linterna() { var h = walker.GetComponent<FirstPersonHands>(); if (h != null && walker.HasFlashlight) h.Encender(); }
+        /// <summary>Sentado a la mesa o al panel del Coro sin luz, la linterna alumbra lo que tiene delante. El ordenador se ve solo.</summary>
+        void LuzSentado()
+        {
+            var l = walker.Flashlight; if (modo == Modo.Libre || l == null || fin1 != Fin1.No) return;
+            bool on = walker.HasFlashlight && (sinLuz || oscuraKila) && modo != Modo.Ordenador; if (l.enabled != on) l.enabled = on;
+            if (on) l.transform.SetPositionAndRotation(cam.transform.position + cam.transform.right * 0.25f - cam.transform.up * 0.12f, Quaternion.LookRotation(cam.transform.forward - cam.transform.up * (modo == Modo.Mesa ? 0.15f : 0f)));
         }
 
         Light sustoLuz; float caraAlto = 1.5f;
@@ -509,151 +535,104 @@ namespace DeadFrequency
         void LateUpdate() { if (fin1 == Fin1.Susto && cabezaSusto != null) Marcha.Turn(cabezaSusto, cabezaGiro, cam.transform.forward); }   // después de Marcha, que deja la cabeza en reposo
 
         // ------------------------------------------------------------------ Kila, por la placa rota del techo
-        internal enum Pollo { Fuera, Aviso, Baja, Canta, Mira, Viene, Regresa, Sube, Cae }
-        internal Pollo pollo = Pollo.Fuera; internal GameObject kila; internal float kilaEn = float.PositiveInfinity, polloT; internal int fallos, vuelta, vueltas; internal bool kilaEsta => pollo != Pollo.Fuera && pollo != Pollo.Aviso;
-        Light kilaLuz; float kilaY; int dicho; float miraDur, gracia; Vector2 ejes;
-        /// <summary>Kila está en la sala: ni Mikel ni los otros dos se mueven.</summary>
-        internal bool Quieta => kilaEsta && pollo != Pollo.Sube;
-        internal bool Estricta => Quieta && pollo != Pollo.Baja && gracia <= 0f;
-        static readonly (string id, string t, float en)[] Cancion = { ("n8_kila_un", "Kila: «Un…»", 0.25f), ("n8_kila_dos", "Kila: «Dos…»", 0.95f), ("n8_kila_tres", "Kila: «Tres…»", 1.65f), ("n8_kila_pollito", "Kila: «Pollito inglés.»", 2.35f) };
-        const float CantaDur = 3.7f;
+        internal enum Pollo { Fuera, Aviso, Canta, Asoma, Mete, SeVa, Lanza }
+        internal Pollo pollo = Pollo.Fuera; internal GameObject kila; internal float kilaEn = float.PositiveInfinity, polloT; internal int vuelta, vueltas; internal bool kilaEsta => pollo != Pollo.Fuera && pollo != Pollo.Aviso;
+        Light kilaLuz; AudioLowPassFilter kilaSorda; int dicho; float miraDur, gracia, ruidoEn, pasoEn; internal float cuentaDur; readonly float[] diceEn = new float[3]; Vector2 ejes;
+        /// <summary>Kila se está asomando: ni Mikel ni los otros dos se mueven. Mientras cuenta escondida, sí.</summary>
+        internal bool Quieta => pollo == Pollo.Asoma || pollo == Pollo.Lanza;
+        internal bool Estricta => pollo == Pollo.Asoma && gracia <= 0f;
+        /// <summary>Lo que tarda en contar hasta «pollito inglés», en segundos (mínimo y máximo de cada ronda). Hasta el 1-1-2027 eran 2,35.</summary>
+        internal static readonly Vector2 Cuenta = new Vector2(9f, 14f);
+        /// <summary>Desde que empieza a decir «pollito» hasta que ve de verdad.</summary>
+        internal const float Margen = 1.1f;
+        static readonly (string id, string t)[] Cancion = { ("n8_kila_un", "Kila: «Un…»"), ("n8_kila_dos", "Kila: «Dos…»"), ("n8_kila_tres", "Kila: «Tres…»"), ("n8_kila_pollito", "Kila: «¡Pollito inglés!»") };
+        const float Sale = 0.35f;                          // de «pollito» a que asoma
 
         void TickKila(float dt)
         {
             if (pollo == Pollo.Fuera)
             {
-                if (Time.time < kilaEn || sinLuz || fatal || phase != Phase.Sala || coroP > 0.9f || CodeNotebook.IsOpen || loc == Loc.Baja || loc == Loc.Vuelve || loc == Loc.Nada || agarrado >= 0 || TodoHecho || cantando) return;
-                PasaKila(Pollo.Aviso); Sfx(techoSrc, "sfx/step_A_" + Random.Range(0, 3), 1f); StartCoroutine(Polvo()); return;
+                if (Time.time < kilaEn || sinLuz || fatal || phase != Phase.Sala || coroP > 0.9f || CodeNotebook.IsOpen || loc == Loc.Baja || loc == Loc.Nada || TodoHecho || cantando) return;
+                PasaKila(Pollo.Aviso); Techea(1f); StartCoroutine(Polvo()); return;
             }
-            if (CodeNotebook.IsOpen && pollo == Pollo.Aviso) return;
+            if (CodeNotebook.IsOpen && pollo != Pollo.Asoma && pollo != Pollo.Lanza) return;      // con la libreta abierta, espera
             polloT += dt; gracia = Mathf.Max(0f, gracia - dt);
-            if (kila != null)
+            if (kila != null && kila.activeSelf)
             {
-                Vector3 k = Marcha.On(kila).Now; kilaSrc.transform.position = k + Vector3.down * 1.2f;
-                if (kilaLuz != null) { Vector3 l = k + new Vector3(0.9f, -2.3f, -1.1f); kilaLuz.transform.SetPositionAndRotation(l, Quaternion.LookRotation(k + Vector3.down * 1.1f - l)); }
-                MiraCabeza(dt);
+                Vector3 c = Rostro; kilaSrc.transform.position = c; Vector3 l = c + StationFind.Flat(cam.transform.position - c).normalized * 1.2f + new Vector3(0f, -0.9f, 0f); kilaLuz.transform.SetPositionAndRotation(l, Quaternion.LookRotation(c - l)); MiraCabeza(dt);
             }
             switch (pollo)
             {
                 case Pollo.Aviso:
-                    if (polloT > 1.1f && polloT - dt <= 1.1f) { Sfx(techoSrc, "sfx/step_A_" + Random.Range(0, 3), 1f); StartCoroutine(Polvo()); }
+                    if (polloT > 1.1f && polloT - dt <= 1.1f) { Techea(1f); StartCoroutine(Polvo()); }
                     if (polloT > 2.1f)
                     {
-                        if (kila == null) { kila = ArchivoNight.Spawn(DirectoNight.MascotaPrefab, Boca + Vector3.up * 2.2f, Quaternion.identity); Marcha.On(kila).techo = true; kilaCabeza = StationFind.FindDeep(kila.transform, "head"); var g = new GameObject("n8_luz_kila"); kilaLuz = DFLight.Add(g, LightType.Spot, 1.1f); kilaLuz.spotAngle = 60f; kilaLuz.range = 5f; kilaLuz.color = new Color(0.62f, 0.72f, 0.95f); kilaLuz.shadows = LightShadows.None; }
-                        kila.SetActive(true); kila.transform.SetPositionAndRotation(Boca + Vector3.up * 2.2f, Reves(YawA(cam.transform.position, Hueco))); kilaLuz.enabled = true; fallos = 0; vuelta = 0; vueltas = Random.Range(2, 4); colgada = Sitio(); fuera = false; PasaKila(Pollo.Baja);
+                        if (kila == null) { kila = ArchivoNight.Spawn(DirectoNight.MascotaPrefab, Boca + Vector3.up * Dentro, Reves(0f)); Marcha.On(kila).techo = true; kilaCabeza = StationFind.FindDeep(kila.transform, "head"); var g = new GameObject("n8_luz_kila"); kilaLuz = DFLight.Add(g, LightType.Spot, 0.5f); kilaLuz.spotAngle = 60f; kilaLuz.range = 5f; kilaLuz.color = new Color(0.62f, 0.72f, 0.95f); kilaLuz.shadows = LightShadows.None; }
+                        kila.SetActive(false); kilaLuz.enabled = false; vuelta = 0; vueltas = Random.Range(2, 5); Canta();
                     }
                     break;
-                case Pollo.Baja:   // asoma la cabeza, mira, sale del todo y se va andando por el techo a colgarse
-                    if (!fuera)
-                    {
-                        float y = polloT < 0.9f ? Mathf.Lerp(2.2f, Asoma, Mathf.SmoothStep(0f, 1f, polloT / 0.9f)) : Mathf.Lerp(Asoma, 0f, Mathf.SmoothStep(0f, 1f, (polloT - 1.7f) / 1.1f)), forcejeo = Mathf.Clamp01(y * 2f) * (polloT > 0.9f && polloT < 1.7f ? 0.25f : 1f);
-                        kila.transform.SetPositionAndRotation(Boca + Vector3.up * y, Reves(YawA(cam.transform.position, Hueco)) * Quaternion.Euler(Mathf.Sin(polloT * 9f) * 3f * forcejeo, 0f, Mathf.Sin(polloT * 6.3f) * 5f * forcejeo));
-                        if (polloT > 1.8f && polloT - dt <= 1.8f) { Sfx(kilaSrc, "sfx/body_thud", 0.45f); StartCoroutine(Polvo()); }
-                        if (polloT > 2.8f) { fuera = true; Marcha.Andar(kila, new[] { colgada }, 0.42f); }
-                    }
-                    else if (!Marcha.On(kila).Moving) { gracia = 1.1f; Canta(); }
+                case Pollo.Canta:  // escondida: voz sorda, ruidos y algo de polvo; cada número cuando le da la gana
+                    if (dicho < 3 && polloT >= diceEn[dicho]) Dice(dicho++);
+                    if (polloT >= ruidoEn) { ruidoEn = polloT + Random.Range(1.4f, 4.2f); Techea(Random.Range(0.35f, 0.8f)); if (Random.value < 0.4f) StartCoroutine(Polvo()); }
+                    if (polloT >= cuentaDur && agarraLibre) { PasaKila(Pollo.Asoma); gracia = Margen; miraDur = Margen + Random.Range(1.5f, 2.7f); Dice(3); }
                     break;
-                case Pollo.Canta:
-                    if (dicho < Cancion.Length && polloT >= Cancion[dicho].en) { var c = Cancion[dicho++]; StationFind.PlayOneShot(kilaSrc, Night.Clip("voice/" + c.id), Mathf.Clamp01(GameSettings.Voices)); kilaSub = c.t; kilaSubUntil = Time.time + 1f; }
-                    if (Movido(dt)) { Falla(); break; }
-                    if (polloT >= CantaDur) { StartCoroutine(Gira(YawA(cam.transform.position, kila.transform.position))); oscuraKila = false; AplicaLuz(); Sfx(sfx, "sfx/light_on", 0.8f); miraDur = Random.Range(1.5f, 2.6f); PasaKila(Pollo.Mira); Marcha.Clavar(kila, true); }
+                case Pollo.Asoma:  // de golpe, y se queda con medio cuerpo dentro
+                    if (polloT < Sale) break;
+                    if (!kila.activeSelf) { kila.SetActive(true); Marcha.On(kila); kila.transform.SetPositionAndRotation(Boca + Vector3.up * Dentro, Reves(YawA(cam.transform.position, Hueco))); cabezaAng = Vector2.zero; kilaLuz.enabled = true; kilaSorda.cutoffFrequency = 22000f; oscuraKila = false; AplicaLuz(); Sfx(sfx, "sfx/light_on", 0.8f); Sfx(kilaSrc, "sfx/body_thud", 0.6f); StartCoroutine(Polvo()); }
+                    float u = Mathf.Clamp01((polloT - Sale) / 0.26f), y = Mathf.Lerp(Dentro, Asoma, 1f - (1f - u) * (1f - u)) - 0.1f * Mathf.Sin(Mathf.Clamp01((polloT - Sale - 0.16f) / 0.3f) * Mathf.PI), tiembla = Mathf.Exp(-(polloT - Sale) * 3.5f);
+                    kila.transform.SetPositionAndRotation(Boca + Vector3.up * y, Reves(Rumbo(kila.transform)) * Quaternion.Euler(Mathf.Sin(polloT * 11f) * 5f * tiembla, 0f, Mathf.Sin(polloT * 8f) * 6f * tiembla)); if (polloT > Sale + 0.7f) Marcha.Clavar(kila, true);
+                    if (polloT > Sale + 0.3f && Movido(dt)) { Lanzate(); break; }
+                    if (polloT >= miraDur) { Marcha.Clavar(kila, false); PasaKila(Pollo.Mete); Techea(0.7f); }
                     break;
-                case Pollo.Mira:
-                    if (Movido(dt)) { Falla(); break; }
-                    if (polloT < miraDur) break;
-                    Marcha.Clavar(kila, false);
-                    if (++vuelta < vueltas) Canta(); else { PasaKila(Pollo.Regresa); if (StationFind.Flat(kila.transform.position - colgada).magnitude > 0.15f) Marcha.Andar(kila, RutaTecho(kila.transform.position, colgada), 0.6f); }
+                case Pollo.Mete:
+                    float s = Mathf.SmoothStep(0f, 1f, polloT / 0.6f); kila.transform.SetPositionAndRotation(Boca + Vector3.up * Mathf.Lerp(Asoma, Dentro, s), Reves(Rumbo(kila.transform)) * Quaternion.Euler(0f, 0f, Mathf.Sin(polloT * 12f) * 4f * s));
+                    if (polloT < 0.62f) break;
+                    kila.SetActive(false); kilaLuz.enabled = false; if (++vuelta < vueltas) Canta(); else Marchate();
                     break;
-                case Pollo.Viene:
-                    if (Marcha.On(kila).Moving) { gracia = 0.9f; break; }
-                    if (fallos >= 2) { PasaKila(Pollo.Cae); caeDe = kila.transform.position; caeFov = cam.fieldOfView; walker.enabled = false; Sfx(techoSrc, "sfx/step_A_1", 1f); break; }
-                    if (polloT > 0.5f) Canta();
+                case Pollo.SeVa:   // por encima del pladur, alejándose
+                    if (polloT >= pasoEn) { pasoEn += 0.52f; techoSrc.transform.position = TechoCasa + new Vector3(1.1f, 0.2f, 0.55f) * polloT; Techea(0.9f - polloT * 0.14f); }
+                    if (polloT > 3.6f) { techoSrc.transform.position = TechoCasa; pollo = Pollo.Fuera; kilaEn = Time.time + Random.Range(80f, 125f); }
                     break;
-                case Pollo.Regresa:
-                    if (Marcha.On(kila).Moving) { if (Movido(dt)) Falla(); break; }
-                    PasaKila(Pollo.Sube); fuera = true; Marcha.Andar(kila, new[] { Boca }, 0.42f); break;
-                case Pollo.Sube:   // por el mismo hueco, los pies primero
-                    if (fuera) { if (!Marcha.On(kila).Moving) { fuera = false; polloT = 0f; Sfx(techoSrc, "sfx/step_A_0", 0.8f); } break; }
-                    float s = Mathf.SmoothStep(0f, 1f, polloT / 1.9f); kila.transform.SetPositionAndRotation(Boca + Vector3.up * (2.2f * s), Reves(Rumbo(kila.transform)) * Quaternion.Euler(Mathf.Sin(polloT * 9f) * 3f * Mathf.Clamp01(s * 4f), 0f, Mathf.Sin(polloT * 6.3f) * 5f * Mathf.Clamp01(s * 4f)));
-                    if (polloT > 2f) { kila.SetActive(false); kilaLuz.enabled = false; Sfx(techoSrc, "sfx/step_A_1", 0.6f); pollo = Pollo.Fuera; kilaEn = Time.time + Random.Range(80f, 125f); }
-                    break;
-                case Pollo.Cae:    // se suelta y se le viene encima, del revés; la cámara se vuelve hacia ella, también sentado
-                    Vector3 yo = cam.transform.position; float cae = Mathf.Clamp01((polloT - 0.55f) / 0.3f); cae *= cae;
-                    kila.transform.rotation = Reves(YawA(yo, caeDe)) * Quaternion.Euler(-16f * cae, 0f, 0f);
-                    Vector3 desde = StationFind.Flat(caeDe - yo); desde = desde.sqrMagnitude > 0.01f ? desde.normalized : -StationFind.Flat(cam.transform.forward).normalized;
-                    Vector3 fin = kila.transform.position + (yo + desde * 0.68f + Vector3.down * 0.02f - Rostro); kila.transform.position = Vector3.Lerp(caeDe, fin, cae);
-                    cam.transform.rotation = Quaternion.Slerp(cam.transform.rotation, Quaternion.LookRotation(Rostro - yo), 1f - Mathf.Exp(-dt * 11f)); cam.fieldOfView = Mathf.Lerp(caeFov, 60f, Mathf.Clamp01(polloT / 0.4f));
-                    if (polloT > 0.6f && polloT - dt <= 0.6f) Susto.Sonar(Night.Clip("sfx/stinger_mascota"));
+                case Pollo.Lanza:  // sale entera y de golpe hacia Mikel; la cámara se vuelve hacia ella, también sentado
+                    Vector3 yo = cam.transform.position; float baja = Mathf.Clamp01((polloT - 0.3f) / 0.2f), va = Mathf.Clamp01((polloT - 0.38f) / 0.24f); baja *= baja; va *= va;
+                    kila.transform.rotation = Reves(YawA(yo, caeDe)) * Quaternion.Euler(-16f * va, 0f, 0f);
+                    Vector3 desde = StationFind.Flat(caeDe - yo); desde = desde.sqrMagnitude > 0.01f ? desde.normalized : -StationFind.Flat(caeRot * Vector3.forward).normalized;
+                    Vector3 fin = kila.transform.position + (yo + desde * 0.62f + Vector3.down * 0.02f - Rostro); kila.transform.position = new Vector3(Mathf.Lerp(caeDe.x, fin.x, va), Mathf.Lerp(caeDe.y, fin.y, baja), Mathf.Lerp(caeDe.z, fin.z, va));
+                    caeRot = Quaternion.Slerp(caeRot, Quaternion.LookRotation(Rostro - yo), 1f - Mathf.Exp(-dt * 13f)); cam.transform.rotation = caeRot; cam.fieldOfView = Mathf.Lerp(caeFov, 60f, Mathf.Clamp01(polloT / 0.35f));
+                    if (polloT > 0.42f && polloT - dt <= 0.42f) Susto.Sonar(Night.Clip("sfx/stinger_mascota"));
                     if (polloT > 1.5f) Muere("KILA TE HA ALCANZADO", null);
                     break;
             }
         }
+        bool agarraLibre => agarrado < 0 || polloT > cuentaDur + 1.5f;      // no sale justo cuando se está arrastrando un mando, salvo que se alargue
         void PasaKila(Pollo p) { pollo = p; polloT = 0f; }
-        void Canta() { PasaKila(Pollo.Canta); dicho = 0; oscuraKila = true; AplicaLuz(); Sfx(sfx, "sfx/toggle_1", 0.5f); StartCoroutine(Gira(YawA(cam.transform.position, kila.transform.position) + 180f)); }
+        void Canta()
+        {
+            PasaKila(Pollo.Canta); dicho = 0; float d = cuentaDur = Random.Range(Cuenta.x, Cuenta.y); diceEn[0] = Random.Range(0.5f, 1.4f); diceEn[1] = d * Random.Range(0.27f, 0.42f); diceEn[2] = d * Random.Range(0.55f, 0.77f); ruidoEn = Random.Range(1.5f, 3f);
+            if (kilaSorda == null) kilaSorda = kilaSrc.gameObject.AddComponent<AudioLowPassFilter>(); kilaSorda.cutoffFrequency = 1100f; kilaSrc.transform.position = TechoCasa + Vector3.up * 0.5f; if (!oscuraKila) Sfx(sfx, "sfx/toggle_1", 0.5f); oscuraKila = true; AplicaLuz();
+        }
+        void Dice(int i) { StationFind.PlayOneShot(kilaSrc, Night.Clip("voice/" + Cancion[i].id), Mathf.Clamp01(GameSettings.Voices)); kilaSub = Cancion[i].t; kilaSubUntil = Time.time + 1.3f; }
+        void Techea(float v) => Sfx(techoSrc, "sfx/step_A_" + Random.Range(0, 3), v);
+        void Marchate() { PasaKila(Pollo.SeVa); pasoEn = 0.2f; if (oscuraKila) { oscuraKila = false; Sfx(sfx, "sfx/light_on", 0.6f); } AplicaLuz(); }
+        /// <summary>Se corta la visita (salta la luz, o viene otro a por Mikel).</summary>
+        void CancelaKila() { if (pollo == Pollo.Fuera || pollo == Pollo.Lanza) return; if (kila != null) { Marcha.Clavar(kila, false); kila.SetActive(false); } if (kilaLuz != null) kilaLuz.enabled = false; Marchate(); }
+        void Lanzate() { Marcha.Clavar(kila, false); PasaKila(Pollo.Lanza); cazado = true; CodeNotebook.Close(); caeDe = kila.transform.position; caeRot = cam.transform.rotation; caeFov = cam.fieldOfView; walker.enabled = false; Sfx(techoSrc, "sfx/step_A_1", 1f); StartCoroutine(Polvo()); }
         static float YawA(Vector3 a, Vector3 desde) { Vector3 d = StationFind.Flat(a - desde); return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
-        
-        // --- Kila va por el techo, cabeza abajo ---
-        const float Techo = 3.33f, Asoma = 1.12f;          // la cara de abajo de las placas; hasta dónde asoma la cabeza
-        static readonly Vector3 Boca = new Vector3(-1.6f, Techo, 36.65f);
-        Vector3 colgada, caeDe; bool fuera; float caeFov; Vector2 cabezaAng; Transform kilaCabeza;
+
+        // --- Kila cuelga cabeza abajo: su sitio es el de los pies, por encima del techo ---
+        const float Techo = 3.33f, Asoma = 0.62f, Dentro = 1.9f;          // la cara de abajo de las placas; cuánto cuerpo queda dentro al asomarse; escondida
+        internal static readonly Vector3 Boca = new Vector3(-1.6f, Techo, 36.65f); static readonly Vector3 TechoCasa = new Vector3(-1.6f, Suelo + 3f, 36.65f);
+        Vector3 caeDe; Quaternion caeRot; float caeFov; Vector2 cabezaAng; Transform kilaCabeza;
         static Quaternion Reves(float yaw) => Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(0f, 0f, 180f);
         static float Rumbo(Transform t) { Vector3 f = t.forward; return Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg; }
         /// <summary>El centro de la cara, que cuelga por debajo del cuello.</summary>
         internal Vector3 Rostro => kilaCabeza != null ? kilaCabeza.position + kila.transform.up * 0.2f : kila.transform.position + Vector3.down * 1.3f;
 
-        /// <summary>Busca a Mikel con la cabeza al asomar, al mirar y al venir. Cantando, no.</summary>
+        /// <summary>Busca a Mikel con la cabeza.</summary>
         void MiraCabeza(float dt)
         {
-            Vector2 quiere = Vector2.zero;
-            if (pollo == Pollo.Baja && !fuera || pollo == Pollo.Mira || pollo == Pollo.Viene || pollo == Pollo.Cae)
-            {
-                Vector3 v = Quaternion.Inverse(Reves(Marcha.On(kila).Heading)) * (cam.transform.position - Rostro);
-                quiere = new Vector2(Mathf.Clamp(-Mathf.Atan2(v.y, new Vector2(v.x, v.z).magnitude) * Mathf.Rad2Deg, -14f, 14f), Mathf.Clamp(Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg, -24f, 24f));
-            }
+            Vector3 v = Quaternion.Inverse(Reves(Rumbo(kila.transform))) * (cam.transform.position - Rostro); Vector2 quiere = pollo == Pollo.Mete ? Vector2.zero : new Vector2(Mathf.Clamp(-Mathf.Atan2(v.y, new Vector2(v.x, v.z).magnitude) * Mathf.Rad2Deg, -14f, 14f), Mathf.Clamp(Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg, -24f, 24f));
             cabezaAng = Vector2.Lerp(cabezaAng, quiere, 1f - Mathf.Exp(-dt * 7f)); Marcha.Cabeza(kila, cabezaAng);
-        }
-
-        // Lo que no se puede pisar en el techo: el hueco con su placa colgando y sus cables, y las cuatro pantallas de tubos (x, z, medio ancho, medio fondo)
-        static readonly Vector4[] Evita = { new Vector4(-1.6f, 36.65f, 1.02f, 0.95f), new Vector4(-4.3f, 35.2f, 0.92f, 0.48f), new Vector4(1.1f, 35.2f, 0.92f, 0.48f), new Vector4(-4.3f, 38.1f, 0.92f, 0.48f), new Vector4(1.1f, 38.1f, 0.92f, 0.48f) };
-        static bool Pisa(Vector3 p) { if (p.x < -6f || p.x > 2.8f || p.z < 33.9f || p.z > 39.1f) return false; foreach (var e in Evita) if (Mathf.Abs(p.x - e.x) < e.z && Mathf.Abs(p.z - e.y) < e.w) return false; return true; }
-        bool Cabe(Vector3 p) { if (!Pisa(p)) return false; foreach (var c in Physics.OverlapCapsule(p + Vector3.down * 0.6f, p + Vector3.down * 1.35f, 0.34f, ~0, QueryTriggerInteraction.Ignore)) if (c.GetComponentInParent<FirstPersonWalker>() == null && !c.transform.IsChildOf(kila.transform)) return false; return true; }
-        static bool Recta(Vector3 a, Vector3 b) { int n = Mathf.Max(2, Mathf.CeilToInt(Vector3.Distance(a, b) / 0.08f)); for (int i = 1; i <= n; i++) if (!Pisa(Vector3.Lerp(a, b, i / (float)n))) return false; return true; }
-
-        /// <summary>Por dónde ir por el techo sin pasar por encima de los tubos ni del hueco: recto, o doblando en una o dos esquinas.</summary>
-        internal List<Vector3> RutaTecho(Vector3 a, Vector3 b)
-        {
-            a.y = b.y = Techo; if (Recta(a, b)) return new List<Vector3> { b };
-            var q = new List<Vector3>(); foreach (var e in Evita) for (int k = 0; k < 4; k++) { var p = new Vector3(e.x + (k % 2 == 0 ? -1f : 1f) * (e.z + 0.05f), Techo, e.y + (k < 2 ? -1f : 1f) * (e.w + 0.05f)); if (Pisa(p)) q.Add(p); }
-            List<Vector3> mejor = null; float corto = float.MaxValue;
-            foreach (var u in q) if (Recta(a, u)) { if (Recta(u, b)) { float l = Vector3.Distance(a, u) + Vector3.Distance(u, b); if (l < corto) { corto = l; mejor = new List<Vector3> { u, b }; } } else foreach (var w in q) { float l = Vector3.Distance(a, u) + Vector3.Distance(u, w) + Vector3.Distance(w, b); if (l < corto && Recta(u, w) && Recta(w, b)) { corto = l; mejor = new List<Vector3> { u, w, b }; } } }
-            return mejor;
-        }
-
-        /// <summary>Dónde se cuelga: al lado del hueco, sin rozar la placa ni los cables, donde Mikel la tenga más de frente y no encima.</summary>
-        Vector3 Sitio()
-        {
-            Vector3 mejor = Boca + new Vector3(-0.75f, 0f, -1.05f); float nota = float.NegativeInfinity;
-            foreach (float g in new[] { 84f, -100f, -115f, -130f, -145f, -160f })
-            {
-                var p = Boca + new Vector3(Mathf.Cos(g * Mathf.Deg2Rad), 0f, Mathf.Sin(g * Mathf.Deg2Rad)) * 1.3f; if (!Cabe(p)) continue;
-                Vector3 d = StationFind.Flat(p - cam.transform.position); float n = Vector3.Dot(d.normalized, StationFind.Flat(cam.transform.forward).normalized) - (d.magnitude < 1.5f ? 5f : 0f); if (n > nota) { nota = n; mejor = p; }
-            }
-            return mejor;
-        }
-
-        IEnumerator Gira(float yaw) { float de = Rumbo(kila.transform); for (float t = 0f; t < 0.32f; t += Time.deltaTime) { if (Marcha.On(kila).Moving) yield break; kila.transform.rotation = Reves(Mathf.LerpAngle(de, yaw, Mathf.SmoothStep(0f, 1f, t / 0.32f))); yield return null; } kila.transform.rotation = Reves(yaw); }
-
-        void Falla()
-        {
-            fallos++; Marcha.Clavar(kila, false); oscuraKila = false; AplicaLuz(); Sfx(sfx, "sfx/stinger_mascota", (fallos > 1 ? 0.6f : 0.4f) * Susto.Bajo); PasaKila(Pollo.Viene);
-            // se acerca andando por el techo: la primera vez, a medio camino; la segunda, hasta tenerlo delante
-            Vector3 k = Marcha.On(kila).Now, yo = cam.transform.position; k.y = yo.y = Techo; float hay = (yo - k).magnitude, meta = fallos > 1 ? 1.05f : Mathf.Max(1.35f, hay * 0.5f); List<Vector3> ruta = null; float corto = float.MaxValue;
-            if (hay > meta + 0.1f) for (int g = 0; g < 360; g += 15)
-            {
-                var p = yo + new Vector3(Mathf.Cos(g * Mathf.Deg2Rad), 0f, Mathf.Sin(g * Mathf.Deg2Rad)) * meta; if (!Cabe(p)) continue;
-                var q = RutaTecho(k, p); if (q == null) continue; float l = 0f; Vector3 u = k; foreach (var x in q) { l += Vector3.Distance(u, x); u = x; } if (l < corto) { corto = l; ruta = q; }
-            }
-            if (ruta != null) Marcha.Andar(kila, ruta, fallos > 1 ? 1.35f : 0.8f); else StartCoroutine(Gira(YawA(yo, k)));
         }
 
         Vector3 ratonRef; bool ratonOn;
@@ -760,6 +739,7 @@ namespace DeadFrequency
             if (modo != Modo.Libre || asiento > 0f || cazado) return;
             modo = m; saliendo = false; mesaAlto = 0f; camPos = cam.transform.position; camRot = cam.transform.rotation; camLocal = cam.transform.localPosition; camGiro = cam.transform.localRotation; camFov = cam.fieldOfView; walker.enabled = false; if (walker.Flashlight != null) walker.Flashlight.enabled = false;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
+            if (m == Modo.Ordenador) kilos.Enciende();
             if (m == Modo.Ordenador && !charlaR) { charlaR = true; StartCoroutine(Luego(1.6f, () => { if (modo == Modo.Ordenador && Time.time > subUntil) Frase(voz, "n8_charla_0", "R. (walkie): «Estás en mi silla. La oigo crujir.»"); })); }
         }
         internal void Levanta() { if (modo == Modo.Libre || saliendo) return; saliendo = true; kilos.Levantarse(); agarrado = -1; camPos = cam.transform.parent.TransformPoint(camLocal); camRot = cam.transform.parent.rotation * camGiro; }
@@ -781,7 +761,7 @@ namespace DeadFrequency
             {
                 var b = pantallaPc.bounds; Vector3 a = cam.WorldToScreenPoint(new Vector3(b.min.x, b.min.y, b.min.z)), c = cam.WorldToScreenPoint(new Vector3(b.max.x, b.max.y, b.min.z));
                 kilos.Marco = GuiKit.ScreenToVirtual(Rect.MinMaxRect(Mathf.Min(a.x, c.x), Screen.height - Mathf.Max(a.y, c.y), Mathf.Max(a.x, c.x), Screen.height - Mathf.Min(a.y, c.y)));
-                if (Input.GetMouseButtonDown(0)) kilos.Clic(GuiKit.Mouse);
+                kilos.Raton(kilos.EnImagen(GuiKit.Mouse), Input.GetMouseButtonDown(0), Input.GetMouseButton(0)); Cursor.visible = !kilos.Marco.Contains(GuiKit.Mouse);      // dentro manda la flecha de KILOS
             }
         }
 
@@ -812,9 +792,10 @@ namespace DeadFrequency
             {   // con la libreta abierta no se anda, y el cursor hace falta para pasar las hojas del diario
                 bool andar = !libreta; if (walker.enabled != andar) { walker.enabled = andar; if (!andar) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; } }
             }
-            TickAsiento(dt); if (fin1 != Fin1.No) return; TickMira();
+            if (pollo != Pollo.Lanza) TickAsiento(dt); if (fin1 != Fin1.No) return; LuzSentado(); TickMira();
             if (phase == Phase.Walk) { var p = walker.transform.position; if (!cerrada && p.z > 34.15f && p.x > -6.6f && p.x < 3.4f && p.y > 0.2f) EntraMikel(); return; }
             kilos.Tick(dt, Quieta || cantando || modo != Modo.Ordenador);
+            walker.Fallo = Mathf.MoveTowards(walker.Fallo, pollo == Pollo.Asoma && kila.activeSelf ? 0.38f : 1f, dt * 3f);      // de cerca, la linterna le quemaba la cara
             TickKila(dt); TickMesa(dt); if (!Quieta && !libreta) TickLocutor(dt); TickCoro(libreta ? 0f : dt);
             if (phase != Phase.Sala || fatal || kilaEsta || pollo == Pollo.Aviso) return;
             bool calma = Time.time > subUntil + 0.6f && !kilos.Sonando && !sinLuz && loc != Loc.Baja;
@@ -850,7 +831,7 @@ namespace DeadFrequency
             Flow.SetFlag("n8_cara_a"); Flow.SetFlag("n8_irene"); Flow.SetFlag("n8_diario"); Flow.SetFlag("n8_planos"); if (sangMedia) Flow.SetFlag("coro_media");
         }
 
-        void OnDestroy() { DFBrightness.ExtraEV = 0f; DFBrightness.Blackout = 0f; enMano = false; if (rtCoro != null) rtCoro.Release(); if (kila != null) Destroy(kila); if (coro != null) Destroy(coro); }
+        void OnDestroy() { kilos?.Suelta(); DFBrightness.ExtraEV = 0f; DFBrightness.Blackout = 0f; enMano = false; if (rtCoro != null) rtCoro.Release(); if (kila != null) Destroy(kila); if (coro != null) Destroy(coro); }
 
         /// <summary>Punto al que apunta una linterna: el primer choque que no sea un cristal. Lo usan ControlNight (6) y AntenaNight (7 y 9).</summary>
         internal static Vector3 LampHit(Ray ray, float max)
@@ -861,11 +842,12 @@ namespace DeadFrequency
         }
 
         // ------------------------------------------------------------------ Pantalla
+        float pcAt;
         void OnGUI()
         {
             if (Event.current.type != EventType.Repaint) return;
             if (fin1 == Fin1.Negro) { GuiKit.BeginVirtual(); GuiKit.Fill(GuiKit.FullScreen, Color.black); return; }
-            if (fin1 == Fin1.Susto && phase == Phase.Sala || pollo == Pollo.Cae && phase == Phase.Sala) return;
+            if (phase == Phase.Sala && (fin1 != Fin1.No || pollo == Pollo.Lanza)) return;
             GuiKit.BeginVirtual(); Color ink = GuiKit.Hex("#e8e2c8"), dim = GuiKit.Hex("#8f8a76"); float cx = GuiKit.W / 2f;
             if (phase == Phase.Dead || phase == Phase.Won)
             {
@@ -875,9 +857,10 @@ namespace DeadFrequency
                 return;
             }
             if (phase == Phase.Walk) Objetivo.Pintar("Ve a la sala de control, al fondo del Estudio A");
-            bool pc = modo == Modo.Ordenador && asiento >= 1f && !saliendo; if (pc) kilos.Pinta();
+            bool pc = modo == Modo.Ordenador && asiento >= 1f && !saliendo; if (pc || Time.time > pcAt && modo != Modo.Mesa && modo != Modo.Coro && (pantallaPc.bounds.center - cam.transform.position).sqrMagnitude < 64f) { pcAt = Time.time + 0.25f; kilos.Dibuja(pc); GuiKit.BeginVirtual(); }
+            if (pc) kilos.Muestrate();
             if (modo == Modo.Libre && !cazado && !CodeNotebook.IsOpen) GuiKit.Fill(new Rect(cx - 1.5f, GuiKit.H / 2f - 1.5f, 3f, 3f), new Color(0.9f, 0.87f, 0.76f, mirando != null ? 0.95f : 0.35f));
-            if (Time.time < subUntil && !string.IsNullOrEmpty(sub) && !(pc && kilos.Sonando)) { if (pc) GuiKit.Fill(new Rect(cx - 330f, GuiKit.Bottom - 50f, 660f, 34f), new Color(0f, 0f, 0f, 0.8f)); GuiKit.Wrapped(sub, cx - 420f, GuiKit.Bottom - (pc ? 46f : 96f), 840f, 20, ink, 1f, 1); }
+            if (Time.time < subUntil && !string.IsNullOrEmpty(sub) && !(pc && kilos.LetraEnVentana)) { if (pc) GuiKit.Fill(new Rect(cx - 330f, GuiKit.Bottom - 70f, 660f, 34f), new Color(0f, 0f, 0f, 0.8f)); GuiKit.Wrapped(sub, cx - 420f, GuiKit.Bottom - (pc ? 46f : 96f), 840f, 20, ink, 1f, 1); }
             if (Time.time < kilaSubUntil) GuiKit.Text(kilaSub, cx, GuiKit.Bottom - 236f, 24, ink, 1);
             if (phase == Phase.Walk || pc) return;
             int h = Mathf.FloorToInt(Hour + 0.001f); GuiKit.Text((h == 0 ? 12 : h) + " AM", GuiKit.Right - 36f, GuiKit.Top + 64f, 44, GuiKit.Hex("#e9e6d6"), 2, true);

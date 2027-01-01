@@ -19,7 +19,22 @@ tags: [noche]
 ## Lo que dice el guion
 La cinta del directo, en la cabina: según avanza se oyen el saludo, el señor de la fila cuatro, «¡Que cortes!» y los golpes bajo los aplausos. Prieto canta 873. Después: cara B, y R. cuenta que encontró en Kila la cajita de Irene. Textos: [[Dialogos]].
 
-## En el juego (31-12-2026): el escondite inglés
+## En el juego (1-1-2027): la sala de control del Estudio A
+fran (31-12): «Me gusta la mecánica de Kila pero hay que cambiar la manera en la que se ejecuta […] te tendrás que mover por una nueva zona que será la sala de control». La cabina se ha quitado; en su pared de atrás hay un cristal y, detrás, la sala nueva. El escondite inglés del pasillo lateral (31-12) queda sustituido; se conserva abajo como antecedente.
+
+- **Cómo se juega**: Mikel entra y la puerta se bloquea. Se anda con **WASD** y se mira con el ratón (única noche, con la T de la libreta y la F de la linterna). Tres puestos, a los que se entra con un clic: la **mesa de regidor**, el **panel del Coro** y el **ordenador**. Se sale con un clic en la franja de arriba de la pantalla, sin botón (fran). Cada puesto se ve entero en 16:9, 16:10, 21:9 y 4:3.
+- **Qué hay que encontrar** en el ordenador: la grabación original de la matanza (`APLAUSOS_83`), el audio con el que hicieron la voz de Irene (`TOMA_47`) y el diario de R. (`CUADERNO_R`), que se imprime, se recoge y queda en la libreta. Los planos del sótano llevan al diario. La impresora solo tiene papel para un documento. La hora va con lo encontrado; con las tres cosas, el Locutor se despide y son las 6.
+- **El Locutor** está en el escenario y cada ~45 s pide algo (aplausos, telón, micrófono o foco). Si no se le hace caso, lo anuncia («Ya subo yo») y sale a por Mikel.
+- **El Coro** sale de su cortina en ~100 s; se ve en la pantalla de su panel. La sobrecarga lo devuelve y deja la sala sin luz: se reinicia en el «Panel de control» del ordenador, que va con batería.
+- **Kila** (fran, 1-1): cuenta «un… dos… tres…» **escondida en el agujero del techo**, de 9 a 14 s por ronda (antes, 2,35 s hasta «pollito» y 3,7 s la ronda entera; un solo valor, `SalaControlNight.Cuenta`), con la luz apagada y la voz sorda. Mientras cuenta uno se puede mover. Al decir «pollito inglés» se asoma de golpe boca abajo, sin salir del todo, y se enciende la luz: entonces, ni moverse ni tocar el ratón. De 2 a 4 rondas y se va por encima del pladur. Con ella asomada, el Locutor y el Coro se paran. Un solo fallo y se lanza.
+- **Las muertes del Locutor y del Coro** (fran, 1-1): en el instante en que salen a por ti se va la luz de todo el edificio; queda la linterna, que al momento falla; 5-8 s a oscuras oyéndolo acercarse, susto y pantalla de muerte. No tiene remedio desde que se va la luz.
+- **KILOS** es el sistema del ordenador: arranque, escritorio en color, «Inicio», ventanas que se arrastran, se guardan y se cierran, explorador, reproductor, visor, papelera e impresora. Aire de los sistemas de ventanas de principios de los 2000, con **todo propio** (nombre, logo, iconos, fondo y sonidos). A partir de las 2 AM se va torciendo un poco. Aviso: un sistema así en 1991, con archivos de 1980-83, es un anacronismo que fran ya conoce.
+- **El ordenador** está modelado en Blender, sin Meshy: `Arte/nuevo/scripts/ordenador_modelo.py` y `ordenador_texturas.py`; los iconos y fondos, `kilos_dibujos.py`.
+- **El 873** se canta solo si se cazó la sombra en la noche 4 (`coro_sombra_media`).
+- **Código**: `SalaControlNight.cs`, `Kilos.cs` (lógica), `KilosPinta.cs` (dibujo), `Render/DFTubo.shader` (cristal), `SalaBot.cs` y `SalaControlTest.cs`. La sala la monta `DFSalas.InstalarControlA` (`Editor/DFControlA.cs`).
+- **Estado**: probado solo con el bot; **sin jugar a mano**. Pendiente de fran: los gritos de R. y el llanto de Irene.
+
+## Antes (31-12-2026, sustituido): el escondite inglés en el pasillo
 fran: «quiero cambiar las noches de minijuego […] que sea diferente a las noches normales pero que no pierda lógica y su toque de miedo». Eligió «un miedo distinto por noche». Esta es la primera; 3, 6, 7 y 9 siguen igual.
 
 - **Qué hace el jugador**: en la cabina pone la cinta con un clic, sale por la puerta de la cabina y baja por el **pasillo lateral**, junto a las siete filas, hasta las puertas del auditorio, de donde vienen los golpes. Un clic en la marca del suelo (contorno de siempre) = un paso; son 12. Solo ratón, y la T para la libreta.

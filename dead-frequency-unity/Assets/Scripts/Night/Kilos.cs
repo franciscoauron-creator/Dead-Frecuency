@@ -1,5 +1,6 @@
-// KILOS 2.1 (31-12-2026, noche 8 nueva de fran): el sistema del ordenador viejo de la sala de control del Estudio A.
-// Fósforo verde, solo ratón: carpetas, documentos, un plano y grabaciones. Lo usa SalaControlNight, que decide cuándo se está sentado.
+// KILOS (1-1-2027, fran: «que se parezca al Windows XP»): el sistema del ordenador de la sala de control, con escritorio, ventanas, menú
+// Inicio, explorador, reproductor, visor y panel de control. Solo el aire de familia: dibujos, sonidos y nombres son propios
+// (Arte/nuevo/scripts/kilos_dibujos.py). Solo ratón. Aquí está lo que hay dentro y cómo funciona; el dibujo, en KilosPinta.cs.
 // Hay tres cosas que buscar: la emisión de la matanza (guardada en MUSICA como si fueran aplausos), la cinta entera de Irene (una toma
 // sin nombre de DESCARTES) y el diario de R. (en la carpeta del material de abajo, a la que solo se llega por el plano del sótano).
 // Nada se señala en pantalla: se deduce por fechas, duraciones y lo que cuentan los papeles.
@@ -9,9 +10,9 @@ using UnityEngine;
 
 namespace DeadFrequency
 {
-    public class Kilos
+    public partial class Kilos
     {
-        public enum Que { Carpeta, Texto, Audio, Plano, Luz }
+        public enum Que { Carpeta, Texto, Audio, Plano, Luz, Cola }
         /// <summary>Una frase (o un sonido) de una grabación. secs manda si no hay voz.</summary>
         public class Paso { public string voz, texto; public float secs, espera, vol = 1f; public string fondo; }
 
@@ -23,11 +24,11 @@ namespace DeadFrequency
         }
 
         public const int Matanza = 0, Irene = 1, Diario = 2;
-        public readonly Nodo raiz;
-        Nodo dir, abierto, material;
-        public Nodo Dir => dir; public Nodo Abierto => abierto;
+        public readonly Nodo raiz; Nodo material, registro, programas; readonly Nodo papelera, panel, cola;
         public bool PlanosVistos { get; private set; }
-        public bool SinLuz;                         // la sala está a oscuras: el ordenador va con la batería
+        /// <summary>La sala está a oscuras: el ordenador va con la batería.</summary>
+        public bool SinLuz { get => sinLuz; set { if (sinLuz == value) return; sinLuz = value; if (raton >= 0) Globo(value ? "No hay corriente en la sala" : "Ha vuelto la corriente", value ? "KILOS sigue con la batería. La luz se reinicia en el Panel de control." : "La sala vuelve a tener luz."); } }
+        bool sinLuz;
         public bool Rearmando => rearme > 0f;
         public bool Imprimiendo => imprime > 0f;
         public bool Sonando => sonando;
@@ -36,18 +37,20 @@ namespace DeadFrequency
         public bool Oido(int k) => oido[k];
 
         /// <summary>Se ha oído entera una grabación que se buscaba (Matanza o Irene).</summary>
-        public Action<int> AlOir; public Action AlImprimir, AlVerPlanos, AlRearmar, AlSalir;
-        public Action<string, float> Di;
+        public Action<int> AlOir; public Action AlImprimir, AlVerPlanos, AlRearmar;
+        public Action<string, float> Di; public Func<float> Hora;
 
         readonly AudioSource voz, fondo, disco;
-        float ahora, leyendo, rearme, imprime, pasoFin; Nodo porAbrir; bool sonando; int pag; string aviso; float avisoFin;
-        AudioClip clic;
+        float ahora, leyendo, rearme, imprime, pasoFin; Nodo porAbrir, pista; bool sonando;
+        readonly AudioClip clic, hola, pita;
 
         public Kilos(GameObject host)
         {
             voz = StationFind.MakeSource(host, 0f, false); fondo = StationFind.MakeSource(host, 0f, true); disco = StationFind.MakeSource(host, 0f, false);
             foreach (var s in new[] { voz, fondo, disco }) { s.spatialBlend = 0.75f; s.minDistance = 1.6f; s.maxDistance = 14f; }
-            clic = Rasca(); raiz = Archivos(); dir = raiz;
+            clic = Rasca(); hola = Notas("kilos_hola", 0.22f, 2.4f, 294f, 440f, 392f, 587f); pita = Notas("kilos_aviso", 0.13f, 0.5f, 523f, 392f); raiz = Archivos();
+            papelera = C("PAPELERA", "", T("ESCALETA_BORRADOR", "11-83", "LA HORA KILOHERCIO · BORRADOR\n\n23:58  Entrada en directo\n00:10  Concurso\n00:30  Saludos\n00:45  Despedida\n\nA mano: «La despedida se quita. Dice que no hace falta.»"));
+            panel = raiz.hijos[5].hijos[0]; cola = new Nodo { nombre = "IMPRESORA", tipo = "COLA", que = Que.Cola };
         }
 
         // ------------------------------------------------------------------ Lo que hay dentro
@@ -84,7 +87,7 @@ namespace DeadFrequency
                 A("DESPEDIDA_INFANTIL", "09-81", "2:05", S("(Una cajita de música, muy cerca del micrófono.)", 7f, null, "loop/musicbox")),
                 A("LLUVIA_1", "10-80", "4:00", S("(Lluvia. O una sartén.)", 5f, null, "loop/static")));
 
-            var programas = C("PROGRAMAS", "11-83",
+            programas = C("PROGRAMAS", "11-83",
                 T("HORA_KILOHERCIO", "13-11-83", "LA HORA KILOHERCIO · ESTUDIO A\nDomingo, 13 de noviembre de 1983\n\nEntrada en directo   23:58\nFin previsto         00:45\nPúblico en sala      64\n\nCinta de archivo: no consta.\n\nNota de continuidad: «El Locutor pide que lo de esta noche no se guarde con los programas. Dice que, bien mirado, es música.»"),
                 T("INFANTIL_18-09", "18-09-81", "LA MERIENDA DE LOS NIÑOS · ESTUDIO A\nViernes, 18 de septiembre de 1981\n\nCanta la despedida: Irene.\n\nIncidencia: al terminar se quedó abierto el micro 2, de las 19:52 a las 19:58. No hay programa en esa cinta. Pasa a DESCARTES sin título."),
                 T("PEDRISCO_ESPECIAL", "07-82", "ESPECIAL PEDRISCO\n\nSe suspende por pedrisco."),
@@ -126,9 +129,9 @@ namespace DeadFrequency
                 plano, material);
 
             var sistema = C("SISTEMA", "05-80",
-                new Nodo { nombre = "REARME_LUZ", tipo = "PROGRAMA", fecha = "05-80", tam = "3 K", que = Que.Luz },
-                T("LEEME", "05-80", "KILOS 2.1\nSistema de archivo de Radio Kilohercio\n\nSi salta la luz, el ordenador aguanta con la batería. La sala no. Para eso está REARME_LUZ.\n\nLa impresora tiene papel para un documento. Que sea bueno."),
-                T("REGISTRO", "11-83", "ÚLTIMOS ACCESOS\n\n13-11-83  23:41  R.\n14-11-83  01:20  LOCUTOR\n14-11-83  01:21  LOCUTOR\n14-11-83  01:22  LOCUTOR\n\nUsuario actual: ________"));
+                new Nodo { nombre = "PANEL_CONTROL", tipo = "PROGRAMA", fecha = "05-80", tam = "3 K", que = Que.Luz },
+                T("LEEME", "05-80", "KILOS\nSistema de archivo de Radio Kilohercio\n\nSi salta la luz, el ordenador aguanta con la batería. La sala no. Para eso está el Panel de control.\n\nLa impresora tiene papel para un documento. Que sea bueno."),
+                registro = T("REGISTRO", "11-83", "ÚLTIMOS ACCESOS\n\n13-11-83  23:41  R.\n14-11-83  01:20  LOCUTOR\n14-11-83  01:21  LOCUTOR\n14-11-83  01:22  LOCUTOR\n\nUsuario actual: ________"));
             return C("KILOS", "", musica, programas, descartes, personal, obras, sistema);
         }
 
@@ -153,16 +156,46 @@ namespace DeadFrequency
             "Locutor (cinta): «La emisión debe continuar.»",
         };
 
+        // ------------------------------------------------------------------ Ventanas
+        internal class Ventana { public Nodo n; public Rect r, antes; public bool max, min; public int pag; }
+        readonly List<Ventana> ventanas = new List<Ventana>();      // la última es la de encima
+        Ventana Encima { get { for (int i = ventanas.Count - 1; i >= 0; i--) if (!ventanas[i].min) return ventanas[i]; return null; } }
+        Ventana Explorador => ventanas.Find(v => v.n.que == Que.Carpeta);
+        /// <summary>El documento de la ventana de encima (null si es una carpeta o no hay ninguna).</summary>
+        public Nodo Abierto { get { var v = Encima; return v != null && v.n.que != Que.Carpeta ? v.n : null; } }
+        public Nodo Dir => Explorador?.n ?? raiz;
+        public bool HayExplorador { get { var v = Explorador; return v != null && !v.min; } }
+        /// <summary>El reproductor está a la vista y ya pone él lo que se oye.</summary>
+        public bool LetraEnVentana { get { var v = Encima; return sonando && v != null && v.n == pista; } }
+        public static List<Nodo> Dentro(Nodo d) => d.hijos.FindAll(n => !n.oculto);
+
+        static Vector2 Tamano(Que q) => q == Que.Carpeta ? new Vector2(760f, 520f) : q == Que.Texto ? new Vector2(620f, 610f) : q == Que.Audio ? new Vector2(520f, 400f) : q == Que.Plano ? new Vector2(660f, 600f) : new Vector2(540f, 400f);
+        int puestas;
+        void Ventanea(Nodo n)
+        {
+            bool carpeta = n.que == Que.Carpeta; var v = carpeta ? Explorador : ventanas.Find(w => w.n == n);
+            if (v == null)
+            {
+                if (!carpeta && ventanas.FindAll(w => w.n.que != Que.Carpeta).Count >= 4) { var vieja = ventanas.Find(w => w.n.que != Que.Carpeta && w.n != pista); if (vieja != null) ventanas.Remove(vieja); }
+                var t = Tamano(n.que); int k = puestas++ % 4; v = new Ventana { r = carpeta ? new Rect(132f, 34f, t.x, t.y) : new Rect(Mathf.Min(1000f - t.x, 210f + k * 46f), 20f + k * 24f, t.x, t.y) };
+                if (v.r.yMax > 728f) v.r.y = 728f - v.r.height;
+            }
+            else ventanas.Remove(v);
+            v.n = n; v.min = false; ventanas.Add(v);
+        }
+        void Cierra(Ventana v) { if (v.n == pista) Para(); ventanas.Remove(v); Rasguea(0.2f); }
+
         // ------------------------------------------------------------------ Cada fotograma
-        /// <summary>quieto: Kila está en la sala; la frase en curso acaba y la grabación espera.</summary>
+        /// <summary>quieto: no se está sentado, o Kila mira; la frase en curso acaba y la grabación espera.</summary>
         public void Tick(float dt, bool quieto)
         {
-            ahora += dt;
+            ahora += dt; Rarezas(dt, quieto);
+            if (arranque > 0f && !quieto) { arranque -= dt; if (arranque <= 0f) StationFind.PlayOneShot(disco, hola, 0.45f); }
             if (leyendo > 0f && !quieto) { leyendo -= dt; if (leyendo <= 0f) Muestra(); }
-            if (rearme > 0f) { rearme -= dt; if (rearme <= 0f) { SinLuz = false; Aviso("CORRIENTE RESTABLECIDA"); AlRearmar?.Invoke(); } }
-            if (imprime > 0f) { imprime -= dt; if (imprime <= 0f) { DiarioImpreso = true; Aviso("IMPRESO. RECOJA EL PAPEL."); AlImprimir?.Invoke(); } }
+            if (rearme > 0f) { rearme -= dt; if (rearme <= 0f) { SinLuz = false; AlRearmar?.Invoke(); } }
+            if (imprime > 0f) { imprime -= dt; if (imprime <= 0f) { DiarioImpreso = true; Globo("Impresión terminada", "CUADERNO_R está en la bandeja. No queda papel."); AlImprimir?.Invoke(); } }
             if (!sonando) return;
-            var n = abierto; if (ahora < pasoFin || quieto) return;
+            var n = pista; if (ahora < pasoFin || quieto) return;
             fondo.Stop();
             if (n.siguiente >= n.pasos.Length)
             {
@@ -181,164 +214,104 @@ namespace DeadFrequency
         string subt = "";
 
         /// <summary>Al levantarse, la grabación se corta; al volver sigue desde la última frase.</summary>
-        public void Levantarse() { Para(); }
+        public void Levantarse() { Para(); menu = false; arrastra = null; raton = 0; }
         public void Para()
         {
             if (!sonando) return;
-            sonando = false; voz.Stop(); fondo.Stop(); if (abierto != null && abierto.siguiente > 0) abierto.siguiente--;
+            sonando = false; voz.Stop(); fondo.Stop(); if (pista != null && pista.siguiente > 0) pista.siguiente--;
         }
         public void Callar() { sonando = false; voz.Stop(); fondo.Stop(); disco.Stop(); }
 
-        void Aviso(string s) { aviso = s; avisoFin = ahora + 3.5f; }
         void Rasguea(float v = 0.5f) => StationFind.PlayOneShot(disco, clic, v);
 
-        /// <summary>El disco tarda un poco en leer: se oye rascar.</summary>
-        void Abre(Nodo n) { Para(); porAbrir = n; leyendo = n.que == Que.Carpeta ? 0.35f : 0.7f; Rasguea(); }
+        /// <summary>El primer arranque, al sentarse por primera vez.</summary>
+        public void Enciende() { if (raton >= 0) return; raton = 0; arranque = Arranca; Rasguea(); }
+        const float Arranca = 3.4f; float arranque = Arranca; int raton = -1; public bool Listo => raton >= 0 && arranque <= 0f;
+
+        string globoT, globoS; float globoFin; void Globo(string t, string s) { globoT = t; globoS = s; globoFin = ahora + 7f; }
+        string avisoT, avisoS, avisoI; void Avisa(string t, string s, string icono = "aviso") { avisoT = t; avisoS = s; avisoI = icono; StationFind.PlayOneShot(disco, pita, 0.5f); }
+        public bool HayAviso => avisoT != null;
+
+        /// <summary>El disco tarda un poco en leer: se oye rascar y sale el reloj de arena.</summary>
+        void Abre(Nodo n)
+        {
+            if (n.nombre == "MIKEL") { Avisa("MIKEL", "No se puede abrir. Lo está usando otra persona."); return; }
+            porAbrir = n; leyendo = n.que == Que.Carpeta ? 0.35f : 0.7f; Rasguea();
+        }
         void Muestra()
         {
-            var n = porAbrir; porAbrir = null; if (n == null) return;
-            if (n.que == Que.Carpeta) { dir = n; abierto = null; return; }
-            abierto = n; pag = 0; subt = "";
+            var n = porAbrir; porAbrir = null; if (n == null) return; Ventanea(n);
             if (n.que == Que.Plano && !PlanosVistos) { PlanosVistos = true; material.oculto = false; AlVerPlanos?.Invoke(); }
         }
-        void Atras() { Para(); if (abierto != null) { abierto = null; Rasguea(0.25f); } else if (dir.padre != null) { dir = dir.padre; Rasguea(0.25f); } }
-
-        // ------------------------------------------------------------------ Dónde va cada cosa (r = la pantalla, en unidades de GuiKit)
-        public Rect Marco;
-        float U => Marco.height / 600f;
-        Rect R(float x, float y, float w, float h) => new Rect(Marco.x + x * U, Marco.y + y * U, w * U, h * U);
-        float Ancho => Marco.width / U;
-        public List<Nodo> Lista() => dir.hijos.FindAll(n => !n.oculto);
-        public Rect Fila(int i) => R(24f, 124f + i * 36f, Ancho - 48f, 34f);
-        public Rect BotonAtras => R(24f, 548f, 150f, 34f);
-        public Rect BotonSalir => R(Ancho - 174f, 548f, 150f, 34f);
-        public Rect BotonMas => R(Ancho / 2f + 8f, 548f, 170f, 34f);
-        public Rect BotonMenos => R(Ancho / 2f - 178f, 548f, 170f, 34f);
-        public Rect BotonAccion => R(Ancho / 2f - 130f, 488f, 260f, 42f);
-        public Rect ZonaTrastero => Sala(4f, 10f, 1f, 10f);
-        // el sótano de verdad (DFSotanoBuild): x −3..20, z −4..18
-        Rect Sala(float x0, float x1, float z0, float z1) { const float k = 18f; return R(170f + (x0 + 3f) * k, 508f - (z1 + 4f) * k, (x1 - x0) * k, (z1 - z0) * k); }
-
-        public void Clic(Vector2 m)
+        void Atras() { var v = Explorador; if (v == null || v.n.padre == null) return; v.n = v.n.padre; Rasguea(0.25f); }
+        void Suena(Nodo n) { bool esta = sonando && pista == n; Para(); if (!esta) { pista = n; sonando = true; pasoFin = 0f; subt = ""; } Rasguea(0.3f); }
+        void Imprime(Nodo n)
         {
-            if (leyendo > 0f) return;
-            if (BotonSalir.Contains(m)) { AlSalir?.Invoke(); return; }
-            if (Rearmando) return;
-            if (BotonAtras.Contains(m) && (abierto != null || dir.padre != null)) { Atras(); return; }
-            if (abierto == null) { var l = Lista(); for (int i = 0; i < l.Count; i++) if (Fila(i).Contains(m)) { Abre(l[i]); return; } return; }
-            switch (abierto.que)
-            {
-                case Que.Audio:
-                    if (!BotonAccion.Contains(m)) return;
-                    if (sonando) Para(); else { sonando = true; pasoFin = 0f; }
-                    Rasguea(0.3f); break;
-                case Que.Texto:
-                    if (BotonMas.Contains(m) && pag < abierto.paginas.Length - 1) { pag++; Rasguea(0.2f); }
-                    else if (BotonMenos.Contains(m) && pag > 0) { pag--; Rasguea(0.2f); }
-                    else if (abierto.imprimible && BotonAccion.Contains(m) && !Imprimiendo && !DiarioImpreso)
-                    {
-                        if (SinLuz) { Aviso("LA IMPRESORA NO TIENE CORRIENTE"); return; }
-                        imprime = 6f; Rasguea();
-                    }
-                    break;
-                case Que.Plano: if (ZonaTrastero.Contains(m)) Abre(material); break;
-                case Que.Luz:
-                    if (!BotonAccion.Contains(m)) return;
-                    if (!SinLuz) Aviso("LA CORRIENTE ESTÁ BIEN"); else { rearme = 4f; Rasguea(); }
-                    break;
-            }
+            if (SinLuz) Avisa("Impresora", "La impresora no tiene corriente.", "impresora");
+            else if (Imprimiendo) Avisa("Impresora", "La impresora está ocupada.", "impresora");
+            else if (DiarioImpreso) Avisa("Impresora", "No queda papel.", "impresora");
+            else if (!n.imprimible) Avisa("Impresora", "Queda papel para un solo documento. No lo gastes en " + n.nombre + ".", "impresora");
+            else { imprime = 6f; Rasguea(); Globo("Imprimiendo", n.nombre + ": 5 páginas."); }
         }
+        void Reinicia() { if (Rearmando) return; if (!SinLuz) Avisa("Panel de control", "La corriente de la sala está bien. No hay nada que reiniciar.", "info"); else { rearme = 4f; Rasguea(); } }
+
+        // ------------------------------------------------------------------ Lo que se tuerce según avanza la noche: poco, y sin estorbar
+        int hora; float horaAt, raroAt, regAt = -1f; bool regHecho; Nodo mikel;
+        void Rarezas(float dt, bool quieto)
+        {
+            int h = Mathf.FloorToInt((Hora != null ? Hora() : 0f) + 0.001f); if (h != hora) { hora = h; horaAt = ahora; raroAt = ahora + 14f; }
+            if (h < 4) return;
+            if (mikel == null) { mikel = new Nodo { nombre = "MIKEL", tipo = "TEXTO", que = Que.Texto, paginas = new[] { "" }, padre = papelera }; papelera.hijos.Add(mikel); registro.paginas[0] = registro.paginas[0].Replace("________", "MIKEL"); regAt = ahora + 9f; }
+            if (!regHecho && !quieto && ahora > regAt && !sonando && leyendo <= 0f && !HayAviso && arrastra == null && !Rearmando) { regHecho = true; Ventanea(registro); Rasguea(0.4f); }
+        }
+        /// <summary>El reloj duda un instante: las 23:58 del 13 de noviembre.</summary>
+        string Reloj { get { if (hora >= 2 && Mathf.Repeat(ahora - raroAt, 47f) < 1.3f && ahora > raroAt) return "23:58"; return hora.ToString("00") + ":" + Mathf.Min(59, 3 + Mathf.FloorToInt((ahora - horaAt) / 4f)).ToString("00"); } }
+        string Nombre(Nodo n) => n == programas && hora >= 3 && ahora > raroAt && Mathf.Repeat(ahora - raroAt, 58f) < 7f ? "NO_SE_VAYA_NADIE" : n.nombre;
+        int FondoDe => hora >= 4 ? 2 : hora >= 2 ? 1 : 0;
+
+        // ------------------------------------------------------------------ El ratón. Las zonas las apunta el dibujo: la última que contiene el punto es la de encima
+        struct Zona { public Rect r; public string id; public Action clic; public bool mano; public Ventana v, tira; }
+        readonly List<Zona> zonas = new List<Zona>(); Vector2 cursor = new Vector2(512f, 380f), asa; Ventana arrastra; bool menu;
+        public const float An = 1024f, Al = 768f;
+        int Bajo(Vector2 p) { for (int i = zonas.Count - 1; i >= 0; i--) if (zonas[i].r.Contains(p)) return i; return -1; }
+
+        /// <summary>Un fotograma de ratón: dónde está en la imagen (0..1024 × 0..768), si se acaba de pulsar y si sigue pulsado.</summary>
+        public void Raton(Vector2 p, bool pulsa, bool sigue)
+        {
+            cursor = new Vector2(Mathf.Clamp(p.x, 0f, An - 2f), Mathf.Clamp(p.y, 0f, Al - 2f)); if (!Listo) return;
+            if (!sigue) arrastra = null;
+            if (arrastra != null) { var r = arrastra.r; r.x = Mathf.Clamp(cursor.x - asa.x, 60f - r.width, An - 60f); r.y = Mathf.Clamp(cursor.y - asa.y, 0f, 700f); arrastra.r = r; return; }
+            if (!pulsa || leyendo > 0f) return;
+            int i = Bajo(p); bool habia = menu; if (i < 0) { menu = false; return; } var z = zonas[i]; if (z.id != "menu") menu = false;
+            if (HayAviso) { if (z.id == "aceptar") z.clic(); return; }
+            if (z.v != null && ventanas.Contains(z.v) && Encima != z.v && !z.v.min) { ventanas.Remove(z.v); ventanas.Add(z.v); }
+            if (z.tira != null && !z.tira.max) { arrastra = z.tira; asa = p - z.tira.r.position; }
+            if (z.id == "menu") menu = !habia; else z.clic?.Invoke();
+        }
+
+        // --- para el bot ---
+        public bool Hay(string id) => zonas.FindLastIndex(z => z.id == id) >= 0;
+        /// <summary>Dónde está en la pantalla del juego (unidades de GuiKit) algo de la imagen, ya con la curva del cristal.</summary>
+        public Rect Donde(string id) { int i = zonas.FindLastIndex(z => z.id == id); Vector2 c = i < 0 ? new Vector2(-50f, -50f) : zonas[i].r.center, u = new Vector2(c.x / An, c.y / Al), q = u; for (int k = 0; k < 12; k++) q += u - Curva(q); return new Rect(Marco.x + q.x * Marco.width - 1f, Marco.y + q.y * Marco.height - 1f, 2f, 2f); }
+        /// <summary>De un punto del cristal (0..1) al de la imagen: la misma curva que el shader DF/Tubo.</summary>
+        internal static Vector2 Curva(Vector2 u) { Vector2 c = u * 2f - Vector2.one; c = new Vector2(c.x * (1f + CurvaK * c.y * c.y), c.y * (1f + CurvaK * c.x * c.x)); return (c + Vector2.one) * 0.5f; }
+        const float CurvaK = 0.035f;
+        public Rect Marco;
+        /// <summary>De la pantalla del juego a la imagen.</summary>
+        public Vector2 EnImagen(Vector2 m) { var u = Curva(new Vector2((m.x - Marco.x) / Marco.width, (m.y - Marco.y) / Marco.height)); return new Vector2(u.x * An, u.y * Al); }
 
         /// <summary>El diario, para la libreta.</summary>
         public static string[] PaginasDiario() { if (diarioTxt == null) diarioTxt = new Kilos().raiz.hijos[4].hijos[3].hijos[0].paginas; return diarioTxt; }
         static string[] diarioTxt;
         Kilos() { raiz = Archivos(); }
 
-        // ------------------------------------------------------------------ Dibujo
-        static readonly Color V = new Color(0.50f, 1f, 0.58f), Tenue = new Color(0.40f, 0.80f, 0.47f), Fondo = new Color(0.012f, 0.045f, 0.02f), Mal = new Color(1f, 0.62f, 0.3f);
-        static Font mono; static readonly Dictionary<int, GUIStyle> estilos = new Dictionary<int, GUIStyle>();
-        void Tx(string s, float x, float y, float w, float h, int tam, Color c, TextAnchor a = TextAnchor.UpperLeft, bool parte = false)
+        /// <summary>Unas notas de campana, hechas aquí: la bienvenida y el aviso.</summary>
+        static AudioClip Notas(string nombre, float cada, float dura, params float[] hz)
         {
-            if (mono == null) mono = Font.CreateDynamicFontFromOSFont(new[] { "Consolas", "Lucida Console", "Courier New" }, 20);
-            int px = Mathf.Max(8, Mathf.RoundToInt(tam * U)), k = px * 100 + (int)a * 2 + (parte ? 1 : 0);
-            if (!estilos.TryGetValue(k, out var st)) estilos[k] = st = new GUIStyle { font = mono, fontSize = px, alignment = a, wordWrap = parte, clipping = TextClipping.Overflow };
-            st.normal.textColor = c; GUI.Label(R(x, y, w, h), s, st);
-        }
-        void Boton(Rect r, string s, bool vale = true)
-        {
-            bool h = vale && r.Contains(GuiKit.Mouse); GuiKit.Fill(r, h ? V : new Color(V.r, V.g, V.b, 0.10f)); GuiKit.Stroke(r, vale ? V : Tenue, 1f);
-            var o = new Rect((r.x - Marco.x) / U, (r.y - Marco.y) / U, r.width / U, r.height / U); Tx(s, o.x, o.y, o.width, o.height, 18, h ? Fondo : vale ? V : Tenue, TextAnchor.MiddleCenter);
-        }
-
-        public void Pinta()
-        {
-            float w = Ancho; GuiKit.Fill(Marco, Fondo);
-            GuiKit.Fill(R(0f, 0f, w, 40f), new Color(V.r, V.g, V.b, 0.85f)); Tx("KILOS 2.1", 24f, 0f, 300f, 40f, 22, Fondo, TextAnchor.MiddleLeft); Tx(SinLuz ? "BATERÍA" : "RED ELÉCTRICA", w - 324f, 0f, 300f, 40f, 18, Fondo, TextAnchor.MiddleRight);
-            if (SinLuz && Mathf.Repeat(ahora, 1f) < 0.6f) Tx("SIN CORRIENTE EN LA SALA", 0f, 0f, w, 40f, 18, new Color(0.45f, 0.1f, 0f), TextAnchor.MiddleCenter);
-            string ruta = ""; for (var n = abierto ?? dir; n != null; n = n.padre) ruta = n.nombre + (ruta == "" ? "" : "\\" + ruta);
-            Tx(ruta + (Mathf.Repeat(ahora, 1f) < 0.5f ? "_" : ""), 24f, 52f, w - 48f, 26f, 18, V);
-            GuiKit.Fill(R(24f, 82f, w - 48f, 1.5f), Tenue);
-            if (leyendo > 0f) Tx("LEYENDO DISCO" + new string('.', 1 + Mathf.FloorToInt(ahora * 6f) % 3), 0f, 280f, w, 40f, 24, V, TextAnchor.MiddleCenter);
-            else if (abierto == null) PintaLista(w);
-            else if (abierto.que == Que.Texto) PintaTexto(w);
-            else if (abierto.que == Que.Audio) PintaAudio(w);
-            else if (abierto.que == Que.Plano) PintaPlano(w);
-            else PintaLuz(w);
-            if (abierto != null || dir.padre != null) Boton(BotonAtras, "< VOLVER");
-            Boton(BotonSalir, "LEVANTARSE");
-            if (Imprimiendo || ahora < avisoFin) { string s = Imprimiendo ? "IMPRIMIENDO" + new string('.', 1 + Mathf.FloorToInt(ahora * 3f) % 3) : aviso; GuiKit.Fill(R(w / 2f - 230f, 440f, 460f, 38f), V); Tx(s, w / 2f - 230f, 440f, 460f, 38f, 19, Fondo, TextAnchor.MiddleCenter); }
-            // líneas del tubo y una franja que baja
-            for (float y = 0f; y < 600f; y += 4f) GuiKit.Fill(R(0f, y, w, 1.4f), new Color(0f, 0f, 0f, 0.22f));
-            GuiKit.Fill(R(0f, Mathf.Repeat(ahora * 70f, 700f) - 60f < 0f ? 0f : Mathf.Min(560f, Mathf.Repeat(ahora * 70f, 700f) - 60f), w, 40f), new Color(V.r, V.g, V.b, 0.025f));
-        }
-
-        void PintaLista(float w)
-        {
-            Tx("NOMBRE", 34f, 92f, 300f, 24f, 15, Tenue); Tx("TIPO", w * 0.47f, 92f, 200f, 24f, 15, Tenue); Tx("FECHA", w * 0.66f, 92f, 200f, 24f, 15, Tenue); Tx("TAMAÑO", w - 234f, 92f, 200f, 24f, 15, Tenue, TextAnchor.UpperRight);
-            var l = Lista();
-            for (int i = 0; i < l.Count; i++)
-            {
-                var n = l[i]; bool h = Fila(i).Contains(GuiKit.Mouse); if (h) GuiKit.Fill(Fila(i), V); Color c = h ? Fondo : V, d = h ? Fondo : Tenue; float y = 124f + i * 36f;
-                Tx((n.que == Que.Carpeta ? "[" + n.nombre + "]" : n.nombre), 34f, y, 340f, 34f, 20, c, TextAnchor.MiddleLeft); Tx(n.tipo, w * 0.47f, y, 200f, 34f, 17, d, TextAnchor.MiddleLeft); Tx(n.fecha == "" ? "--" : n.fecha, w * 0.66f, y, 200f, 34f, 17, d, TextAnchor.MiddleLeft);
-                Tx(n.que == Que.Carpeta ? n.hijos.FindAll(q => !q.oculto).Count + " ARCH." : n.tam, w - 234f, y, 200f, 34f, 17, d, TextAnchor.MiddleRight);
-            }
-        }
-
-        void PintaTexto(float w)
-        {
-            var n = abierto; Tx(n.paginas[pag], 40f, 100f, w - 80f, 380f, 20, V, TextAnchor.UpperLeft, true);
-            if (n.paginas.Length > 1) { Boton(BotonMenos, "< ANTERIOR", pag > 0); Boton(BotonMas, "SIGUIENTE >", pag < n.paginas.Length - 1); Tx((pag + 1) + "/" + n.paginas.Length, w - 140f, 92f, 100f, 24f, 16, Tenue, TextAnchor.UpperRight); }
-            if (n.imprimible) Boton(BotonAccion, DiarioImpreso ? "YA IMPRESO" : "IMPRIMIR", !DiarioImpreso && !Imprimiendo);
-        }
-
-        void PintaAudio(float w)
-        {
-            var n = abierto; Tx(n.nombre, 0f, 110f, w, 40f, 28, V, TextAnchor.MiddleCenter); Tx("DURACIÓN " + n.tam, 0f, 150f, w, 26f, 17, Tenue, TextAnchor.MiddleCenter);
-            for (int i = 0; i < 48; i++)
-            {
-                float a = sonando ? 6f + 62f * Mathf.PerlinNoise(i * 0.37f, ahora * 5f) * (voz.isPlaying ? 1f : 0.3f) : 3f; float x = 60f + i * (w - 120f) / 48f;
-                GuiKit.Fill(R(x, 250f - a / 2f, (w - 120f) / 48f - 3f, a), sonando ? V : Tenue);
-            }
-            GuiKit.Stroke(R(60f, 312f, w - 120f, 12f), Tenue, 1f); GuiKit.Fill(R(62f, 314f, (w - 124f) * n.siguiente / Mathf.Max(1f, n.pasos.Length), 8f), V);
-            Tx(sonando ? subt : "", 60f, 340f, w - 120f, 90f, 19, V, TextAnchor.UpperCenter, true); Boton(BotonAccion, sonando ? "PARAR" : n.siguiente > 0 ? "SEGUIR" : "REPRODUCIR");
-        }
-
-        void PintaPlano(float w)
-        {
-            Tx("RADIO KILOHERCIO · PLANTA -1 · 1979", 40f, 90f, w - 80f, 24f, 17, Tenue);
-            void Una(string s, float x0, float x1, float z0, float z1, int t = 14) { var r = Sala(x0, x1, z0, z1); bool h = s == "TRASTERO" && r.Contains(GuiKit.Mouse); GuiKit.Fill(r, h ? new Color(V.r, V.g, V.b, 0.35f) : new Color(V.r, V.g, V.b, 0.06f)); GuiKit.Stroke(r, V, 2f); Tx(s, (r.x - Marco.x) / U, (r.y - Marco.y) / U, r.width / U, r.height / U, t, V, TextAnchor.MiddleCenter, true); }
-            Una("PASILLO", 3f, 12f, -1f, 1f, 13); Una("TIRO", 15f, 17f, 4f, 12f, 11); Una("PASO", 6f, 12.5f, 14f, 16f, 12); Una("", 6f, 8f, 10f, 14f);
-            Una("CALDERAS", 12f, 20f, -4f, 4f, 16); Una("LAVADERO", 12.5f, 19.5f, 12f, 18f, 16); Una("TRASTERO", 4f, 10f, 1f, 10f, 16); Una("", -3f, 3f, -3f, 3f);
-            var e = Sala(-3f, 3f, -3f, 3f); float ex = (e.x - Marco.x) / U, ey = (e.y - Marco.y) / U; for (int i = 0; i < 7; i++) GuiKit.Fill(R(ex + 10f + i * 14f, ey + 6f, 1.5f, 24f), V); Tx("BAJADA DESDE\nLA TRAMPILLA\nDEL ESTUDIO A", ex, ey + 30f, 108f, 78f, 12, V, TextAnchor.MiddleCenter);
-            Tx("A lápiz: «Aquí abajo\nno llega la señal.\nLlega otra cosa.»", 40f, 128f, 260f, 90f, 16, Tenue);
-        }
-
-        void PintaLuz(float w)
-        {
-            Tx("REARME DE LA LUZ", 0f, 130f, w, 40f, 26, V, TextAnchor.MiddleCenter);
-            Tx(SinLuz ? "ESTADO: DIFERENCIAL SALTADO" : "ESTADO: NORMAL", 0f, 200f, w, 30f, 20, SinLuz ? Mal : V, TextAnchor.MiddleCenter);
-            GuiKit.Stroke(R(120f, 280f, w - 240f, 34f), V, 2f); if (Rearmando) GuiKit.Fill(R(124f, 284f, (w - 248f) * (1f - rearme / 4f), 26f), V);
-            Boton(BotonAccion, Rearmando ? "REARMANDO..." : "REARMAR", !Rearmando);
+            const int sr = 44100; int n = (int)(sr * dura); var d = new float[n];
+            for (int k = 0; k < hz.Length; k++) { int at = (int)(sr * cada * k); for (int i = 0; at + i < n; i++) { float t = i / (float)sr, e = Mathf.Exp(-t * 2.6f) * Mathf.Clamp01(t * 90f); d[at + i] += 0.16f * e * (Mathf.Sin(6.28318f * hz[k] * t) + 0.35f * Mathf.Sin(12.5664f * hz[k] * t) * Mathf.Exp(-t * 4f) + 0.2f * Mathf.Sin(6.28318f * hz[k] * 0.5f * t)); } }
+            for (int i = 0; i < 2000 && i < n; i++) d[n - 1 - i] *= i / 2000f;
+            var c = AudioClip.Create(nombre, n, 1, sr, false); c.SetData(d, 0); return c;
         }
 
         /// <summary>Rasqueo de disquete: golpes cortos del cabezal, hechos aquí.</summary>

@@ -106,12 +106,9 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 - [ ] Noches 6-10 según la [propuesta](https://claude.ai/artifact/67Jngvq5NokNn321Sh83g4): libreta de códigos; [[Noche 10]]; [[Noche 7]]; y las 3D ([[Noche 6]], [[Noche 8]], [[Noche 9]])
 - [ ] Mapa 2 y enemigo nuevo
 
-## Noche 8: por dónde se quedó (1-1-2027, 00:35)
+## Noche 8: por dónde va (1-1-2027)
 
-Hecho y probado solo con el bot (`n8_sala_muere`): paneles enteros en 16:9, 16:10, 21:9 y 4:3; salir de cada puesto con un clic en la franja de arriba; muertes del Locutor y del Coro (todo a oscuras, solo se le oye acercarse, susto y pantalla de muerte).
+Hecho y probado **solo con el bot**: sala de control, paneles enteros y salida clicando arriba, Kila escondida en el agujero, muertes con apagón y linterna que falla, sistema KILOS con ventanas y ordenador modelado en Blender. Detalle en [[Noche 8]].
 
-- [ ] **Kila, otra vez** (fran, 00:32). Ahora sale del hueco y anda por el techo: eso se quita. Debe contar escondida en el agujero, de 9 a 14 s por ronda (antes 3,7 s), y asomarse de golpe y boca abajo al decir «pollito inglés», sin salir del todo. Mientras cuenta te puedes mover; asomada, no. De 2 a 4 rondas. Si fallas, se lanza a la cámara.
-- [ ] **KILOS con escritorio** (fran, 00:22), con aire de los sistemas de ventanas de los 2000 y todo propio. Dibujados el fondo (3 versiones) y los iconos en `Assets/Resources/UI/Kilos`, con `Arte/nuevo/scripts/kilos_dibujos.py`. Falta programar las ventanas en `Kilos.cs` y quitar el botón «LEVANTARSE», que aún está.
-- [ ] **Modelo del ordenador** con más detalle, en Blender y sin Meshy. Luz azulada en vez de verde.
-- [ ] El susto de Kila sentado al ordenador: en la foto salía el ordenador y no ella; comprobar que la cámara se vuelve.
-- [ ] Final del sótano sin probar. Después: noches afectadas, fps, lanzador, `Noche 8.md`, `Dialogos.md` y `Pruebas.md` (una sola ventana de prueba va con sonido).
+- [ ] Que fran la juegue a mano: dificultad, gritos de R. y llanto de Irene.
+- [ ] Publicar la 1.3: fran dijo «todavía no» (31-12).

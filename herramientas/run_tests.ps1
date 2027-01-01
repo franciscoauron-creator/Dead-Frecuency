@@ -38,6 +38,12 @@ $runs = @(
   @{n='n6_control'; a=@('-dfcontrol')},   # noche 6 en 3D: sala de control (02-12-2026)
   @{n='n8_sala'; a=@('-dfsala','-dfsombramedia'); max=1500},   # noche 8: la sala de control, el ordenador, el Locutor, Kila y el Coro; una noche entera (31-12-2026)
   @{n='n8_sala_muere'; a=@('-dfsala','-dfmuere'); max=2000},   # lo mismo y además las muertes por el Locutor y por el Coro
+  @{n='n8_puestos'; a=@('-dfsala','-dfparte','puestos'); max=900},   # la 8 por partes, para pasarlas a la vez (1-1-2027)
+  @{n='n8_kila'; a=@('-dfsala','-dfparte','kila'); max=900},
+  @{n='n8_kilos'; a=@('-dfsala','-dfparte','kilos'); max=900},
+  @{n='n8_locutor'; a=@('-dfsala','-dfparte','locutor'); max=900},
+  @{n='n8_coro'; a=@('-dfsala','-dfparte','coro'); max=900},
+  @{n='n8_noche'; a=@('-dfsala','-dfparte','noche','-dfsombramedia'); max=900},
   @{n='n9_antena'; a=@('-dfantena')},   # noche 9 en 3D: transmisor y calibración de fases (02-12-2026)
   @{n='n7_transmisor'; a=@('-dfn7')},   # noche 7 nueva (04-12-2026): transmisor + ordenador + llamadas de R.
   @{n='n7_instrucciones'; a=@('-dfmode','r7')},   # (noche 7 antigua de oficina, ya fuera de la historia) instrucciones de R. o del imitador

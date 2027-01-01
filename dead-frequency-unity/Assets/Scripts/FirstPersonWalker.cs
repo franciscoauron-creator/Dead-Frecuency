@@ -118,6 +118,8 @@ public class FirstPersonWalker : MonoBehaviour
         }
     }
 
+    /// <summary>1 = la linterna va bien; 0 = muerta (noche 8, cuando vienen a por Mikel).</summary>
+    public float Fallo = 1f;
     Light spill; float beamFull, spillFull, beamGain = 1f;
     /// <summary>Como el ojo: si el haz da en algo muy cerca, baja para no quemarlo; el resplandor sigue a la linterna.</summary>
     void LateUpdate()
@@ -127,9 +129,9 @@ public class FirstPersonWalker : MonoBehaviour
         if (Physics.SphereCast(c.position, 0.12f, c.forward, out var hit, 6f, ~(1 << 2), QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(transform)) d = hit.distance;
         float want = Mathf.Lerp(0.1f, 1f, Mathf.Pow(Mathf.Clamp01(d / 3.6f), 1.6f));
         beamGain = Mathf.Lerp(beamGain, want, 1f - Mathf.Exp(-Time.deltaTime * 7f));
-        flashlight.intensity = beamFull * beamGain;
+        flashlight.intensity = beamFull * beamGain * Fallo;
         spill.enabled = !HasFlashlight || flashlight.isActiveAndEnabled;
-        spill.intensity = spillFull * (HasFlashlight ? Mathf.Lerp(0.55f, 1f, beamGain) : beamGain);   // sin linterna, que una pared cercana no parezca alumbrada
+        spill.intensity = spillFull * Fallo * (HasFlashlight ? Mathf.Lerp(0.55f, 1f, beamGain) : beamGain);   // sin linterna, que una pared cercana no parezca alumbrada
     }
 
     void OnEnable()

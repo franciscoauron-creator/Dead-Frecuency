@@ -61,7 +61,7 @@ Cada noche: viñetas o hallazgo · cinta sobre la mesa · turno 00:00-06:00 con 
 | 5 | EN DIRECTO (jefe) | 6 · 6 · 5 | ×1 | Domingo; ON AIR, CAM 1A, códigos de 4 cifras; encierro a las 06:04 |
 | 6 | Retransmisión | 8 · 7 · 6 | ×1,15 | El Coro aguanta más la linterna cada vez; terminal del control y PARA_QUIEN_QUEDE.TXT |
 | 7 | La otra voz | 10 · 9 · 8 | ×1,2 | Trampa en 1580; Coro canta BAJA: 612 |
-| 8 | La cinta | 12 · 11 · 10 | ×1,25 | Emisión del 83 en 880; Coro canta MEDIA: 873; bobina cara B |
+| 8 | La cinta | 12 · 11 · 10 | ×1,25 | Sala de control del Estudio A: la matanza, el audio de Irene y el diario de R. en el ordenador; planos del sótano; Coro canta MEDIA: 873 |
 | 9 | Cierre de emisión | 14 · 13 · 12 | ×1,3 | El parte de Prieto enseña a PURGAR; Coro canta ALTA: 1404; aviso de asalto conjunto |
 | 10 | DEAD FREQUENCY (jefe) | 11 · 11 · 10 | ×1,15 | El transmisor toma a Mikel; corrupción 0-100 %; sintonía y PURGAR |
 
