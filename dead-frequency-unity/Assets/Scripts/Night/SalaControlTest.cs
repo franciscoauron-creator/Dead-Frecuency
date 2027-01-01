@@ -40,6 +40,12 @@ namespace DeadFrequency
             if (Toca("oscuras")) yield return AOscuras();
             if (Arg("-dfparte") == "anim") yield return Animacion();
             if (Toca("puerta")) yield return PruebaPuerta();
+            if (Arg("-dfparte") == "letrero")
+            {
+                yield return Until(() => n.metaT > 2f, 20f); Check("el letrero sale al empezar", n.metaT > 2f && n.metaT < 4f); int w0 = Screen.width, h0 = Screen.height;
+                foreach (var (w, h, s) in new[] { (1280, 720, "16x9"), (1280, 800, "16x10"), (1680, 720, "21x9"), (960, 720, "4x3") }) { Screen.SetResolution(w, h, false); yield return new WaitForSeconds(0.5f); n.metaT = 2f; yield return new WaitForSeconds(0.2f); yield return Shot("21_letrero_" + s); yield return null; n.metaT = 7f; yield return new WaitForSeconds(0.2f); yield return Shot("21_cuenta_" + s); }
+                Screen.SetResolution(w0, h0, false); Check("fotos del letrero", true);
+            }
             if (Toca("techo")) { yield return Otra(); yield return Dentro(); n.ensayaT = n.kilaEn = 1e9f; yield return b.Ve(SalaBot.Medio, 0.45f); n.Sobrecarga(); yield return Until(() => n.sinLuz, 2f); yield return new WaitForSeconds(1f); yield return Techo(); Check("fotos del techo", true); }
             if (Toca("puestos") || Toca("kila")) yield return Puestos(Toca("puestos"), Toca("kila"));
             if (Arg("-dfparte") == "kilos" || Arg("-dfparte") == null) yield return Sistema();

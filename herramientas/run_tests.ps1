@@ -43,6 +43,7 @@ $runs = @(
   @{n='n8_oscuras'; a=@('-dfsala','-dfparte','oscuras'); max=900},
   @{n='n8_anim'; a=@('-dfsala','-dfparte','anim'); max=900},
   @{n='n8_puerta'; a=@('-dfsala','-dfparte','puerta'); max=600},
+  @{n='n8_letrero'; a=@('-dfsala','-dfparte','letrero'); max=300},
   @{n='n8_techo'; a=@('-dfsala','-dfparte','techo'); max=900},
   @{n='n8_kilos'; a=@('-dfsala','-dfparte','kilos'); max=900},
   @{n='n8_bosque'; a=@('-dfsala','-dfparte','bosque'); max=900},   # «Kila y la miel» en el ordenador (1-1-2027)

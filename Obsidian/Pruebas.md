@@ -12,6 +12,13 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 ```
 El log queda en `dead-frequency-unity\Logs\hdrp\<tag>_DeadFrequencyBuild.BuildWindows.log`. Si aparece «error CS», no hay build. Tarda entre 1 y 7 minutos.
 
+## Noche 8, ajustes de fran (1-1-2027)
+Compilada en la copia 1.3; todo automático, **sin jugar a mano**, 0 errores en el registro.
+- Noche 8: `n8_noche` 12, `n8_puestos` 27, `n8_anim` 15, `n8_kilos` 15, `n8_kila` 13, `n8_coro` 9, `n8_locutor` 8, `n8_oscuras` 6, `n8_puerta` 5, `n8_letrero` 2 y `n8_techo` 1, sin fallos. `n8_kilos`, `n8_coro`, `n8_locutor` y `n8_puerta` se pasaron antes de los últimos cambios de mano, luz y letrero.
+- Otras: mandos 40 y `n5_directo` 11 (Kila de siempre), sin fallos.
+- `n8_puestos` fallaba en «se rearma en el ordenador»: el bot esperaba 6 s y la luz tarda ahora 8. Era la prueba, no el juego.
+- `n8_letrero` es nueva: fotos del letrero y de la cuenta en 16:9, 16:10, 21:9 y 4:3.
+
 ## Versión 1.3 (31-12, 21:00)
 Compilada con `compilar_publica.ps1` (sin DLSS) en `D:\Juego de cloud - v1.3\dead-frequency-unity\Build\WindowsPublica`; resultados en `Pruebas_integracion\v1.3` de esa copia. **Todo automático y sin sonido; nada jugado a mano.**
 

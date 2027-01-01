@@ -13,4 +13,5 @@ pasos/tile_*.ogg, pasos/wood_*.ogg — «Footsteps on different surfaces» (Open
 Audio/voice/code_*.wav y las voces de la historia del 29-12-2026 (Audio/voice, Audio/cintas, Story/Voice, Story/Comic/Voz; lista en herramientas/voces/historia.tsv) — voz sintetizada con Piper (es_ES sharvard, medium), entrenada con el corpus Sharvard de Aubanel, García Lecumberri
   y Cooke (datashare.ed.ac.uk/handle/10283/574), CC BY 3.0. https://creativecommons.org/licenses/by/3.0/
 30-12-2026: pasos/tile_*, wood_* y carpet_* rehechos con herramientas/sonido/pasos.py: talón, roce y punta a partir de esas mismas grabaciones CC-BY, más ruido propio.
-31-12-2026: voice/n8_em_golpe, n8_em_aplausos, n8_em_aplausos_iguales y n8_em_ruido, síntesis propia; voice/n8_em_00 a 16, Piper (es_ES sharvard, CC BY 3.0). Guiones en herramientas/voces/emision_n8.
+31-12-2026: voice/n8_em_golpe y n8_em_ruido, síntesis propia; voice/n8_em_00 a 16, Piper (es_ES sharvard, CC BY 3.0). Guiones en herramientas/voces/emision_n8.
+01-01-2027: voice/n8_em_aplausos y n8_em_aplausos_iguales, «Applause, Clap, Clapping» (vvqne); sfx/gota_n8_0 a 4, «Cave Water Dripping» (ZenoSounds); gota_n8_5 a 7, «Water drops_low» (Secondhand_Sounds). Pixabay, sin obligación de citar.
