@@ -156,7 +156,8 @@ box('g_suelo', (1.5, 4.2, .1), (PX, Y1 + 2.2, -.051), suelo); box('g_techo', (1.
 exec(compile(open(r'D:\Juego de cloud\dead-frequency-unity\Arte\nuevo\scripts\intro2_puerta.py', encoding='utf-8').read(), 'puerta', 'exec'))
 HJ = V(PX + .45, Y1 - .105, 0); hojap = empty('g_puerta', HJ); box('g_h', (.90, .04, 2.09), (-.45, 0, 1.045), madera_v, bevel=.005, parent=hojap); [box('g_cu', (.6, .012, .8), (-.45, sy * .022, z), madera_v, bevel=.01, parent=hojap) for z in (.52, 1.5) for sy in (-1, 1)]
 for sy in (-1, 1): ell('g_po', (.027, .027, .027), (-.81, sy * .062, 1.02), laton, parent=hojap); rod('g_pv', (-.81, sy * .02, 1.02), (-.81, sy * .05, 1.02), .010, laton, parent=hojap)
-G_PUERTA = lambda t: 100 * (1 - min(1, max(0, (t - 6.05) / 2.20)) ** 1.7)
+def G_PUERTA(t):      # mientras tira del pomo (6,05-6,5) la puerta coge velocidad; suelta, va sola y el roce la frena un poco: nadie la empuja, no puede acelerar
+    w = 54.23; u, v = min(.45, max(0, t - 6.05)), min(1.75, max(0, t - 6.5)); return max(0, 100 - w * (u * u / .9 + v - .15 * v * v / 3.5))
 G_POS = [(0, (PX - .04, Y1 - .40)), (4.2, (PX - .04, Y1 - .40)), (5.2, (PX - .05, Y1 - .98)), (5.95, (PX + .12, Y1 - 1.13)), (6.85, (PX - .10, Y1 - 1.18)), (7.7, (PX - .12, Y1 - 1.42)), (9, (PX - .12, Y1 - 1.42))]; G_CAB = [(0, (4, 0, 0)), (.7, (9, 6, 2)), (1.5, (2, 0, 0)), (3.0, (1, 2, 4)), (3.6, (3, 0, 3)), (4.5, (13, -4, 2)), (5.4, (8, -12, 0)), (6.2, (4, -10, 0)), (8, (4, 0, 0))]
 def junta(d): return lambda s: (s.M @ (V(-.085, -.214, .985) if d < 0 else V(.060, -.287, .993)), s.M.to_3x3() @ base_mano((-d * .80, -.30, -.42), (0, 1, .15 if d < 0 else -.30)))
 R_PO = Matrix(((.826, -.386, -.411), (-.510, -.203, -.836), (.239, .900, -.365))).to_quaternion().to_matrix(); O_PO = V(-.0008, .0145, -.0272)      # hallado por cálculo: los dedos rodean el pomo sin entrar en él ni en la puerta

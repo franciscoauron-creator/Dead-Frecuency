@@ -90,7 +90,7 @@ def vaso(x, y, agua_=True):
 plato('p_mikel', -.02, -.33, True); cubiertos(-.02, -.33, 0); vaso(.24, -.14)
 plato('p_madre', .58, .03, True); cubiertos(.58, .03, pi / 2); vaso(.42, .24)
 plato('p_vacio', 0, .32, False); cubiertos(0, .32, pi); vaso(-.24, .2)
-meshy('pan', 'pan', (-.42, .02, Z + .0165), .5, alto=.105); servilleta(-.2, .36)
+meshy('pan', 'pan', (-.42, .02, Z + .0165), .5, alto=.105); servilleta(-.30, .36)
 box('tabla', (.36, .22, .016), (-.42, .02, Z + .008), pino, rot=(0, 0, .5), bevel=.004)
 # vaho de la sopa
 def vaho(x, y, n):

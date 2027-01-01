@@ -1,6 +1,6 @@
 # La etiqueta «KILOHERCIO» colgada de la llave con su arandela, movida con físicas (fran, 01-01-2027: «que cuelgue y se balancee de forma natural»).
 # Dos piezas rígidas enganchadas: arandela (pasa por la anilla de la llave) y cartón (pasa por la arandela). Gravedad, aire, roce y choque con cajas.
-def etiqueta(ancla, n0, n1, pos0, eje0, acero, oscuro, cajas=(), cara=None, mano_=None, pasos=24, reposo=1.2):      # ancla(n): punto de la anilla en el fotograma n (admite decimales); eje0: de la llave hacia la etiqueta; cara(n): hacia dónde mira el cartón cuando cuelga quieto (lo manda la anilla); mano_(n): puntos de la mano, que empujan el cartón por detrás
+def etiqueta(ancla, n0, n1, pos0, eje0, acero, oscuro, cajas=(), cara=None, apoya=None, pasos=24, reposo=1.2):      # ancla(n): punto de la anilla en el fotograma n (admite decimales); eje0: de la llave hacia la etiqueta; cara(n): hacia dónde mira el cartón cuando cuelga quieto (lo manda la anilla); apoya(n): eje y ángulo (radianes) que lo levantan los dedos al quedar por detrás, girando sobre el agujero
     RA, W, H, AG = .010, .058, .034, .023; car = material('i_ett', (.72, .58, .36), .8, grime=.3, ao=False)
     ar = empty('ll_ar_e', (0, 0, 0)); torus('ll_ar', RA, .0007, (0, 0, 0), acero, parent=ar, seg=40)
     et = empty('ll_et_e', (0, 0, 0)); box('ll_et', (W, H, .0006), (0, 0, 0), car, parent=et); text('ll_tx', 'KILOHERCIO', (-.0035, 0, .0004), .0078, oscuro, rot=(0, 0, 0), extrude=.0001, parent=et); text('ll_tx', 'KILOHERCIO', (-.0035, 0, -.0004), .0078, oscuro, rot=(radians(180), 0, 0), extrude=.0001, parent=et); [torus('ll_oj', .0023, .0005, (AG, 0, z), acero, parent=et, seg=18) for z in (-.0003, .0003)]
@@ -22,24 +22,22 @@ def etiqueta(ancla, n0, n1, pos0, eje0, acero, oscuro, cajas=(), cara=None, mano
         for _ in range(10):
             A[0] = a; m = (A[1] * .25 + B[0] * .75); A[1] = m; B[0] = m
             choca(A, A_, ra); choca(B, B_, re); R, t = encaja(Pa, A); A = (R @ Pa.T).T + t; R, t = encaja(Pe, B); B = (R @ Pe.T).T + t
-        if mano_ is not None:
-            Re, t = encaja(Pe, B); q = (mano_(n) - t) @ Re; den = (np.abs(q[:, 0]) < W/2 + .001) & (np.abs(q[:, 1]) < H/2 + .001) & (q[:, 2] > -.0014) & (q[:, 2] < .014) & (q[:, 0] < AG - .006)
-            if den.any():
-                q = q[den]; f_ = min(.012, ((q[:, 2] + .0014) / (AG - q[:, 0])).max()); B = B + Re[:, 2] * (f_ * np.linalg.norm(Pe - Pe[0], axis=1))[:, None]; R, t = encaja(Pe, B); B = (R @ Pe.T).T + t
-                B_ = B_ + Re[:, 2] * (f_ * .8 * np.linalg.norm(Pe - Pe[0], axis=1))[:, None]      # el empujón casi no da velocidad: el dedo acompaña, no golpea
         baja = (A[0] - A[1])[2] / (2 * RA)      # colgando, el cartón va atravesado en la arandela
         if baja > .35:
             Re, _ = encaja(Pe, B); ej = (A[1] - A[0]) / (2 * RA); ne = Re[:, 2] - ej * ej.dot(Re[:, 2]); ld = (A[2] - A[3]) / (2 * RA); ne = ne * (1 if ne.dot(ld) >= 0 else -1); d = (ne - ld) * RA * .006 * baja; A[2] += d; A[3] -= d
             if cara:      # el cartón no gira suelto: la arandela roza en la anilla y lo devuelve poco a poco a su cara
                 c = B.mean(0); u = ej; w = np.cross(u, B - c); I = (w * w).sum() + 1e-12; giro = (((B - B_) - (B - B_).mean(0)) * w).sum() / I; no = Re[:, 2] - u * u.dot(Re[:, 2]); k = np.array(cara(n)); k = k - u * u.dot(k); er = np.arctan2(u.dot(np.cross(no, k)), no.dot(k)); dg = baja * ((8.5 * dt) ** 2 * er - giro * 3.2 * dt); B = B + w * dg
     for _ in range(int(reposo * FPS * pasos)): paso(np.array(ancla(n0)), n0)
-    A_, B_ = A.copy(), B.copy(); peor = 0
+    A_, B_ = A.copy(), B.copy(); peor = 0; ant_, gi = None, []
     for n in range(n0, n1 + 1):
         if n > n0:
             for k in range(1, pasos + 1): paso(np.array(ancla(n - 1 + k / pasos)), n - 1 + k / pasos)
         peor = max(peor, np.linalg.norm(A[0] - np.array(ancla(n))), np.linalg.norm(A[1] - B[0]))
         for o, P, X in ((ar, Pa, A), (et, Pe, B)):
-            R, t = encaja(P, X); q = Matrix(R.tolist()).to_quaternion(); a_ = o.get('_q'); o.rotation_mode = 'QUATERNION'
+            R, t = encaja(P, X); q = Matrix(R.tolist()).to_quaternion()
+            if o is et and apoya: g_ = Quaternion(*apoya(n)); q = g_ @ q; t = np.array(V(*X[0]) + g_ @ V(*(t - X[0])))
+            if o is et: gi.append((round(degrees(q.rotation_difference(ant_).angle) if ant_ else 0, 1), n)); ant_ = q.copy()
+            a_ = o.get('_q'); o.rotation_mode = 'QUATERNION'
             if a_ is not None and q.dot(Quaternion(a_)) < 0: q.negate()
             o['_q'] = list(q); clave(o, 'location', n, V(*t)); clave(o, 'rotation_quaternion', n, q)
-    print('INFO etiqueta', n0, n1, 'holgura peor mm', round(peor * 1000, 2)); return ar, et
+    print('INFO etiqueta', n0, n1, 'mayor giro por fotograma', sorted(gi)[::-1][:5], 'holgura peor mm', round(peor * 1000, 2)); return ar, et

@@ -133,7 +133,7 @@ def visillos():
 def muebles():
     cel = material('i_celeste', (.30, .52, .60), .32, grime=.22, ao=False, coat=.35, bump=.05, bscale=300); cre = material('i_crema', (.74, .68, .54), .38, grime=.18, ao=False, coat=.25); marmol = pbr('i_encimera', 'terrazzo_tiles', scale=2.6, val=.95, rough_add=-.2)
     # tramo bajo la ventana: fregadero y encimera
-    x0, x1 = X0 + .02, -.60; box('mueble', (x1 - x0, .52, .76), ((x0 + x1) / 2, Y1 - .27, .47), cre, bevel=.003); box('rodapie', (x1 - x0, .46, .09), ((x0 + x1) / 2, Y1 - .25, .045), oscuro); en = box('encimera', (x1 - x0 + .02, .57, .035), ((x0 + x1) / 2, Y1 - .285, .8675), marmol, bevel=.006)
+    x0, x1 = X0 + .02, -.525; box('mueble', (x1 - x0, .52, .76), ((x0 + x1) / 2, Y1 - .27, .47), cre, bevel=.003); box('rodapie', (x1 - x0, .46, .09), ((x0 + x1) / 2, Y1 - .25, .045), oscuro); en = box('encimera', (x1 - x0 + .02, .57, .035), ((x0 + x1) / 2, Y1 - .285, .8675), marmol, bevel=.006)
     pil = box('h_pila', (.46, .34, .30), (VX - .05, Y1 - .29, .90)); cut(en, pil); cut(bpy.data.objects['mueble'], pil); loz = material('i_pila', (.80, .79, .74), .15, grime=.12, ao=False, coat=.5)
     for sz, lc in (((.47, .012, .17), (VX - .05, Y1 - .125, .80)), ((.47, .012, .17), (VX - .05, Y1 - .455, .80)), ((.012, .34, .17), (VX - .277, Y1 - .29, .80)), ((.012, .34, .17), (VX + .177, Y1 - .29, .80)), ((.47, .34, .012), (VX - .05, Y1 - .29, .718))): box('pila', sz, lc, loz, bevel=.003)
     gx, gy = VX - .05, Y1 - .075; cable('grifo', [(gx, gy, .885), (gx, gy, 1.02), (gx, gy - .05, 1.085), (gx, gy - .13, 1.07), (gx, gy - .15, 1.02)], .009, acero); [(rod('grifo', (gx + d * .07, gy, .885), (gx + d * .07, gy, .925), .010, acero), torus('grifo', .017, .0045, (gx + d * .07, gy, .933), loza, seg=20)) for d in (-1, 1)]; rod('grifo', (gx - .07, gy, .905), (gx + .07, gy, .905), .008, acero)
@@ -141,17 +141,21 @@ def muebles():
     for i in range(n):
         cx = x0 + w * (i + .5); box('puertecilla', (w - .008, .018, .53), (cx, Y1 - .538, .365), cel, bevel=.005); box('cajon', (w - .008, .018, .19), (cx, Y1 - .538, .735), cel, bevel=.005)
         for z, lar in ((.735, .05), (.56, .05)): xx = cx if z > .7 else cx + (w / 2 - .06) * (1 if i % 2 == 0 else -1); rod('tirador', (xx - lar, Y1 - .566, z), (xx + lar, Y1 - .566, z), .0055, acero); [rod('tirador', (xx + q * lar * .8, Y1 - .547, z), (xx + q * lar * .8, Y1 - .566, z), .004, acero) for q in (-1, 1)]
-    meshy('cocina', 'cocina_gas', (-.285, Y1 - .31, 0), 0, alto=1.18); meshy('bombona', 'bombona', (.21, Y1 - .20, 0), .4, alto=.58); meshy('olla', 'olla', (-.42, Y1 - .20, .885), .3, alto=.19); meshy('cafetera', 'cafetera', (-.14, Y1 - .42, .885), 2.4, alto=.17)
+    meshy('cocina', 'cocina_gas', (-.210, Y1 - .355, 0), 0, alto=1.18); meshy('bombona', 'bombona', (.302, Y1 - .215, 0), .4, alto=.58)      # separada de la pared para no meterse en el marco ni en el listel
+    PARR = .802; meshy('olla', 'olla', (-.345, Y1 - .265, PARR), .3, alto=.19); meshy('cafetera', 'cafetera', (-.065, Y1 - .465, PARR), 2.4, alto=.17)      # altura medida de las parrillas: antes flotaban 8 cm (fran, 01-01-2027)
     # estante con botes, colgador con cucharones, paño y ristra de ajos
-    box('estante', (.62, .16, .022), (-.29, Y1 - .085, 1.62), pino, bevel=.004); [box('escuadra', (.018, .13, .12), (-.29 + d * .24, Y1 - .07, 1.55), pino, bevel=.004) for d in (-1, 1)]
+    box('estante', (.62, .16, .022), (-.19, Y1 - .085, 1.62), pino, bevel=.004); [box('escuadra', (.018, .13, .12), (-.19 + d * .24, Y1 - .07, 1.55), pino, bevel=.004) for d in (-1, 1)]
     for i, (c, h) in enumerate((((.62, .56, .42), .13), ((.62, .56, .42), .12), ((.62, .56, .42), .105), ((.62, .56, .42), .092))):
-        r_ = .040 - i * .003; m = MATS.get('i_bote') or material('i_bote', c, .22, grime=.12, ao=False, coat=.5); MATS['i_bote'] = m; bx = -.52 + i * .105; torno_cerrado('bote', [(.0005, 0), (r_ * .92, 0), (r_, .008), (r_, h * .82), (r_ * .93, h * .86), (r_ * .5, h * .9), (.0005, h * .9)], m, (bx, Y1 - .085, 1.631)); torno_cerrado('bote', [(.0005, h * .86), (r_ * .97, h * .86), (r_ * .97, h * .92), (r_ * .6, h * .97), (.010, h), (.012, h + .014), (.0005, h + .018)], pino, (bx, Y1 - .085, 1.631)); torus('bote', r_ + .0002, .0016, (bx, Y1 - .085, 1.631 + h * .62), filo, seg=48)
-    import_model('vintage_radio_transceiver', (-.02, Y1 - .09, 1.631), 0, height=.13) if False else import_model('tea_set_01', (X0 + 1.42, Y1 - .30, .885), .3)
-    rod('colgador', (-.56, Y1 - .035, 1.42), (-.03, Y1 - .035, 1.42), .006, acero)
-    for i, (xx, r_, tipo) in enumerate(((-.50, .040, 'c'), (-.39, .046, 'e'), (-.28, .030, 't'), (-.18, .036, 'c'))):
-        rod('utensilio', (xx, Y1 - .038, 1.412), (xx, Y1 - .042, 1.20), .0035, acero); torus('utensilio', .009, .002, (xx, Y1 - .036, 1.418), acero, rot=(radians(90), 0, 0), seg=16)
-        if tipo == 'c': o = ell('utensilio', (r_, r_, r_ * .75), (xx, Y1 - .055, 1.175), acero, seg=28); bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > .2 * r_], context='VERTS'); bm.to_mesh(o.data); bm.free(); q = o.modifiers.new('g', 'SOLIDIFY'); q.thickness = .0015
-        else: cyl('utensilio', r_, .003, (xx, Y1 - .042, 1.165), acero, rot=(radians(90), 0, 0), seg=36, sy=1 if tipo == 'e' else 1.4, bevel=.001)
+        r_ = .040 - i * .003; m = MATS.get('i_bote') or material('i_bote', c, .22, grime=.12, ao=False, coat=.5); MATS['i_bote'] = m; bx = -.42 + i * .105; torno_cerrado('bote', [(.0005, 0), (r_ * .92, 0), (r_, .008), (r_, h * .82), (r_ * .93, h * .86), (r_ * .5, h * .9), (.0005, h * .9)], m, (bx, Y1 - .085, 1.631)); torno_cerrado('bote', [(.0005, h * .86), (r_ * .97, h * .86), (r_ * .97, h * .92), (r_ * .6, h * .97), (.010, h), (.012, h + .014), (.0005, h + .018)], pino, (bx, Y1 - .085, 1.631)); torus('bote', r_ + .0002, .0016, (bx, Y1 - .085, 1.631 + h * .62), filo, seg=48)
+    antes = set(bpy.data.objects); import_model('tea_set_01', (X0 + 1.42, Y1 - .30, .885), .3); bpy.context.view_layer.update()
+    for o in [o for o in bpy.data.objects if o not in antes and o.type == 'MESH']:      # fuera la taza y el plato que se metían en la olla y en la cocina, y los platos que quedaban en el aire sobre la pila; el azucarero y la tetera, a sitio firme
+        if any(k in o.name for k in ('cup_small_02', 'saucer_circular_03', 'plate_large')): bpy.data.objects.remove(o, do_unlink=True)
+        else: o.matrix_world = Matrix.Translation((.06, 0, -.003) if 'sugar' in o.name else (-.52, .20, 0) if 'teapot' in o.name else (0, 0, -.003 if 'cup' in o.name else 0)) @ o.matrix_world
+    rod('colgador', (-.50, Y1 - .035, 1.42), (.03, Y1 - .035, 1.42), .006, acero)
+    for i, (xx, r_, tipo) in enumerate(((-.44, .040, 'c'), (-.33, .046, 'e'), (-.22, .030, 't'), (-.12, .036, 'c'))):
+        rod('utensilio', (xx, Y1 - .038, 1.412), (xx, Y1 - .042, 1.27), .0035, acero); torus('utensilio', .009, .002, (xx, Y1 - .036, 1.418), acero, rot=(radians(90), 0, 0), seg=16)
+        if tipo == 'c': o = ell('utensilio', (r_, r_, r_ * .75), (xx, Y1 - .055, 1.245), acero, seg=28); bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > .2 * r_], context='VERTS'); bm.to_mesh(o.data); bm.free(); q = o.modifiers.new('g', 'SOLIDIFY'); q.thickness = .0015
+        else: cyl('utensilio', r_, .003, (xx, Y1 - .042, 1.235), acero, rot=(radians(90), 0, 0), seg=36, sy=1 if tipo == 'e' else 1.4, bevel=.001)
     bm = bmesh.new(); g = {}; nx, nz_ = 40, 30
     for i in range(nx + 1):
         for j in range(nz_ + 1): u, v = i / nx - .5, j / nz_; ap = .25 + .75 * min(1, v * 1.6); g[i, j] = bm.verts.new((u * .24 * ap, -.018 - .016 * mt.sin(u * 26 + v) * (1 - .4 * v) - .010 * (1 - ap), -.40 * v - .02 * abs(u) * (1 - v)))
@@ -160,10 +164,10 @@ def muebles():
     uvl = bm.loops.layers.uv.new('UV')
     for f in bm.faces:
         for l in f.loops: l[uvl].uv = (l.vert.co.x * 1.6 + .5, l.vert.co.z * 1.2)
-    pa = from_bm('pano', bm); place(pa, (.09, Y1 - .036, 1.40)); pa.data.materials.append(hule_tela()); q = pa.modifiers.new('g', 'SOLIDIFY'); q.thickness = .002; ell('gancho', (.008, .03, .008), (.09, Y1 - .03, 1.402), acero, seg=14)
+    pa = from_bm('pano', bm); place(pa, (.22, Y1 - .036, 1.40)); pa.data.materials.append(hule_tela()); q = pa.modifiers.new('g', 'SOLIDIFY'); q.thickness = .002; ell('gancho', (.008, .03, .008), (.22, Y1 - .03, 1.402), acero, seg=14)
     ajo = material('i_ajo', (.72, .66, .56), .5, grime=.25, ao=False, bump=.2, bscale=60); rn = random.Random(5)
-    for k in range(9): z = 1.98 - k * .034; cabeza(ajo, (.385 + (.017 if k % 2 else -.017), Y1 - .034, z), (rn.uniform(-.3, .3), (.9 if k % 2 else -.9) + rn.uniform(-.2, .2), rn.uniform(0, 6)))
-    rod('ajo_c', (.385, Y1 - .014, 2.08), (.385, Y1 - .024, 1.70), .007, pbr('i_soga', 'rough_linen', scale=6, tint=(.8, .65, .4)))
+    for k in range(9): z = 1.91 - k * .034; cabeza(ajo, (.385 + (.017 if k % 2 else -.017), Y1 - .034, z), (rn.uniform(-.3, .3), (.9 if k % 2 else -.9) + rn.uniform(-.2, .2), rn.uniform(0, 6)))
+    rod('ajo_c', (.385, Y1 - .014, 1.95), (.385, Y1 - .024, 1.63), .007, pbr('i_soga', 'rough_linen', scale=6, tint=(.8, .65, .4)))
     # nevera y alacena en la pared de la izquierda, enchufe y llave de la luz
     meshy('nevera', 'nevera', (X0 + .34, Y1 - .95, 0), pi / 2, alto=.98); meshy('alacena', 'alacena', (X0 + .25, -.55, 0), pi / 2, alto=1.92)
     for zz, bot in ((1.18, True), (.32, False)):
