@@ -23,7 +23,7 @@ $juegos = @(
   @{id='n5';  t='Noche 5 · ON AIR (códigos de 4 cifras)'; a=@('-dfnight','5'); d='El primer directo empieza a los ~24 s: sintoniza, CAM 1A y teclea el código.'},
   @{id='n6';  t='Noche 6 · Terminal y tracking (3D)';  a=@('-dfcontrol');    d='Sala de control: descifrar los 4 bloques con el TRACKING y la linterna sobre el Coro en la puerta.'},
   @{id='n7';  t='Noche 7 · Osciloscopio e instrucciones de R.'; a=@('-dfnight','7'); d='Primera llamada de «¿R.?» a los ~40 s: mirar la onda, seguir o no la instrucción. El Coro canta BAJA 612.'},
-  @{id='n8';  t="Noche 8 · La sala de control (3D, versión nueva)"; a=@("-dfsala"); exe=$exeN8; d="WASD y ratón para moverte, clic para todo lo demás y T para la libreta. Busca en el ordenador viejo; el minijuego de Kila está en su escritorio."},
+  @{id='n8';  t="Noche 8 · La sala de control (3D, versión nueva)"; a=@("-dfsala"); exe=$exeN8; d="WASD y ratón, clic para lo demás y T para la libreta. El minijuego de Kila está en el ordenador."},
   @{id='n8a';  t="Noche 8 · La sala de control (3D, la de esta mañana, para comparar)"; a=@("-dfsala","-dfsombramedia"); exe=$exeN8a; d="WASD y ratón para moverte, clic para todo lo demás y T para la libreta. Busca en el ordenador viejo."},
   @{id='n9';  t='Noche 9 · Transmisor de 3 fases (3D)'; a=@('-dfantena');    d='Calibrar BAJA/MEDIA/ALTA, walkie contra el Locutor, Kila en las válvulas, el Coro (ALTA 1404).'},
   @{id='n10'; t='Noche 10 · DEAD FREQUENCY';           a=@('-dfnight','10'); d='Corrupción, frecuencia muerta que se mueve y PURGAR.'},
