@@ -12,10 +12,9 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'dead-frequ
 TEST = '--test' in sys.argv
 TEST_CURL = [float(x) for x in sys.argv[sys.argv.index('--curl') + 1].split(',')] if '--curl' in sys.argv else [0.9, 1.1, 0.8]
 HEIGHT = 1.74
-FOREARM = 0.46        # antebrazo + mano, desde la punta de los dedos
+FOREARM = 0.52        # antebrazo + mano, desde la punta de los dedos
 HAND = 0.18           # muñeca → punta de los dedos
-ADELANTE = 0.05       # la mano, más lejos de la cámara (fran, 01-01-2027: «que coja la linterna más adelante»)
-ATRAS = 0.085         # el puño va justo detrás del cabezal: lo que asoma el mango por detrás
+ATRAS = 0.035         # el puño, hacia la mitad del mango (fran, 01-01-2027: «que lo coja de un punto medio»)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=os.path.join(MESHY, 'mikel_meshy.glb'))
@@ -137,12 +136,14 @@ for side, sign in (('R', -1),):   # solo la mano de la linterna (lo pidió el us
     T = min(cl, key=lambda p: p.z)                                 # punta de los dedos
     S = V((sign * 0.19, sum(p.y for p in cl) / len(cl), 1.40))      # hombro, aproximado
     D = (T - S).normalized()                                       # hombro → dedos
-    keep = set()
-    for v in body.data.vertices:
-        q = v.co - T
-        t = q.dot(-D)
-        if 0 <= t <= FOREARM and (q + D * t).length < 0.11:
-            keep.add(v.index)
+    # El brazo se sigue por dentro, rodaja a rodaja desde la mano (está algo doblado): con un tubo recto la manga salía mordida por un lado.
+    Q = [(v.index, v.co.copy(), (v.co - T).dot(-D)) for v in body.data.vertices if v.co.x * sign > 0.1]; keep = set(); cen = None; paso = .01; k = 0
+    while k * paso < FOREARM:
+        rod = [(i, p) for i, p, u in Q if k * paso <= u < (k + 1) * paso]; eje = T - D * (k + .5) * paso; c0 = cen if cen is not None else eje
+        cerca = [(i, p) for i, p in rod if (p - (c0 - D * paso)).length < .095]; keep.update(i for i, p in cerca)
+        if cerca and k * paso > .15:
+            lo_, hi_ = [V(f(p[a] for _, p in cerca) for a in range(3)) for f in (min, max)]; m = (lo_ + hi_) / 2; cen = m if cen is None else cen - D * paso + (m - cen + D * paso) * .5
+        k += 1
     bm = bmesh.new()
     bm.from_mesh(body.data)
     bm.verts.ensure_lookup_table()
@@ -151,6 +152,14 @@ for side, sign in (('R', -1),):   # solo la mano de la linterna (lo pidió el us
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
     # El GLB trae los vértices partidos en cada costura de UV: al doblar un dedo se abrían grietas. Se unen.
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    # Solo el brazo: lo que está unido a la punta de los dedos sin pasar por el tronco. Antes se recortaba con un tubo de 11 cm y la manga salía mordida.
+    sem = min(bm.verts, key=lambda v: (v.co - T).length); vis = {sem}; pila = [sem]
+    while pila:
+        for e in pila.pop().link_edges:
+            for v in e.verts:
+                if v not in vis: vis.add(v); pila.append(v)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v not in vis], context='VERTS')
+    dd = [(v.co - T - D * (v.co - T).dot(D)) for v in bm.verts]; print('[BRAZOS] manga:', len(bm.verts), 'vértices; lo más lejos del eje', round(max(d.length for d in dd), 3), 'x', round(min(v.co.x * sign for v in bm.verts), 3))
     # Tapar el corte de la manga (se veía abierto, sin textura, junto al borde de la pantalla) con la tela de la manga.
     bnd = [e for e in bm.edges if e.is_boundary]
     if bnd:
@@ -194,7 +203,7 @@ for side, sign in (('R', -1),):   # solo la mano de la linterna (lo pidió el us
     # Agarre lateral (segunda referencia): la palma mira hacia dentro, se ve el dorso de la mano, y la linterna (F, hacia
     # delante) cruza la palma en diagonal (60° de los dedos) saliendo por el lado del índice; el antebrazo entra por abajo.
     F = V((0.12, -1.0, 0.12)).normalized()
-    th = math.radians(84)      # 01-01-2027: la linterna cruza la palma casi de través (antes 60°: el índice no podía cerrarse)
+    th = math.radians(76)      # 01-01-2027: la linterna cruza la palma casi de través (antes 60°: el índice no podía cerrarse)
     a2 = None
     for px in (1.0,):                                              # «pon el brazo al inverso»: palma hacia dentro (se ven los dedos)
         bb = V((px, 0.0, 0.6)); bb = (bb - F * bb.dot(F)).normalized()   # la sostiene desde abajo (versión que eligió el usuario)
@@ -207,30 +216,27 @@ for side, sign in (('R', -1),):   # solo la mano de la linterna (lo pidió el us
     assert a2 is not None, 'sin orientación válida'
     dst = Matrix((a2, b2, a2.cross(b2))).transposed()
     R = dst @ src.inverted()
-    place = V((-0.20, -0.42, -0.15)) + F * ADELANTE if side == 'R' else V((0.25, -0.36, -0.30))   # muñeca en el espacio de la cámara
+    place = V((-0.20, -0.42, -0.15)) if side == 'R' else V((0.25, -0.36, -0.30))   # muñeca en el espacio de la cámara
     for v in me.vertices:
         v.co = R @ (v.co - W) + place
     me.update()
     # Bajar el brazo: el antebrazo gira alrededor de la muñeca (según su peso de antebrazo) para que el codo caiga 35°
     # y el brazo entre desde abajo, no a la altura de la cabeza. La mano y la linterna no se mueven.
-    fw = dict(weights[side].get('fore.' + side, []))
-    elbow0 = R @ (D * -0.27) + place
-    kx = a2.cross(V((0, 0, 1))).normalized()
-    bend = math.radians(35)
-    if (Matrix.Rotation(bend, 3, kx) @ (elbow0 - place)).z > (elbow0 - place).z:
+    # 01-01-2027 (fran: «baja el hombro, que esté a la altura de antes»): el antebrazo queda exactamente como cuando la linterna iba a 60°
+    # de los dedos; lo que la mano ha girado de más lo pone la muñeca, repartido a lo largo de 8 cm para que la manga no se quiebre.
+    a0 = max((Matrix.Rotation(g * math.radians(60), 3, b2) @ F for g in (1, -1)), key=lambda v: v.dot(a2)).normalized()
+    kx = a0.cross(V((0, 0, 1))).normalized(); bend = math.radians(35)
+    if (Matrix.Rotation(bend, 3, kx) @ -a0).z > -a0.z:
         bend = -bend
+    marco = lambda a: Matrix((a, b2, a.cross(b2))).transposed()
+    giro = (Matrix.Rotation(bend, 3, kx) @ marco(a0) @ marco(a2).inverted()).to_quaternion()
+    def codo(q):
+        u = max(0.0, min(1.0, (.005 - (q - place).dot(a2)) / .08)); u = u * u * (3 - 2 * u)
+        return Matrix.Identity(3).to_quaternion().slerp(giro, u) @ (q - place) + place
     for v in me.vertices:
-        w = fw.get(v.index, 0.0)
-        if w > 0:
-            v.co = Matrix.Rotation(bend * w, 3, kx) @ (v.co - place) + place
+        v.co = codo(v.co)
     me.update()
-    _to_cam0 = lambda p: R @ (p - W) + place
-    def to_cam(p, _f=_to_cam0):
-        q = _f(p)
-        # lo que está por detrás de la muñeca (el antebrazo) baja con ella
-        if (q - place).dot(a2) < -0.02:
-            q = Matrix.Rotation(bend, 3, kx) @ (q - place) + place
-        return q
+    to_cam = lambda p: codo(R @ (p - W) + place)
     bones[side] = {n: [to_cam(p) for p in pts] for n, pts in chains.items()}
     palm_n[side] = (to_cam(W + palm * 0.1) - to_cam(W)).normalized()
     pieces.append(ob)
@@ -339,7 +345,7 @@ def libre(P, ids):      # distancia de la piel a la linterna (negativa: la atrav
 ids = {k: np.nonzero(sum(DD.frac(k)) > .15)[0] for k in ORDEN}
 fal = {k: [np.nonzero(DD.frac(k)[q] * (1 - (DD.frac(k)[q + 1] if q < 2 else 0)) > .75)[0] for q in range(3)] for k in ORDEN}      # la piel de cada falange
 # Nudillo, doblez y punta de cada dedo: los que mejor rodean la linterna sin atravesarla (búsqueda del 01-01-2027, paso de 4-6°).
-ang = {'indice': (22, 60, 18), 'corazon': (62, 30, 48), 'anular': (54, 24, 26), 'menique': (46, 18, 13)}
+ang = {'indice': (6, 66, 20), 'corazon': (58, 36, 40), 'anular': (54, 24, 26), 'menique': (58, 6, 10)}
 # El pulgar, por el otro lado: se busca el giro de la base (en dos ejes) y el doblez con los que la yema apoya en la linterna.
 d1 = DD.dir['pulgar'][0]; mejor = None; yema = np.nonzero(DD.g['pulgar'] < .016)[0]; ej0 = DD.eje['pulgar']; otros = DD.dobla(ang, alisar=False); ind = ids['indice']
 from mathutils.kdtree import KDTree
