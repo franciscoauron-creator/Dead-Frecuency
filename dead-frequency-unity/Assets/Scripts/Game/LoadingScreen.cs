@@ -124,7 +124,7 @@ namespace DeadFrequency
             if (testDir != null) { var h = new GameObject("PruebaCarga"); DontDestroyOnLoad(h); h.AddComponent<Runner>().StartCoroutine(TestShots()); }
             MakeTextures();
             hum = gameObject.AddComponent<AudioSource>();
-            hum.clip = MakeHum(); hum.loop = true; hum.volume = Plain ? 0f : 0.18f; hum.spatialBlend = 0f; hum.ignoreListenerPause = true;
+            hum.clip = Resources.Load<AudioClip>("Audio/loop/pantalla_carga"); hum.loop = true; hum.volume = Plain ? 0f : 0.18f; hum.spatialBlend = 0f; hum.ignoreListenerPause = true;
             hum.Play();
             // fundido a negro desde lo que hubiera
             bool ready = op != null && op.progress >= 0.9f;
@@ -189,22 +189,6 @@ namespace DeadFrequency
             int n = 20;
             dripLen = new float[n]; dripX = new float[n]; dripSpeed = new float[n];
             for (int i = 0; i < n; i++) { dripX[i] = (i + Random.Range(0.1f, 0.9f)) / n; dripLen[i] = Random.Range(0.02f, 0.12f); dripSpeed[i] = Random.Range(0.05f, 0.32f); }
-        }
-
-        static AudioClip MakeHum()
-        {
-            int sr = 22050, len = sr * 2;
-            var d = new float[len];
-            var rng = new System.Random(83);
-            for (int i = 0; i < len; i++)
-            {
-                float tt = i / (float)sr;
-                d[i] = (Mathf.Sin(2 * Mathf.PI * 50f * tt) * 0.25f + Mathf.Sin(2 * Mathf.PI * 100f * tt) * 0.12f
-                        + (float)(rng.NextDouble() * 2 - 1) * 0.08f) * 0.6f;
-            }
-            var c = AudioClip.Create("zumbido_carga", len, 1, sr, false);
-            c.SetData(d, 0);
-            return c;
         }
 
         void OnGUI()

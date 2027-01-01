@@ -54,7 +54,7 @@ namespace DeadFrequency
         OperadorCuerpo cuerpo; bool fuera;       // fuera = ya ha salido a andar
         readonly OperadorRuta ruta = new OperadorRuta(); int zona; bool preparando, midiendo;
         public OperadorRuta Ruta => ruta;
-        AudioSource rollo, efectos; AudioLowPassFilter sordo;
+        AudioSource rollo, efectos, pasos; AudioLowPassFilter sordo;
         readonly Dictionary<string, List<Vector3>> sitios = new Dictionary<string, List<Vector3>>();
 
         void Awake()
@@ -66,6 +66,7 @@ namespace DeadFrequency
             rollo = StationFind.MakeSource(g, 0f, true); rollo.clip = Night.Clip("operador/rollo"); rollo.volume = 0f;
             sordo = g.AddComponent<AudioLowPassFilter>(); sordo.cutoffFrequency = 22000f;
             efectos = StationFind.MakeSource(gameObject, 0f, false);
+            pasos = StationFind.MakeSource(gameObject, 0f, false);
             cuerpo = OperadorCuerpo.Crear(transform);
             if (cuerpo != null) { cuerpo.Paso = Pisa; cuerpo.Visible = p => !ruta.Lista || ruta.SeVe(p); cuerpo.Suelo = (p, def) => ruta.Lista ? ruta.Suelo(p, def) : def; }
         }
@@ -163,7 +164,7 @@ namespace DeadFrequency
         void Mirar()
         {
             fase = Fase.Mira; hasta = Time.time + MiraTime; cuerpo.Mirar(true);
-            if (SeLeOye) StationFind.PlayOneShot(efectos, Night.Clip("operador/enfoque"), 0.55f);
+            if (SeLeOye) StationFind.PlayOneShot(efectos, Night.Clip("operador/enfoque"), 0.7f);
         }
 
         /// <summary>Único sitio desde el que se apaga una cámara.</summary>
@@ -324,6 +325,23 @@ namespace DeadFrequency
             if (rollo.volume > 0f && !rollo.isPlaying) rollo.Play(); else if (rollo.volume <= 0f && rollo.isPlaying) rollo.Stop();
         }
 
-        void Pisa(int k) { if (SeLeOye) StationFind.PlayOneShot(efectos, Night.Clip("operador/paso_d_" + k % 3), panel != null && panel.IsDown(cctv.Current.room) ? 0.2f : 0.4f); }
+        /// <summary>Los dos pasillos (x0, x1, z0, z1): el oeste, CAM 3A, a tu izquierda; el este, CAM 4A, a tu derecha.</summary>
+        static readonly (Vector4 caja, float pan)[] Pasillos = { (new Vector4(3.6f, 5.7f, 1f, 15f), -0.75f), (new Vector4(-9.6f, -6.8f, -1.9f, 13.3f), 0.75f) };
+
+        /// <summary>31-12 (fran): sus pasos solo suenan cuando anda por un pasillo, lejanos y por su lado, lo tengas o no en el
+        /// monitor. En las salas no se le oye andar.</summary>
+        void Pisa(int k)
+        {
+            if (!Jugando || PauseMenu.Paused) return;
+            Vector3 p = cuerpo.transform.position;
+            if (ruta.Lista && !ruta.SeVe(p)) return;                      // por donde nadie lo ve va deprisa: ahí, en silencio
+            foreach (var (c, pan) in Pasillos)
+            {
+                if (p.x < c.x || p.x > c.y || p.z < c.z || p.z > c.w) continue;
+                pasos.panStereo = pan;
+                StationFind.PlayOneShot(pasos, Night.Clip("operador/paso_d_" + k % 6), Mathf.Lerp(0.2f, 0.09f, Mathf.InverseLerp(2f, 14f, p.z)));
+                return;
+            }
+        }
     }
 }

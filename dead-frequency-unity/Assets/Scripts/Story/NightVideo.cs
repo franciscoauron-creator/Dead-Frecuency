@@ -102,13 +102,13 @@ namespace DeadFrequency
                     new Line(0.7f, 2.9f, "comic_noche9_1", "Quise odiarle. Me salió a medias."),
                     new Line(4.7f, 5.2f, "comic_noche9_2", "Cuando se cortó la voz siguió sonando algo, debajo del suelo. Como un fuelle."),
                 },
-                beds = new[] { new Bed(0f, 3.4f, "Sfx/static", 0.25f), new Bed(0f, 99f, "Sfx/ambience", 0.4f) },
+                beds = new[] { new Bed(0f, 3.4f, "Sfx/static", 0.25f), new Bed(0f, 99f, "Sfx/fondo_electrico", 0.4f) },
             },
             // 0 tres platos · 4,6 suena el teléfono · 7,2 lo coge ella
             ["noche10"] = new Data
             {
                 cues = new[] { new Cue(1.2f, "Sfx/intro_plato", 0.6f), new Cue(4.5f, "Sfx/intro_timbre", 0.75f), new Cue(6.3f, "Sfx/intro_timbre", 0.7f), new Cue(7.25f, "Sfx/intro_descolgar", 0.8f) },
-                beds = new[] { new Bed(0f, 99f, "Sfx/intro_cocina", 0.45f), new Bed(0f, 99f, "Sfx/street_rain", 0.08f) },
+                beds = new[] { new Bed(0f, 99f, "Sfx/intro_cocina", 0.45f) },
             },
         };
 
@@ -117,6 +117,7 @@ namespace DeadFrequency
 
         readonly Data _d;
         readonly StoryAudio _audio;
+        StorySound _timbre;
         readonly StorySound[] _bedS;
         GameObject _go;
         VideoPlayer _vp;
@@ -184,7 +185,7 @@ namespace DeadFrequency
             _stuck = now == _last ? _stuck + dt : 0f;
             _last = now;
             _v = Mathf.Max(_v, (float)now);
-            while (_cue < _d.cues.Length && _v >= _d.cues[_cue].t) { var c = _d.cues[_cue++]; _audio?.Play(c.sfx, c.gain, c.pitch); }
+            while (_cue < _d.cues.Length && _v >= _d.cues[_cue].t) { var c = _d.cues[_cue++]; _timbre = StoryAudio.Timbre(_timbre, c.sfx, _audio?.Play(c.sfx, c.gain, c.pitch)); }
             while (_line < _d.lines.Length && _v >= _d.lines[_line].t)
             {
                 _shown = _d.lines[_line++]; _shownT = 0f;

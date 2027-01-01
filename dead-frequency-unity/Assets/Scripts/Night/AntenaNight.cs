@@ -444,7 +444,7 @@ namespace DeadFrequency
             camPos = v == View.PuertaCerca ? doorEye : v == View.Ordenador ? pcEye : eye;
             Vector3 target = v == View.Transmisor ? fases : v == View.Ordenador ? pcScreen : doorPos + Vector3.up * 1.3f;
             camTarget = Quaternion.LookRotation(target - camPos);
-            Sfx(v == View.PuertaCerca ? "sfx/step_A_0" : "sfx/cam_" + Random.Range(0, 3), 0.35f);
+            Sfx(v == View.PuertaCerca ? "sfx/pasos/tile_0" : "sfx/cam_" + Random.Range(0, 3), 0.35f);
         }
 
         float Drift(int i) => 0.15f + 0.7f * Mathf.PerlinNoise(seed[i], Time.time * (0.05f + 0.02f * i)) + kilaOffset[i];
@@ -473,7 +473,7 @@ namespace DeadFrequency
             {
                 greenFor = 0f; Calibrations++;
                 for (int i = 0; i < 3; i++) seed[i] = Random.value * 100f;
-                Sfx("sfx/chime", 0.5f);
+                Sfx("sfx/acierto", 0.5f);
                 Say(Calibrations >= CalibrationsNeeded ? "(Las tres fases en verde. El transmisor zumba limpio.)" : "(Fases en verde. Las agujas vuelven a irse.)", 4f);
             }
             for (int i = 0; i < 3; i++)
@@ -716,19 +716,19 @@ namespace DeadFrequency
         {
             cut[i] = true; greenFor = 0f;
             Slider[i] = Mathf.Clamp01(Slider[i] + (Random.value < 0.5f ? -0.3f : 0.3f));
-            Sfx("sfx/toggle_0", 0.6f);
+            Sfx("sfx/fase_corta", 0.6f);
             Invoke(nameof(Restore), 0.8f);
             if (KilaPhase == i) { kilaOffset[i] = 0f; KilaLeaves(); }
         }
 
-        void Restore() { for (int i = 0; i < 3; i++) cut[i] = false; Sfx("sfx/toggle_1", 0.4f); }
+        void Restore() { for (int i = 0; i < 3; i++) cut[i] = false; Sfx("sfx/fase_vuelve", 0.4f); }
 
         void Die(string text)
         {
             if (phase == Phase.Dead) return;
             phase = Phase.Dead; phaseT = 0f; deathText = text; PC?.K.Callar(); Cursor.visible = true;
             chantSrc.Stop(); staticSrc.Stop();
-            Sfx(text.Contains("CORO") ? "sfx/stinger_coro" : "sfx/stinger_locutor", 1f);
+            Susto.Sonar(Night.Clip(text.Contains("CORO") ? "sfx/stinger_coro" : "sfx/stinger_locutor"));
         }
 
         void Win()

@@ -31,6 +31,7 @@ namespace DeadFrequency
         Transform[] bones; Quaternion[] rest;
         float restFoot, legLen = 0.8f, seed;
         int lastStep;
+        const int PasosKila = 33; static int pasoKila;   // las pisadas de la grabación entera, en su orden; siguen donde se quedaron
         AudioSource src;
         /// <summary>Anda por el techo, cabeza abajo (1-1-2027, noche 8). Los puntos del recorrido son del techo.</summary>
         public bool techo;
@@ -349,8 +350,8 @@ namespace DeadFrequency
                 if (st != lastStep && dt > 0f)
                 {
                     lastStep = st;
-                    var c = Night.Clip(kind == Kind.Kila ? "sfx/knock_" + (st & 1) : "sfx/step_A_" + Mathf.Abs(st) % 3);
-                    if (c != null) StationFind.PlayOneShot(src, c, kind == Kind.Kila ? 0.22f : 0.5f);
+                    var c = Night.Clip(kind == Kind.Kila ? "sfx/kila_paso_" + pasoKila++ % PasosKila : "sfx/step_A_" + Mathf.Abs(st) % 3);
+                    if (c != null) StationFind.PlayOneShot(src, c, kind == Kind.Kila ? 0.32f : 0.5f);
                 }
             }
             PlaceModel(pos, face * Quaternion.Euler(lean, 0f, roll), bob);

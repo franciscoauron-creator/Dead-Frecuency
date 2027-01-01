@@ -643,7 +643,7 @@ namespace DeadFrequency
         {
             PasaKila(Pollo.Canta); dicho = 0; float d = cuentaDur = Random.Range(Cuenta.x, Cuenta.y); // cada número, cuando le da la gana, pero sin pisar al anterior
             diceEn[0] = Random.Range(0.3f, 1.1f); float libre = d - diceEn[0] - 3f * Hueco1; float a = Random.value, b = Random.Range(0f, 1f - a); diceEn[1] = diceEn[0] + Hueco1 + libre * a; diceEn[2] = diceEn[1] + Hueco1 + libre * b; ruidoEn = Random.Range(1f, 2.5f);
-            if (kilaSorda == null) kilaSorda = kilaSrc.gameObject.AddComponent<AudioLowPassFilter>(); kilaSorda.cutoffFrequency = 1100f; kilaSrc.transform.position = TechoCasa + Vector3.up * 0.5f; if (!oscuraKila) Sfx(sfx, "sfx/toggle_1", 0.5f); oscuraKila = true; AplicaLuz();
+            if (kilaSorda == null) kilaSorda = kilaSrc.gameObject.AddComponent<AudioLowPassFilter>(); kilaSorda.cutoffFrequency = 1100f; kilaSrc.transform.position = TechoCasa + Vector3.up * 0.5f; if (!oscuraKila) Sfx(sfx, "sfx/sala_luz_apaga", 0.5f); oscuraKila = true; AplicaLuz();
         }
         const float Hueco1 = 1.15f;                        // lo menos que pasa entre un número y el siguiente
         void Dice(int i) { StationFind.PlayOneShot(kilaSrc, Night.Clip("voice/" + Cancion[i].id), Mathf.Clamp01(GameSettings.Voices)); kilaSub = Cancion[i].t; kilaSubUntil = Time.time + 1.3f; }
@@ -863,7 +863,7 @@ namespace DeadFrequency
             yield return new WaitForSeconds(1.2f); aplausoFijo = 0.45f;
             yield return new WaitForSeconds(Frase(locSrc, "n8_loc_adios", "Locutor: «Se nos ha hecho tarde. Buenas noches, Kilohercio. Mañana, a la misma hora, los mismos de siempre.»") + 0.4f);
             aplausoFijo = 0f;
-            for (int i = 2; i >= 0; i--) { focosOn = i; Sfx(locSrc, "sfx/toggle_1", 0.8f); yield return new WaitForSeconds(0.7f); }
+            for (int i = 2; i >= 0; i--) { focosOn = i; Sfx(locSrc, "sfx/sala_luz_apaga", 0.8f); yield return new WaitForSeconds(0.7f); }
             while (telon > 0f) { telon = Mathf.MoveTowards(telon, 0f, Time.deltaTime * 0.45f); PonTelon(); yield return null; }
             Sfx(puertaSrc, "sfx/metal_hit_1", 0.7f); yield return new WaitForSeconds(0.5f); puertaMeta = -98f; Sfx(puertaSrc, "sfx/door_open", 0.8f);
             yield return new WaitForSeconds(2.6f); while (CodeNotebook.IsOpen) yield return null;

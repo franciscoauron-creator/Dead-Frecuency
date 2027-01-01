@@ -456,8 +456,19 @@ namespace DeadFrequency
         public void PressLight(Side pressed)
         {
             Side side = Map(pressed);
+            LightButtonSound(side, true);
             ToggleLightTo(side, !halls[(int)side].on);
         }
+
+        /// <summary>El botón de la luz al hundirse y, aparte, al soltarlo (31-12, sonidos de fran). Suena lo pulse para encender o
+        /// para apagar; si la luz se apaga sola, no.</summary>
+        void LightButtonSound(Side side, bool down)
+        {
+            StationFind.PlayOneShot(halls[(int)side].src, Night.Clip(down ? "sfx/light_press" : "sfx/light_release"), 0.7f);
+        }
+
+        /// <summary>El jugador suelta el botón de la luz que tenía pulsado.</summary>
+        public void ReleaseLight(Side pressed) { LightButtonSound(Map(pressed), false); }
 
         void ToggleLightTo(Side side, bool on)
         {
@@ -479,9 +490,6 @@ namespace DeadFrequency
             h.on = on;
             if (h.lights != null) foreach (Light l in h.lights) if (l != null) l.enabled = on;
             if (h.dark != null) h.dark.SetActive(!on);
-            AudioClip c = on ? Night.Clip("sfx/light_on") : null;
-            if (c != null) StationFind.PlayOneShot(h.src, c, 0.7f);
-            else Click(on ? 1.2f : 0.9f);
             if (h.buzz != null)
             {
                 if (on && h.buzz.clip != null) h.buzz.Play();
@@ -499,9 +507,8 @@ namespace DeadFrequency
 
         System.Collections.IEnumerator GhostFlashRun(HallRig h)
         {
-            float[] pattern = { 0.07f, 0.12f, 0.05f, 0.25f, 0.09f };   // encendida / apagada / encendida...
-            AudioClip c = Night.Clip("sfx/light_on");
-            if (c != null) StationFind.PlayOneShot(h.src, c, 0.3f);
+            float[] pattern = { 0.07f, 0.12f, 0.05f, 0.25f, 0.09f, 0.22f, 0.06f, 0.3f, 0.12f, 0.18f, 0.05f, 0.35f, 0.1f, 0.15f, 0.07f };   // encendida / apagada / encendida... 2,2 s, como la grabación
+            StationFind.PlayOneShot(h.src, FlickerLight.Sonido(), 0.3f);   // parpadea sola: el tubo, sin interruptor
             for (int i = 0; i < pattern.Length; i++)
             {
                 if (h.on) yield break;   // el jugador la ha encendido: manda él
@@ -542,7 +549,8 @@ namespace DeadFrequency
                 radioWasOpen = false;
                 AmbienceController.PlayKeyClick();   // el único sonido de tecla: al abrir las cámaras (03-12-2026)
             }
-            AudioClip c = Night.Clip(open ? "sfx/toggle_0" : "sfx/toggle_1");
+            AudioClip c = Night.Clip(open ? "sfx/monitor_sube" : "sfx/monitor_baja");
+            if (uiSource != null) uiSource.Stop();   // si se sube y baja deprisa, el sonido anterior se corta
             if (c != null) StationFind.PlayOneShot(uiSource, c, 0.8f);
             else Click(open ? 0.7f : 0.6f);
             if (cctv != null) cctv.OnTabletChanged(open);
@@ -552,6 +560,7 @@ namespace DeadFrequency
         public void ForceCloseTablet()
         {
             SetTablet(false);
+            if (uiSource != null) uiSource.Stop();   // el apagado del monitor no debe pisar el susto ni el apagón
             TabletRaise = 0f;
         }
 

@@ -56,7 +56,7 @@ def estatica(s=12):
         k = int(R.uniform(.001, .012) * SR); pon(x, R.standard_normal(k) * np.exp(-np.linspace(0, 6, k)), R.uniform(0, s), R.uniform(.5, 2.4))
     f = 900 + 500 * (lento(n, .5) - .5); x += np.sin(2 * np.pi * np.cumsum(f) / SR) * lento(n, .8) ** 4 * .10   # silbido de batido
     return x
-guarda('Audio/loop/static', nivel(estatica(), -21))
+# guarda('Audio/loop/static', nivel(estatica(), -21))   # 31-12: la hace estatica_radio.py; esto la pisaría
 
 def ambiente(s=48):
     n = int(s * SR); t = np.arange(n) / SR
@@ -68,25 +68,28 @@ def ambiente(s=48):
     for k in range(3):
         u = T(3.5); pon(x, cola(modos(u, [93, 187, 311, 452], [1.4, 1.9, 2.6, 3.4], [.5, .4, .25, .15]) * np.minimum(1, u * 5), 2, .8, 900), (k + R.uniform(.2, .7)) * s / 3, .45)
     return x
-guarda('Audio/loop/ambience', nivel(ambiente(), -20))
+guarda('Story/Sfx/fondo_electrico', nivel(ambiente(), -20))   # 31-12: loop/ambience es ahora lluvia (lluvia_oficina.py)
 
 n = SR * 4; t = np.arange(n) / SR              # fluorescente: armónicos de 100 Hz (número entero de ciclos) y chisporroteo
 z = sum(np.sin(2 * np.pi * 100 * h * t + h * h) * a for h, a in ((1, .5), (2, .32), (3, .26), (5, .14), (7, .1), (9, .07), (13, .05), (19, .03)))
 z = np.tanh(z * 1.4) * (.9 + .1 * lento(n, 9)) + ruido(n, .2, 2500, 8000) * .035 * (np.sin(2 * np.pi * 100 * t) > .4)
-guarda('Audio/loop/buzz', nivel(z, -16))
+# guarda('Audio/loop/buzz', nivel(z, -16))   # 31-12: lo hace zumbido_luz.py; esto lo pisaría
 
 for i in range(4):                             # glitch: eran chasquidos de 10-30 ms, casi inaudibles
     s = R.uniform(.12, .26); u = T(s); q = np.floor(u * R.uniform(60, 130)); g = R.standard_normal(200)[q.astype(int) % 200]
     x = np.sign(np.sin(2 * np.pi * (300 + 900 * np.abs(g)) * u)) * (np.abs(g) > .5) * .35 + ruido(len(u), .2, 400, 9000) * .3 * (g > 0)
-    guarda(f'Audio/sfx/glitch_{i}', norm(fin(filtro(np.round(x * 10) / 10, 150, 8000), .001, .02), -3.5))
+    # 31-12: ahora son recortes de un archivo que dio fran: guarda(f'Audio/sfx/glitch_{i}', norm(fin(filtro(np.round(x * 10) / 10, 150, 8000), .001, .02), -3.5))
 
 # ---------------------------------------------------------------- 2 · arreglos de los que ya había
 guarda('Audio/loop/coro_gregoriano', nivel(bucle(lee('Audio/loop/coro_gregoriano.wav'), .6), -14))
-guarda('Audio/loop/musicbox', norm(fin(lee('Audio/loop/musicbox.wav'), .004, .03), -2))
+# 31-12: musicbox es ahora «Scary Music Box (Untuned)» de Pixabay; no regenerarlo
+# guarda('Audio/loop/musicbox', norm(fin(lee('Audio/loop/musicbox.wav'), .004, .03), -2))
 guarda('Audio/intro/street_rain', norm(bucle(lee('Audio/intro/street_rain.mp3'), 1.2), -4))
-guarda('Audio/sfx/feedback', nivel(fin(lee('Audio/sfx/feedback.mp3'), .01, .15), -13))
-guarda('Audio/sfx/stinger_mascota', norm(fin(lee('Audio/sfx/stinger_mascota.wav'), .001, .5), -1))
-for i in range(9):
+# 31-12: feedback.wav es ahora «Microphone feedback» de Pixabay (ver Obsidian «Cambio de sonidos»); no regenerarlo
+# guarda('Audio/sfx/feedback', nivel(fin(lee('Audio/sfx/feedback.mp3'), .01, .15), -13))
+# 31-12: ahora sale de susto_kila.py
+# guarda('Audio/sfx/stinger_mascota', norm(fin(lee('Audio/sfx/stinger_mascota.wav'), .001, .5), -1))
+for i in range(0):   # 31-12: los pasos los hace pasos_mikel.py; antes eran 9
     b = fin(lee(f'Audio/sfx/pasos/tile_{i}.ogg'), .001, .045)          # venían cortados y recortados por arriba
     b = np.pad(b, (0, int(.12 * SR))); guarda(f'Audio/sfx/pasos/tile_{i}', norm(fin(cola(b, .35, .22, 4500, 200), .001, .1), -2))
     m = lee(f'Audio/sfx/pasos/wood_{i}.ogg'); m = np.pad(fin(m, .001, .08), (0, int(.1 * SR)))

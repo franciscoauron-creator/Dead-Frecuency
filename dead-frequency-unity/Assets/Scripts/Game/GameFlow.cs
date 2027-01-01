@@ -54,7 +54,7 @@ namespace DeadFrequency
         {
             try
             {
-                var s = PlayerPrefs.GetString(Key, "");
+                var s = PartidaAparte.Get(Key);
                 if (!string.IsNullOrEmpty(s))
                 {
                     var r = JsonUtility.FromJson<Raw>(s);
@@ -73,7 +73,7 @@ namespace DeadFrequency
             if (IsToggle(key)) { if ((v >= 0.5f) != Get(key) >= 0.5f) Toggle(key); return; }
             if (key == "master") Master = v; else if (key == "music") Music = v; else if (key == "voices") Voices = v;
             else if (key == "brightness") Brightness = v;
-            if (!Input.Virtual) PlayerPrefs.SetString(Key, JsonUtility.ToJson(new Raw { master = Master, music = Music, voices = Voices, brightness = Brightness }));
+            if (!Input.Virtual) PartidaAparte.Set(Key, JsonUtility.ToJson(new Raw { master = Master, music = Music, voices = Voices, brightness = Brightness }));
             PlayerPrefs.Save();
             Apply();
         }
@@ -307,7 +307,7 @@ namespace DeadFrequency
         {
             try
             {
-                var s = PlayerPrefs.GetString(SaveKey, "");
+                var s = PartidaAparte.Get(SaveKey);
                 if (string.IsNullOrEmpty(s)) return null;
                 var d = JsonUtility.FromJson<SaveData>(s);
                 if (d == null || d.version != 1 || d.currentNight < 1) return null;
@@ -326,7 +326,7 @@ namespace DeadFrequency
         static void Write()
         {
             if (Input.Virtual) return;   // el probador juega noches sin tocar la partida guardada
-            try { PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(_save)); PlayerPrefs.Save(); } catch { }
+            try { PartidaAparte.Set(SaveKey, JsonUtility.ToJson(_save)); PlayerPrefs.Save(); } catch { }
         }
     }
 }
