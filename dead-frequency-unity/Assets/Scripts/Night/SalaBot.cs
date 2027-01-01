@@ -53,7 +53,7 @@ namespace DeadFrequency
         public IEnumerator Entra()
         {
             yield return Ve(new Vector3(-5.6f, 0f, 32.2f), 0.35f, 40f); yield return Toca("puerta", new Vector3(-5.5f, 1.5f, 33.3f)); yield return new WaitForSeconds(1.2f);
-            yield return Ve(new Vector3(-5.6f, 0.34f, 34.6f), 0.3f);
+            yield return Ve(new Vector3(-5.6f, 0.34f, 35.1f), 0.3f); for (float t = 0f; t < 8f && n.phase == SalaControlNight.Phase.Walk; t += Time.deltaTime) yield return null;   // la puerta tarda en cerrarse
         }
 
         internal IEnumerator Modo(SalaControlNight.Modo m)

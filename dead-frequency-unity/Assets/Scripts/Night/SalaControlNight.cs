@@ -174,8 +174,20 @@ namespace DeadFrequency
         void MuevePuerta(float dt)
         {
             if (puerta == null) return;
-            puertaAng = Mathf.MoveTowards(puertaAng, puertaMeta, dt * (puertaMeta == 0f ? 260f : 95f)); puerta.localRotation = Quaternion.Euler(0f, puertaAng, 0f);
+            if (phase != Phase.Walk || puertaMeta != 0f) puertaAng = Mathf.MoveTowards(puertaAng, puertaMeta, dt * 95f); puerta.localRotation = Quaternion.Euler(0f, puertaAng, 0f);
         }
+
+        /// <summary>La puerta no se cierra nada más entrar (fran, 1-1-2027): espera un poco, siempre con Mikel dentro y apartado de la hoja, y se cierra despacio.
+        /// Si Mikel se mete por medio, la hoja se para; si se sale, se vuelve a abrir. La noche arranca cuando encaja.</summary>
+        void CierraSola(float dt)
+        {
+            if (cerrada) return; Vector3 p = walker.transform.position; bool dentro = p.z > 34.15f && p.x > -6.6f && p.x < 3.4f && p.y > 0.2f, libre = dentro && StationFind.Flat(p - puerta.position).magnitude > 1.43f;
+            if (puertaMeta != 0f) { if (!libre) { dentroT = 0f; dentroDura = Random.Range(1.5f, 2.5f); } else if ((dentroT += dt) >= dentroDura && puertaAng <= -97f) { puertaMeta = 0f; cierraV = 0f; Sfx(puertaSrc, "sfx/door_open", 0.45f); } return; }
+            if (p.z < 33.2f) { puertaMeta = -98f; dentroT = 0f; return; }
+            if (!libre) { cierraV = 0f; return; }
+            cierraV = Mathf.MoveTowards(cierraV, 120f, dt * 170f); puertaAng = Mathf.MoveTowards(puertaAng, 0f, cierraV * dt); if (puertaAng >= 0f) EntraMikel();
+        }
+        float dentroT, dentroDura = 2f, cierraV; internal float PuertaAng => puertaAng; internal bool Cerrando => phase == Phase.Walk && !cerrada && puertaMeta == 0f;
 
         void EntraMikel()
         {
@@ -225,7 +237,7 @@ namespace DeadFrequency
         // ------------------------------------------------------------------ Locutor
         internal enum Loc { Nada, Ensaya, Pide, Baja, Vuelve, Entra }
         internal Loc loc = Loc.Nada; internal int pide = -1; internal float pideT, ensayaT; internal GameObject locutor; int modoFoco, ultima = -1; bool enBorde, porOscuro; float oscuroT, charlaT = 12f; int charla;
-        internal const float Paciencia = 45f, PacienciaOscuro = 38f;
+        internal const float Paciencia = 45f, PacienciaOscuro = 46f;
 
 
         static readonly (string id, string t)[] Peticion =
@@ -414,7 +426,7 @@ namespace DeadFrequency
         }
         float fogonazo;
 
-        void Sobrecarga()
+        internal void Sobrecarga()
         {
             botonHundido = 0.03f; Sfx(sfx, "sfx/toggle_1", 0.8f); if (sinLuz || coroVa) return;
             StartCoroutine(Salta());
@@ -427,7 +439,8 @@ namespace DeadFrequency
         }
         void Apagon()
         {
-            CancelaKila(); sinLuz = kilos.SinLuz = true; oscuroT = 0f; Linterna(); Sfx(sfx, "sfx/powerdown", 0.9f); zumboSrc.Stop(); AplicaLuz();
+            sinLuz = kilos.SinLuz = true; oscuroT = 0f;      // Kila no se entera: sigue contando y asomándose a oscuras (fran, 1-1)
+            Linterna(); Sfx(sfx, "sfx/powerdown", 0.9f); zumboSrc.Stop(); AplicaLuz();
             if (!avisoLuz) { avisoLuz = true; StartCoroutine(Luego(1.6f, () => Frase(voz, "n8_salta", "Mikel: «Ha saltado la luz. El ordenador aguanta.»"))); }
         }
         bool avisoLuz;
@@ -478,7 +491,10 @@ namespace DeadFrequency
                 if (!listo && modo == Modo.Libre && t > 0.8f) { listo = true; PreparaSusto(quien, esCoro, lado); }
                 yield return null;
             }
-            pies.Stop(); boca.Stop(); while (modo != Modo.Libre) yield return null; if (!listo) { PreparaSusto(quien, esCoro, lado); yield return null; }
+            // 4) ya está encima: se para, y nada avisa de cuándo (fran, 1-1-2027: «una vez llegan a ti, que tarde un tiempo aleatorio entre 3 y 1 s en matarte»)
+            llegoAt = Time.time; float espera = Random.Range(Encima.x, Encima.y), ruido = Random.value < 0.6f ? Random.Range(0.25f, Encima.y) : 99f; boca.transform.position = pies.transform.position = yo + lado * 0.45f + Vector3.up * 0.25f;
+            for (t = 0f; t < espera; t += Time.deltaTime) { if (t > ruido) { ruido = 99f; boca.pitch = esCoro ? 0.66f : 0.85f; if (Random.value < 0.6f) Sfx(boca, "sfx/respira", 0.45f); else Sfx(pies, "sfx/step_A_1", 0.18f); } yield return null; }
+            esperaMuerte = Time.time - llegoAt; pies.Stop(); boca.Stop(); while (modo != Modo.Libre) yield return null; if (!listo) { PreparaSusto(quien, esCoro, lado); yield return null; }
             // el susto: su modelo, de golpe y encima
             foreach (var a in mudos) if (a != null) a.mute = false; Susto.Sonar(Night.Clip(golpe)); fin1 = Fin1.Susto; Quaternion giro = cam.transform.rotation; if (sustoLuz != null) sustoLuz.enabled = true;
             for (t = 0f; t < 1.3f; t += Time.deltaTime)
@@ -489,8 +505,10 @@ namespace DeadFrequency
             cam.transform.rotation = giro; Muere(texto, null);
         }
 
-        /// <summary>Segundos a oscuras, desde que se apaga la linterna hasta el susto (mínimo y máximo).</summary>
-        internal static readonly Vector2 OscuroDura = new Vector2(5f, 8f);
+        /// <summary>Segundos a oscuras, desde que se apaga la linterna hasta que llega a Mikel (mínimo y máximo).</summary>
+        internal static readonly Vector2 OscuroDura = new Vector2(4.5f, 6.5f);
+        /// <summary>Lo que tarda en matar cuando ya ha llegado, a oscuras y quieto.</summary>
+        internal static readonly Vector2 Encima = new Vector2(1f, 3f); internal float llegoAt, esperaMuerte;
         /// <summary>Todas las luces del edificio menos las que lleva Mikel, y todo lo que brilla solo (pantallas, pilotos, rótulos).</summary>
         void ApagaTodo()
         {
@@ -536,23 +554,36 @@ namespace DeadFrequency
 
         // ------------------------------------------------------------------ Kila, por la placa rota del techo
         internal enum Pollo { Fuera, Aviso, Canta, Asoma, Mete, SeVa, Lanza }
-        internal Pollo pollo = Pollo.Fuera; internal GameObject kila; internal float kilaEn = float.PositiveInfinity, polloT; internal int vuelta, vueltas; internal bool kilaEsta => pollo != Pollo.Fuera && pollo != Pollo.Aviso;
+        internal Pollo pollo = Pollo.Fuera; internal GameObject kila; internal float kilaEn = float.PositiveInfinity, polloT; internal KilaManos manos; /* los dos cables que cuelgan: ahí no se apoya */ static readonly Vector2[] Estorba = { new Vector2(-0.39f, 0.46f), new Vector2(0.39f, -0.46f) }; internal int vuelta, vueltas; internal bool kilaEsta => pollo != Pollo.Fuera && pollo != Pollo.Aviso;
         Light kilaLuz; AudioLowPassFilter kilaSorda; int dicho; float miraDur, gracia, ruidoEn, pasoEn; internal float cuentaDur; readonly float[] diceEn = new float[3]; Vector2 ejes;
         /// <summary>Kila se está asomando: ni Mikel ni los otros dos se mueven. Mientras cuenta escondida, sí.</summary>
         internal bool Quieta => pollo == Pollo.Asoma || pollo == Pollo.Lanza;
         internal bool Estricta => pollo == Pollo.Asoma && gracia <= 0f;
-        /// <summary>Lo que tarda en contar hasta «pollito inglés», en segundos (mínimo y máximo de cada ronda). Hasta el 1-1-2027 eran 2,35.</summary>
-        internal static readonly Vector2 Cuenta = new Vector2(9f, 14f);
+        /// <summary>Lo que tarda en contar hasta «pollito inglés», en segundos (mínimo y máximo de cada ronda). Eran 2,35; el 1-1-2027 se probó con 9-14 y a fran le pareció demasiado.</summary>
+        internal static readonly Vector2 Cuenta = new Vector2(5f, 8f);
+        /// <summary>Lo que pasa asomada, desde «pollito inglés» hasta que empieza a meterse.</summary>
+        internal static readonly Vector2 Mirada = new Vector2(3.6f, 6.1f);
         /// <summary>Desde que empieza a decir «pollito» hasta que ve de verdad.</summary>
         internal const float Margen = 1.1f;
         static readonly (string id, string t)[] Cancion = { ("n8_kila_un", "Kila: «Un…»"), ("n8_kila_dos", "Kila: «Dos…»"), ("n8_kila_tres", "Kila: «Tres…»"), ("n8_kila_pollito", "Kila: «¡Pollito inglés!»") };
+        internal const float Clava = 0.6f;                 // lo que se queda fija en Mikel antes de lanzarse
         const float Sale = 0.35f;                          // de «pollito» a que asoma
+
+        // Los dos cables del agujero cuelgan de su caja y su grapa; se mecen cuando Kila sale o se mete.
+        Transform[] cables; Quaternion[] cablesRot; float mece, meceT;
+        void Cables(float dt)
+        {
+            if (cables == null) { cables = new[] { StationFind.Find("CA_cable_0"), StationFind.Find("CA_cable_1") }; cablesRot = new Quaternion[2]; for (int i = 0; i < 2; i++) if (cables[i] != null) cablesRot[i] = cables[i].rotation; }
+            bool sacude = (pollo == Pollo.Asoma || pollo == Pollo.Mete || pollo == Pollo.Lanza) && polloT > 0.3f && polloT < 0.7f; mece = sacude ? Mathf.MoveTowards(mece, 1f, dt * 5f) : mece * Mathf.Exp(-dt * 0.55f); meceT += dt;
+            for (int i = 0; i < 2; i++) if (cables[i] != null) { float a = (0.25f + 3.2f * mece) * Mathf.Sin(meceT * (2.5f + i * 0.5f) + i * 2f); cables[i].rotation = Quaternion.Euler(a, 0f, a * 0.6f) * cablesRot[i]; }
+        }
 
         void TickKila(float dt)
         {
+            Cables(dt);
             if (pollo == Pollo.Fuera)
             {
-                if (Time.time < kilaEn || sinLuz || fatal || phase != Phase.Sala || coroP > 0.9f || CodeNotebook.IsOpen || loc == Loc.Baja || loc == Loc.Nada || TodoHecho || cantando) return;
+                if (Time.time < kilaEn || fatal || phase != Phase.Sala || coroP > 0.9f || CodeNotebook.IsOpen || loc == Loc.Baja || loc == Loc.Nada || TodoHecho || cantando) return;
                 PasaKila(Pollo.Aviso); Techea(1f); StartCoroutine(Polvo()); return;
             }
             if (CodeNotebook.IsOpen && pollo != Pollo.Asoma && pollo != Pollo.Lanza) return;      // con la libreta abierta, espera
@@ -567,40 +598,41 @@ namespace DeadFrequency
                     if (polloT > 1.1f && polloT - dt <= 1.1f) { Techea(1f); StartCoroutine(Polvo()); }
                     if (polloT > 2.1f)
                     {
-                        if (kila == null) { kila = ArchivoNight.Spawn(DirectoNight.MascotaPrefab, Boca + Vector3.up * Dentro, Reves(0f)); Marcha.On(kila).techo = true; kilaCabeza = StationFind.FindDeep(kila.transform, "head"); var g = new GameObject("n8_luz_kila"); kilaLuz = DFLight.Add(g, LightType.Spot, 0.5f); kilaLuz.spotAngle = 60f; kilaLuz.range = 5f; kilaLuz.color = new Color(0.62f, 0.72f, 0.95f); kilaLuz.shadows = LightShadows.None; }
-                        kila.SetActive(false); kilaLuz.enabled = false; vuelta = 0; vueltas = Random.Range(2, 5); Canta();
+                        if (kila == null) { kila = ArchivoNight.Spawn(Resources.Load<GameObject>("Props/Kila8/kila8"), Boca + Vector3.up * Dentro, Reves(0f)); Marcha.On(kila).techo = true; manos = KilaManos.On(kila); manos.Golpe = i => { Sfx(techoSrc, "sfx/n8_kila_palma_" + i, 0.9f); Sfx(kilaSrc, "sfx/knock_" + i, 0.5f); StartCoroutine(Polvo()); mece = Mathf.Max(mece, 0.5f); }; kilaCabeza = StationFind.FindDeep(kila.transform, "head"); var g = new GameObject("n8_luz_kila"); kilaLuz = DFLight.Add(g, LightType.Spot, 0.5f); kilaLuz.spotAngle = 60f; kilaLuz.range = 5f; kilaLuz.color = new Color(0.62f, 0.72f, 0.95f); kilaLuz.shadows = LightShadows.None; }
+                        kila.SetActive(false); kilaLuz.enabled = false; vuelta = 0; vueltas = soloVisita ? 1 : Random.Range(2, 5); Canta();
                     }
                     break;
                 case Pollo.Canta:  // escondida: voz sorda, ruidos y algo de polvo; cada número cuando le da la gana
                     if (dicho < 3 && polloT >= diceEn[dicho]) Dice(dicho++);
                     if (polloT >= ruidoEn) { ruidoEn = polloT + Random.Range(1.4f, 4.2f); Techea(Random.Range(0.35f, 0.8f)); if (Random.value < 0.4f) StartCoroutine(Polvo()); }
-                    if (polloT >= cuentaDur && agarraLibre) { PasaKila(Pollo.Asoma); gracia = Margen; miraDur = Margen + Random.Range(1.5f, 2.7f); Dice(3); }
+                    if (polloT >= cuentaDur && agarraLibre) { PasaKila(Pollo.Asoma); gracia = Margen; miraDur = Random.Range(Mirada.x, Mirada.y); Dice(3); }
                     break;
-                case Pollo.Asoma:  // de golpe, y se queda con medio cuerpo dentro
+                case Pollo.Asoma:  // de golpe, y se queda con medio cuerpo dentro, con las palmas apoyadas por fuera
                     if (polloT < Sale) break;
-                    if (!kila.activeSelf) { kila.SetActive(true); Marcha.On(kila); kila.transform.SetPositionAndRotation(Boca + Vector3.up * Dentro, Reves(YawA(cam.transform.position, Hueco))); cabezaAng = Vector2.zero; kilaLuz.enabled = true; kilaSorda.cutoffFrequency = 22000f; oscuraKila = false; AplicaLuz(); Sfx(sfx, "sfx/light_on", 0.8f); Sfx(kilaSrc, "sfx/body_thud", 0.6f); StartCoroutine(Polvo()); }
-                    float u = Mathf.Clamp01((polloT - Sale) / 0.26f), y = Mathf.Lerp(Dentro, Asoma, 1f - (1f - u) * (1f - u)) - 0.1f * Mathf.Sin(Mathf.Clamp01((polloT - Sale - 0.16f) / 0.3f) * Mathf.PI), tiembla = Mathf.Exp(-(polloT - Sale) * 3.5f);
-                    kila.transform.SetPositionAndRotation(Boca + Vector3.up * y, Reves(Rumbo(kila.transform)) * Quaternion.Euler(Mathf.Sin(polloT * 11f) * 5f * tiembla, 0f, Mathf.Sin(polloT * 8f) * 6f * tiembla)); if (polloT > Sale + 0.7f) Marcha.Clavar(kila, true);
+                    if (!kila.activeSelf) { kila.SetActive(true); Marcha.On(kila); yawCentro = YawA(cam.transform.position, Hueco); manos.Escondete(); manos.Sal(Boca, Quaternion.Euler(0f, yawCentro, 0f) * Quaternion.Euler(0f, 0f, 180f), Estorba); kila.transform.SetPositionAndRotation(Boca + Vector3.up * Dentro, Reves(YawA(cam.transform.position, Hueco))); cabezaAng = Vector2.zero; otea = cuerpo = cuerpoV = 0f; oteos = 0; oteaLado = Random.value < 0.5f ? 1f : -1f; oteaEn = Random.Range(1.35f, 1.75f); kilaLuz.enabled = true; kilaSorda.cutoffFrequency = 22000f; oscuraKila = false; AplicaLuz(); Sfx(sfx, "sfx/light_on", 0.8f); Sfx(kilaSrc, "sfx/body_thud", 0.6f); StartCoroutine(Polvo()); }
+                    Otea(dt); manos.Pasa(dt); float y = manos.Alto, tiembla = Mathf.Exp(-(polloT - Sale) * 3.5f);
+                    kila.transform.SetPositionAndRotation(Boca + Vector3.up * y, Reves(yawKila) * Quaternion.Euler(Mathf.Sin(polloT * 11f) * 2f * tiembla, 0f, Mathf.Sin(polloT * 8f) * 2f * tiembla)); if (polloT > Sale + 0.7f) Marcha.Clavar(kila, true);
                     if (polloT > Sale + 0.3f && Movido(dt)) { Lanzate(); break; }
-                    if (polloT >= miraDur) { Marcha.Clavar(kila, false); PasaKila(Pollo.Mete); Techea(0.7f); }
+                    if (polloT >= miraDur) { Marcha.Clavar(kila, false); PasaKila(Pollo.Mete); manos.Vuelve(); Techea(0.7f); }
                     break;
                 case Pollo.Mete:
-                    float s = Mathf.SmoothStep(0f, 1f, polloT / 0.6f); kila.transform.SetPositionAndRotation(Boca + Vector3.up * Mathf.Lerp(Asoma, Dentro, s), Reves(Rumbo(kila.transform)) * Quaternion.Euler(0f, 0f, Mathf.Sin(polloT * 12f) * 4f * s));
-                    if (polloT < 0.62f) break;
-                    kila.SetActive(false); kilaLuz.enabled = false; if (++vuelta < vueltas) Canta(); else Marchate();
+                    manos.Pasa(dt); kila.transform.SetPositionAndRotation(Boca + Vector3.up * manos.Alto, Reves(yawKila));
+                    if (polloT < KilaManos.Mete) break;
+                    manos.Escondete(); kila.SetActive(false); kilaLuz.enabled = false; if (++vuelta < vueltas) Canta(); else Marchate();
                     break;
                 case Pollo.SeVa:   // por encima del pladur, alejándose
                     if (polloT >= pasoEn) { pasoEn += 0.52f; techoSrc.transform.position = TechoCasa + new Vector3(1.1f, 0.2f, 0.55f) * polloT; Techea(0.9f - polloT * 0.14f); }
-                    if (polloT > 3.6f) { techoSrc.transform.position = TechoCasa; pollo = Pollo.Fuera; kilaEn = Time.time + Random.Range(80f, 125f); }
+                    if (polloT > 3.6f) { techoSrc.transform.position = TechoCasa; pollo = Pollo.Fuera; kilaEn = Time.time + Random.Range(55f, 130f); }
                     break;
                 case Pollo.Lanza:  // sale entera y de golpe hacia Mikel; la cámara se vuelve hacia ella, también sentado
-                    Vector3 yo = cam.transform.position; float baja = Mathf.Clamp01((polloT - 0.3f) / 0.2f), va = Mathf.Clamp01((polloT - 0.38f) / 0.24f); baja *= baja; va *= va;
-                    kila.transform.rotation = Reves(YawA(yo, caeDe)) * Quaternion.Euler(-16f * va, 0f, 0f);
+                    Vector3 yo = cam.transform.position; float baja = Mathf.Clamp01((polloT - Clava) / 0.2f), va = Mathf.Clamp01((polloT - Clava - 0.08f) / 0.24f); baja *= baja; va *= va;
+                    kila.transform.rotation = Reves(Mathf.LerpAngle(yawKila, YawA(yo, caeDe), Mathf.SmoothStep(0f, 1f, polloT / 0.22f))) * Quaternion.Euler(-16f * va, 0f, 0f);
                     Vector3 desde = StationFind.Flat(caeDe - yo); desde = desde.sqrMagnitude > 0.01f ? desde.normalized : -StationFind.Flat(caeRot * Vector3.forward).normalized;
                     Vector3 fin = kila.transform.position + (yo + desde * 0.62f + Vector3.down * 0.02f - Rostro); kila.transform.position = new Vector3(Mathf.Lerp(caeDe.x, fin.x, va), Mathf.Lerp(caeDe.y, fin.y, baja), Mathf.Lerp(caeDe.z, fin.z, va));
                     caeRot = Quaternion.Slerp(caeRot, Quaternion.LookRotation(Rostro - yo), 1f - Mathf.Exp(-dt * 13f)); cam.transform.rotation = caeRot; cam.fieldOfView = Mathf.Lerp(caeFov, 60f, Mathf.Clamp01(polloT / 0.35f));
-                    if (polloT > 0.42f && polloT - dt <= 0.42f) Susto.Sonar(Night.Clip("sfx/stinger_mascota"));
-                    if (polloT > 1.5f) Muere("KILA TE HA ALCANZADO", null);
+                    manos.Pasa(dt); manos.Presa = polloT > Clava;
+                    if (polloT > Clava + 0.12f && polloT - dt <= Clava + 0.12f) Susto.Sonar(Night.Clip("sfx/stinger_mascota"));
+                    if (polloT > Clava + 1.2f) Muere("KILA TE HA ALCANZADO", null);
                     break;
             }
         }
@@ -608,19 +640,22 @@ namespace DeadFrequency
         void PasaKila(Pollo p) { pollo = p; polloT = 0f; }
         void Canta()
         {
-            PasaKila(Pollo.Canta); dicho = 0; float d = cuentaDur = Random.Range(Cuenta.x, Cuenta.y); diceEn[0] = Random.Range(0.5f, 1.4f); diceEn[1] = d * Random.Range(0.27f, 0.42f); diceEn[2] = d * Random.Range(0.55f, 0.77f); ruidoEn = Random.Range(1.5f, 3f);
+            PasaKila(Pollo.Canta); dicho = 0; float d = cuentaDur = Random.Range(Cuenta.x, Cuenta.y); // cada número, cuando le da la gana, pero sin pisar al anterior
+            diceEn[0] = Random.Range(0.3f, 1.1f); float libre = d - diceEn[0] - 3f * Hueco1; float a = Random.value, b = Random.Range(0f, 1f - a); diceEn[1] = diceEn[0] + Hueco1 + libre * a; diceEn[2] = diceEn[1] + Hueco1 + libre * b; ruidoEn = Random.Range(1f, 2.5f);
             if (kilaSorda == null) kilaSorda = kilaSrc.gameObject.AddComponent<AudioLowPassFilter>(); kilaSorda.cutoffFrequency = 1100f; kilaSrc.transform.position = TechoCasa + Vector3.up * 0.5f; if (!oscuraKila) Sfx(sfx, "sfx/toggle_1", 0.5f); oscuraKila = true; AplicaLuz();
         }
+        const float Hueco1 = 1.15f;                        // lo menos que pasa entre un número y el siguiente
         void Dice(int i) { StationFind.PlayOneShot(kilaSrc, Night.Clip("voice/" + Cancion[i].id), Mathf.Clamp01(GameSettings.Voices)); kilaSub = Cancion[i].t; kilaSubUntil = Time.time + 1.3f; }
-        void Techea(float v) => Sfx(techoSrc, "sfx/step_A_" + Random.Range(0, 3), v);
+        /// <summary>Los pasos de Kila por encima del pladur: sonidos propios de la noche 8 (sfx/n8_kila_techo_0..2).</summary>
+        void Techea(float v) => Sfx(techoSrc, "sfx/n8_kila_techo_" + Random.Range(0, 3), v);
         void Marchate() { PasaKila(Pollo.SeVa); pasoEn = 0.2f; if (oscuraKila) { oscuraKila = false; Sfx(sfx, "sfx/light_on", 0.6f); } AplicaLuz(); }
         /// <summary>Se corta la visita (salta la luz, o viene otro a por Mikel).</summary>
-        void CancelaKila() { if (pollo == Pollo.Fuera || pollo == Pollo.Lanza) return; if (kila != null) { Marcha.Clavar(kila, false); kila.SetActive(false); } if (kilaLuz != null) kilaLuz.enabled = false; Marchate(); }
-        void Lanzate() { Marcha.Clavar(kila, false); PasaKila(Pollo.Lanza); cazado = true; CodeNotebook.Close(); caeDe = kila.transform.position; caeRot = cam.transform.rotation; caeFov = cam.fieldOfView; walker.enabled = false; Sfx(techoSrc, "sfx/step_A_1", 1f); StartCoroutine(Polvo()); }
+        void CancelaKila() { if (pollo == Pollo.Fuera || pollo == Pollo.Lanza) return; if (kila != null) { Marcha.Clavar(kila, false); manos.Escondete(); kila.SetActive(false); } if (kilaLuz != null) kilaLuz.enabled = false; Marchate(); }
+        void Lanzate() { Marcha.Clavar(kila, false); PasaKila(Pollo.Lanza); cazado = true; CodeNotebook.Close(); caeDe = kila.transform.position; caeRot = cam.transform.rotation; caeFov = cam.fieldOfView; walker.enabled = false; Sfx(techoSrc, "sfx/n8_kila_techo_1", 1f); StartCoroutine(Polvo()); }
         static float YawA(Vector3 a, Vector3 desde) { Vector3 d = StationFind.Flat(a - desde); return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
 
         // --- Kila cuelga cabeza abajo: su sitio es el de los pies, por encima del techo ---
-        const float Techo = 3.33f, Asoma = 0.62f, Dentro = 1.9f;          // la cara de abajo de las placas; cuánto cuerpo queda dentro al asomarse; escondida
+        const float Techo = 3.33f, Dentro = KilaManos.Escondida0;          // la cara de abajo de las placas; escondida
         internal static readonly Vector3 Boca = new Vector3(-1.6f, Techo, 36.65f); static readonly Vector3 TechoCasa = new Vector3(-1.6f, Suelo + 3f, 36.65f);
         Vector3 caeDe; Quaternion caeRot; float caeFov; Vector2 cabezaAng; Transform kilaCabeza;
         static Quaternion Reves(float yaw) => Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(0f, 0f, 180f);
@@ -631,9 +666,27 @@ namespace DeadFrequency
         /// <summary>Busca a Mikel con la cabeza.</summary>
         void MiraCabeza(float dt)
         {
-            Vector3 v = Quaternion.Inverse(Reves(Rumbo(kila.transform))) * (cam.transform.position - Rostro); Vector2 quiere = pollo == Pollo.Mete ? Vector2.zero : new Vector2(Mathf.Clamp(-Mathf.Atan2(v.y, new Vector2(v.x, v.z).magnitude) * Mathf.Rad2Deg, -14f, 14f), Mathf.Clamp(Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg, -24f, 24f));
-            cabezaAng = Vector2.Lerp(cabezaAng, quiere, 1f - Mathf.Exp(-dt * 7f)); Marcha.Cabeza(kila, cabezaAng);
+            if (pollo != Pollo.Asoma) otea = oteaAlto = 0f;
+            Vector3 v = Quaternion.Inverse(Reves(Rumbo(kila.transform))) * (Quaternion.Euler(0f, otea, 0f) * (cam.transform.position - Rostro) + Vector3.up * oteaAlto); Vector2 quiere = pollo == Pollo.Mete ? Vector2.zero : new Vector2(Mathf.Clamp(-Mathf.Atan2(v.y, new Vector2(v.x, v.z).magnitude) * Mathf.Rad2Deg, -9f, 9f), Mathf.Clamp(Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg, -GiroCuello, GiroCuello));
+            cabezaAng = Vector2.Lerp(cabezaAng, quiere, 1f - Mathf.Exp(-dt * 7f)); manos.Cabeza = cabezaAng;
         }
+
+        // Mirar alrededor (fran, 1-1-2027): a un lado, al otro y hacia Mikel, sin ritmo fijo. Se reparte entre el cuerpo, que gira colgado, y el cuello.
+        internal static bool soloVisita;                  // pruebas: una ronda por visita
+        const float GiroCuello = 48f; internal float otea; float oteaAlto, oteaEn, cuerpo, cuerpoV; int oteos; float oteaLado;
+        void Otea(float dt)
+        {
+            float yaw = yawCentro;      // agarrada no gira el cuerpo entero: se retuerce
+            if (polloT >= oteaEn)
+            {
+                bool acaba = miraDur - polloT < 0.9f; int q = oteos++;
+                if (acaba || q == 2 || q > 2 && Random.value < 0.4f) otea = 0f;                       // hacia Mikel
+                else { oteaLado = -oteaLado; otea = oteaLado * Random.Range(38f, 66f); }
+                oteaAlto = otea == 0f ? 0f : Random.Range(-1.2f, 0.5f); oteaEn = acaba ? 1e9f : polloT + Random.Range(0.45f, 1.25f);
+            }
+            cuerpo = Mathf.SmoothDamp(cuerpo, otea * 0.12f, ref cuerpoV, 0.16f, 260f, dt); yawKila = yaw + cuerpo;
+        }
+        float yawKila, yawCentro;
 
         Vector3 ratonRef; bool ratonOn;
         /// <summary>¿Se ha movido el ratón más que un temblor, o hay un botón o una tecla pulsados? Con el cursor cogido solo valen los ejes.</summary>
@@ -793,9 +846,9 @@ namespace DeadFrequency
                 bool andar = !libreta; if (walker.enabled != andar) { walker.enabled = andar; if (!andar) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; } }
             }
             if (pollo != Pollo.Lanza) TickAsiento(dt); if (fin1 != Fin1.No) return; LuzSentado(); TickMira();
-            if (phase == Phase.Walk) { var p = walker.transform.position; if (!cerrada && p.z > 34.15f && p.x > -6.6f && p.x < 3.4f && p.y > 0.2f) EntraMikel(); return; }
+            if (phase == Phase.Walk) { CierraSola(dt); return; }
             kilos.Tick(dt, Quieta || cantando || modo != Modo.Ordenador);
-            walker.Fallo = Mathf.MoveTowards(walker.Fallo, pollo == Pollo.Asoma && kila.activeSelf ? 0.38f : 1f, dt * 3f);      // de cerca, la linterna le quemaba la cara
+            walker.Fallo = Mathf.MoveTowards(walker.Fallo, pollo == Pollo.Asoma && kila.activeSelf ? 0.2f : 1f, dt * 5f);      // de cerca, la linterna le quemaba la cara
             TickKila(dt); TickMesa(dt); if (!Quieta && !libreta) TickLocutor(dt); TickCoro(libreta ? 0f : dt);
             if (phase != Phase.Sala || fatal || kilaEsta || pollo == Pollo.Aviso) return;
             bool calma = Time.time > subUntil + 0.6f && !kilos.Sonando && !sinLuz && loc != Loc.Baja;
@@ -862,8 +915,21 @@ namespace DeadFrequency
             if (modo == Modo.Libre && !cazado && !CodeNotebook.IsOpen) GuiKit.Fill(new Rect(cx - 1.5f, GuiKit.H / 2f - 1.5f, 3f, 3f), new Color(0.9f, 0.87f, 0.76f, mirando != null ? 0.95f : 0.35f));
             if (Time.time < subUntil && !string.IsNullOrEmpty(sub) && !(pc && kilos.LetraEnVentana)) { if (pc) GuiKit.Fill(new Rect(cx - 430f, GuiKit.Bottom - 70f, 860f, 34f), new Color(0f, 0f, 0f, 0.8f)); GuiKit.Wrapped(sub, cx - 420f, GuiKit.Bottom - (pc ? 46f : 96f), 840f, 20, ink, 1f, 1); }
             if (Time.time < kilaSubUntil) GuiKit.Text(kilaSub, cx, GuiKit.Bottom - 236f, 24, ink, 1);
-            if (phase == Phase.Walk || pc) return;
-            int h = Mathf.FloorToInt(Hour + 0.001f); GuiKit.Text((h == 0 ? 12 : h) + " AM", GuiKit.Right - 36f, GuiKit.Top + 64f, 44, GuiKit.Hex("#e9e6d6"), 2, true);
+            if (phase != Phase.Walk) PintaMeta(pc);
+        }
+
+        // ------------------------------------------------------------------ El objetivo, en el sitio de la hora (fran, 1-1-2027)
+        internal int Pruebas => (oidoMatanza ? 1 : 0) + (oidaIrene ? 1 : 0) + (diario ? 1 : 0);
+        int pruebasAntes; float pruebaAt = -99f;
+        /// <summary>Al ordenador solo sale un momento, cuando se encuentra una. No dice cuáles son ni dónde están.</summary>
+        void PintaMeta(bool pc)
+        {
+            if (Pruebas != pruebasAntes) { pruebasAntes = Pruebas; pruebaAt = Time.time; }
+            float hace = Time.time - pruebaAt, a = pc ? Mathf.Clamp01(hace / 0.4f) * Mathf.Clamp01(5f - hace) : 1f; if (a <= 0f) return;
+            float x = GuiKit.Right - 36f, y = GuiKit.Top + 36f; if (pc) GuiKit.Fill(new Rect(x - 330f, y - 16f, 346f, 66f), new Color(0f, 0f, 0f, 0.8f * a));
+            Color letra = Color.Lerp(new Color(0.96f, 0.78f, 0.36f), new Color(0.91f, 0.90f, 0.84f), Mathf.Clamp01((hace - 2f) / 2f)); letra.a = a;
+            GuiKit.Text("OBJETIVO", x, y, 13, new Color(0.72f, 0.62f, 0.36f, a), 2, true);
+            GuiKit.Text($"Encuentra las 3 pruebas   {Pruebas}/3", x, y + 27f, 24, letra, 2, true);
         }
     }
 }

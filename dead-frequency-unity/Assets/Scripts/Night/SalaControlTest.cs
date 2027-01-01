@@ -37,6 +37,10 @@ namespace DeadFrequency
         IEnumerator Run()
         {
             yield return Busca(); fresca = true;
+            if (Toca("oscuras")) yield return AOscuras();
+            if (Arg("-dfparte") == "anim") yield return Animacion();
+            if (Toca("puerta")) yield return PruebaPuerta();
+            if (Toca("techo")) { yield return Otra(); yield return Dentro(); n.ensayaT = n.kilaEn = 1e9f; yield return b.Ve(SalaBot.Medio, 0.45f); n.Sobrecarga(); yield return Until(() => n.sinLuz, 2f); yield return new WaitForSeconds(1f); yield return Techo(); Check("fotos del techo", true); }
             if (Toca("puestos") || Toca("kila")) yield return Puestos(Toca("puestos"), Toca("kila"));
             if (Arg("-dfparte") == "kilos" || Arg("-dfparte") == null) yield return Sistema();
             if (Arg("-dfparte") == "locutor" || Arg("-dfparte") == "coro" || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-dfmuere") >= 0) yield return Muertes(Toca("locutor"), Toca("coro"));
@@ -104,7 +108,7 @@ namespace DeadFrequency
             // Kila, sentado al ordenador: mientras cuenta escondida se trabaja; asomada, quieto
             n.ensayaT = 1e9f; n.kilaEn = 0f; yield return Until(() => n.pollo == SalaControlNight.Pollo.Canta, 6f); float k0t = Time.time; yield return new WaitForSeconds(0.6f); Check("Kila cuenta escondida: no se la ve y la luz se apaga", !n.kila.activeSelf && DFBrightness.Blackout > 0.99f);
             n.ensayaT = 1f; yield return Until(() => n.pide >= 0, 4f); bool pidio = n.pide >= 0; for (int i = 0; i < 20; i++) { Input.VMouse(new Vector3(Screen.width * (0.3f + 0.02f * i), Screen.height * 0.5f)); yield return null; } Check("mientras cuenta, mover el ratón no pasa nada y el Locutor sigue pidiendo", pidio && n.pollo == SalaControlNight.Pollo.Canta); n.pideT = 0f;
-            yield return Until(() => n.pollo == SalaControlNight.Pollo.Asoma, 20f); float cuenta = Time.time - k0t; Check($"tarda {cuenta:F1} s en contar hasta «pollito inglés»", cuenta > 8.9f && cuenta < 15.6f);
+            yield return Until(() => n.pollo == SalaControlNight.Pollo.Asoma, 20f); float cuenta = Time.time - k0t; Check($"tarda {cuenta:F1} s en contar hasta «pollito inglés»", cuenta > 4.9f && cuenta < 9.7f);
             float pt = n.pideT, cp = n.coroP; yield return Until(() => n.Estricta, 3f); yield return new WaitForSeconds(0.4f); Check("asomada: luz encendida, y el Locutor y el Coro parados", DFBrightness.Blackout < 0.01f && n.pideT == pt && n.coroP == cp);
             int rondas = 0; bool dentro = false; for (float t = 0f; t < 120f && n.pollo != SalaControlNight.Pollo.Fuera; t += Time.deltaTime) { bool a = n.pollo == SalaControlNight.Pollo.Asoma; if (a && !dentro) rondas++; dentro = a; n.pideT = Mathf.Min(n.pideT, 5f); yield return null; }
             Check($"quieto solo cuando se asoma, se va sola ({rondas} rondas)", rondas >= 2 && rondas <= 4 && n.phase == SalaControlNight.Phase.Sala); yield return b.Arregla(); n.ensayaT = 1e9f; n.coroP = 0.1f;
@@ -112,9 +116,9 @@ namespace DeadFrequency
             n.kilaEn = 1e9f; Input.VAxis("Vertical", -1f); yield return null; yield return null; Input.VAxis("Vertical", 0f); yield return Until(() => n.modo == SalaControlNight.Modo.Libre, 2f); n.kilaEn = 0f; yield return Until(() => n.pollo == SalaControlNight.Pollo.Canta, 6f);
             Vector3 antes = n.walker.transform.position; yield return b.Ve(SalaBot.MedioIzq + new Vector3(-0.1f, 0f, 1.0f), 0.5f, 6f); Check($"mientras cuenta se anda ({(n.walker.transform.position - antes).magnitude:F1} m)", n.pollo == SalaControlNight.Pollo.Canta && (n.walker.transform.position - antes).magnitude > 1.5f);
             for (int i = 0; i < 90 && !n.Quieta; i++) { MiraA(new Vector3(-1.6f, 2.75f, 36.65f)); yield return null; } Input.VAxis("Mouse X", 0f); Input.VAxis("Mouse Y", 0f); if (n.pollo == SalaControlNight.Pollo.Canta) yield return Shot("10_kila_cuenta");
-            yield return Until(() => n.Quieta, 20f); yield return Until(() => n.polloT > 0.43f, 2f); yield return Shot("11_kila_sale"); yield return Until(() => n.polloT > 1.9f, 2f); yield return Shot("12_kila_mira"); Cabe();
+            yield return Until(() => n.Quieta, 20f); yield return Until(() => n.polloT > 0.43f, 2f); yield return Shot("11_kila_sale"); yield return Mirada();
             yield return Until(() => n.pollo == SalaControlNight.Pollo.Mete && n.polloT > 0.25f, 4f); yield return Shot("12_kila_se_mete"); yield return Until(() => n.Estricta, 25f); Check("quieto también de pie: no pasa nada", n.pollo == SalaControlNight.Pollo.Asoma);
-            for (int i = 0; i < 8; i++) { Input.VAxis("Mouse X", 0.5f); yield return null; } Input.VAxis("Mouse X", 0f); Check("mover el ratón con ella asomada: se lanza", n.pollo == SalaControlNight.Pollo.Lanza); yield return Until(() => n.polloT > 0.48f, 2f); yield return Shot("13_kila_salta"); yield return Until(() => n.polloT > 0.8f, 2f); yield return Shot("13_kila_encima");
+            for (int i = 0; i < 8; i++) { Input.VAxis("Mouse X", 0.5f); yield return null; } Input.VAxis("Mouse X", 0f); Check("mover el ratón con ella asomada: se lanza", n.pollo == SalaControlNight.Pollo.Lanza); yield return new WaitForSeconds(0.4f); Check("antes de lanzarse se queda clavada en Mikel", n.pollo == SalaControlNight.Pollo.Lanza && n.polloT < SalaControlNight.Clava); yield return Shot("13_kila_te_ve"); yield return Until(() => n.polloT > 0.78f, 2f); yield return Shot("13_kila_salta"); yield return Until(() => n.polloT > 1.1f, 2f); yield return Shot("13_kila_encima");
             yield return Until(() => n.phase == SalaControlNight.Phase.Dead, 4f); Check("GAME OVER de Kila", n.phase == SalaControlNight.Phase.Dead && DeathScreen.Key(n.deathText) == "kila"); yield return new WaitForSeconds(3f); yield return Shot("14_muerte");
         }
         IEnumerator Muertes(bool conLocutor, bool conCoro)
@@ -131,7 +135,7 @@ namespace DeadFrequency
                 for (float t = 0f; t < 8f && n.fin1 == SalaControlNight.Fin1.No; t += Time.deltaTime) { MiraA(new Vector3(2.86f, 1.75f, 35.82f)); yield return null; } Input.VAxis("Mouse X", 0f); Input.VAxis("Mouse Y", 0f); yield return Final2("coro", "16_coro"); yield return new WaitForSeconds(3f);
                 // Kila, sentado al ordenador: la cámara se vuelve y se la ve venir
                 yield return Otra(); yield return Dentro(); n.ensayaT = 1e9f; n.kilaEn = 1e9f; yield return b.Modo(SalaControlNight.Modo.Ordenador); yield return new WaitForSeconds(1f); n.kilaEn = 0f;
-                yield return Until(() => n.Estricta, 25f); Input.VButton(0, true); yield return null; yield return null; Input.VButton(0, false); yield return Until(() => n.pollo == SalaControlNight.Pollo.Lanza && n.polloT > 0.8f, 3f); Vector3 vp = n.cam.WorldToViewportPoint(n.Rostro); Check($"Kila también viene sentado al ordenador, y se la ve de frente (cara en {vp.x:F2}, {vp.y:F2})", n.pollo == SalaControlNight.Pollo.Lanza && vp.z > 0f && Mathf.Abs(vp.x - 0.5f) < 0.25f && Mathf.Abs(vp.y - 0.5f) < 0.25f); yield return Shot("17_kila_pc");
+                yield return Until(() => n.Estricta, 25f); Input.VButton(0, true); yield return null; yield return null; Input.VButton(0, false); yield return Until(() => n.pollo == SalaControlNight.Pollo.Lanza && n.polloT > 1.1f, 3f); Vector3 vp = n.cam.WorldToViewportPoint(n.Rostro); Check($"Kila también viene sentado al ordenador, y se la ve de frente (cara en {vp.x:F2}, {vp.y:F2})", n.pollo == SalaControlNight.Pollo.Lanza && vp.z > 0f && Mathf.Abs(vp.x - 0.5f) < 0.25f && Mathf.Abs(vp.y - 0.5f) < 0.25f); yield return Shot("17_kila_pc");
                 yield return Until(() => n.phase == SalaControlNight.Phase.Dead, 4f); Check("y mata", DeathScreen.Key(n.deathText) == "kila"); yield return new WaitForSeconds(3f);
             }
         }
@@ -173,15 +177,95 @@ namespace DeadFrequency
             var tx = ScreenCapture.CaptureScreenshotAsTexture(); int claro = 0; foreach (var c in tx.GetPixels32()) claro = Mathf.Max(claro, c.r, Mathf.Max(c.g, c.b)); Destroy(tx); yield return new WaitForSeconds(2f);
             int suenan = 0; string cuales = ""; foreach (var a in FindObjectsByType<AudioSource>(FindObjectsSortMode.None)) if (a.isPlaying && !a.mute) { suenan++; cuales += " " + a.name; }
             Check($"{quien}: ni una luz (punto más claro {claro}/255) y solo se le oye a él ({cuales.Trim()})", claro <= 4 && suenan <= 2 && !cuales.Contains("SalaControlNight")); yield return Shot(foto + "_negro");
-            yield return Until(() => n.fin1 == SalaControlNight.Fin1.Susto, 9f); float d = Time.time - t0; yield return new WaitForSeconds(0.12f); yield return Shot(foto + "_susto_0"); yield return new WaitForSeconds(0.35f); yield return Shot(foto + "_susto_1");
-            Check($"{quien}: a los {d:F1} s a oscuras, el susto", d > 4.9f && d < 8.6f && n.fin1 == SalaControlNight.Fin1.Susto); yield return Until(() => n.phase == SalaControlNight.Phase.Dead, 4f); Check(quien + ": y la pantalla de muerte", n.phase == SalaControlNight.Phase.Dead && DeathScreen.Key(n.deathText) == quien);
+            yield return Until(() => n.fin1 == SalaControlNight.Fin1.Susto, 12f); float d = Time.time - t0; yield return new WaitForSeconds(0.12f); yield return Shot(foto + "_susto_0"); yield return new WaitForSeconds(0.35f); yield return Shot(foto + "_susto_1");
+            Check($"{quien}: a los {d:F1} s a oscuras, el susto", d > 5.4f && d < 10f && n.fin1 == SalaControlNight.Fin1.Susto); Check($"{quien}: llega, se para y tarda {n.esperaMuerte:F1} s en matar", n.esperaMuerte >= 1f && n.esperaMuerte < 3.15f); yield return Until(() => n.phase == SalaControlNight.Phase.Dead, 4f); Check(quien + ": y la pantalla de muerte", n.phase == SalaControlNight.Phase.Dead && DeathScreen.Key(n.deathText) == quien);
         }
-        /// <summary>Asomada, Kila no atraviesa el pladur ni la placa que cuelga: se mira la malla tal como está puesta.</summary>
-        void Cabe()
+        /// <summary>Asomada mira a un lado, al otro y a Mikel: una foto de cada.</summary>
+        IEnumerator Mirada()
         {
-            float lado = 0f, bajo = 9f, alto = 0f; int enPlaca = 0; var q = Quaternion.Inverse(Quaternion.Euler(0f, 4f, -28f)); var m = new Mesh();
-            foreach (var r in n.kila.GetComponentsInChildren<SkinnedMeshRenderer>()) { r.BakeMesh(m, true); foreach (var v0 in m.vertices) { Vector3 v = r.transform.TransformPoint(v0), d = v - SalaControlNight.Boca; bajo = Mathf.Min(bajo, v.y); alto = Mathf.Max(alto, v.y); if (d.y > -0.03f && d.y < 0.06f) lado = Mathf.Max(lado, Mathf.Abs(d.x), Mathf.Abs(d.z)); Vector3 e = q * (d - new Vector3(0.72f, -0.13f, 0.35f)); if (Mathf.Abs(e.x) < 0.29f && Mathf.Abs(e.y) < 0.012f && Mathf.Abs(e.z) < 0.25f) enPlaca++; } }
-            Check($"asomada, cabe por el agujero ({lado * 100f:F0} cm del centro a lo más ancho, hay 60; toca la placa colgando en {enPlaca} puntos; de {bajo:F2} a {alto:F2} m, el techo a 3,33)", lado < 0.56f && enPlaca == 0 && alto > 3.6f);
+            bool izq = false, der = false, yo = false; int cambios = 0; float antes = 0f;
+            for (int visita = 0; visita < 4 && !(izq && der && yo); visita++)
+            {
+                while (n.pollo == SalaControlNight.Pollo.Asoma)
+                {
+                    if (n.otea != antes) { antes = n.otea; cambios++; float o = n.otea; yield return new WaitForSeconds(0.34f); if (n.pollo != SalaControlNight.Pollo.Asoma) break;
+                        if (o > 0f && !izq) { izq = true; yield return Shot("12_kila_mira_lado_a"); } else if (o < 0f && !der) { der = true; yield return Shot("12_kila_mira_lado_b"); } else if (o == 0f && !yo) { yo = true; yield return Shot("12_kila_te_mira"); } }
+                    yield return null;
+                }
+                if (izq && der && yo) break; yield return Until(() => n.Quieta, 20f);
+            }
+            Check($"asomada mira a los dos lados y a Mikel ({cambios} miradas)", izq && der && yo);
+        }
+        // --- Lo que no puede pasar con Kila colgada, medido en cada fotograma: estirarse, meterse las manos en el cuerpo o en el techo, y que resbalen las palmas
+        float mEstira, mCuerpo, mTecho, mPalma, mHueco, mPasa; int mN; int[] kArista; Vector3[][] kRef; int[] kPieza;
+        void MideKila()
+        {
+            var r = n.kila.GetComponentInChildren<SkinnedMeshRenderer>(); var sm = r.sharedMesh; var m = new Mesh();
+            if (kArista == null)
+            {
+                var hu = r.bones; kPieza = System.Array.ConvertAll(sm.boneWeights, w => { string h = hu[w.boneIndex0].name; return h.StartsWith("brazo") || h.StartsWith("codo") ? h.EndsWith("L") ? 1 : 2 : 0; }); var tr = sm.triangles; var l = new List<int>(); for (int k = 0; k < tr.Length; k += 3) { l.Add(tr[k]); l.Add(tr[k + 1]); } kArista = l.ToArray();
+                kRef = new Vector3[2][]; kRef[0] = sm.vertices; kRef[1] = sm.vertices; var dv = new Vector3[sm.vertexCount]; if (sm.blendShapeCount > 0) { sm.GetBlendShapeFrameVertices(0, 0, dv, null, null); for (int k = 0; k < dv.Length; k++) kRef[1][k] += dv[k]; } mEstira = mPalma = mHueco = mPasa = 0f; mCuerpo = mTecho = 9f; mN = 0;
+            }
+            r.BakeMesh(m, true); var v = m.vertices; var re = kRef[n.manos.Abierta ? 1 : 0]; float esc = 0f; int ne = 0; for (int k = 0; k < 2000; k += 2) { float a0 = Vector3.Distance(re[kArista[k]], re[kArista[k + 1]]); if (a0 > 1e-3f) { esc += Vector3.Distance(v[kArista[k]], v[kArista[k + 1]]) / a0; ne++; } } esc /= ne;
+            for (int k = 0; k < kArista.Length; k += 2) { float a0 = Vector3.Distance(re[kArista[k]], re[kArista[k + 1]]); if (a0 < 2e-3f / Mathf.Max(0.01f, esc) * 1f) continue; mEstira = Mathf.Max(mEstira, Mathf.Abs(Vector3.Distance(v[kArista[k]], v[kArista[k + 1]]) / (a0 * esc) - 1f)); }
+            mN++; var q = new Vector3[v.Length]; for (int k = 0; k < v.Length; k++) q[k] = r.transform.TransformPoint(v[k]); Destroy(m);
+            for (int k = 0; k < q.Length; k++) { Vector3 d = q[k] - SalaControlNight.Boca; float ra = StationFind.Flat(d).magnitude; if (kPieza[k] != 0) { if (ra > KilaManos.Radio + 0.01f && n.pollo != SalaControlNight.Pollo.Lanza) { if (n.manos.Abierta) mTecho = Mathf.Min(mTecho, -d.y); else if (Mathf.Abs(d.y) < 0.02f) mPasa = Mathf.Max(mPasa, ra); } } else if (Mathf.Abs(d.y) < 0.012f) mHueco = Mathf.Max(mHueco, ra); }
+            if (!n.manos.Agarrada || n.pollo != SalaControlNight.Pollo.Asoma) return;
+            for (int i = 0; i < 2; i++) { mPalma = Mathf.Max(mPalma, StationFind.Flat(n.manos.Mano(i) - n.manos.Palma(i)).magnitude); Vector3 h = n.manos.Hombro(i); int pi = n.manos.Mano(i) == n.manos.Mano(0) ? 1 : 2; for (int k = 0; k < q.Length; k += 9) { if (kPieza[k] != pi || Vector3.Distance(q[k], h) < 0.17f) continue; for (int c = 0; c < q.Length; c += 2) if (kPieza[c] == 0) { float d2 = (q[c] - q[k]).sqrMagnitude; if (d2 < mCuerpo * mCuerpo) mCuerpo = Mathf.Sqrt(d2); } } }
+        }
+        void Agarra(string id)
+        {
+            Check($"{id}: ninguna pieza se estira en {mN} fotogramas (lo más, {mEstira * 100f:F2} %)", mN > 30 && mEstira < 0.02f); Check($"{id}: las manos no tocan el cuerpo (lo más cerca, {mCuerpo * 100f:F1} cm)", mCuerpo > 0.02f && mCuerpo < 1f);
+            Check($"{id}: ni se hunden en el techo (holgura {mTecho * 100f:F1} cm; al pasar recogidos llegan a {mPasa * 100f:F0} cm del centro)", mTecho > -0.006f); Check($"{id}: las palmas no resbalan ({mPalma * 100f:F1} cm) y el cuerpo cabe por el agujero ({mHueco * 100f:F0} cm de {KilaManos.Radio * 100f:F0})", mPalma < 0.012f && mHueco < KilaManos.Radio + 0.015f); kArista = null;
+        }
+        /// <summary>La animación, fotograma a fotograma, desde dos sitios; y una tercera en la que le ve.</summary>
+        IEnumerator Animacion()
+        {
+            yield return Otra(); yield return Dentro(); n.ensayaT = 1e9f; n.kilaEn = 1e9f; SalaControlNight.soloVisita = true;
+            (string id, Vector3 pie)[] q = { ("a", new Vector3(-1.5f, 0f, 34.95f)), ("b", new Vector3(-3.3f, 0f, 37.3f)), ("c", new Vector3(-0.6f, 0f, 38.0f)) };
+            foreach (var (id, pie) in q)
+            {
+                yield return b.Ve(pie, 0.25f, 8f); n.kilaEn = 0f; for (float t = 0f; t < 25f && !(n.pollo == SalaControlNight.Pollo.Canta && n.polloT > n.cuentaDur - 1.2f); t += Time.deltaTime) { MiraA(new Vector3(-1.6f, 2.72f, 36.65f)); yield return null; }
+                Input.VAxis("Mouse X", 0f); Input.VAxis("Mouse Y", 0f); string dF = Path.Combine(dir, "anim_" + id); Directory.CreateDirectory(dF); Time.captureFramerate = 30; bool medido = false;
+                for (int i = 0; i < 330; i++)
+                {
+                    ScreenCapture.CaptureScreenshot(Path.Combine(dF, $"f{i:000}.png")); yield return new WaitForEndOfFrame();   // después de colocar los huesos
+                    if (n.kila != null && n.kila.activeSelf) { MideKila(); if (n.manos.Agarrada) medido = true; }
+                    if (id == "c" && medido && n.Estricta && n.polloT > 2.2f) Input.VAxis("Mouse X", 0.6f);
+                    if (n.pollo == SalaControlNight.Pollo.SeVa || n.pollo == SalaControlNight.Pollo.Mete && n.polloT > 0.7f || n.phase != SalaControlNight.Phase.Sala) { if (++cola > 12) break; }
+                }
+                cola = 0; Time.captureFramerate = 0; Input.VAxis("Mouse X", 0f); Check("animación " + id + " grabada", medido); Agarra(id); yield return Until(() => !n.kilaEsta || n.phase != SalaControlNight.Phase.Sala, 30f); n.kilaEn = 1e9f;
+            }
+            SalaControlNight.soloVisita = false;
+        }
+        int cola;
+        /// <summary>Con la luz saltada, Kila sigue: no se va, cuenta y se asoma; y la luz se puede reiniciar entre medias.</summary>
+        IEnumerator AOscuras()
+        {
+            yield return Otra(); yield return Dentro(); n.ensayaT = 1e9f; n.kilaEn = 1e9f; yield return b.Modo(SalaControlNight.Modo.Ordenador); yield return new WaitForSeconds(1f); n.kilaEn = 0f; yield return Until(() => n.pollo == SalaControlNight.Pollo.Canta, 6f); yield return new WaitForSeconds(0.5f);
+            n.Sobrecarga(); yield return Until(() => n.sinLuz, 2f); yield return null; Check("salta la luz y Kila sigue contando", n.sinLuz && n.pollo == SalaControlNight.Pollo.Canta); yield return Until(() => n.Estricta, 20f); yield return new WaitForSeconds(0.5f); Check("y se asoma a oscuras", n.sinLuz && n.pollo == SalaControlNight.Pollo.Asoma && n.kila.activeSelf); yield return Shot("18_kila_sin_luz_sentado");
+            yield return Until(() => !n.Quieta, 8f); float t0 = Time.time; for (int i = 0; i < 12 && n.sinLuz && !n.kilos.Rearmando; i++) { yield return b.Rearma(); if (n.Quieta) yield return b.Quieto(); } Check("se reinicia entre asomadas", n.kilos.Rearmando || !n.sinLuz); t0 = Time.time; yield return b.Quieto();
+            if (n.modo != SalaControlNight.Modo.Libre) { Input.VAxis("Vertical", -1f); yield return null; yield return null; Input.VAxis("Vertical", 0f); yield return Until(() => n.modo == SalaControlNight.Modo.Libre, 2f); }
+            Check("levantarse no corta el reinicio", n.kilos.Rearmando || !n.sinLuz); yield return Until(() => !n.sinLuz, 12f); Check($"la luz vuelve sola con Mikel de pie, a los {Time.time - t0:F1} s", !n.sinLuz);
+            // de pie, a oscuras y con la linterna
+            n.pollo = SalaControlNight.Pollo.Fuera; if (n.kila != null) n.kila.SetActive(false); n.kilaEn = 1e9f; yield return b.Ve(SalaBot.MedioIzq + new Vector3(-0.1f, 0f, 1.0f), 0.5f, 6f); n.Sobrecarga(); yield return Until(() => n.sinLuz, 2f); n.kilaEn = 0f; for (float t = 0f; t < 25f && !n.Estricta; t += Time.deltaTime) { if (!n.Quieta) MiraA(new Vector3(-1.6f, 2.75f, 36.65f)); else { Input.VAxis("Mouse X", 0f); Input.VAxis("Mouse Y", 0f); } yield return null; }
+            yield return new WaitForSeconds(0.3f); Check("una visita puede empezar sin luz", n.sinLuz && n.pollo == SalaControlNight.Pollo.Asoma); yield return Shot("18_kila_sin_luz_de_pie");
+        }
+        /// <summary>Lo que cuelga del techo, mirado desde abajo con la linterna.</summary>
+        /// <summary>La puerta espera: en el umbral no se cierra nunca; dentro, entre 1,5 y 2,5 s; si Mikel se cruza, se para; si se sale, se abre.</summary>
+        IEnumerator PruebaPuerta()
+        {
+            yield return Otra(); yield return b.Ve(new Vector3(-5.6f, 0f, 32.2f), 0.35f, 40f); yield return b.Toca("puerta", new Vector3(-5.5f, 1.5f, 33.3f)); yield return new WaitForSeconds(1.3f);
+            yield return b.Ve(new Vector3(-5.5f, 0.34f, 33.9f), 0.25f); yield return new WaitForSeconds(4f); Check("en el umbral no se cierra", !n.Cerrando && n.phase == SalaControlNight.Phase.Walk);
+            yield return b.Ve(new Vector3(-5.5f, 0.34f, 35.1f), 0.3f); float t0 = Time.time; yield return Until(() => n.Cerrando, 5f); float e = Time.time - t0; Check($"dentro, espera {e:F1} s y se empieza a cerrar", n.Cerrando && e > 1.2f && e < 2.7f); yield return new WaitForSeconds(0.3f); yield return Shot("20_puerta_cerrandose");
+            float ang = n.PuertaAng; for (float t = 0f; t < 1.2f; t += Time.deltaTime) { MiraA(new Vector3(-5.5f, 1.5f, 33f)); Input.VAxis("Vertical", 1f); yield return null; } Input.VAxis("Vertical", 0f); Input.VAxis("Mouse X", 0f); Input.VAxis("Mouse Y", 0f); float a1 = n.PuertaAng; yield return new WaitForSeconds(0.6f);
+            Check($"si se cruza, no le empuja ni le encierra (hoja a {a1:F0}°, Mikel en z {n.walker.transform.position.z:F2})", n.phase == SalaControlNight.Phase.Sala ? n.walker.transform.position.z > 33.5f : Mathf.Abs(n.PuertaAng - a1) < 1f || !n.Cerrando);
+            yield return b.Ve(new Vector3(-5.5f, 0.34f, 35.2f), 0.3f); yield return Until(() => n.phase == SalaControlNight.Phase.Sala, 7f); Check("y al apartarse se cierra y la noche arranca", n.phase == SalaControlNight.Phase.Sala && n.bloqueada && n.PuertaAng == 0f); yield return Until(() => n.focosOn >= 3, 12f); Check("se encienden los focos", n.focosOn >= 3);
+        }
+        IEnumerator Techo()
+        {
+            (string id, Vector3 pie, Vector3 mira)[] q = { ("mano_pared", new Vector3(-3.3f, 0f, 36.0f), new Vector3(-6f, 1.5f, 36.6f)), ("mano_mesa", new Vector3(-1.3f, 0f, 35.3f), new Vector3(-1.0f, 0.9f, 33.6f)), ("agujero", new Vector3(-1.3f, 0f, 35.3f), new Vector3(-1.6f, 3.7f, 36.75f)), ("agujero_debajo", new Vector3(-1.0f, 0f, 36.5f), new Vector3(-1.9f, 4f, 37.0f)), ("coro", new Vector3(1.3f, 0f, 36.9f), new Vector3(2.9f, 3.1f, 36.2f)), ("fondo", new Vector3(-1.2f, 0f, 37.2f), new Vector3(1.1f, 3.3f, 38.3f)) };
+            foreach (var (id, pie, mira) in q) { yield return b.Ve(pie, 0.3f, 8f); for (int i = 0; i < 80; i++) { MiraA(mira); yield return null; } Input.VAxis("Mouse X", 0f); Input.VAxis("Mouse Y", 0f); yield return null; yield return Shot("19_techo_" + id); }
         }
         bool midiendo = true; IEnumerator Mide(List<float> l)
         {

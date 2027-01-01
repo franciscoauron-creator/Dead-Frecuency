@@ -40,6 +40,10 @@ $runs = @(
   @{n='n8_sala_muere'; a=@('-dfsala','-dfmuere'); max=2000},   # lo mismo y además las muertes por el Locutor y por el Coro
   @{n='n8_puestos'; a=@('-dfsala','-dfparte','puestos'); max=900},   # la 8 por partes, para pasarlas a la vez (1-1-2027)
   @{n='n8_kila'; a=@('-dfsala','-dfparte','kila'); max=900},
+  @{n='n8_oscuras'; a=@('-dfsala','-dfparte','oscuras'); max=900},
+  @{n='n8_anim'; a=@('-dfsala','-dfparte','anim'); max=900},
+  @{n='n8_puerta'; a=@('-dfsala','-dfparte','puerta'); max=600},
+  @{n='n8_techo'; a=@('-dfsala','-dfparte','techo'); max=900},
   @{n='n8_kilos'; a=@('-dfsala','-dfparte','kilos'); max=900},
   @{n='n8_locutor'; a=@('-dfsala','-dfparte','locutor'); max=900},
   @{n='n8_coro'; a=@('-dfsala','-dfparte','coro'); max=900},

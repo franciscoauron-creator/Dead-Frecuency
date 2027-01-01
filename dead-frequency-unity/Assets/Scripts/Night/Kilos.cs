@@ -30,6 +30,8 @@ namespace DeadFrequency
         public bool SinLuz { get => sinLuz; set { if (sinLuz == value) return; sinLuz = value; if (raton >= 0) Globo(value ? "No hay corriente en la sala" : "Ha vuelto la corriente", value ? "KILOS sigue con la batería. La luz se reinicia en el Panel de control." : "La sala vuelve a tener luz."); } }
         bool sinLuz;
         public bool Rearmando => rearme > 0f;
+        /// <summary>Lo que tarda en volver la luz, en segundos. Sigue aunque Mikel se levante (fran, 1-1-2027: «que tarde algo más»; eran 4).</summary>
+        public const float Rearme = 8f;
         public bool Imprimiendo => imprime > 0f;
         public bool Sonando => sonando;
         public bool DiarioImpreso { get; private set; }
@@ -253,7 +255,7 @@ namespace DeadFrequency
             else if (!n.imprimible) Avisa("Impresora", "Queda papel para un solo documento. No lo gastes en " + n.nombre + ".", "impresora");
             else { imprime = 6f; Rasguea(); Globo("Imprimiendo", n.nombre + ": 5 páginas."); }
         }
-        void Reinicia() { if (Rearmando) return; if (!SinLuz) Avisa("Panel de control", "La corriente de la sala está bien. No hay nada que reiniciar.", "info"); else { rearme = 4f; Rasguea(); } }
+        void Reinicia() { if (Rearmando) return; if (!SinLuz) Avisa("Panel de control", "La corriente de la sala está bien. No hay nada que reiniciar.", "info"); else { rearme = Rearme; Rasguea(); } }
 
         // ------------------------------------------------------------------ Lo que se tuerce según avanza la noche: poco, y sin estorbar
         int hora; float horaAt, raroAt, regAt = -1f; bool regHecho; Nodo mikel;
