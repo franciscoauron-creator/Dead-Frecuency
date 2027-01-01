@@ -105,7 +105,8 @@ namespace DeadFrequency
             cam.useOcclusionCulling = false;      // la oclusión horneada no conoce la sala nueva
             sfx = StationFind.MakeSource(gameObject, 0f, false); voz = StationFind.MakeSource(gameObject, 0f, false);
             locSrc = Fuente("n8_locutor", new Vector3(-0.6f, 2.7f, 33.6f), false, 4f, 40f, 0.6f);          // el altavoz de la sala
-            coroSrc = Fuente("n8_coro", new Vector3(2.85f, 1.75f, 35.8f), true, 1.2f, 14f, 1f); coroSrc.clip = Night.Clip("loop/coro_gregoriano"); coroSrc.volume = 0f;
+            coroSrc = Fuente("n8_coro", CoroFuera + Vector3.up * 1.6f, true, 20f, 70f, 1f); coroSrc.clip = Night.Clip("loop/coro_gregoriano"); coroSrc.volume = 0f; coroSrc.dopplerLevel = 0f;
+            coroSrc.gameObject.AddComponent<AudioReverbFilter>().reverbPreset = AudioReverbPreset.Hallway; coroSrc.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = 700f;   // por las paredes y los pasillos
             kilaSrc = Fuente("n8_kila", Hueco + Vector3.up, false, 2.5f, 20f, 1f); techoSrc = Fuente("n8_techo", Hueco + Vector3.up * 3f, false, 2f, 16f, 1f);
             puertaSrc = Fuente("n8_puerta", new Vector3(-5.6f, 1.4f, 33.3f), false, 1.8f, 20f, 1f);
             pitidoSrc = Fuente("n8_acople", new Vector3(-0.6f, 2.7f, 33.6f), true, 3f, 20f, 0.6f); pitidoSrc.clip = Night.Clip("sfx/feedback"); pitidoSrc.volume = 0f;
@@ -392,6 +393,17 @@ namespace DeadFrequency
         // ------------------------------------------------------------------ El Coro, en el archivo
         internal float coroP; internal bool coroOn, coroVa; internal GameObject coro; internal float coroEspera = 14f; Camera camCoro; RenderTexture rtCoro; float camCoroT; readonly Transform[] cortina = new Transform[2]; readonly Vector3[] cortinaBase = new Vector3[2]; CoroPoser poser;
         internal const float CoroTarda = 100f;
+        // 1-1-2027, fran: «no quiero que se escuche al Coro por la pantalla; solo cuando está ya en la última fase, y a lo lejos, desde su habitación».
+        // El panel es mudo. Con la cortina atrás (coroP 0,75: quedan 25 s) canta en el archivo, al otro lado del estudio, y va subiendo hasta 0,83.
+        internal const float CoroCanta = 0.75f, CoroLleno = 0.83f, CoroVolumen = 0.35f; float coroCalla;
+        internal AudioSource CoroVoz => coroSrc;
+        void CantaLejos(float dt)
+        {
+            coroCalla = cantando ? 2f : coroCalla - dt;      // nunca a la vez que el canto del 873
+            float v = cantando || coroCalla > 0f || sinLuz || coroVa || fatal ? 0f : CoroVolumen * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(CoroCanta, CoroLleno, coroP));
+            coroSrc.volume = Mathf.MoveTowards(coroSrc.volume, v, dt * (v > coroSrc.volume ? 0.08f : 4f));
+            if (coroSrc.volume > 0.001f) { if (!coroSrc.isPlaying) coroSrc.Play(); } else if (coroSrc.isPlaying) coroSrc.Stop();
+        }
         void MontaCoro()
         {
             if (coro != null || ArchivoNight.CoroPrefab == null) return;
@@ -415,7 +427,7 @@ namespace DeadFrequency
                 poser.pose = coroP < 0.3f ? CoroPoser.Pose.Idle : coroP < 0.7f ? CoroPoser.Pose.Peek : CoroPoser.Pose.Out;
                 if (coroP >= 1f && !fatal && !Quieta) { coroVa = true; StartCoroutine(Oscuro(coro, "EL CORO HA ENTRADO EN LA SALA", "sfx/stinger_coro")); }
             }
-            Vol(coroSrc, cantando ? 0f : sinLuz ? 0f : Mathf.Clamp01(coroP - 0.25f) * 0.5f);
+            CantaLejos(Time.deltaTime);
             // la pantalla: solo se dibuja si Mikel la puede ver, y pocas veces por segundo
             Vector3 d = pantallaCoro.bounds.center - cam.transform.position; bool vista = !sinLuz && (modo == Modo.Libre || modo == Modo.Coro) && d.magnitude < 9f && Vector3.Dot(cam.transform.forward, d.normalized) > 0.35f;
             camCoroT += dt; bool toca = vista && camCoroT > 0.11f; if (toca) camCoroT = 0f; camCoro.enabled = toca; luzCoro.enabled = vista;

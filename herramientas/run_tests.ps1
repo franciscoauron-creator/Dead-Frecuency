@@ -43,6 +43,7 @@ $runs = @(
   @{n='n8_oscuras'; a=@('-dfsala','-dfparte','oscuras'); max=900},
   @{n='n8_anim'; a=@('-dfsala','-dfparte','anim'); max=900},
   @{n='n8_puerta'; a=@('-dfsala','-dfparte','puerta'); max=600},
+  @{n='n8_lejos'; a=@('-dfsala','-dfparte','lejos'); max=300},
   @{n='n8_letrero'; a=@('-dfsala','-dfparte','letrero'); max=300},
   @{n='n8_techo'; a=@('-dfsala','-dfparte','techo'); max=900},
   @{n='n8_kilos'; a=@('-dfsala','-dfparte','kilos'); max=900},

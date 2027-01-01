@@ -46,12 +46,37 @@ namespace DeadFrequency
                 foreach (var (w, h, s) in new[] { (1280, 720, "16x9"), (1280, 800, "16x10"), (1680, 720, "21x9"), (960, 720, "4x3") }) { Screen.SetResolution(w, h, false); yield return new WaitForSeconds(0.5f); n.metaT = 2f; yield return new WaitForSeconds(0.2f); yield return Shot("21_letrero_" + s); yield return null; n.metaT = 7f; yield return new WaitForSeconds(0.2f); yield return Shot("21_cuenta_" + s); }
                 Screen.SetResolution(w0, h0, false); Check("fotos del letrero", true);
             }
+            if (Arg("-dfparte") == "lejos") yield return CoroLejos();
             if (Toca("techo")) { yield return Otra(); yield return Dentro(); n.ensayaT = n.kilaEn = 1e9f; yield return b.Ve(SalaBot.Medio, 0.45f); n.Sobrecarga(); yield return Until(() => n.sinLuz, 2f); yield return new WaitForSeconds(1f); yield return Techo(); Check("fotos del techo", true); }
             if (Toca("puestos") || Toca("kila")) yield return Puestos(Toca("puestos"), Toca("kila"));
             if (Arg("-dfparte") == "kilos" || Arg("-dfparte") == null) yield return Sistema();
             if (Arg("-dfparte") == "locutor" || Arg("-dfparte") == "coro" || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-dfmuere") >= 0) yield return Muertes(Toca("locutor"), Toca("coro"));
             if (Toca("noche") && n != null) yield return Entera();
             Fin();
+        }
+        /// <summary>El Coro canta solo en la última fase y desde el archivo (fran, 1-1-2027). Mide lo que llega al oído y lo que se tarda en llegar al botón. Sola y con sonido.</summary>
+        readonly float[] oidoI = new float[1024], oidoD = new float[1024];
+        IEnumerator Oye(float dura, float[] sal)
+        {
+            double a = 0, c = 0; int k = 0; for (float t = 0f; t < dura; t += Time.deltaTime) { AudioListener.GetOutputData(oidoI, 0); AudioListener.GetOutputData(oidoD, 1); for (int i = 0; i < 1024; i++) { a += oidoI[i] * oidoI[i]; c += oidoD[i] * oidoD[i]; } k += 1024; yield return null; }
+            sal[0] = 10f * Mathf.Log10((float)(a / k) + 1e-9f); sal[1] = 10f * Mathf.Log10((float)(c / k) + 1e-9f);
+        }
+        IEnumerator CoroLejos()
+        {
+            yield return Otra(); yield return Dentro(); n.ensayaT = n.kilaEn = 1e9f; n.coroEspera = 1e9f; var voz = n.CoroVoz; var s = new float[2];
+            Check($"canta en el archivo, lejos de la sala ({voz.transform.position}, a {Vector3.Distance(voz.transform.position, SalaBot.Medio):F0} m)", voz.transform.position.z < 16f && voz.spatialBlend > 0.99f);
+            foreach (float p in new[] { 0.3f, 0.6f, 0.74f }) { n.coroP = p; yield return new WaitForSeconds(0.6f); Check($"mudo con coroP {p}", !voz.isPlaying); }
+            foreach (var (q, sitio, mira) in new[] { ("panel", SalaBot.SitioCoro, new Vector3(2.86f, 1.75f, 35.82f)), ("ordenador", SalaBot.SitioPc + Vector3.back * 0.5f, new Vector3(-1.3f, 1.4f, 39f)), ("puerta", SalaBot.SitioPapel, new Vector3(-6f, 1.5f, 36.6f)) })
+            {
+                n.coroP = 0.5f; yield return b.Ve(SalaBot.Medio, 0.45f); yield return b.Ve(sitio); for (int i = 0; i < 50; i++) { MiraA(mira); yield return null; } Input.VAxis("Mouse X", 0f); Input.VAxis("Mouse Y", 0f);
+                yield return Oye(3f, s); float i0 = s[0], d0 = s[1]; n.coroP = 0.9f; yield return new WaitForSeconds(5f); yield return Oye(6f, s);
+                Debug.Log($"[N8] LEJOS {q}: sin el Coro {i0:F1} / {d0:F1} dB, con él {s[0]:F1} / {s[1]:F1} dB (izquierda / derecha)"); Check($"se oye desde «{q}» ({Mathf.Max(s[0], s[1]):F0} dB, {Mathf.Max(s[0] - i0, s[1] - d0):F0} más que la sala)", DFTestMute.Mudo || Mathf.Max(s[0] - i0, s[1] - d0) > 4f && Mathf.Max(s[0], s[1]) < -20f);
+            }
+            n.cantando = true; yield return new WaitForSeconds(0.25f); Check("se calla mientras suena el canto del 873", !voz.isPlaying); n.cantando = false; yield return new WaitForSeconds(1f); Check("y no vuelve encima de su final", !voz.isPlaying);
+            // desde el ordenador, sentado: lo peor
+            n.coroP = 0.1f; yield return b.Modo(SalaControlNight.Modo.Ordenador); yield return new WaitForSeconds(1f); n.coroP = SalaControlNight.CoroCanta; n.coroEspera = 0f; float t0 = Time.time; yield return Until(() => voz.volume > 0.1f, 20f); float oido = Time.time - t0;
+            yield return new WaitForSeconds(2f); yield return b.Echa(); float total = Time.time - t0; Debug.Log($"[N8] LEJOS tiempo: desde que empieza quedan {(1f - SalaControlNight.CoroCanta) * SalaControlNight.CoroTarda:F0} s; se entiende a los {oido:F1} s; con 2 s de dudar, sobrecargado a los {total:F1} s");
+            Check($"desde el ordenador da tiempo de sobra ({total:F0} de 25 s)", n.sinLuz && n.coroP < 0.05f && total < 18f); yield return new WaitForSeconds(0.3f); Check("y al sobrecargar se corta", !voz.isPlaying);
         }
         /// <summary>KILOS por dentro: arranque, escritorio, ventanas que se arrastran, se guardan y se cierran, avisos y lo que se tuerce a las 4.</summary>
         IEnumerator Sistema()
