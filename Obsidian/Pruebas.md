@@ -12,6 +12,14 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 ```
 El log queda en `dead-frequency-unity\Logs\hdrp\<tag>_DeadFrequencyBuild.BuildWindows.log`. Si aparece «error CS», no hay build. Tarda entre 1 y 7 minutos.
 
+## Sonidos nuevos con la noche 8 (1-1-2027)
+Todo automático y en silencio, **sin jugar ni escuchar a mano**, sin excepciones.
+- `0d0f8a2`, 25 pruebas de tres en tres: 22 en verde a la primera. `operador_suelto`, `operador_1` y `n8_kila` fallaron un punto cada una y pasaron a solas.
+- `001177c`: mandos 40, menú 6, `cadena` 16, `panel` 50 y `n8_kila` 13 (esta, a solas).
+- `n8_kila` falla en «se queda clavada en Mikel» con varios juegos a la vez. Parece la espera fija de `SalaControlTest` (con menos de unos 35 fps no llega), no el juego; sin corregir.
+- Operador: 385 pasos, patinazo 0,0 cm; en capturas va derecho. Falta verlo en movimiento.
+- Partida aparte comprobada: con una prueba abierta se cambió a mano la partida de fran y la prueba, que guardó 9 veces los ajustes gráficos, no la pisó.
+
 ## Noche 8, ajustes de fran (1-1-2027)
 Compilada en la copia 1.3; todo automático, **sin jugar a mano**, 0 errores en el registro.
 - Noche 8: `n8_noche` 12, `n8_puestos` 27, `n8_anim` 15, `n8_kilos` 15, `n8_kila` 13, `n8_coro` 9, `n8_locutor` 8, `n8_oscuras` 6, `n8_puerta` 5, `n8_letrero` 2 y `n8_techo` 1, sin fallos. `n8_kilos`, `n8_coro`, `n8_locutor` y `n8_puerta` se pasaron antes de los últimos cambios de mano, luz y letrero.
