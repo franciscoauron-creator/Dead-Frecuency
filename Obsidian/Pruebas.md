@@ -12,6 +12,14 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 ```
 El log queda en `dead-frequency-unity\Logs\hdrp\<tag>_DeadFrequencyBuild.BuildWindows.log`. Si aparece «error CS», no hay build. Tarda entre 1 y 7 minutos.
 
+## Intro larga (1-1-2027, noche)
+Versión `Build\IntroLarga` (en `D:\Juego de cloud - sonidos`). Todo automático, **sin jugar a mano ni oír**, 0 excepciones.
+- Pasan: `intro` 3 (18 planos, 2 paradas con clic, 12 voces y 16 sonidos), `peliculas` 9, `interludios` 33, menú 6, mandos 40, `n1_reposo` 1, `n1_controles` 28, `n1_ataque` 4, `n1_victoria` 4, `n2_noche` 5, `n3_archivo` 16, `n4_noche` 5, `n5_noche` 5, `n5_onair` 20 y `n5_directo` 11.
+- `n5_noche`: la primera vez, con tres juegos a la vez, el bot murió; repetida a solas, 5 de 5.
+- Probador: `llegada` 4 (del vestíbulo a la oficina andando) e `intro` 6, sin hallazgos. Hechas antes de cambiar la sombra del rótulo.
+- El vestíbulo del final de la película coincide con el del juego (capturas aclaradas).
+- Un tirón de 215 ms a los 8,7 s, mientras carga el mapa de fondo.
+
 ## Noche 8 con butacas, brazo, pasillo y minijuego (1-1-2027, tarde)
 Versión `Build\Noche8Butacas`. Todo automático, **sin jugar a mano**, 0 excepciones. Las pruebas usan la partida aparte.
 - Pasan: mandos 40, `n1_controles` 28, `n1_ataque` 4, `n1_victoria` 4, `n2_noche` 5, `n3_archivo` 16, `n5_noche` 5, `n5_onair` 20, `n5_directo` 11, `operador_n5` 17, `coro_salas` 21, `peliculas` 9, `cadena` 10.

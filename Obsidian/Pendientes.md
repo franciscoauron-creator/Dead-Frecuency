@@ -7,6 +7,10 @@ tags: [pendientes]
 Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 
 ## En curso
+- [ ] **Intro larga** (1-1-2027): grabada, repasada y puesta en el juego; pruebas automáticas pasadas
+  - [ ] que fran la vea en el juego, con sonido
+  - [ ] instalarla en `Build\Windows` cuando fran lo diga
+- [ ] **[[Final malo]]**: guion cerrado; grabarlo y ponerlo en el sitio de «El fémur»
 - [ ] **[[Kila y la miel]] (1-1-2027)**
   - [x] minijuego, dibujos, música y efectos
   - [x] KILOS en los ordenadores de las noches 6 y 7

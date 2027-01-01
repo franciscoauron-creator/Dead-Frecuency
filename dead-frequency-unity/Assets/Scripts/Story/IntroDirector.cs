@@ -1,10 +1,11 @@
-﻿// Escena "Intro" (noche 1), rehecha el 29-12-2026: una sola película en 3D y en primera persona
-// (Assets/StreamingAssets/Intro/intro.mp4, 90 s, sin sonido) con la voz, los rótulos y los sonidos puestos por tiempo.
-//  0 mesa · 8 periódico · 19,5 anuncio y carta · 30 teléfono · 41 llamada · 49 buzón · 56 la madre · 65 fachada · 73 llave · 78 entrada.
-// Se para en el periódico y en el anuncio para poder leerlos: se sigue con un clic. Mantener el botón derecho (o TAB) la salta.
-// Los textos son los de Dialogos.md; las voces, Resources/Story/Comic/Voz/comic_intro_1..7.
+﻿// Escena "Intro" (noche 1), alargada el 31-12-2026 a petición de fran: una sola película en 3D
+// (Assets/StreamingAssets/Intro/intro.mp4, 149.5 s, sin sonido) con la voz, los rótulos y los sonidos puestos por tiempo.
+//  Martes 5: 0 calle · 6 mesa · 14 carta · 28 correos · 35 cenas · 45 bar · 53 telefono · 60 antena · 67 buzon vacio · 71 periodico · 82.5 suena · 93.5 llamada · 101.5 llave · 108.5 puerta · 117.5 carretera · 124.5 fachada · 132.5 cerradura · 137.5 entrada.
+//  Los planos y sus tiempos están en Arte/nuevo/intro2/planos.json y GUION.md.
+// Se para en el anuncio y en el periódico para poder leerlos: se sigue con un clic. Mantener el botón derecho (o TAB) la salta.
+// Los textos son los de Dialogos.md; las voces, Resources/Story/Comic/Voz/comic_intro_1..12.
 // Si el vídeo no carga: páginas de texto de NarrativeData "intro" (periódico y oferta), el título y al vestíbulo.
-// La película sale de Arte/nuevo/scripts/intro_cocina.py e intro_fachada.py; si cambian los planos, cambia aquí la tabla.
+// La película sale de Arte/nuevo/scripts/intro2_*.py; si cambian los planos, cambia aquí la tabla.
 using System;
 using System.IO;
 using UnityEngine;
@@ -15,46 +16,75 @@ namespace DeadFrequency
     [RequireComponent(typeof(StoryAudio))]
     public class IntroDirector : MonoBehaviour
     {
-        const float LoadTimeout = 6f, StallTimeout = 4f, SkipHold = 2f, FadeOut = 1.0f, Duration = 90f, TitleAt = 83.2f;
+        const float LoadTimeout = 6f, StallTimeout = 4f, SkipHold = 2f, FadeOut = 1.0f, Duration = 149.5f, TitleAt = 142.7f;
 
         // ------------------------------------------------------------------ Lo que pasa en cada segundo de la película
         class Line { public float t, len; public string voice, who, text; }
         static readonly Line[] Lines =
         {
-            new Line { t = 3.4f,  len = 4.2f, voice = "comic_intro_1", text = "Mi madre ponía tres platos en la mesa. Éramos dos." },
-            new Line { t = 13.4f, len = 6.0f, voice = "comic_intro_2", text = "El periódico decía que el día 22 tiraban Kilohercio. Ella le dio la vuelta y siguió cenando." },
-            new Line { t = 23.3f, len = 6.4f, voice = "comic_intro_3", text = "Yo había contestado a un anuncio hacía una semana. Puse mi nombre y la dirección. Teléfono, no." },
-            new Line { t = 33.0f, len = 6.2f, voice = "comic_intro_4", text = "Y sonó el teléfono. Lo cogió ella. Escuchó un momento y me lo pasó sin decir nada." },
-            new Line { t = 42.2f, len = 6.0f, voice = "comic_intro_5", who = "VOZ AL TELÉFONO", text = "¿Mikel? El puesto es suyo. Esta noche, a las doce. Tiene la llave en el buzón." },
-            new Line { t = 51.0f, len = 3.4f, voice = "comic_intro_6", text = "Le dije a mi madre que era por el dinero." },
-            new Line { t = 57.4f, len = 6.2f, voice = "comic_intro_7", who = "MADRE", text = "Esa voz no la conozco. Pero el ruido de detrás… ese ruido ya lo he oído yo." },
+            new Line { t = 9.4f, len = 4.2f, voice = "comic_intro_1", text = "Mi madre ponía tres platos en la mesa. Éramos dos." },
+            new Line { t = 18.1f, len = 8.2f, voice = "comic_intro_3", text = "Encontré el trabajo en un anuncio. Contesté esa misma noche. Puse mi nombre, la dirección y el teléfono." },
+            new Line { t = 30.4f, len = 3.2f, voice = "comic_intro_8", text = "La eché antes de que abriera la panadería." },
+            new Line { t = 38.6f, len = 4.2f, voice = "comic_intro_9", text = "El jueves no llamó nadie. El viernes tampoco." },
+            new Line { t = 46.3f, len = 6.0f, voice = "comic_intro_10", text = "En el bar pregunté por la finca del anuncio. Nadie levantó la vista de las fichas." },
+            new Line { t = 54.8f, len = 4.0f, voice = "comic_intro_11", text = "Mi madre nunca se alejaba mucho del teléfono." },
+            new Line { t = 60.8f, len = 6.0f, voice = "comic_intro_12", text = "Desde mi cuarto se veía la antena de Kilohercio. Algunas noches se encendía la luz." },
+            new Line { t = 76.4f, len = 6.0f, voice = "comic_intro_2", text = "El periódico decía que el día 22 tiraban Kilohercio. Ella le dio la vuelta y siguió cenando." },
+            new Line { t = 85.5f, len = 6.2f, voice = "comic_intro_4", text = "Y sonó el teléfono. Lo cogió ella. Escuchó un momento y me lo pasó sin decir nada." },
+            new Line { t = 94.7f, len = 6.0f, voice = "comic_intro_5", who = "VOZ AL TELÉFONO", text = "¿Mikel? El puesto es suyo. Esta noche, a las doce. Tiene la llave en el buzón." },
+            new Line { t = 103.5f, len = 3.4f, voice = "comic_intro_6", text = "Le dije a mi madre que era por el dinero." },
+            new Line { t = 109.9f, len = 6.2f, voice = "comic_intro_7", who = "MADRE", text = "Esa voz no la conozco. Pero el ruido de detrás… ese ruido ya lo he oído yo." },
         };
 
         class Cue { public float t, gain; public string sfx; public Cue(float t, string sfx, float gain) { this.t = t; this.sfx = sfx; this.gain = gain; } }
         static readonly Cue[] Cues =
         {
-            new Cue(2.75f, "Sfx/intro_plato", 0.8f),
-            new Cue(8.0f, "Sfx/paper_pickup", 0.7f), new Cue(15.6f, "Sfx/paper_turn", 0.9f),
-            new Cue(24.2f, "Sfx/intro_boli", 0.45f),
-            new Cue(30.4f, "Sfx/intro_timbre", 0.75f), new Cue(32.1f, "Sfx/intro_timbre", 0.6f), new Cue(34.55f, "Sfx/intro_descolgar", 0.8f),
-            new Cue(49.8f, "Sfx/intro_buzon", 0.7f), new Cue(54.2f, "Sfx/intro_llavero", 0.7f),
-            new Cue(62.0f, "Sfx/intro_puerta_madre", 0.7f),   // trae su propio portazo, a los 1,85 s: cae al cerrarse la hoja (63,85)
-            new Cue(74.65f, "Sfx/intro_llave", 0.9f), new Cue(78.5f, "Sfx/door_creak", 1f),
+            new Cue(8.75f, "Sfx/intro_plato", 0.8f),
+            new Cue(14f, "Sfx/paper_pickup", 0.6f),
+            new Cue(18.7f, "Sfx/intro_boli", 0.45f),
+            new Cue(32.15f, "Sfx/intro_carta", 0.8f),
+            new Cue(43.1f, "Sfx/intro_plato", 0.45f),
+            new Cue(67.95f, "Sfx/intro_buzon", 0.7f),
+            new Cue(71f, "Sfx/paper_pickup", 0.7f),
+            new Cue(78.6f, "Sfx/paper_turn", 0.9f),
+            new Cue(82.9f, "Sfx/intro_timbre", 0.75f),
+            new Cue(84.6f, "Sfx/intro_timbre", 0.6f),
+            new Cue(87.05f, "Sfx/intro_descolgar", 0.8f),
+            new Cue(102.45f, "Sfx/intro_buzon", 0.7f),
+            new Cue(106.4f, "Sfx/intro_llavero", 0.7f),
+            new Cue(114.9f, "Sfx/intro_puerta_madre", 0.7f),   // trae su propio portazo, a los 1,85 s: cae al cerrarse la hoja
+            new Cue(134.25f, "Sfx/intro_llave", 0.9f),
+            new Cue(138f, "Sfx/door_creak", 1f),
         };
 
         class Bed { public float from, to, gain, fadeIn, fadeOut; public string sfx; public StorySound s; public bool done; }
         readonly Bed[] _beds =
         {
-            new Bed { sfx = "Sfx/intro_cocina", from = 0f, to = 48.8f, gain = 0.45f, fadeIn = 1.5f, fadeOut = 0.5f },
-            new Bed { sfx = "Sfx/street_rain", from = 0f, to = 48.8f, gain = 0.10f, fadeIn = 2f, fadeOut = 0.4f },
-            new Bed { sfx = "Sfx/intro_linea", from = 41f, to = 48.9f, gain = 0.55f, fadeIn = 1.2f, fadeOut = 0.15f },   // el ruido de detrás
-            new Bed { sfx = "Sfx/street_rain", from = 49f, to = 64.8f, gain = 0.07f, fadeIn = 0.6f, fadeOut = 0.4f },
-            new Bed { sfx = "Sfx/street_rain", from = 65f, to = 80.5f, gain = 0.55f, fadeIn = 0.6f, fadeOut = 4f },
-            new Bed { sfx = "Sfx/ambience", from = 79.5f, to = 999f, gain = 0.42f, fadeIn = 3f, fadeOut = 1f },
+            new Bed { sfx = "Sfx/intro_calle", from = 0f, to = 6.2f, gain = 0.4f, fadeIn = 1.5f, fadeOut = 0.8f },
+            new Bed { sfx = "Sfx/intro_cocina", from = 6f, to = 27.8f, gain = 0.45f, fadeIn = 0.8f, fadeOut = 0.5f },
+            new Bed { sfx = "Sfx/intro_calle", from = 28f, to = 34.9f, gain = 0.45f, fadeIn = 0.5f, fadeOut = 0.5f },
+            new Bed { sfx = "Sfx/intro_cocina", from = 35f, to = 44.8f, gain = 0.42f, fadeIn = 0.5f, fadeOut = 0.4f },
+            new Bed { sfx = "Sfx/intro_bar", from = 45f, to = 52.9f, gain = 0.55f, fadeIn = 0.4f, fadeOut = 0.4f },
+            new Bed { sfx = "Sfx/intro_cocina", from = 53f, to = 66.9f, gain = 0.4f, fadeIn = 0.5f, fadeOut = 0.5f },
+            new Bed { sfx = "Sfx/intro_calle", from = 67f, to = 70.9f, gain = 0.22f, fadeIn = 0.5f, fadeOut = 0.4f },   // el portal
+            new Bed { sfx = "Sfx/intro_cocina", from = 71f, to = 101.3f, gain = 0.45f, fadeIn = 0.6f, fadeOut = 0.5f },
+            new Bed { sfx = "Sfx/intro_calle", from = 101.5f, to = 108.4f, gain = 0.22f, fadeIn = 0.5f, fadeOut = 0.4f },   // el portal
+            new Bed { sfx = "Sfx/intro_cocina", from = 108.5f, to = 117.3f, gain = 0.4f, fadeIn = 0.5f, fadeOut = 0.4f },
+            new Bed { sfx = "Sfx/street_rain", from = 117.5f, to = 140f, gain = 0.35f, fadeIn = 2f, fadeOut = 3f },   // la lluvia, solo en la calle: fran la quiere a un volumen y fuera de casa
+            new Bed { sfx = "Sfx/intro_linea", from = 93.5f, to = 101.4f, gain = 0.55f, fadeIn = 1.2f, fadeOut = 0.15f },   // el ruido de detrás
+            new Bed { sfx = "Sfx/ambience", from = 139f, to = 999f, gain = 0.42f, fadeIn = 3f, fadeOut = 1f },
         };
 
-        static readonly Vector2[] Walks = { new Vector2(65.4f, 72.6f), new Vector2(79.7f, 85.3f) };
-        static readonly float[] Stops = { 13.2f, 23.0f };   // el periódico y el anuncio esperan un clic
+        static readonly Vector2[] Walks = { new Vector2(0.4f, 5.6f), new Vector2(117.7f, 124.3f), new Vector2(124.9f, 132.1f), new Vector2(139.2f, 144.8f) };
+        static readonly float[] Stops = { 17.5f, 76.2f };   // el anuncio y el periódico esperan un clic
+
+        /// <summary>Lugar y fecha, abajo a la izquierda: cuentan que pasa una semana entre la carta y la llamada.</summary>
+        class Rotulo { public float t, len; public string a, b; }
+        static readonly Rotulo[] Rotulos =
+        {
+            new Rotulo { t = 1f, len = 4f, a = "San Martín del Valle", b = "Martes, 5 de noviembre de 1991" },
+            new Rotulo { t = 71.6f, len = 3.6f, a = "Una semana después", b = "Martes, 12 de noviembre" },
+        };
 
         // ------------------------------------------------------------------ Estado
         enum Phase { Loading, Play, Hold, Pages, Outro }
@@ -263,6 +293,7 @@ namespace DeadFrequency
                 float s = Mathf.Min(StoryGui.W / _rt.width, StoryGui.H / _rt.height), w = _rt.width * s, h = _rt.height * s;
                 StoryGui.Tex(new Rect((StoryGui.W - w) / 2, (StoryGui.H - h) / 2, w, h), _rt, Color.white);
                 DrawTitle();
+                DrawRotulo();
                 DrawLine();
                 if (_phase == Phase.Hold) DrawHint();
             }
@@ -274,6 +305,18 @@ namespace DeadFrequency
         {
             if (_shown == null || _shownT > _shown.len) return;
             Subtitulo.Draw(_shown.text, _shown.who, StoryAudio.Clip("Comic/Voz/" + _shown.voice), _shownT, _shown.len);
+        }
+
+        void DrawRotulo()
+        {
+            foreach (var r in Rotulos)
+            {
+                float t = _v - r.t;
+                if (t < 0f || t > r.len) continue;
+                float a = Mathf.Clamp01(t / 0.9f) * Mathf.Clamp01((r.len - t) / 0.7f);
+                Subtitulo.Put(r.a, 70, StoryGui.H - 104, 30, StoryGui.Hex("#efe7d0"), 0, true, a);
+                Subtitulo.Put(r.b, 70, StoryGui.H - 72, 20, StoryGui.Hex("#d8cfb4"), 0, false, a * 0.9f);
+            }
         }
 
         void DrawHint()
@@ -325,7 +368,7 @@ namespace DeadFrequency
         bool _testFail, _testClick;
         readonly System.Text.StringBuilder _testLog = new System.Text.StringBuilder();
         readonly System.Collections.Generic.HashSet<string> _shots = new System.Collections.Generic.HashSet<string>();
-        static readonly float[] ShotTimes = { 5f, 16.6f, 26f, 36.5f, 45f, 52.5f, 59f, 69f, 76f, 81f, 87.5f };
+        static readonly float[] ShotTimes = { 3f, 11f, 20.5f, 31.2f, 40f, 49f, 57f, 65.5f, 69.6f, 79.6f, 89f, 97.5f, 105f, 111.5f, 121f, 128.5f, 135.5f, 147f };
         int _shotN, _testStops, _testVoices;
         Line _testLast;
         float _testNext = 1f;

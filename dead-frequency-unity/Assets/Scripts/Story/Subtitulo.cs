@@ -39,7 +39,8 @@ namespace DeadFrequency
             }
         }
 
-        static void Put(string s, float x, float y, int size, Color c, int align, bool bold, float a)
+        /// <summary>Texto claro con sombra suave, legible sobre cualquier fondo. También lo usa el rótulo de la intro.</summary>
+        public static void Put(string s, float x, float y, int size, Color c, int align, bool bold, float a)
         {
             StoryGui.Alpha = 1f;
             StoryGui.Soft(s, x, y + 1f, size, Color.black, align, bold, 7f, 0.7f * a);

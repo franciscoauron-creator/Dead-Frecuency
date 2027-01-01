@@ -61,14 +61,14 @@ namespace DeadFrequency
                 Check("la partida nueva empieza por la intro", SceneManager.GetActiveScene().name == Flow.IntroScene);
                 var intro = FindAnyObjectByType<IntroDirector>();
                 bool shot = false; float lastV = 0f;
-                while (intro != null && SceneManager.GetActiveScene().name == Flow.IntroScene && Time.realtimeSinceStartup - t < 200f)
+                while (intro != null && SceneManager.GetActiveScene().name == Flow.IntroScene && Time.realtimeSinceStartup - t < 260f)
                 {
                     lastV = Mathf.Max(lastV, Get<float>(intro, "_v"));
                     if (Str(intro, "_phase") == "Hold") { yield return WaitReal(1f); Mouse(new Vector2(640f, 360f)); yield return ClickHere(); yield return WaitReal(1f); }
-                    if (!shot && lastV > 88.5f) { shot = true; yield return Photo("0_final_pelicula"); }
+                    if (!shot && lastV > 148f) { shot = true; yield return Photo("0_final_pelicula"); }
                     yield return null;
                 }
-                Check($"la película llega al final ({lastV:F0} s)", lastV > 88f);
+                Check($"la película llega al final ({lastV:F0} s)", lastV > 147f);
                 t = Time.realtimeSinceStartup;
             }
             else Flow.StartArrival();

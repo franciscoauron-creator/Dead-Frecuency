@@ -92,14 +92,14 @@ namespace DeadFrequency
             var d = FindAnyObjectByType<IntroDirector>();
             float t0 = Time.realtimeSinceStartup, foto = 3.6f, readyAt = -1f; worst = 0f; slow = 0; loaded = -1f;
             float outro = 0f;
-            while (d != null && Time.realtimeSinceStartup - t0 < 150f)
+            while (d != null && Time.realtimeSinceStartup - t0 < 230f)
             {
                 float v = Get<float>(d, "_v"); string ph = d.GetType().GetField("_phase", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(d).ToString();
                 if (ph == "Hold") d.GetType().GetField("_testClick", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(d, true);
                 if (ph == "Outro" && outro == 0f) outro = Time.realtimeSinceStartup;
                 if (v > 0.2f && ph != "Outro") Watch(Time.unscaledDeltaTime);
                 if (loaded >= 1f && readyAt < 0f) readyAt = v;
-                if (v >= foto && ((v < 8f) || (v > 42f && v < 49f) || (v > 57f && v < 63.7f))) { foto = v + 0.8f; Shot($"4_intro_{v:00.0}"); }
+                if (v >= foto && ((v < 14f) || (v > 94f && v < 101f) || (v > 109f && v < 116.5f))) { foto = v + 0.8f; Shot($"4_intro_{v:00.0}"); }
                 yield return null;
             }
             float t1 = Time.realtimeSinceStartup;

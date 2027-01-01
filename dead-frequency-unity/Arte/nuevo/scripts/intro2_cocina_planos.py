@@ -87,14 +87,13 @@ def tiende(s): p, R = oreja(s); return p + s.M.to_3x3() @ V(.02, -.34, -.20), R 
 def separa(s): p, R = oreja(s); return p + s.M.to_3x3() @ V(.05, -.13, .01), R      # primero lo aparta de la cara y luego lo tiende
 def pared_(s): return mano_de(M_PARED)
 def cerca(s): p, R = mano_de(M_PARED); return p + V(.02, -.10, -.02), R
-def regazo(s): return s.M @ V(-.03, -.245, 1.02), s.M.to_3x3() @ base_mano((.85, -.35, .1), (0, 1, .2))
 D_POS = [(2.15, (2.15, .15)), (4.35, (1.17, 1.44)), (4.9, (1.17, 1.44)), (6.0, (1.22, 1.41)), (9.2, (1.22, 1.41)), (10.3, (1.14, 1.33))]; D_GIRO = [(2.15, 219), (3.5, 214), (4.4, 181), (5.2, 181), (6.2, 188), (8.9, 188), (10.2, 207)]
 D_CAB = [(2.2, (6, 0, 0)), (3.6, (2, -10, 0)), (4.5, (0, 14, 0)), (5.5, (8, 6, 7)), (7.2, (12, 2, 9)), (8.0, (10, 2, 9)), (8.35, (-3, -4, 4)), (9.2, (-2, -4, 2)), (10.0, (12, -8, 0)), (11, (15, -10, 0))]; D_ENC = [(3.5, 8), (4.5, 10), (5.6, 8), (8.0, 9), (8.4, 4), (9.4, 5), (10.4, 9)]
 MA.corta(); cierra(MD, fr('D', 0), suelta=1, puno=0); MA.ant = None
 for n in range(fr('D', 0), fr('D', 11) + 1):
     t = (n - fr('D', 0)) / FPS; cierra(MI, n, puno=sm((t - 4.25) / .3)); cierra(MD, n, suelta=1, puno=0)
     MA.cuadro(n, t, curva(D_POS, t), curva(D_GIRO, t).x, 4 * sm((t - 3.9) / .5) * (1 - sm((t - 4.8) / .6)), curva(D_ENC, t).x, tuple(curva(D_CAB, t)), {'L': 8 * sm((t - 3.9) / .5) - 3 * sm((t - 5) / .6)},
-        {'L': lambda s: mezcla([(3.0, COLG), (4.2, cerca), (4.5, pared_), (4.68, pared_), (5.6, oreja), (9.1, oreja), (9.5, separa), (10.45, tiende)], t, s), 'R': lambda s: mezcla([(5.4, COLG), (6.6, regazo), (9.2, regazo), (10.3, COLG)], t, s)}, {'L': tuple(V(.45, .75, -.55).lerp(V(.40, -.05, -.92), sm((t - 3.4) / .7)).lerp(V(.72, -.42, -.55), sm((t - 4.7) / .7)).lerp(V(.60, .10, -.80), sm((t - 9.1) / 1.3)))}, {'L': 100 - 30 * sm((t - 9.1) / .5)})
+        {'L': lambda s: mezcla([(3.0, COLG), (4.2, cerca), (4.5, pared_), (4.68, pared_), (5.6, oreja), (9.1, oreja), (9.5, separa), (10.45, tiende)], t, s), 'R': COLG}, {'L': tuple(V(.45, .75, -.55).lerp(V(.40, -.05, -.92), sm((t - 3.4) / .7)).lerp(V(.72, -.42, -.55), sm((t - 4.7) / .7)).lerp(V(.60, .10, -.80), sm((t - 9.1) / 1.3)))}, {'L': 100 - 30 * sm((t - 9.1) / .5)})
     if t >= T_COGE - .01: H_ = Matrix.Translation(MI.location) @ MI.rotation_quaternion.to_matrix().to_4x4() @ G; clave(aur_m, 'location', n, H_.to_translation()); clave(aur_m, 'rotation_quaternion', n, H_.to_quaternion()); (INFORME.append(('auricular al descolgar', (H_.to_translation() - M_PARED.to_translation()).length)) if t < T_COGE + .05 else None)
 cable2 = muelle('cable_madre', (.90, Y1 - .08, TZ - .11), (1.0, 1.5, 1.42), .34)
 def ata_cable():      # el cable acaba siempre en la punta de abajo del auricular
