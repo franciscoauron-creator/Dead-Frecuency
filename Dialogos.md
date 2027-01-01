@@ -498,7 +498,44 @@ Mikel, por la radio: «Buenas noches, Kilohercio. No se me vaya nadie.»
 - (Oscuridad. Aceite. Un fuelle que respira.) «Te dije que no bajaras.»
 Los planos del sótano se ven en la noche 8, así que el informe falso de la noche 7 ya no cierra este final. Siguen haciendo falta los tres números (1-1-2027).
 
-## Final · El fémur
+## Final malo · vídeo (1 de 3)
+
+Sale si falta algún código del sótano. Ocupa el sitio de «El fémur», que se guarda más abajo. Guion de fran, cerrado el 1-1-2027; sin grabar todavía. Las muertes se oyen a oscuras, no se ven. Guion con planos y tiempos: https://claude.ai/artifact/LqCqTqAKjpiWPnFSVRTAPe
+
+**Viernes 22 de noviembre · la salida**
+
+- Mikel (walkie, en la entrada): «Estoy cansado de esto. ¿Qué pasó de verdad con mi hermana? ¿Está muerta o no?»
+- R.: «No, Mikel. Ella sigue aquí.»
+- Mikel: «Sí, claro. ¡Como un monstruo! Se acabó, R. No pienso seguir con esto. Te quedas solo.» (Apaga el walkie y lo deja en el mostrador.)
+- Obrero, abriendo desde fuera: «¡Oye, tú! ¿Qué haces aquí? ¡Largo!»
+- (El vestíbulo, vacío. La aguja del walkie apagado se mueve sola.)
+- Madre: «¿Dónde has estado? Pregunté por ti y nadie lo sabía.»
+- Mikel: «Ya no importa.»
+
+**Sábado 23 · vida normal**
+
+- (Periódico: «KILOHERCIO YA NO EXISTE. Bajo el estudio apareció un sótano que no estaba en los planos. Lo encontraron vacío.»)
+- Mikel: «Conque solo era un sótano. Tanto para ocultar un sótano.»
+- Mikel: «Ya es tarde. Me voy a dormir.»
+
+**Domingo 24 · el tercer día**
+
+- Mikel: «Se me está haciendo tarde para cenar.»
+- Mikel, al cerrar el buzón sin mirar dentro: «¿Cómo se ha quedado esto abierto?» (Dentro está el walkie.)
+- Madre: «Mañana quitaré ese plato.»
+- Voz de Mikel, por teléfono, a trozos: «Mamá. Estoy bien. No me busquéis.»
+- (La misma voz, desde el pasillo.) «No me… busquéis.»
+- (Se va la luz. El Oyente entra. La madre cae al suelo.)
+- Voz de Irene: «Mamá…»
+- Madre: «¿Irene?»
+- (A oscuras: un golpe, una silla que cae, gritos de la madre. Silencio.)
+- Mikel: «¿Mamá?» (Un golpe.)
+
+**Créditos** (la cajita de música de Kila, cada vez más lenta) y cartel «FINAL 1 DE 3 · EL FINAL MALO»
+
+- Las voces de Mikel y de su madre, por teléfono, a trozos: «Estamos bien. Nos hemos mudado. No nos busquéis.»
+
+## Final · El fémur (guardado, lo sustituye el final malo)
 - (Las seis. La puerta no abre. Kila está en el pasillo.)
 - Kila: «Un… dos… tres…»
 - Mikel: «Al escondite inglés.» (No aparta la mirada.)
