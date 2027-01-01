@@ -338,31 +338,63 @@ Alonso: «Esta me la sé yo. Seis… uno… dos. ¿He estado bien?»
 
 ## Noche 8 · La cinta
 
-**Al llegar a la cabina**
+**Al entrar en la sala de control** (1-1-2027: la cabina ya no existe; la noche pasa en la sala de detrás del cristal)
 
 Mikel: «Desde aquí los contó.»
 
 **Walkie · 1590**
 
-- R.: «Estás en mi silla. La oigo crujir.»
+- R., al sentarse al ordenador: «Estás en mi silla. La oigo crujir.»
 - R.: «Está vieja, la cinta. Si la fuerzas, se parte. Yo la he partido cuatro veces, siempre en el mismo sitio.»
 
-**Cinta, cara A · la última emisión de R. y el Locutor** (31-12-2026, fran; voces `n8_em_00` a `15`)
+**El Locutor, en el escenario**
 
-*Una noche normal (pasos 1-3)*
+- Al abrirse el telón: «Buenas noches, Kilohercio. Por fin hay alguien en control. No se me vaya.»
+- Charla: «La fila uno, vacía. La dos, también.» / «Quién me ha tocado los mandos.»
+- Pide el foco: «No me ven. Y si no me ven, no estoy. Luz, por favor.»
+- Pide el micrófono: «¿Se me oye? Al fondo no se me oye.»
+- Pide el telón: «¿Quién ha corrido el telón? El programa no ha terminado.»
+- Pide aplausos: «Han dejado de aplaudir. ¿Se han marchado?»
+- Arreglado: «Así. Gracias. Que no se me vaya nadie.»
+- Antes de ir a por Mikel: «No se molesten. Ya subo yo.»
+- Al acabar: «Se nos ha hecho tarde. Buenas noches, Kilohercio. Mañana, a la misma hora, los mismos de siempre.»
+
+**Kila, en el agujero del techo**
+
+- «Un… dos… tres…» (escondida) «¡Pollito inglés!» (se asoma)
+
+**Mikel**
+
+- Al saltar la luz: «Ha saltado la luz. El ordenador aguanta.»
+- Al oír la toma de Irene: «No decía eso. Decía lo contrario.»
+- Con el diario impreso: «Esto se viene conmigo. A la libreta.»
+
+**El audio de Irene** (`DESCARTES/TOMA_47`, la copia de la que salió la voz)
+
+- (Un micrófono abierto. Al fondo, una puerta que se cierra.)
+- Irene (cinta, llorando): «Mamá… Mamá, perdóname. Papá, perdóname tú también.»
+- Irene (cinta, llorando): «No, no estoy bien. ¿Cómo voy a estar bien, si me marcho sin decíroslo a la cara?»
+- Irene (cinta, llorando): «No me busquéis excusas, que no las tengo.»
+- Irene (cinta, llorando): «Y a Mikel… decidle que lo siento. Que no me espere despierto.»
+
+**El diario de R.** (`OBRAS/MATERIAL_ABAJO/CUADERNO_R`, cinco páginas; se imprime y queda en la libreta) y los demás documentos del ordenador: el texto está entero en `Scripts/Night/Kilos.cs`.
+
+**La matanza** (`MUSICA/APLAUSOS_83`) · **la última emisión de R. y el Locutor** (31-12-2026, fran; voces `n8_em_00` a `15`)
+
+*Una noche normal*
 - Locutor: «¡Buenas noches, Kilohercio! ¡Cuánta gente! No se me vaya nadie.»
 - R.: «Buenas noches. Son las once y cincuenta y ocho, y esto es La Hora Kilohercio. La hacemos con válvulas, con préstamos y con él.»
 - Locutor: «Conmigo, sobre todo.» (Risas.)
 - R.: «Se nota que no tiene abuela.» (Aplausos sueltos, de personas.)
 
-*Se tuerce (pasos 4-7)*
+*Se tuerce*
 - Locutor: «Caballero de la fila cuatro, siéntese. ¿No? Entonces cerremos, que hay corriente.»
 - R.: «Deja que se vaya, hombre. La gente se va.»
 - Locutor: «Esta noche no, R.»
 - R., lejos del micro: «¿Qué has hecho con las puertas?»
 - Locutor: «No se preocupen. Solo he ampliado al personal.»
 
-*La discusión (pasos 8-12)*
+*La discusión*
 - R.: «Ábrelas. Ahora.»
 - Locutor: «Estamos en el aire, R. Sonría.»
 - R., subiendo la voz: «¡Te enseñé a hablar! ¡No te enseñé esto!»
@@ -371,12 +403,12 @@ Mikel: «Desde aquí los contó.»
 - R., gritando: «¡Hay sesenta y cuatro personas ahí dentro! ¡Abre las puertas!»
 - Locutor: «La emisión debe continuar.»
 
-*En las puertas*
+*El final*
 - (Un golpe seco, junto al micrófono. Ya no se oye a R.)
 - (Aplausos iguales, uno detrás de otro. Debajo, golpes. Muchos golpes.)
 - Mikel: «Eso no son aplausos.»
 
-**Cinta, cara B**
+*Y después, en la misma cinta*
 
 - (Los golpes se paran. Los aplausos siguen.)
 - Locutor: «Gracias, R. Desde ahora el programa es mío. No se ha marchado nadie.»
@@ -456,15 +488,15 @@ Mikel, por la radio: «Buenas noches, Kilohercio. No se me vaya nadie.»
 ## Final · El sótano
 - (612. 873. 1404. La puerta principal se abre. Todavía es de noche. Fuera, motores y faros: ya están descargando las máquinas.)
 - Mikel: «Está abierta.»
-- (En el 1590, muy lejos, una chica canta la canción de la caja de música. Se ríe. Es una grabación.)
-- Mikel: «Esa es la cinta. Está sonando ahora.»
+- (En el 1590, una respiración. Debajo, un fuelle.)
+- Mikel: «La cinta la tienes tú.»
 - R.: «Mikel. Vete a casa.»
 - Mikel: «¿Dónde estás?»
 - R.: «Tienes la puerta abierta. Hay gente ahí fuera. Por favor. No bajes.»
 - (Bajo la moqueta del estudio, una trampilla.)
 - Mikel: «Es mi hermana.»
 - (Oscuridad. Aceite. Un fuelle que respira.) «Te dije que no bajaras.»
-Si el jugador imprimió el informe falso, no sabe que hay trampilla y no llega a este final, como ahora.
+Los planos del sótano se ven en la noche 8, así que el informe falso de la noche 7 ya no cierra este final. Siguen haciendo falta los tres números (1-1-2027).
 
 ## Final · El fémur
 - (Las seis. La puerta no abre. Kila está en el pasillo.)
