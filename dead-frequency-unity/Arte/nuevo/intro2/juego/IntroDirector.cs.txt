@@ -65,9 +65,12 @@ namespace DeadFrequency
             new Bed { sfx = "Sfx/intro_calle", from = 28f, to = 34.9f, gain = 0.45f, fadeIn = 0.5f, fadeOut = 0.5f },
             new Bed { sfx = "Sfx/intro_cocina", from = 35f, to = 44.8f, gain = 0.42f, fadeIn = 0.5f, fadeOut = 0.4f },
             new Bed { sfx = "Sfx/intro_bar", from = 45f, to = 52.9f, gain = 0.55f, fadeIn = 0.4f, fadeOut = 0.4f },
-            new Bed { sfx = "Sfx/intro_cocina", from = 53f, to = 59.8f, gain = 0.38f, fadeIn = 0.5f, fadeOut = 0.5f },
-            new Bed { sfx = "Sfx/street_rain", from = 60f, to = 140f, gain = 0.25f, fadeIn = 1.5f, fadeOut = 4f },   // un solo volumen en toda la intro, como pidió fran
+            new Bed { sfx = "Sfx/intro_cocina", from = 53f, to = 66.9f, gain = 0.4f, fadeIn = 0.5f, fadeOut = 0.5f },
+            new Bed { sfx = "Sfx/intro_calle", from = 67f, to = 70.9f, gain = 0.22f, fadeIn = 0.5f, fadeOut = 0.4f },   // el portal
             new Bed { sfx = "Sfx/intro_cocina", from = 71f, to = 101.3f, gain = 0.45f, fadeIn = 0.6f, fadeOut = 0.5f },
+            new Bed { sfx = "Sfx/intro_calle", from = 101.5f, to = 108.4f, gain = 0.22f, fadeIn = 0.5f, fadeOut = 0.4f },   // el portal
+            new Bed { sfx = "Sfx/intro_cocina", from = 108.5f, to = 117.3f, gain = 0.4f, fadeIn = 0.5f, fadeOut = 0.4f },
+            new Bed { sfx = "Sfx/street_rain", from = 117.5f, to = 140f, gain = 0.35f, fadeIn = 2f, fadeOut = 3f },   // la lluvia, solo en la calle: fran la quiere a un volumen y fuera de casa
             new Bed { sfx = "Sfx/intro_linea", from = 93.5f, to = 101.4f, gain = 0.55f, fadeIn = 1.2f, fadeOut = 0.15f },   // el ruido de detrás
             new Bed { sfx = "Sfx/ambience", from = 139f, to = 999f, gain = 0.42f, fadeIn = 3f, fadeOut = 1f },
         };
