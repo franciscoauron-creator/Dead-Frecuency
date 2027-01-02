@@ -12,6 +12,11 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 ```
 El log queda en `dead-frequency-unity\Logs\hdrp\<tag>_DeadFrequencyBuild.BuildWindows.log`. Si aparece «error CS», no hay build. Tarda entre 1 y 7 minutos.
 
+## Intro larga con los cuatro arreglos de fran (2-1-2027, tarde)
+`Build\IntroLarga` compilada de nuevo con la película corregida (pan, tejados, teléfono, paraguas). Todo automático, **sin jugar a mano ni oír**, 13 pruebas, 0 fallos y 0 excepciones: `intro`, `mandos`, noche 1 (reposo, controles, ataque, victoria), `n2_noche`, `n3_archivo`, `n4_noche`, `n5_noche`, `n5_onair`, `n5_directo` y `peliculas`.
+- Repaso de los 1.323 fotogramas regrabados: salto medido entre todos los seguidos y mirados a ojo uno de cada 8 (uno de cada 2 a 4 donde hay movimiento). Sin fallos.
+- El vídeo del juego y el del proyecto son el mismo archivo (sha256 `6e22d880…`).
+
 ## Intro larga con el letrero del vestíbulo corregido (2-1-2027, mediodía)
 `Build\IntroLarga` compilada de nuevo, con el casillero de recepción arreglado en Paseo y Noche. Todo automático, **sin jugar a mano ni oír**, 17 pruebas, 0 fallos y 0 excepciones.
 - `intro` 3, `peliculas` 9, `interludios` 33, menú 6, mandos 40, `n1_reposo` 1, `n1_controles` 28, `n1_ataque` 4, `n1_victoria` 4, `n2_noche` 5, `n3_archivo` 16, `n4_noche` 5, `n5_noche` 5, `n5_onair` 20, `n5_directo` 11, `puertas` 22, `coro_salas` 21. El probador no se ha repetido.

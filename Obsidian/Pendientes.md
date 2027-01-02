@@ -8,6 +8,7 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 
 ## En curso
 - [ ] **Intro larga** (1-1-2027): cocina corregida, puesta en el juego y pruebas automáticas pasadas
+  - [x] pan, tejados, teléfono y paraguas corregidos y vídeo enviado a fran (2-1-2027); falta que dé el visto bueno
   - [x] renovar la licencia de Unity (hecho el 2-1-2027; dura hasta el 1-2-2027)
   - [x] letrero del vestíbulo: corregido en el mapa, vestíbulo regrabado y repasado dos veces
   - [ ] que fran la vea en el juego, con sonido
