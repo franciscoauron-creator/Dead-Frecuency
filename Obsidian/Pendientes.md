@@ -8,8 +8,8 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 
 ## En curso
 - [ ] **Intro larga** (1-1-2027): cocina corregida, puesta en el juego y pruebas automáticas pasadas
-  - [ ] renovar la licencia de Unity (fran: abrir Unity Hub con la sesión iniciada)
-  - [ ] letrero del vestíbulo: un montante tapa media «O»; corregir, regrabar el vestíbulo y repasar
+  - [x] renovar la licencia de Unity (hecho el 2-1-2027; dura hasta el 1-2-2027)
+  - [x] letrero del vestíbulo: corregido en el mapa, vestíbulo regrabado y repasado dos veces
   - [ ] que fran la vea en el juego, con sonido
   - [ ] instalarla en `Build\Windows` cuando fran lo diga
 - [ ] **[[Final malo]]**: guion cerrado; grabarlo y ponerlo en el sitio de «El fémur»
