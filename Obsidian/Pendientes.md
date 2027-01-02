@@ -7,7 +7,9 @@ tags: [pendientes]
 Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 
 ## En curso
-- [ ] **Intro larga** (1-1-2027): grabada, repasada y puesta en el juego; pruebas automáticas pasadas
+- [ ] **Intro larga** (1-1-2027): cocina corregida, puesta en el juego y pruebas automáticas pasadas
+  - [ ] renovar la licencia de Unity (fran: abrir Unity Hub con la sesión iniciada)
+  - [ ] letrero del vestíbulo: un montante tapa media «O»; corregir, regrabar el vestíbulo y repasar
   - [ ] que fran la vea en el juego, con sonido
   - [ ] instalarla en `Build\Windows` cuando fran lo diga
 - [ ] **[[Final malo]]**: guion cerrado; grabarlo y ponerlo en el sitio de «El fémur»

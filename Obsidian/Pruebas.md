@@ -12,6 +12,11 @@ Vuelve al [[00 Índice]] · [[Estado del proyecto]]
 ```
 El log queda en `dead-frequency-unity\Logs\hdrp\<tag>_DeadFrequencyBuild.BuildWindows.log`. Si aparece «error CS», no hay build. Tarda entre 1 y 7 minutos.
 
+## Intro larga con la cocina corregida (2-1-2027, madrugada)
+Misma versión `Build\IntroLarga` con solo el vídeo cambiado (copiado a mano al juego ya compilado, sin recompilar: Unity sin licencia; el código no ha cambiado). Todo automático, **sin jugar a mano ni oír**, 0 fallos y 0 excepciones a la primera.
+- `intro` 3, `peliculas` 9, `interludios` 33, menú 6, mandos 40, `n1_reposo` 1, `n1_controles` 28, `n1_ataque` 4, `n1_victoria` 4, `n2_noche` 5, `n3_archivo` 16, `n4_noche` 5, `n5_noche` 5, `n5_onair` 20, `n5_directo` 11. El probador no se ha repetido.
+- El vídeo del juego y el del proyecto son el mismo archivo (sha256 `d23a0028…`).
+
 ## Intro larga (1-1-2027, noche)
 Versión `Build\IntroLarga` (en `D:\Juego de cloud - sonidos`). Todo automático, **sin jugar a mano ni oír**, 0 excepciones.
 - Pasan: `intro` 3 (18 planos, 2 paradas con clic, 12 voces y 16 sonidos), `peliculas` 9, `interludios` 33, menú 6, mandos 40, `n1_reposo` 1, `n1_controles` 28, `n1_ataque` 4, `n1_victoria` 4, `n2_noche` 5, `n3_archivo` 16, `n4_noche` 5, `n5_noche` 5, `n5_onair` 20 y `n5_directo` 11.
