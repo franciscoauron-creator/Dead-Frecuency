@@ -105,30 +105,33 @@ def vaho(x, y, n):
 VAHO = [vaho(-.02, -.33, '1'), vaho(.58, .03, '2')]
 
 # ------------------------------------------------------------------ el teléfono de pared (modelo de la época)
-TX, TZ = 1.0 - .02, 1.42
+TX, TZ = .96, 1.42; CUNA = V(0, -.0778, .010); HILO = V(.96, Y1 - .055, TZ - .140)      # dónde cuelga el auricular y de dónde sale el cable
 tel = empty('tel', (.98 - .02, Y1 - .02, TZ)); visor = .0
-box('t_base', (.19, .05, .235), (0, -.03, 0), baquelita, bevel=.018, parent=tel); box('t_frente', (.105, .02, .2), (.035, -.06, 0), baquelita, bevel=.008, parent=tel)
-for i in range(12): box('t_tecla', (.021, .012, .016), (.008 + (i % 3) * .028, -.074, .045 - (i // 3) * .026), loza if i not in (9, 11) else oscuro, bevel=.003, parent=tel); text('t_n', '123456789*0#'[i], (.008 + (i % 3) * .028, -.0805, .045 - (i // 3) * .026), .0105, oscuro, extrude=.0002, parent=tel)
-box('t_placa', (.08, .004, .022), (.035, -.071, .08), acero, parent=tel)
 rejilla = material('i_rejilla', (.1, .098, .09), .5, grime=.1, ao=False)
-def auricular(nombre, mat=baquelita):     # el eje largo es Z; las bocinas miran a +Y
-    e = empty(nombre, (0, 0, 0)); cyl(nombre + '_m', .0155, .17, (0, -.017, 0), mat, sx=1.12, sy=.8, seg=40, parent=e)
+def malla_tel(archivo, alto, giro=0):      # malla de Meshy a su tamaño, centrada, para el teléfono
+    antes = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=r'D:\Juego de cloud\meshy_modelos\intro' + '\\' + archivo + '.glb'); nu = [o for o in bpy.data.objects if o not in antes]; bpy.context.view_layer.update(); o = next(x for x in nu if x.type == 'MESH'); c = [o.matrix_world @ v.co for v in o.data.vertices]; lo, hi = V(*[min(p[i] for p in c) for i in range(3)]), V(*[max(p[i] for p in c) for i in range(3)]); k_ = alto / (hi.z - lo.z)
+    me = o.data.copy(); me.transform(Matrix.Rotation(giro, 4, 'Z') @ Matrix.Scale(k_, 4) @ Matrix.Translation(-(lo + hi) / 2) @ o.matrix_world); [bpy.data.objects.remove(x) for x in nu]; me.shade_smooth(); return me
+TEL_B = malla_tel('telefono_base', .285); TEL_A = malla_tel('telefono_auricular', .228, pi); TEL_A.transform(Matrix.Translation((0, .0190 - max(v.co.y for v in TEL_A.vertices), 0))); TEL_A.materials.clear(); TEL_A.materials.append(baquelita)
+t_b = bpy.data.objects.new('t_base', TEL_B); link(t_b); t_b.parent = tel; t_b.location = (0, .018 - max(v.co.y for v in TEL_B.vertices), 0)
+for i in range(12): text('t_n', '123456789*0#'[i], (-.0312 + (i % 3) * .02555, -.0603, .0148 - (i // 3) * .0263), .0105, oscuro, extrude=.0002, parent=tel)
+def auricular(nombre, mat=baquelita):     # el eje largo es Z; las bocinas miran a +Y. Modelo de Meshy; los agujeros, de verdad
+    e = empty(nombre, (0, 0, 0)); o_ = bpy.data.objects.new(nombre + '_m', TEL_A); link(o_); o_.parent = e
     for d in (-1, 1):
-        cyl(nombre + '_c', .031, .034, (0, 0, d * .083), mat, rot=(radians(90), 0, 0), bevel=.007, parent=e, seg=40); cyl(nombre + '_t', .0255, .004, (0, .0175, d * .083), rejilla, rot=(radians(90), 0, 0), parent=e, seg=40)
+        cyl(nombre + '_t', .0225, .004, (0, .0175, d * .083), rejilla, rot=(radians(90), 0, 0), parent=e, seg=40)
         for r, n in ((0, 1), (.007, 6), (.014, 12), (.0205, 18)):
             for i in range(n): cyl('a_h', .0017, .003, (r * cos(2 * pi * i / n), .0183, d * .083 + r * sin(2 * pi * i / n)), negro, rot=(radians(90), 0, 0), seg=10, parent=e)
     return e
-colgado = auricular('aur_colgado'); colgado.parent = tel; colgado.location = (-.055, -.078, .005)
+colgado = auricular('aur_colgado'); colgado.parent = tel; colgado.location = CUNA
 def rizo(a, b, caida, r=.0085, vueltas=46):  # puntos del cable rizado
     a, b = V(*a), V(*b); pts = []
     for i in range(vueltas * 10 + 1):
         s = i / (vueltas * 10); c = a.lerp(b, s) + V(0, 0, -caida * 4 * s * (1 - s)); w = 2 * pi * vueltas * s; t = (b - a + V(0, 0, -caida * 4 * (1 - 2 * s))).normalized(); u = t.cross(V(0, 1, .01)).normalized(); v = t.cross(u); pts.append(c + (u * cos(w) + v * sin(w)) * r)
     return pts
 def muelle(nombre, a, b, caida, r=.0085, vueltas=46): return tubo(nombre, rizo(a, b, caida, r, vueltas), .0017, baquelita)
-cable1 = muelle('cable_colgado', (.90, Y1 - .08, TZ - .11), (.905, Y1 - .10, TZ - .1), .3)
+cable1 = muelle('cable_colgado', HILO, V(.96, Y1 - .02, TZ) + CUNA + V(0, -.012, -.112), .3)
 # timbre: el auricular vibra en dos tandas
 for f in range(fr('D', .4), fr('D', 3.6)):
-    t = (f - fr('D', .4)) / FPS; on = t % 1.7 < 1.0; colgado.location = (-.055 + (random.uniform(-.0012, .0012) if on else 0), -.078, .005 + (random.uniform(-.001, .001) if on else 0)); colgado.keyframe_insert('location', frame=f)
+    t = (f - fr('D', .4)) / FPS; on = t % 1.7 < 1.0; colgado.location = CUNA + V(random.uniform(-.0012, .0012) if on else 0, 0, random.uniform(-.001, .001) if on else 0); colgado.keyframe_insert('location', frame=f)
 
 from mathutils import Quaternion
 exec(compile(open(r'D:\Juego de cloud\dead-frequency-unity\Arte\nuevo\scripts\intro2_figuras.py', encoding='utf-8').read(), 'figuras', 'exec'))

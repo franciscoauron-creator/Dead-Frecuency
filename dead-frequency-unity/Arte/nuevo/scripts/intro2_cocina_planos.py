@@ -79,7 +79,7 @@ camara('C', [(0, (-.11, -.24, 1.12)), (3.8, (-.10, -.20, 1.08)), (6.2, (.0, -.40
 camara('D', [(0, (-.30, -1.0, 1.24)), (11, (-.02, -.62, 1.28))], [(0, (.62, 1.9, 1.16)), (11, (.84, 1.9, 1.28))], 38, [(0, (.9, 1.95, 1.4)), (11, (.93, 1.6, 1.4))], f=2.2)
 aur_m = auricular('aur_madre'); aur_m.rotation_mode = 'QUATERNION'; T_COGE = 4.55
 b_ = V(.7071, .7071, 0); zh = V(0, 0, -1); R_G = Matrix((b_.cross(zh), b_, zh)).transposed(); G = Matrix.Translation(V(.088, .012, 0) * ESC - R_G @ V(0, -.017, 0)) @ R_G.to_4x4(); GI = G.inverted()
-M_PARED = Matrix.Translation(V(.98 - .02 - .055, Y1 - .02 - .078, TZ + .005))
+M_PARED = Matrix.Translation(V(.96, Y1 - .02, TZ) + CUNA)
 def mano_de(M_): H_ = M_ @ GI; return H_.to_translation(), H_.to_3x3()
 def oreja(s):
     zz = V(.10, .68, .80).normalized(); yy = V(-1, .08, 0); yy = (yy - zz * yy.dot(zz)).normalized(); R_ = Matrix((yy.cross(zz), yy, zz)).transposed(); c_ = V(.087, .014, 1.530) - yy * .021 - zz * .083; return mano_de(s.M @ s.D['hd'] @ Matrix.Translation(c_) @ R_.to_4x4())
@@ -95,9 +95,9 @@ for n in range(fr('D', 0), fr('D', 11) + 1):
     MA.cuadro(n, t, curva(D_POS, t), curva(D_GIRO, t).x, 4 * sm((t - 3.9) / .5) * (1 - sm((t - 4.8) / .6)), curva(D_ENC, t).x, tuple(curva(D_CAB, t)), {'L': 8 * sm((t - 3.9) / .5) - 3 * sm((t - 5) / .6)},
         {'L': lambda s: mezcla([(3.0, COLG), (4.2, cerca), (4.5, pared_), (4.68, pared_), (5.6, oreja), (9.1, oreja), (9.5, separa), (10.45, tiende)], t, s), 'R': COLG}, {'L': tuple(V(.45, .75, -.55).lerp(V(.40, -.05, -.92), sm((t - 3.4) / .7)).lerp(V(.72, -.42, -.55), sm((t - 4.7) / .7)).lerp(V(.60, .10, -.80), sm((t - 9.1) / 1.3)))}, {'L': 100 - 30 * sm((t - 9.1) / .5)})
     if t >= T_COGE - .01: H_ = Matrix.Translation(MI.location) @ MI.rotation_quaternion.to_matrix().to_4x4() @ G; clave(aur_m, 'location', n, H_.to_translation()); clave(aur_m, 'rotation_quaternion', n, H_.to_quaternion()); (INFORME.append(('auricular al descolgar', (H_.to_translation() - M_PARED.to_translation()).length)) if t < T_COGE + .05 else None)
-cable2 = muelle('cable_madre', (.90, Y1 - .08, TZ - .11), (1.0, 1.5, 1.42), .34)
+cable2 = muelle('cable_madre', HILO, (1.0, 1.5, 1.42), .34)
 def ata_cable():      # el cable acaba siempre en la punta de abajo del auricular
-    fin = aur_m.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world @ V(0, -.012, -.112); ini = V(.90, Y1 - .08, TZ - .11)
+    fin = aur_m.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world @ V(0, -.012, -.112); ini = HILO
     for p, q in zip(cable2.data.splines[0].points, rizo(ini, fin, max(.06, .40 - .22 * (fin - ini).length))): p.co = (*q, 1)
     bpy.context.view_layer.update()
 for o, on in ((colgado, 0), (cable1, 0)):

@@ -19,5 +19,4 @@ for d in (-1, 1):
 xl = PX - .67; box('gx_mar', (.020, .40, .30), (xl + .010, Y1 + .62, 1.58), madera, bevel=.006); cua = hoja('gx_mar', .33, .23, imagen('i_cuadro', 'paisaje.png'), 2, 2, 0); cua.location = (xl + .0245, Y1 + .62, 1.58); cua.rotation_euler = (radians(90), 0, radians(90)); box('gx_mar', (.012, .36, .26), (xl + .014, Y1 + .62, 1.58), oscuro)
 xr = PX + .67; box('gx_per', (.020, .56, .09), (xr - .010, Y1 + .72, 1.66), madera, bevel=.006)
 for i in range(4): yy = Y1 + .51 + i * .14; rod('gx_gan', (xr - .020, yy, 1.655), (xr - .062, yy, 1.665), .0055, laton); ell('gx_gan', (.011, .011, .011), (xr - .064, yy, 1.667), laton, seg=14)
-torus('gx_par', .032, .0065, (xr - .052, Y1 + .65, 1.640), madera, seg=24); rod('gx_par', (xr - .052, Y1 + .65, 1.61), (xr - .052, Y1 + .65, 1.00), .006, acero); torno('gx_par', [(.004, 0), (.016, .06), (.026, .22), (.031, .42), (.020, .54), (.008, .56)], negro, (xr - .052, Y1 + .65, 1.02), seg=20)
 PUERTA_ = [o for o in bpy.data.objects if o not in antes_]

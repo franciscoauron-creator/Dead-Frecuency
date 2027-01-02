@@ -209,3 +209,22 @@ voice/n8_loc_bien	Así. Gracias. Que no se me vaya nadie.	--voz M --tono -1 --ri
 voice/n8_loc_baja	No se molesten. Ya subo yo.	--voz M --tono -1.5 --ritmo 1.08 --viveza 0.9 --frase 0.5 --radio 0.35
 voice/n8_loc_adios	Se nos ha hecho tarde. Buenas noches, Kilohercio. Mañana, a la misma hora, los mismos de siempre.	--voz M --tono -1 --ritmo 1.02 --viveza 0.9 --frase 0.4 --radio 0.35
 voice/n8_kila_pollito	Pollito... inglés.	--voz F --tono 4 --ritmo 1.35 --radio 0.1
+# Final malo, vídeo «1 de 3» (02-01-2027)
+comic/final1_1	Estoy cansado de esto. ¿Qué pasó de verdad con mi hermana? ¿Está muerta o no?	--voz M --tono 0.5 --ritmo 1.08 --frase 0.4
+comic/final1_2	No, Mikel. Ella sigue aquí.	--voz M --tono -3 --ritmo 1.14 --frase 0.35 --radio 0.85
+comic/final1_3	Sí, claro. ¡Como un monstruo! Se acabó, Erre. No pienso seguir con esto. Te quedas solo.	--voz M --tono 0.5 --ritmo 1.05 --frase 0.45 --viveza 0.8
+comic/final1_4	¡Oye, tú! ¿Qué haces aquí? ¡Largo!	--voz M --tono -1.6 --ritmo 0.96 --frase 0.25 --viveza 0.9
+comic/final1_5	¿Dónde has estado? Pregunté por ti y nadie lo sabía.	--voz F --tono -3 --ritmo 1.15 --frase 0.5
+comic/final1_6	Ya no importa.	--voz M --tono 0.5 --ritmo 1.15
+comic/final1_7	Conque solo era un sótano. Tanto para ocultar un sótano.	--voz M --tono 0.5 --ritmo 1.1 --frase 0.5
+comic/final1_8	Ya es tarde. Me voy a dormir.	--voz M --tono 0.5 --ritmo 1.14 --frase 0.5
+comic/final1_9	Se me está haciendo tarde para cenar.	--voz M --tono 0.5 --ritmo 1.06
+comic/final1_10	¿Cómo se ha quedado esto abierto?	--voz M --tono 0.5 --ritmo 1.1
+comic/final1_11	Mañana quitaré ese plato.	--voz F --tono -3 --ritmo 1.18
+comic/final1_12	Mamá. Estoy bien. No me busquéis.	--voz M --tono 0.5 --ritmo 1.1 --frase 0.6 --radio 0.9
+comic/final1_13	¿Irene?	--voz F --tono -3 --ritmo 1.25
+comic/final1_14	¿Mamá?	--voz M --tono 0.5 --ritmo 1.2
+comic/final1_15	Estamos bien. Nos hemos mudado.	--voz M --tono 0.5 --ritmo 1.1 --frase 0.6 --radio 0.9
+comic/final1_16	No nos busquéis.	--voz F --tono -3 --ritmo 1.15 --radio 0.9
+comic/final1_17	¡Mamá, no!	--voz M --tono 1.5 --ritmo 0.9 --viveza 0.95
+comic/final1_18	¡No! ¡No! ¡Mikel!	--voz F --tono 0 --ritmo 0.9 --frase 0.15 --viveza 0.95

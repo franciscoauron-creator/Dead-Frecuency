@@ -74,10 +74,24 @@ def farola(e, x, z, encendida=True, energia=55, real=True):
     cable('far', [(x, 0, z), (x, -.25, z + .14), (x, -.62, z + .10)], .016, hierro).parent = e; box('far', (.10, .02, .26), (x, -.01, z), hierro, bevel=.004, parent=e); torno('far', [(.02, .06), (.05, .05), (.15, -.06), (.152, -.075), (.135, -.07), (.03, .03)], hierro, (x, -.62, z + .06), parent=e); torno_cerrado('far_v', [(.0005, -.23), (.055, -.225), (.082, -.20), (.125, -.07), (.123, -.07), (.08, -.198), (.0005, -.226)], luna_v, (x, -.62, z + .06), parent=e)
     ell('far_b', (.035, .035, .055), (x, -.62, z - .04), material('e_bomb', (1, .8, .5), .5, grime=0, ao=False, emit=(1, .55, .22), estr=60 if encendida else 0), seg=16, parent=e)
     if encendida and real: l = light('l_far', 'POINT', (x, -.62, z - .20), energia, (1, .58, .26), size=.07); l.parent = e
+def cierra_casa(e, w, h, mat, fondo=2.3, cae=.42):      # la otra agua del tejado, el caballete, los dos hastiales y la pared de atrás: sin esto se veía que el tejado era una lámina (fran, 02-01-2027)
+    zc = h + fondo * cae; bm = bmesh.new()
+    for x in (.015, w - .015):
+        for lado in (0, 1): bm.faces.new([bm.verts.new((x + lado * (.18 if x < 1 else -.18), y, z)) for y, z in ((.02, 0), (2 * fondo, 0), (2 * fondo, h), (fondo, zc - .05), (.02, h - .01))])
+    bm.faces.new([bm.verts.new(p) for p in ((0, 2 * fondo, 0), (w, 2 * fondo, 0), (w, 2 * fondo, h), (0, 2 * fondo, h))]); o = from_bm('hastial', bm); place(o, (0, 0, 0), parent=e); o.data.materials.append(mat)
+    for t in [x for x in e.children if x.name.split('.')[0] in ('tejado', 't_forro', 't_can')]:
+        q = t.copy(); link(q); q.parent = e; q.matrix_parent_inverse = t.matrix_parent_inverse.copy(); bpy.context.view_layer.update(); q.matrix_basis = Matrix.Translation((0, 2 * fondo, 0)) @ Matrix.Diagonal((1, -1, 1, 1)) @ t.matrix_basis
+    rn = random.Random(int(w * 100)); bm = bmesh.new(); col = bm.loops.layers.color.new('Col'); n = int((w + .3) / .36); paso = (w + .24) / n
+    for i in range(n):
+        c = rn.choice(((.62, .27, .13), (.55, .22, .11), (.46, .20, .12), (.58, .33, .20))); k = rn.uniform(.75, 1.1); ani = [[bm.verts.new((-.17 + i * paso + q * paso / .36, fondo + r_ * 1.15 * cos(pi * s_ / 8), zc + .030 + lev + r_ * mt.sin(pi * s_ / 8))) for s_ in range(9)] for q, r_, lev in ((0, .125, .012), (.42, .108, 0))]
+        for s_ in range(8):
+            f = bm.faces.new((ani[0][s_], ani[0][s_ + 1], ani[1][s_ + 1], ani[1][s_])); f.smooth = True
+            for lp in f.loops: lp[col] = (*[q * k for q in c], 1)
+    o = from_bm('cumbrera', bm); place(o, (0, 0, 0), parent=e); o.data.materials.append(teja()); m = o.modifiers.new('g', 'SOLIDIFY'); m.thickness = .014
 def casa(loc, rz, w, h, mat, huecos, zocalo=None, techo=True, semilla=1, cae=.42):      # huecos: (x0, x1, z0, z1, opciones)
     e = empty('casa', loc, (0, 0, rz)); malla_panos('muro', w, h, [q[:4] for q in huecos], .22, mat, e); rn = random.Random(semilla)
     if zocalo: [box('zoc', (b_ - a_, .025, .75), ((a_ + b_) / 2, -.0125, .375), zocalo, parent=e, bevel=.004) for a_, b_ in zip([0] + [q[1] for q in sorted(huecos) if q[2] < .7], [q[0] for q in sorted(huecos) if q[2] < .7] + [w]) if b_ - a_ > .02]
-    if techo: tejado(e, w, h, semilla=semilla, cae=cae)
+    if techo: tejado(e, w, h, semilla=semilla, cae=cae); cierra_casa(e, w, h, mat, cae=cae)
     for q in huecos:
         o = q[4] if len(q) > 4 else {}; t = o.get('t', 'v')
         if t == 'v': ventana(e, q[:4], o.get('m', madera), o.get('luz'), o.get('pers', 0)); (alfeizar(e, q) if q[2] > .3 and q[3] - q[2] < 1.7 else None)
